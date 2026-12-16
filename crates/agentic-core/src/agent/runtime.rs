@@ -23,6 +23,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) completions: Receiver<CompletionEvent>,
     pub(super) approvals: Approvals,
     pub(super) context_compress: bool,
+    pub(super) base_prompt: String,
 }
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
@@ -35,7 +36,13 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             completions,
             approvals: Approvals::default(),
             context_compress: true,
+            base_prompt: String::new(),
         }
+    }
+
+    pub fn with_base_prompt(mut self, base_prompt: String) -> Self {
+        self.base_prompt = base_prompt;
+        self
     }
 
     pub fn with_context_compress(mut self, enabled: bool) -> Self {
@@ -56,17 +63,16 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         &self.llm
     }
 
-    pub fn start(&mut self, system_prompt: &str, task: &str, now: Instant) {
+    pub fn start(&mut self, extra_context: &str, task: &str, now: Instant) {
         self.state = AgentState {
             max_steps: self.state.max_steps,
-            messages: vec![
-                json!({"role": "system", "content": system_prompt}),
-                json!({"role": "user", "content": task}),
-            ],
+            messages: vec![json!({"role": "user", "content": task})],
+            extra_system_context: extra_context.to_string(),
             running: true,
             pending_at: Some(now),
             ..AgentState::default()
         };
+        self.refresh_system_prompt();
         set_status(&mut self.state, &self.ui, RUNNING_STATUS);
     }
 }

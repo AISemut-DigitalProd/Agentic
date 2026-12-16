@@ -28,6 +28,7 @@ mod runtime;
 mod state;
 mod status;
 mod stream_buffer;
+mod system_prompt;
 mod text_reply;
 mod tick;
 

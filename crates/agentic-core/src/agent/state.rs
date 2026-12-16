@@ -13,6 +13,7 @@ use crate::guard::{RetryBudget, StagnationGuard};
 use crate::llm::ToolCall;
 
 pub const DEFAULT_MAX_STEPS: u32 = 40;
+pub const FIRST_CYCLE: u32 = 1;
 
 #[derive(Debug)]
 pub struct AgentState {
@@ -51,6 +52,9 @@ pub struct AgentState {
     pub stagnation: StagnationGuard,
     pub retry_budget: RetryBudget,
     pub failed_actions: Vec<String>,
+    pub extra_system_context: String,
+    pub last_expect: Option<String>,
+    pub cycle: u32,
 }
 
 impl Default for AgentState {
@@ -91,6 +95,9 @@ impl Default for AgentState {
             stagnation: StagnationGuard::default(),
             retry_budget: RetryBudget::default(),
             failed_actions: Vec::new(),
+            extra_system_context: String::new(),
+            last_expect: None,
+            cycle: FIRST_CYCLE,
         }
     }
 }

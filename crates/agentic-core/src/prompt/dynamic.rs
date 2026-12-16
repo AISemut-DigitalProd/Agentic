@@ -1,0 +1,87 @@
+use crate::agent::{Milestone, MilestoneStatus};
+
+pub const NEAR_LIMIT_STEPS: u32 = 3;
+const NO_STEP_LIMIT: u32 = 0;
+const UNLIMITED: &str = "∞";
+const EMPTY_URL: &str = "(kosong)";
+const NO_MILESTONES: &str = "\n- Persistent Milestones: (not created yet — for complex/multi-step tasks, call the \"plan\" action before the first click)";
+const NEAR_LIMIT_BLOCK: &str = "\n\n=== PERINGATAN BATAS SIKLUS (isNearLimit = TRUE) ===\nSiklus langkah atau kapasitas konteks hampir penuh! Jika tugas BELUM selesai:\n1. JANGAN berhenti dan JANGAN panggil done.\n2. Segera kembalikan JSON dengan status \"NEED_CONTINUATION\":\n{\"action\":\"need_continuation\",\"status\":\"NEED_CONTINUATION\",\"current_url\":\"<URL saat ini>\",\"completed_milestones\":[...],\"current_state_summary\":\"<kondisi detail layar/slide saat ini>\",\"next_exact_action\":\"<aksi spesifik berikutnya>\",\"remaining_milestones\":[...]}\nOrchestrator akan otomatis membuka job lanjutan dengan konteks bersih.";
+
+pub struct PromptContext<'a> {
+    pub base_prompt: &'a str,
+    pub current_url: &'a str,
+    pub current_step: u32,
+    pub soft_step_limit: u32,
+    pub cycle: u32,
+    pub milestones: &'a [Milestone],
+    pub handoff_block: &'a str,
+    pub extra_context: &'a str,
+    pub near_token_limit: bool,
+}
+
+pub fn build_agent_system_prompt(ctx: &PromptContext<'_>) -> String {
+    let mut out = String::from(ctx.base_prompt);
+    if !ctx.extra_context.trim().is_empty() {
+        out.push_str("\n\n");
+        out.push_str(ctx.extra_context.trim());
+    }
+    out.push_str(&runtime_state(ctx));
+    out.push_str(&milestone_lines(ctx.milestones));
+    out.push_str(ctx.handoff_block);
+    if is_near_limit(ctx) {
+        out.push_str(NEAR_LIMIT_BLOCK);
+    }
+    out
+}
+
+pub fn is_near_limit(ctx: &PromptContext<'_>) -> bool {
+    let near_steps = ctx.soft_step_limit > NO_STEP_LIMIT
+        && ctx.current_step >= ctx.soft_step_limit.saturating_sub(NEAR_LIMIT_STEPS);
+    near_steps || ctx.near_token_limit
+}
+
+fn runtime_state(ctx: &PromptContext<'_>) -> String {
+    let limit = if ctx.soft_step_limit == NO_STEP_LIMIT {
+        UNLIMITED.to_string()
+    } else {
+        ctx.soft_step_limit.to_string()
+    };
+    let url = if ctx.current_url.is_empty() {
+        EMPTY_URL
+    } else {
+        ctx.current_url
+    };
+    format!(
+        "\n\n=== RUNTIME STATE ===\n- Job/Siklus aktif: #{}\n- Progres langkah siklus ini: {}/{limit}\n- URL aktif: {url}",
+        ctx.cycle.max(1),
+        ctx.current_step
+    )
+}
+
+fn milestone_lines(milestones: &[Milestone]) -> String {
+    if milestones.is_empty() {
+        return NO_MILESTONES.to_string();
+    }
+    let mut out = String::from("\n- Daftar Milestone Persisten:");
+    for (index, milestone) in milestones.iter().enumerate() {
+        let mark = mark(&milestone.status);
+        let status = milestone.status.as_str();
+        out.push_str(&format!(
+            "\n  {index}. [{mark}] {} ({status})",
+            milestone.title
+        ));
+        if !milestone.note.is_empty() {
+            out.push_str(&format!(" — {}", milestone.note));
+        }
+    }
+    out
+}
+
+fn mark(status: &MilestoneStatus) -> &'static str {
+    match status {
+        MilestoneStatus::Done => "✓",
+        MilestoneStatus::InProgress => "●",
+        MilestoneStatus::Failed => "✕",
+        MilestoneStatus::Pending => "○",
+    }
+}

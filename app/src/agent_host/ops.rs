@@ -9,7 +9,7 @@ use tauri::{AppHandle, Manager};
 use super::hydrate::send_hydrate;
 use super::mentions::{collect_live_context, plan_mentions};
 use super::panel_ui::emit_log;
-use super::{AgentHost, BOOTSTRAP_SYSTEM_PROMPT, HostRuntime};
+use super::{AgentHost, HostRuntime};
 use crate::state::AppState;
 use crate::tabs::show_only_active;
 use crate::window::layout::PanelMode;
@@ -17,6 +17,7 @@ use crate::window::{MAIN_WINDOW, apply_layout};
 
 const MODELS_LOADING: &str = "AI models are still loading — try again in a moment.";
 const FULL_MODE: &str = "full";
+const NO_EXTRA_CONTEXT: &str = "";
 
 #[tauri::command]
 pub fn agent_op(app: AppHandle, payload: Value) {
@@ -39,7 +40,7 @@ fn chat(app: &AppHandle, text: &str) {
     let mut guard = host.runtime();
     if let Some(runtime) = guard.as_mut() {
         if runtime.state.question.is_some() {
-            runtime.chat(BOOTSTRAP_SYSTEM_PROMPT, text, Instant::now());
+            runtime.chat(NO_EXTRA_CONTEXT, text, Instant::now());
             return;
         }
         app.state::<AppState>().guards().clear();
@@ -60,8 +61,7 @@ fn start_with_mentions(
     text: &str,
 ) {
     let plan = plan_mentions(app, text);
-    let system_prompt = format!("{BOOTSTRAP_SYSTEM_PROMPT}{}", plan.system_extra);
-    runtime.chat(&system_prompt, &plan.task, Instant::now());
+    runtime.chat(&plan.system_extra, &plan.task, Instant::now());
     let Some(sender) = completions.filter(|_| runtime.state.running) else {
         return;
     };

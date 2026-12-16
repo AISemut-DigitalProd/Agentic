@@ -12,10 +12,9 @@ pub const RESUMED_LOG: &str = "▶ Melanjutkan eksekusi agent…";
 pub const STOPPED_LOG: &str = "■ Stopped.";
 const PAUSED_STATUS: &str = "Paused";
 const STOPPED_STATUS: &str = "Stopped";
-const FIRST_CYCLE: u32 = 1;
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
-    pub fn chat(&mut self, system_prompt: &str, text: &str, now: Instant) {
+    pub fn chat(&mut self, extra_context: &str, text: &str, now: Instant) {
         let text = text.trim();
         if text.is_empty() {
             return;
@@ -31,7 +30,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             return;
         }
         self.ui.log(&format!("▶ {text}"));
-        self.start(system_prompt, text, now);
+        self.start(extra_context, text, now);
     }
 
     pub fn pause(&mut self) {
@@ -90,7 +89,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "paused": self.state.paused,
             "question": self.question_payload(),
             "milestones": self.state.milestones,
-            "cycle": FIRST_CYCLE,
+            "cycle": self.state.cycle,
             "pending": pending.map(|p| p.detail()),
             "pendingArguments": pending.map_or(Value::Null, |p| p.arguments_preview()),
             "canRememberApproval": pending.is_some(),

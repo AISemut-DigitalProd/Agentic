@@ -20,8 +20,6 @@ pub use agentic_core::approval::is_web_url;
 pub use executor::PageExecutor;
 pub use panel_ui::PanelUi;
 
-pub const BOOTSTRAP_SYSTEM_PROMPT: &str = "You are the AISemut_Agentic agent: you drive the AISemut_Agentic browser for the user and act only through the tools you are given.";
-
 pub type HostRuntime = AgentRuntime<PageExecutor, PageAwareLlm, PanelUi>;
 
 #[derive(Default)]

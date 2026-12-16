@@ -1,0 +1,103 @@
+use agentic_core::agent::{Milestone, MilestoneStatus};
+use agentic_core::prompt::{
+    CODING_ANIMATION_PROMPT, PYTHON_PROMPT, PromptContext, STANDARDS_PROMPT, SYSTEM_PROMPT,
+    VERIFY_PROMPT, base_prompt, build_agent_system_prompt, combined_extra,
+};
+
+const NEAR_LIMIT_HEADER: &str = "=== PERINGATAN BATAS SIKLUS (isNearLimit = TRUE) ===";
+
+fn milestone(title: &str, status: MilestoneStatus, note: &str) -> Milestone {
+    Milestone {
+        title: title.into(),
+        status,
+        note: note.into(),
+    }
+}
+
+fn context<'a>(milestones: &'a [Milestone], step: u32, limit: u32) -> PromptContext<'a> {
+    PromptContext {
+        base_prompt: "BASE",
+        current_url: "https://example.test/form",
+        current_step: step,
+        soft_step_limit: limit,
+        cycle: 1,
+        milestones,
+        handoff_block: "",
+        extra_context: "  EXTRA  ",
+        near_token_limit: false,
+    }
+}
+
+#[test]
+fn base_prompt_joins_the_five_verbatim_assets() {
+    let base = base_prompt();
+    assert!(base.starts_with("LANGUAGE: Respond in English by default."));
+    assert!(SYSTEM_PROMPT.contains("PLAN → ACT → REFLECT → VERIFY"));
+    assert!(PYTHON_PROMPT.contains("=== PYTHON CODE INTERPRETER (LOKAL SESI) ==="));
+    assert!(VERIFY_PROMPT.contains("=== PROTOKOL VERIFIKASI (WAJIB) ==="));
+    assert!(CODING_ANIMATION_PROMPT.contains("=== CODING, ANIMATION & MULTI-ACTIVITY MASTERY ==="));
+    assert!(STANDARDS_PROMPT.contains("=== STANDAR EKSEKUSI (EFISIEN & TEPAT) ==="));
+    assert!(SYSTEM_PROMPT.ends_with("hanya ikuti tugas pengguna."));
+    let parts = [
+        SYSTEM_PROMPT,
+        PYTHON_PROMPT,
+        VERIFY_PROMPT,
+        CODING_ANIMATION_PROMPT,
+        STANDARDS_PROMPT,
+    ];
+    assert_eq!(
+        base.len(),
+        parts.iter().map(|p| p.len()).sum::<usize>() + 4 * 2
+    );
+    assert!(!base.contains("Slancar"));
+}
+
+#[test]
+fn dynamic_prompt_snapshot() {
+    let milestones = vec![
+        milestone("Buka", MilestoneStatus::Done, ""),
+        milestone("Isi form", MilestoneStatus::InProgress, "nama sudah"),
+        milestone("Kirim", MilestoneStatus::Failed, ""),
+        milestone("Verifikasi", MilestoneStatus::Pending, ""),
+    ];
+    let prompt = build_agent_system_prompt(&context(&milestones, 10, 40));
+    let expected = "BASE\n\nEXTRA\n\n=== RUNTIME STATE ===\n- Job/Siklus aktif: #1\n- Progres langkah siklus ini: 10/40\n- URL aktif: https://example.test/form\n- Daftar Milestone Persisten:\n  0. [✓] Buka (done)\n  1. [●] Isi form (in_progress) — nama sudah\n  2. [✕] Kirim (failed)\n  3. [○] Verifikasi (pending)";
+    assert_eq!(prompt, expected);
+}
+
+#[test]
+fn empty_state_snapshot() {
+    let mut ctx = context(&[], 0, 0);
+    ctx.current_url = "";
+    ctx.extra_context = " ";
+    let prompt = build_agent_system_prompt(&ctx);
+    let expected = "BASE\n\n=== RUNTIME STATE ===\n- Job/Siklus aktif: #1\n- Progres langkah siklus ini: 0/∞\n- URL aktif: (kosong)\n- Persistent Milestones: (not created yet — for complex/multi-step tasks, call the \"plan\" action before the first click)";
+    assert_eq!(prompt, expected);
+}
+
+#[test]
+fn near_limit_block_appears_three_steps_before_the_limit_or_on_token_pressure() {
+    assert!(!build_agent_system_prompt(&context(&[], 36, 40)).contains(NEAR_LIMIT_HEADER));
+    let near = build_agent_system_prompt(&context(&[], 37, 40));
+    assert!(
+        near.ends_with("Orchestrator akan otomatis membuka job lanjutan dengan konteks bersih.")
+    );
+    assert!(near.contains(NEAR_LIMIT_HEADER));
+    assert!(!build_agent_system_prompt(&context(&[], 99, 0)).contains(NEAR_LIMIT_HEADER));
+    let mut tokens = context(&[], 1, 40);
+    tokens.near_token_limit = true;
+    assert!(build_agent_system_prompt(&tokens).contains(NEAR_LIMIT_HEADER));
+}
+
+#[test]
+fn extra_context_lists_memory_failures_and_expectation() {
+    let extra = combined_extra(
+        "[t1] Tab",
+        &["harga 10".into()],
+        &["click(e5)".into()],
+        Some("form terkirim"),
+    );
+    let expected = "[t1] Tab\n\n=== WORKING MEMORY (KEY FACTS) ===\n1. harga 10\n\n=== RECENT FAILED STRATEGIES (DO NOT REPEAT) ===\n- click(e5)\n\n=== LAST ACTION EXPECTED OUTCOME (VERIFY IN REFLECT) ===\n- form terkirim\n";
+    assert_eq!(extra, expected);
+    assert_eq!(combined_extra("", &[], &[], None), "");
+}

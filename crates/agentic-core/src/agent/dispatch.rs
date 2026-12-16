@@ -17,6 +17,8 @@ const WAITING_STATUS: &str = "Waiting for your reply";
 const STOPPED_STATUS: &str = "Stopped";
 const SKIPPED_FOR_QUESTION: &str =
     "Skipped while awaiting the user's answer. Reconsider after the reply.";
+const EXPECT_CHARS: usize = 240;
+const EXPECT_KEEPERS: [&str; 2] = ["note", "milestone_update"];
 const UNSUMMARIZED_ACTIONS: [&str; 6] = [
     "plan",
     "milestone_update",
@@ -52,6 +54,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 return;
             }
         }
+        self.remember_expectation(&name, action);
         if changes_page_state(&name) {
             self.state.state_changed = true;
         }
@@ -63,6 +66,15 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             None => self.executor.execute(action),
         };
         self.apply_outcome(outcome, now);
+    }
+
+    fn remember_expectation(&mut self, name: &str, action: &Value) {
+        let expect = action["expect"].as_str().map(str::trim).unwrap_or_default();
+        if !expect.is_empty() {
+            self.state.last_expect = Some(expect.chars().take(EXPECT_CHARS).collect());
+        } else if !EXPECT_KEEPERS.contains(&name) {
+            self.state.last_expect = None;
+        }
     }
 
     fn apply_outcome(&mut self, outcome: ActionOutcome, now: Instant) {

@@ -39,6 +39,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self.ui
             .stream_notice(&format!("Step {step} — Inspecting page & planning…"));
         self.clean_context();
+        self.refresh_system_prompt();
         let mut messages = self.state.messages.clone();
         if self.context_compress {
             messages = compress_messages(messages);
