@@ -25,6 +25,7 @@ Sumber kebenaran perilaku: repo Slancar di `/run/media/muhammadfaisalrahman/Lexa
 - Maskot/pet Mochi (`src/mochi.rs`, jendela Lottie dan speech bubble) tidak ikut. Keputusan user: agent saja. Bisa jadi upgrade nanti.
 - Tidak ada build macOS atau Windows di v1. Target Linux (Ubuntu, GNOME, Wayland).
 - Tidak ada fitur baru di luar Mochi pada fase clone. Upgrade adalah tugas terpisah.
+- Relay chat ke LAN compute node (`chat_via_node`, `ai.rs:154`) tidak dibawa. Keputusan P04-T10: fungsi itu bagian fitur node Slancar (`slancar --node-server`, setting `offload_chat`/`offload_base`/`offload_token`, default mati), bukan bagian loop agent. Loop utama Mochi memakai jalur stream yang tidak pernah melewati node; hanya panggilan sampingan non-stream (`ai::chat`: worker `delegate_task` dan draf skill) yang mencobanya lebih dulu, lalu jatuh ke router model biasa. Di clone, panggilan sampingan itu langsung lewat `llm::router` dan antre di `llm::slots`, jadi perilaku agent tetap sama saat offload mati (default Mochi).
 
 ## 4. Anti-goals
 
