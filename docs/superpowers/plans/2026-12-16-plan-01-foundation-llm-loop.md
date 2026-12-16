@@ -486,7 +486,7 @@ Expected: PASS.
   - `pub fn tool_call_to_action(name: &str, arguments: &Value) -> Value`
   - `pub fn is_read_only(name: &str) -> bool`
 
-- [ ] **Step 1: Tulis test yang gagal**
+- [x] **Step 1: Tulis test yang gagal**
 
 ```rust
 #[test]
@@ -534,10 +534,10 @@ fn schedule_and_delegate_are_not_read_only() {
 }
 ```
 
-- [ ] **Step 2: Jalankan**, expected FAIL.
-- [ ] **Step 3: Implementasi** `extract_json` persis `ai.rs:1116-1155`. `tool_call_to_action` persis `agent_tools.rs:68-170`: alias `browser_*` dipisah ke `browser_aliases.rs` agar tiap file di bawah 200 baris; konstanta `SCROLL_STEP_PX = 700`, `DEFAULT_WAIT_MS = 10_000`, `NETWORK_IDLE_CAP_MS = 3_000`. `is_read_only` memakai daftar `agent_tools.rs:19-58` dikurangi `schedule` dan `delegate_task` (celah 8 di spec).
-- [ ] **Step 4: Jalankan test dan `scripts/check.sh`**, expected PASS.
-- [ ] **Step 5: Commit** `feat(agent): parse json replies and map tool calls to actions`
+- [x] **Step 2: Jalankan**, expected FAIL.
+- [x] **Step 3: Implementasi** `extract_json` persis `ai.rs:1116-1155`. `tool_call_to_action` persis `agent_tools.rs:68-170`: alias `browser_*` dipisah ke `browser_aliases.rs` agar tiap file di bawah 200 baris; konstanta `SCROLL_STEP_PX = 700`, `DEFAULT_WAIT_MS = 10_000`, `NETWORK_IDLE_CAP_MS = 3_000`. `is_read_only` memakai daftar `agent_tools.rs:19-58` dikurangi `schedule` dan `delegate_task` (celah 8 di spec).
+- [x] **Step 4: Jalankan test dan `scripts/check.sh`**, expected PASS.
+- [x] **Step 5: Commit** `feat(agent): parse json replies and map tool calls to actions`
 
 ---
 
