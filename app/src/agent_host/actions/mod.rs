@@ -3,13 +3,14 @@ mod inspect;
 mod navigation;
 mod page;
 mod page_guard_actions;
+mod tabs;
 mod upload_prompt;
 mod wait;
 
 use std::time::Duration;
 
 use agentic_core::agent::ActionOutcome;
-use agentic_core::tools::ACTION_KEY;
+use agentic_core::tools::{ACTION_KEY, describe_action};
 use serde_json::Value;
 use tauri::Webview;
 
@@ -31,6 +32,12 @@ pub fn route(executor: &PageExecutor, action: &Value) -> ActionOutcome {
     }
     match name {
         "navigate" => navigation::navigate(executor, action["url"].as_str()),
+        "back" => navigation::back(executor, action),
+        "wait_for" => navigation::wait_for(executor, action),
+        "open_tab" => tabs::open_new_tab(executor, action),
+        "switch_tab" => tabs::switch_to_tab(executor, action),
+        "close_tab" => tabs::close_nth_tab(executor, action),
+        "list_tabs" => tabs::list_open_tabs(executor),
         "inspect_page" => inspect::inspect_page(executor),
         "upload_file" => page_guard_actions::upload_file(executor, action),
         "handle_dialog" => page_guard_actions::handle_dialog(executor, action),
@@ -52,6 +59,11 @@ fn unknown(executor: &PageExecutor, name: &str) -> ActionOutcome {
         observation: message,
         delay: UNKNOWN_WAIT,
     }
+}
+
+fn ok_summary(action: &Value) -> String {
+    let name = action[ACTION_KEY].as_str().unwrap_or_default();
+    format!("ok: {name} {}", describe_action(action))
 }
 
 fn active_page(executor: &PageExecutor) -> Option<Webview> {

@@ -14,8 +14,13 @@ const RETRY_STEP_LOG: &str = "↻ retrying step";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub fn tick(&mut self, now: Instant) {
-        if let Ok(CompletionEvent::Observation(observation)) = self.completions.try_recv() {
-            self.accept_completion(observation, now);
+        if let Ok(event) = self.completions.try_recv() {
+            match event {
+                CompletionEvent::Observation(observation) => {
+                    self.accept_completion(observation, now)
+                }
+                CompletionEvent::LiveContext(message) => self.accept_live_context(message, now),
+            }
             return;
         }
         if self.state.awaiting_completion {
@@ -58,6 +63,19 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 .push(json!({"role": "user", "content": observation.attachments}));
         }
         self.state.pending_at = Some(now.max(observation.not_before));
+    }
+
+    fn accept_live_context(&mut self, message: Option<serde_json::Value>, now: Instant) {
+        if self.state.collecting == 0 {
+            return;
+        }
+        if let Some(message) = message {
+            self.state.messages.push(message);
+        }
+        self.state.collecting -= 1;
+        if self.state.collecting == 0 {
+            self.state.pending_at = Some(now);
+        }
     }
 
     fn apply_effect(&mut self, effect: ReplyEffect, now: Instant) {

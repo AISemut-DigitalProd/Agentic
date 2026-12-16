@@ -1,15 +1,17 @@
 mod actions;
 mod executor;
 mod hydrate;
+pub mod mentions;
 mod models;
 pub mod ops;
 mod page_events;
 pub(crate) mod panel_ui;
 mod ticker;
 
+use std::sync::mpsc::Sender;
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 
-use agentic_core::agent::{AgentRuntime, PageAwareLlm, StreamSink};
+use agentic_core::agent::{AgentRuntime, CompletionEvent, PageAwareLlm, StreamSink};
 use serde_json::Value;
 use tauri::AppHandle;
 
@@ -26,6 +28,7 @@ pub struct AgentHost {
     runtime: Mutex<Option<HostRuntime>>,
     setup_error: Mutex<Option<String>>,
     stream: OnceLock<StreamSink>,
+    completions: OnceLock<Sender<CompletionEvent>>,
     last_hydrate: Mutex<Value>,
 }
 
@@ -41,8 +44,13 @@ impl AgentHost {
             .clone()
     }
 
-    fn install(&self, runtime: HostRuntime) {
+    pub fn completions(&self) -> Option<Sender<CompletionEvent>> {
+        self.completions.get().cloned()
+    }
+
+    fn install(&self, runtime: HostRuntime, completions: Sender<CompletionEvent>) {
         let _ = self.stream.set(runtime.llm().bridge().stream_sink());
+        let _ = self.completions.set(completions);
         *self.runtime() = Some(runtime);
     }
 

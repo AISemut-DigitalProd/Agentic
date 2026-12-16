@@ -10,6 +10,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use agentic_core::agent::{AgentRuntime, CompletionEvent, Observation};
+use agentic_core::context::live_context_message;
 use fakes::{FakeLlm, Probe, RecordingExecutor, Script};
 use null_ui::NullUi;
 use replies::{reply_with_call, text_reply};
@@ -162,4 +163,35 @@ fn completion_during_a_running_turn_is_kept_as_context() {
         .unwrap();
     rt.tick(now);
     assert_eq!(rt.state.messages.last().unwrap()["content"], "late result");
+}
+
+#[test]
+fn advance_waits_while_collecting() {
+    let reply = reply_with_call("done", json!({"summary": "ok"}));
+    let probe = Arc::new(Probe::default());
+    let (sender, receiver) = channel();
+    let executor = RecordingExecutor {
+        probe: Arc::clone(&probe),
+        async_actions: Vec::new(),
+    };
+    let llm = FakeLlm {
+        script: Script::Queue(Mutex::new([reply].into())),
+        probe: Arc::clone(&probe),
+    };
+    let mut rt = AgentRuntime::new(executor, llm, NullUi, receiver);
+    let now = Instant::now();
+    rt.start("SYSTEM", "bandingkan", now);
+    rt.state.collecting = 1;
+    for _ in 0..30 {
+        rt.tick(now);
+    }
+    assert_eq!(probe.llm_start_count(), 0);
+    let payload = json!({"title": "A", "url": "https://a.dev", "text": "isi"}).to_string();
+    let message = live_context_message(0, &payload);
+    sender.send(CompletionEvent::LiveContext(message)).unwrap();
+    rt.tick(now);
+    rt.tick(now);
+    assert_eq!(probe.llm_start_count(), 1);
+    let context = &rt.state.messages[2]["content"];
+    assert!(context.as_str().unwrap().starts_with("Konteks live [t1]"));
 }

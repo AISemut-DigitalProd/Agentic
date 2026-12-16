@@ -1,10 +1,13 @@
 use std::time::Duration;
 
+use serde_json::Value;
+
 use super::observation_event::Observation;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum CompletionEvent {
     Observation(Observation),
+    LiveContext(Option<Value>),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

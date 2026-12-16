@@ -1,9 +1,13 @@
+use std::sync::mpsc::Sender;
 use std::time::Instant;
+
+use agentic_core::agent::CompletionEvent;
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
 use super::hydrate::send_hydrate;
+use super::mentions::{collect_live_context, plan_mentions};
 use super::panel_ui::emit_log;
 use super::{AgentHost, BOOTSTRAP_SYSTEM_PROMPT, HostRuntime};
 use crate::state::AppState;
@@ -31,8 +35,12 @@ fn chat(app: &AppHandle, text: &str) {
     let host = app.state::<AgentHost>();
     let mut guard = host.runtime();
     if let Some(runtime) = guard.as_mut() {
+        if runtime.state.question.is_some() {
+            runtime.chat(BOOTSTRAP_SYSTEM_PROMPT, text, Instant::now());
+            return;
+        }
         app.state::<AppState>().guards().clear();
-        runtime.chat(BOOTSTRAP_SYSTEM_PROMPT, text, Instant::now());
+        start_with_mentions(app, runtime, host.completions(), text);
         return;
     }
     drop(guard);
@@ -40,6 +48,22 @@ fn chat(app: &AppHandle, text: &str) {
         .setup_error()
         .unwrap_or_else(|| MODELS_LOADING.to_string());
     emit_log(app, &message);
+}
+
+fn start_with_mentions(
+    app: &AppHandle,
+    runtime: &mut HostRuntime,
+    completions: Option<Sender<CompletionEvent>>,
+    text: &str,
+) {
+    let plan = plan_mentions(app, text);
+    let system_prompt = format!("{BOOTSTRAP_SYSTEM_PROMPT}{}", plan.system_extra);
+    runtime.chat(&system_prompt, &plan.task, Instant::now());
+    let Some(sender) = completions.filter(|_| runtime.state.running) else {
+        return;
+    };
+    runtime.state.collecting = plan.tabs.len() as u32;
+    collect_live_context(app, &plan.tabs, sender);
 }
 
 fn sync_running(app: &AppHandle) {

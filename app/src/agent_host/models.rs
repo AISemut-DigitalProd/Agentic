@@ -1,7 +1,7 @@
 use std::sync::Arc;
-use std::sync::mpsc::channel;
+use std::sync::mpsc::{Receiver, Sender, channel};
 
-use agentic_core::agent::{AgentRuntime, LlmBridge, PageAwareLlm};
+use agentic_core::agent::{AgentRuntime, CompletionEvent, LlmBridge, PageAwareLlm};
 use agentic_core::llm::{LlmClient, NO_MODELS_ERROR, resolve_models};
 use agentic_core::settings::{AgentSettings, chat_request_template, load_settings};
 use agentic_core::tools::openai_tools;
@@ -21,8 +21,9 @@ pub fn spawn_setup(app: AppHandle) {
             host.fail_setup(NO_MODELS_ERROR.to_string());
             return;
         }
-        let runtime = build_runtime(&app, &settings, http, models);
-        host.install(runtime);
+        let (completions, receiver) = channel();
+        let runtime = build_runtime(&app, &settings, http, models, completions.clone(), receiver);
+        host.install(runtime, completions);
     });
 }
 
@@ -31,6 +32,8 @@ fn build_runtime(
     settings: &AgentSettings,
     http: reqwest::Client,
     models: Vec<agentic_core::llm::ModelSpec>,
+    completions: Sender<CompletionEvent>,
+    receiver: Receiver<CompletionEvent>,
 ) -> HostRuntime {
     let template = chat_request_template(settings, models, openai_tools());
     let client = Arc::new(LlmClient::new(http));
@@ -38,7 +41,6 @@ fn build_runtime(
     let bridge = LlmBridge::new(client, handle, template);
     let browser = Arc::new(WebviewBrowser::new(app.clone()));
     let llm = PageAwareLlm::new(bridge, browser, CONTEXT_JS);
-    let (completions, receiver) = channel();
     let executor = PageExecutor::new(
         app.clone(),
         completions,

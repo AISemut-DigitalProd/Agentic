@@ -6,6 +6,7 @@ use serde_json::Value;
 use tauri::Webview;
 
 use super::completion::send_when_ready;
+use super::tabs::not_approved;
 use super::wait::{action_wait, is_failed_snippet, logs_snippet};
 use super::{WAIT_SELECTOR, active_page};
 use crate::agent_host::PageExecutor;
@@ -33,9 +34,7 @@ pub fn run_js_action(executor: &PageExecutor, name: &str, action: &Value) -> Act
     } else {
         let tool = format!("browser.{name}");
         if !executor.consent(page_action_risk(name, action), &tool, &page_host(&webview)) {
-            return ActionOutcome::Stop {
-                reason: format!("{tool} not approved"),
-            };
+            return not_approved(&tool);
         }
         executor.log(&format!("→ {name} {}", describe_action(action)));
     }

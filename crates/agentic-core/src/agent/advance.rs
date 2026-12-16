@@ -10,6 +10,9 @@ const NO_STEP_LIMIT: u32 = 0;
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn advance(&mut self) {
+        if self.state.collecting > 0 {
+            return;
+        }
         let limit = self.state.max_steps;
         if limit > NO_STEP_LIMIT && self.state.step >= limit {
             self.pause_for_step_limit();

@@ -1,0 +1,12 @@
+use serde_json::{Value, json};
+
+pub const SNAPSHOT_TEXT_CHARS: usize = 1600;
+
+pub fn live_context_message(index: usize, payload: &str) -> Option<Value> {
+    let snapshot: Value = serde_json::from_str(payload).ok()?;
+    let title = snapshot["title"].as_str().unwrap_or_default();
+    let url = snapshot["url"].as_str().unwrap_or_default();
+    let text = snapshot["text"].as_str().unwrap_or_default();
+    let content = format!("Konteks live [t{}] {title} <{url}>:\n{text}", index + 1);
+    Some(json!({"role": "user", "content": content}))
+}

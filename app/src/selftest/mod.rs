@@ -3,8 +3,10 @@ mod action_specs;
 mod dialog_cases;
 mod eval_cases;
 mod executor_driver;
+mod http_fixture;
 mod interaction_cases;
 mod ipc_cases;
+mod navigation_cases;
 mod panel_cases;
 mod report;
 mod snapshot_cases;
@@ -53,6 +55,7 @@ pub fn spawn(app: AppHandle) {
         action_cases::run(&app, &mut report).await;
         interaction_cases::run(&app, &mut report).await;
         dialog_cases::run(&app, &mut report).await;
+        navigation_cases::run(&app, &mut report).await;
         let _ = std::fs::remove_dir_all(scratch_root());
         app.exit(report.exit_code());
     });
