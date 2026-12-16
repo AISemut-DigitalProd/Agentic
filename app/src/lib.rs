@@ -1,3 +1,5 @@
+pub mod bridge;
+pub mod selftest;
 pub mod state;
 pub mod tabs;
 pub mod window;
@@ -10,14 +12,23 @@ use tabs::commands::{tab_close, tab_list, tab_new, tab_select};
 use window::{MAIN_WINDOW, apply_layout, build_main_window};
 
 pub fn run() {
+    let self_test = selftest::is_requested();
+    let paths = if self_test {
+        selftest::scratch_paths()
+    } else {
+        AppPaths::from_env()
+    };
     tauri::Builder::default()
-        .manage(AppState::load(AppPaths::from_env()))
+        .manage(AppState::load(paths))
         .invoke_handler(tauri::generate_handler![
             tab_new, tab_select, tab_close, tab_list
         ])
-        .setup(|app| {
-            build_main_window(app.handle())?;
+        .setup(move |app| {
+            build_main_window(app.handle(), !self_test)?;
             tabs::restore_tabs(app.handle())?;
+            if self_test {
+                selftest::spawn(app.handle().clone());
+            }
             Ok(())
         })
         .on_window_event(|window, event| {

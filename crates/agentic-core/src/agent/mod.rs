@@ -18,7 +18,7 @@ pub use extract_json::extract_json;
 pub use llm_bridge::{LlmBridge, StreamSink};
 pub use model_error::MAX_MODEL_RETRIES;
 pub use observation::push_observation;
-pub use ports::{ActionExecutor, AgentUi, LlmPort};
+pub use ports::{ActionExecutor, AgentUi, BrowserPort, EvalFuture, LlmPort, NO_ACTIVE_TAB};
 pub use reply_handler::{ReplyEffect, apply_reply};
 pub use reply_slot::{ReplyResult, ReplySlot, fill_slot, take_slot};
 pub use runtime::{AgentRuntime, STALL_TICK_LIMIT, STREAM_FLUSH_INTERVAL, TICK_INTERVAL};

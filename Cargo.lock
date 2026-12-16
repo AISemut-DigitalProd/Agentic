@@ -65,9 +65,12 @@ name = "app"
 version = "0.1.0"
 dependencies = [
  "agentic-core",
+ "javascriptcore-rs",
  "serde_json",
  "tauri",
  "tauri-build",
+ "tokio",
+ "webkit2gtk",
 ]
 
 [[package]]
