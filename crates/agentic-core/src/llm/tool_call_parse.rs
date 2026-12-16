@@ -1,0 +1,44 @@
+use serde_json::{Value, json};
+
+use super::chat_reply::ToolCall;
+
+pub fn default_call_id(index: usize) -> String {
+    format!("call_{index}")
+}
+
+pub fn parse_arguments_text(raw: &str) -> Value {
+    serde_json::from_str(raw).unwrap_or_else(|_| json!({}))
+}
+
+pub fn parse_message_tool_calls(message: &Value) -> Vec<ToolCall> {
+    let Some(calls) = message["tool_calls"].as_array() else {
+        return Vec::new();
+    };
+    calls
+        .iter()
+        .enumerate()
+        .filter_map(|(index, call)| parse_one(index, call))
+        .collect()
+}
+
+fn parse_one(index: usize, call: &Value) -> Option<ToolCall> {
+    let function = call.get("function")?;
+    let name = function["name"].as_str()?.trim().to_string();
+    if name.is_empty() {
+        return None;
+    }
+    let id = call["id"]
+        .as_str()
+        .map(str::to_string)
+        .unwrap_or_else(|| default_call_id(index));
+    let arguments = match &function["arguments"] {
+        Value::String(raw) => parse_arguments_text(raw),
+        object @ Value::Object(_) => object.clone(),
+        _ => json!({}),
+    };
+    Some(ToolCall {
+        id,
+        name,
+        arguments,
+    })
+}

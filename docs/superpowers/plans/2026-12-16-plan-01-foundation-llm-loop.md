@@ -307,7 +307,7 @@ Helper `three_models`, `text_model`, `vision_model` didefinisikan di file test.
   - `pub fn parse_message_tool_calls(message: &Value) -> Vec<ToolCall>`
   - Konstanta `TEMPERATURE: f64 = 0.2`, `TOOL_CHOICE_AUTO: &str = "auto"`
 
-- [ ] **Step 1: Tulis test yang gagal**
+- [x] **Step 1: Tulis test yang gagal**
 
 ```rust
 #[test]
@@ -374,10 +374,10 @@ fn non_stream_arguments_accept_string_or_object() {
 
 `Chunk` butuh `PartialEq` dan `Debug`.
 
-- [ ] **Step 2: Jalankan**, expected FAIL.
-- [ ] **Step 3: Implementasi** mengikuti `ai.rs:638-823`. Perbedaan disengaja dari Mochi: `reasoning_content` juga diakumulasi ke `ChatReply.reasoning` (untuk UI blok pemikiran, spec bagian 12), tetapi tidak dikirim ulang ke model. Akumulator memakai `BTreeMap<usize, PartialToolCall>`; id default `call_{index}`; argumen yang gagal di-parse menjadi `{}`.
-- [ ] **Step 4: Jalankan test dan `scripts/check.sh`**, expected PASS.
-- [ ] **Step 5: Commit** `feat(llm): build payloads and accumulate SSE replies`
+- [x] **Step 2: Jalankan**, expected FAIL.
+- [x] **Step 3: Implementasi** mengikuti `ai.rs:638-823`. Perbedaan disengaja dari Mochi: `reasoning_content` juga diakumulasi ke `ChatReply.reasoning` (untuk UI blok pemikiran, spec bagian 12), tetapi tidak dikirim ulang ke model. Akumulator memakai `BTreeMap<usize, PartialToolCall>`; id default `call_{index}`; argumen yang gagal di-parse menjadi `{}`.
+- [x] **Step 4: Jalankan test dan `scripts/check.sh`**, expected PASS.
+- [x] **Step 5: Commit** `feat(llm): build payloads and accumulate SSE replies`
 
 ---
 
