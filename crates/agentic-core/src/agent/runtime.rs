@@ -22,6 +22,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) ui: U,
     pub(super) completions: Receiver<CompletionEvent>,
     pub(super) approvals: Approvals,
+    pub(super) context_compress: bool,
 }
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
@@ -33,7 +34,13 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             ui,
             completions,
             approvals: Approvals::default(),
+            context_compress: true,
         }
+    }
+
+    pub fn with_context_compress(mut self, enabled: bool) -> Self {
+        self.context_compress = enabled;
+        self
     }
 
     pub fn with_approvals(mut self, approvals: Approvals) -> Self {

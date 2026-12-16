@@ -1,3 +1,4 @@
+pub mod hygiene;
 mod live;
 mod mentions;
 mod merge;

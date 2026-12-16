@@ -9,6 +9,7 @@ use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::question::Question;
 use super::runtime::AgentRuntime;
 use super::status::set_status;
+use crate::context::hygiene::{COMPRESS_ABOVE_MESSAGES, KEEP_TAIL_MESSAGES, compress_history};
 use crate::tools::{changes_page_state, describe_action, tool_call_to_action};
 
 const DONE_STATUS: &str = "Done";
@@ -37,6 +38,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     pub(super) fn execute_action(&mut self, action: &Value, now: Instant) {
+        if self.state.active_tool_call_id.is_none()
+            && self.state.messages.len() > COMPRESS_ABOVE_MESSAGES
+        {
+            compress_history(&mut self.state.messages, KEEP_TAIL_MESSAGES, None);
+        }
         let name = builtin_name(action).to_string();
         let guarded = self.state.grants.allow_once.is_none()
             && !UNSUMMARIZED_ACTIONS.contains(&name.as_str());

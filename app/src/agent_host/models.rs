@@ -52,7 +52,8 @@ fn build_runtime(
     let approvals =
         Approvals::from_paths(&app.state::<AppState>().paths, settings.agent_auto_allow);
     let mut runtime = AgentRuntime::new(executor, llm, PanelUi::new(app.clone()), receiver)
-        .with_approvals(approvals);
+        .with_approvals(approvals)
+        .with_context_compress(settings.agent_context_compress);
     runtime.state.max_steps = settings.agent_max_steps;
     runtime
 }

@@ -1,6 +1,10 @@
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use super::status::set_status;
+use crate::context::hygiene::{
+    COMPRESS_ABOVE_MESSAGES, KEEP_PAGE_CONTEXTS, KEEP_TAIL_MESSAGES, MAX_SCREENSHOTS,
+    compact_page_observations, compress_history, compress_messages, prune_visual_context,
+};
 
 const STEP_LIMIT_STATUS: &str = "Paused (step limit)";
 const STEP_LIMIT_LOG: &str = "⏸ Step soft limit reached — click Resume to continue.";
@@ -34,9 +38,26 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self.llm.begin_step(step);
         self.ui
             .stream_notice(&format!("Step {step} — Inspecting page & planning…"));
+        self.clean_context();
+        let mut messages = self.state.messages.clone();
+        if self.context_compress {
+            messages = compress_messages(messages);
+        }
         self.state.llm_in_flight = true;
-        self.llm
-            .start(self.state.messages.clone(), self.state.reply.clone());
+        self.llm.start(messages, self.state.reply.clone());
+    }
+
+    fn clean_context(&mut self) {
+        let state = &mut self.state;
+        prune_visual_context(&mut state.messages, MAX_SCREENSHOTS);
+        compact_page_observations(
+            &mut state.messages,
+            &mut state.obs_store,
+            KEEP_PAGE_CONTEXTS,
+        );
+        if state.messages.len() > COMPRESS_ABOVE_MESSAGES {
+            compress_history(&mut state.messages, KEEP_TAIL_MESSAGES, None);
+        }
     }
 
     fn stop_unready(&mut self, reason: &str) {
