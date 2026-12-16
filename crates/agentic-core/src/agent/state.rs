@@ -1,0 +1,58 @@
+use std::collections::VecDeque;
+use std::time::Instant;
+
+use serde_json::Value;
+
+use super::reply_slot::ReplySlot;
+use crate::llm::ToolCall;
+
+pub const DEFAULT_MAX_STEPS: u32 = 40;
+
+#[derive(Debug)]
+pub struct AgentState {
+    pub running: bool,
+    pub paused: bool,
+    pub messages: Vec<Value>,
+    pub tool_queue: VecDeque<ToolCall>,
+    pub active_tool_call_id: Option<String>,
+    pub pending_at: Option<Instant>,
+    pub stall: u32,
+    pub step: u32,
+    pub max_steps: u32,
+    pub json_retries: u32,
+    pub model_retries: u32,
+    pub llm_in_flight: bool,
+    pub awaiting_completion: bool,
+    pub bad_models: Vec<String>,
+    pub preferred_model: Option<String>,
+    pub run_input_tokens: u64,
+    pub run_output_tokens: u64,
+    pub question: Option<String>,
+    pub reply: ReplySlot,
+}
+
+impl Default for AgentState {
+    fn default() -> Self {
+        Self {
+            running: false,
+            paused: false,
+            messages: Vec::new(),
+            tool_queue: VecDeque::new(),
+            active_tool_call_id: None,
+            pending_at: None,
+            stall: 0,
+            step: 0,
+            max_steps: DEFAULT_MAX_STEPS,
+            json_retries: 0,
+            model_retries: 0,
+            llm_in_flight: false,
+            awaiting_completion: false,
+            bad_models: Vec::new(),
+            preferred_model: None,
+            run_input_tokens: 0,
+            run_output_tokens: 0,
+            question: None,
+            reply: ReplySlot::default(),
+        }
+    }
+}

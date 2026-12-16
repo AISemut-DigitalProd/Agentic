@@ -560,7 +560,7 @@ fn schedule_and_delegate_are_not_read_only() {
   - `pub trait AgentUi { fn log(&self, line: &str); fn status(&self, text: &str); }`
   - Konstanta `DEFAULT_MAX_STEPS: u32 = 40`
 
-- [ ] **Step 1: Tulis test yang gagal**
+- [x] **Step 1: Tulis test yang gagal**
 
 ```rust
 #[test]
@@ -585,10 +585,10 @@ fn default_soft_step_limit_is_40() {
 }
 ```
 
-- [ ] **Step 2: Jalankan**, expected FAIL.
-- [ ] **Step 3: Implementasi** sesuai `agent.rs:5435-5449` untuk `push_observation`. Field lain dari struct `Agent` Mochi (`agent.rs:905`) yang tidak dipakai rencana ini ditambahkan oleh rencana yang membutuhkannya, bukan sekarang.
-- [ ] **Step 4: Jalankan test dan `scripts/check.sh`**, expected PASS.
-- [ ] **Step 5: Commit** `feat(agent): add agent state, ports, and observation routing`
+- [x] **Step 2: Jalankan**, expected FAIL.
+- [x] **Step 3: Implementasi** sesuai `agent.rs:5435-5449` untuk `push_observation`. Field lain dari struct `Agent` Mochi (`agent.rs:905`) yang tidak dipakai rencana ini ditambahkan oleh rencana yang membutuhkannya, bukan sekarang.
+- [x] **Step 4: Jalankan test dan `scripts/check.sh`**, expected PASS.
+- [x] **Step 5: Commit** `feat(agent): add agent state, ports, and observation routing`
 
 ---
 
