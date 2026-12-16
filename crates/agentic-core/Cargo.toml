@@ -11,5 +11,6 @@ serde_json = "1.0.157"
 tokio = { version = "1.54.2", features = ["rt", "sync", "time", "macros"] }
 
 [dev-dependencies]
+tempfile = "3.27.0"
 tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread", "test-util", "time"] }
 wiremock = "0.6.5"

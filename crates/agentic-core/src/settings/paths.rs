@@ -1,0 +1,59 @@
+use std::env;
+use std::path::{Path, PathBuf};
+
+pub const APP_DIR_NAME: &str = "aisemut-agentic";
+const DATA_HOME_ENV: &str = "XDG_DATA_HOME";
+const CONFIG_HOME_ENV: &str = "XDG_CONFIG_HOME";
+const HOME_ENV: &str = "HOME";
+const DATA_FALLBACK: &str = ".local/share";
+const CONFIG_FALLBACK: &str = ".config";
+const TEST_DATA_DIR: &str = "data";
+const TEST_CONFIG_DIR: &str = "config";
+const SETTINGS_FILE: &str = "settings.json";
+const SECRETS_FILE: &str = "secrets.json";
+const SESSION_FILE: &str = "session.json";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AppPaths {
+    pub data_dir: PathBuf,
+    pub config_dir: PathBuf,
+}
+
+impl AppPaths {
+    pub fn from_env() -> Self {
+        Self {
+            data_dir: xdg_base(DATA_HOME_ENV, DATA_FALLBACK).join(APP_DIR_NAME),
+            config_dir: xdg_base(CONFIG_HOME_ENV, CONFIG_FALLBACK).join(APP_DIR_NAME),
+        }
+    }
+
+    pub fn at(root: &Path) -> Self {
+        Self {
+            data_dir: root.join(TEST_DATA_DIR),
+            config_dir: root.join(TEST_CONFIG_DIR),
+        }
+    }
+
+    pub fn settings_file(&self) -> PathBuf {
+        self.data_dir.join(SETTINGS_FILE)
+    }
+
+    pub fn secrets_file(&self) -> PathBuf {
+        self.data_dir.join(SECRETS_FILE)
+    }
+
+    pub fn session_file(&self) -> PathBuf {
+        self.data_dir.join(SESSION_FILE)
+    }
+}
+
+fn xdg_base(variable: &str, fallback: &str) -> PathBuf {
+    match env::var_os(variable) {
+        Some(value) if !value.is_empty() => PathBuf::from(value),
+        _ => home_dir().join(fallback),
+    }
+}
+
+fn home_dir() -> PathBuf {
+    env::var_os(HOME_ENV).map(PathBuf::from).unwrap_or_default()
+}

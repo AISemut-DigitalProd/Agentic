@@ -1,0 +1,50 @@
+use serde::{Deserialize, Serialize};
+
+use crate::agent::DEFAULT_MAX_STEPS;
+use crate::llm::ModelSpec;
+
+pub const DEFAULT_MODEL_LABEL: &str = "Qwen kroombox";
+pub const DEFAULT_BASE_URL: &str = "http://100.90.80.90:8090/v1";
+pub const DEFAULT_SWITCH_MODE: &str = "priority_round_robin";
+pub const DEFAULT_POINTER_MODE: &str = "on_action";
+pub const DEFAULT_PANEL_MODE: &str = "side";
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AgentSettings {
+    pub models: Vec<ModelSpec>,
+    pub agent_priority: Vec<String>,
+    pub ai_switch_mode: String,
+    pub auxiliary_model: String,
+    pub agent_max_steps: u32,
+    pub agent_auto_allow: bool,
+    pub agent_context_compress: bool,
+    pub agent_pointer_mode: String,
+    pub agent_reasoning_effort: String,
+    pub agent_panel_mode: String,
+}
+
+impl Default for AgentSettings {
+    fn default() -> Self {
+        Self {
+            models: vec![default_model()],
+            agent_priority: Vec::new(),
+            ai_switch_mode: DEFAULT_SWITCH_MODE.into(),
+            auxiliary_model: String::new(),
+            agent_max_steps: DEFAULT_MAX_STEPS,
+            agent_auto_allow: false,
+            agent_context_compress: true,
+            agent_pointer_mode: DEFAULT_POINTER_MODE.into(),
+            agent_reasoning_effort: String::new(),
+            agent_panel_mode: DEFAULT_PANEL_MODE.into(),
+        }
+    }
+}
+
+fn default_model() -> ModelSpec {
+    ModelSpec {
+        label: DEFAULT_MODEL_LABEL.into(),
+        base_url: DEFAULT_BASE_URL.into(),
+        ..ModelSpec::default()
+    }
+}
