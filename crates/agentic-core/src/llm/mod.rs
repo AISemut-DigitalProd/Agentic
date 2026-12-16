@@ -1,5 +1,6 @@
 mod attempt_order;
 mod breaker;
+mod capabilities;
 mod chat_reply;
 mod chunk;
 mod client;
@@ -21,6 +22,7 @@ pub use attempt_order::build_attempt_order;
 pub use breaker::{
     CircuitBreaker, PERMANENT_COOLDOWN, TRANSIENT_COOLDOWN, TRANSIENT_FAILURE_THRESHOLD,
 };
+pub use capabilities::{EndpointCapabilities, apply_capabilities, probe_capabilities};
 pub use chat_reply::{ChatReply, ToolCall};
 pub use chunk::Chunk;
 pub use client::{ChatRequest, LlmClient, NO_MODELS_ERROR};
