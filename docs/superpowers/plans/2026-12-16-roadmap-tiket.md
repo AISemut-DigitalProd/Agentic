@@ -37,7 +37,7 @@ Tujuan: `agentic-core` bisa bicara ke LLM mana pun ala Mochi dan menjalankan loo
 | [x] | P01-T8 | `extract_json`, tool call ke aksi, label read-only | `agent/extract_json.rs`, `tools/action_mapping.rs`, `tools/read_only.rs` | `tests/agent_parsing.rs` | T1 |
 | [x] | P01-T9 | State agent, port, observasi | `agent/state.rs`, `agent/ports.rs`, `agent/observation.rs` | `tests/agent_state.rs` | T8 |
 | [x] | P01-T10 | Penanganan balasan model (nudge JSON, backoff 2/4/8) | `agent/reply_handler.rs`, `agent/text_reply.rs`, `agent/model_error.rs` | `tests/agent_reply.rs` | T9 |
-| [ ] | P01-T11 | Tick, dispatch, advance, loop ujung ke ujung; watchdog tidak menembak saat LLM berjalan (celah 11) | `agent/runtime.rs`, `agent/tick.rs`, `agent/dispatch.rs`, `agent/advance.rs` | `tests/agent_loop.rs` plan → navigate → done | T6, T10 |
+| [x] | P01-T11 | Tick, dispatch, advance, loop ujung ke ujung; watchdog tidak menembak saat LLM berjalan (celah 11) | `agent/runtime.rs`, `agent/tick.rs`, `agent/dispatch.rs`, `agent/advance.rs` | `tests/agent_loop.rs` plan → navigate → done | T6, T10 |
 
 ## Plan 02 — Shell Tauri dan jembatan halaman
 

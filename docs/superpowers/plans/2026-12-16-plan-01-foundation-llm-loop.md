@@ -681,7 +681,7 @@ Helper `reply_with_calls`, `text_reply`, `NullUi` di file test. `ReplyEffect` bu
   - `pub struct LlmBridge { client: Arc<LlmClient>, runtime: tokio::runtime::Handle, request_template: ChatRequest, stream_sink: Arc<Mutex<String>> }` yang mengimplementasikan `LlmPort` dengan `tokio::spawn` ke `client.chat_stream`.
   - Konstanta `TICK_INTERVAL = Duration::from_millis(500)`, `STREAM_FLUSH_INTERVAL = Duration::from_millis(100)`, `STALL_TICK_LIMIT: u32 = 20`
 
-- [ ] **Step 1: Tulis test yang gagal**
+- [x] **Step 1: Tulis test yang gagal**
 
 ```rust
 #[test]
@@ -743,8 +743,8 @@ fn soft_step_limit_pauses_run() {
 
 `tests/support/mod.rs` berisi `Probe` (dibagi lewat `Arc`, dengan `executed_actions() -> Vec<String>` dan `llm_start_count() -> usize`), `ScriptedLlm` (mengisi `ReplySlot` langsung dari antrean balasan, menghitung panggilan `start`), `HangingLlm` (tidak pernah mengisi slot), `RecordingExecutor` (mencatat nama aksi; `done` → `ActionOutcome::Done`, nama di set async → `ActionOutcome::Async`, lainnya `Continue`), dan `NullUi` (juga dipakai `tests/agent_reply.rs` lewat `mod support;`). Untuk test async, aksi async tidak mendorong observasi; observasi datang dari `CompletionEvent`.
 
-- [ ] **Step 2: Jalankan**, expected FAIL.
-- [ ] **Step 3: Implementasi** urutan `tick` (padanan `agent.rs:4527-4905`, subset rencana ini):
+- [x] **Step 2: Jalankan**, expected FAIL.
+- [x] **Step 3: Implementasi** urutan `tick` (padanan `agent.rs:4527-4905`, subset rencana ini):
   1. Kuras satu `CompletionEvent` bila ada → `push_observation`, `pending_at = now`, `return`.
   2. Bila ada aksi async yang menunggu (`awaiting_completion`), `stall = 0`, `return`.
   3. Bila `!running` → `return`.
@@ -760,8 +760,8 @@ fn soft_step_limit_pauses_run() {
   `start`: reset state, `messages = [system, user(task)]`, `running = true`, `pending_at = Some(now)`.
 
   `LlmBridge::start`: spawn task tokio yang memanggil `chat_stream`, chunk `Content` dan `Reasoning` ditambahkan ke `stream_sink` (flush ke UI dikerjakan rencana 02 dengan interval `STREAM_FLUSH_INTERVAL`), hasil ditulis ke slot.
-- [ ] **Step 4: Jalankan semua test dan `scripts/check.sh`**, expected PASS.
-- [ ] **Step 5: Commit** `feat(agent): add tick state machine, dispatch, advance, and llm bridge`
+- [x] **Step 4: Jalankan semua test dan `scripts/check.sh`**, expected PASS.
+- [x] **Step 5: Commit** `feat(agent): add tick state machine, dispatch, advance, and llm bridge`
 
 ---
 

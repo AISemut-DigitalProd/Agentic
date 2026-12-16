@@ -1,0 +1,48 @@
+use std::sync::mpsc::Receiver;
+use std::time::{Duration, Instant};
+
+use serde_json::json;
+
+use super::completion::CompletionEvent;
+use super::ports::{ActionExecutor, AgentUi, LlmPort};
+use super::state::AgentState;
+
+pub const TICK_INTERVAL: Duration = Duration::from_millis(500);
+pub const STREAM_FLUSH_INTERVAL: Duration = Duration::from_millis(100);
+pub const STALL_TICK_LIMIT: u32 = 20;
+
+const RUNNING_STATUS: &str = "Running";
+
+pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
+    pub state: AgentState,
+    pub(super) executor: E,
+    pub(super) llm: L,
+    pub(super) ui: U,
+    pub(super) completions: Receiver<CompletionEvent>,
+}
+
+impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
+    pub fn new(executor: E, llm: L, ui: U, completions: Receiver<CompletionEvent>) -> Self {
+        Self {
+            state: AgentState::default(),
+            executor,
+            llm,
+            ui,
+            completions,
+        }
+    }
+
+    pub fn start(&mut self, system_prompt: &str, task: &str, now: Instant) {
+        self.state = AgentState {
+            max_steps: self.state.max_steps,
+            messages: vec![
+                json!({"role": "system", "content": system_prompt}),
+                json!({"role": "user", "content": task}),
+            ],
+            running: true,
+            pending_at: Some(now),
+            ..AgentState::default()
+        };
+        self.ui.status(RUNNING_STATUS);
+    }
+}

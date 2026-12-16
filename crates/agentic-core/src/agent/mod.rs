@@ -1,19 +1,26 @@
+mod advance;
 mod completion;
+mod dispatch;
 mod extract_json;
+mod llm_bridge;
 mod model_error;
 mod observation;
 mod ports;
 mod reply_handler;
 mod reply_slot;
+mod runtime;
 mod state;
 mod text_reply;
+mod tick;
 
 pub use completion::{ActionOutcome, CompletionEvent};
 pub use extract_json::extract_json;
+pub use llm_bridge::{LlmBridge, StreamSink};
 pub use model_error::MAX_MODEL_RETRIES;
 pub use observation::push_observation;
 pub use ports::{ActionExecutor, AgentUi, LlmPort};
 pub use reply_handler::{ReplyEffect, apply_reply};
 pub use reply_slot::{ReplyResult, ReplySlot, fill_slot, take_slot};
+pub use runtime::{AgentRuntime, STALL_TICK_LIMIT, STREAM_FLUSH_INTERVAL, TICK_INTERVAL};
 pub use state::{AgentState, DEFAULT_MAX_STEPS};
 pub use text_reply::{MAX_JSON_RETRIES, NOT_JSON_NUDGE};
