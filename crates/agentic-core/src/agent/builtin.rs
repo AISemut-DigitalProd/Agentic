@@ -45,6 +45,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "delete_skill" => self.delete_skill(action),
             "draft_skill" => self.draft_skill(action),
             "commit_skill" => self.commit_skill(),
+            "learn_skill" => self.learn_skill(action),
+            "evolve_skill" => self.evolve_skill(action),
+            "patch_skill" => self.patch_skill(action),
+            "skill_stats" => self.skill_stats(),
             _ => return None,
         };
         Some(outcome)

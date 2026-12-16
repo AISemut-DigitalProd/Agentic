@@ -92,6 +92,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     fn activate_skill(&mut self, entry: &SkillEntry) {
+        if let Some(skills) = self.skills.as_ref() {
+            skills.record_use(&entry.name);
+        }
         let active = &mut self.state.active_skills;
         if !active
             .iter()
@@ -105,8 +108,17 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         ));
     }
 
-    pub(super) fn skill_observation(&self, entry: &SkillEntry, body: &str) -> String {
-        fence_skill(&entry.name, &entry.source, body)
+    fn skill_observation(&self, entry: &SkillEntry, body: &str) -> String {
+        let mut content = fence_skill(&entry.name, &entry.source, body);
+        let pitfalls = self
+            .skills
+            .as_ref()
+            .and_then(|skills| skills.pitfalls_summary(&entry.name));
+        if let Some(pitfalls) = pitfalls {
+            content.push_str("\n\n");
+            content.push_str(&pitfalls);
+        }
+        content
     }
 
     fn skill_entries(&self) -> Vec<SkillEntry> {

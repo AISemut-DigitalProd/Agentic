@@ -12,11 +12,17 @@ use serde_json::Value;
 use super::recording_ui::RecordingUi;
 
 pub const DEFAULT_TASK: &str = "task";
+pub const STOP_ACTION: &str = "stop_page";
 
 pub struct PageStub;
 
 impl ActionExecutor for PageStub {
     fn execute(&mut self, action: &Value) -> ActionOutcome {
+        if action["action"] == STOP_ACTION {
+            return ActionOutcome::Stop {
+                reason: STOP_ACTION.into(),
+            };
+        }
         ActionOutcome::Continue {
             observation: format!("page {}", action["action"]),
         }

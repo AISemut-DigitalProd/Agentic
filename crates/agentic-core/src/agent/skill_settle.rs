@@ -1,0 +1,63 @@
+use super::ports::{ActionExecutor, AgentUi, LlmPort};
+use super::runtime::AgentRuntime;
+use crate::skills::{LearnedSkill, skill_markdown, skill_slug};
+
+const RECOVERY_NOTE_STEP: u32 = 4;
+const SELF_LEARN_STEP: u32 = 6;
+const SUMMARY_CHARS: usize = 120;
+const TASK_CHARS: usize = 160;
+const FALLBACK_SLUG: &str = "sesi-agent";
+
+impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
+    pub(super) fn settle_skills(&mut self, ok: bool) {
+        let names = std::mem::take(&mut self.state.active_skills);
+        let Some(skills) = self.skills.clone() else {
+            return;
+        };
+        let recovered = !self.state.failed_actions.is_empty();
+        let step = self.state.step;
+        for name in &names {
+            skills.record_outcome(name, ok);
+            if !ok {
+                let summary: String = self
+                    .state
+                    .last_summary
+                    .chars()
+                    .take(SUMMARY_CHARS)
+                    .collect();
+                let lesson = format!("Run stopped at step {step} before completion ({summary})");
+                skills.record_failure_lesson(name, &lesson);
+            } else if step >= RECOVERY_NOTE_STEP && recovered {
+                let note = format!(
+                    "Succeeded after recovery at step {step}; re-check the earlier failing step before retrying it."
+                );
+                skills.record_note(name, &note);
+            }
+        }
+        if ok && step >= SELF_LEARN_STEP && !self.state.skill_touched {
+            self.draft_learned_skill();
+        }
+    }
+
+    fn draft_learned_skill(&mut self) {
+        let task = self.state.task.trim().to_string();
+        let slug = skill_slug(&task).unwrap_or_else(|| FALLBACK_SLUG.to_string());
+        let draft = LearnedSkill {
+            description: format!(
+                "Reusable procedure from a completed run: {}",
+                task.chars().take(TASK_CHARS).collect::<String>()
+            ),
+            steps: vec![format!(
+                "Repeat the verified sequence of {} steps from this run.",
+                self.state.step
+            )],
+            verification: "Confirm the same end state before calling done.".into(),
+            ..LearnedSkill::default()
+        };
+        let preview = skill_markdown(&slug, &draft);
+        self.state.skill_draft = Some((slug.clone(), preview));
+        self.ui.log(&format!(
+            "💡 Self-learning: skill draft '{slug}' is ready — call commit_skill or learn_skill to crystallize it."
+        ));
+    }
+}

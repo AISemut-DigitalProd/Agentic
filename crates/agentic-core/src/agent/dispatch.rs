@@ -95,6 +95,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             ActionOutcome::Async => self.state.awaiting_completion = true,
             ActionOutcome::Handled => {}
             ActionOutcome::Done { summary } => {
+                self.settle_skills(true);
                 if self.state.active_tool_call_id.is_some() {
                     push_observation(&mut self.state, format!("ok: done {summary}"));
                 }
@@ -111,6 +112,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 self.finish_run(&status);
             }
             ActionOutcome::Stop { reason } => {
+                self.settle_skills(false);
                 self.finish_run(STOPPED_STATUS);
                 self.ui.log(&format!("⏹ {reason}"));
             }

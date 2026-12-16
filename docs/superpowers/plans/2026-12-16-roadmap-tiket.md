@@ -93,7 +93,7 @@ Tujuan: memory dan skill Mochi lengkap, data hanya dari folder milik aplikasi, c
 | [x] | P05-T3 | `net::fetch` aman SSRF | hanya IP publik, pinning resolve, 5 redirect, 2 MiB. Ditarik maju dari Plan 07 karena dipakai `install_skill` | `agent_extra_tools.rs` | tes: IP privat, redirect ke privat, ukuran ditolak | P01 |
 | [x] | P05-T4 | Discovery dan ranking skill | hanya `~/.local/share/aisemut-agentic/skills`; frontmatter 4 KB; skor +50/+12/+6/+5/+3/+2/+1/+4/−3 | `agent.rs:2666` | tes: folder agent lain tidak disentuh; urutan skor | P04 |
 | [x] | P05-T5 | Tool skill | `list_skills`, `search_skills`, `use_skill` (isi di-fence), `create_skill`, `delete_skill`; alias `draft_skill`, `commit_skill` | `agent.rs` | fixture C19 | T4 |
-| [ ] | P05-T6 | Ledger | `skill_ledger.json`, `learn_skill`, `skill_stats`; `evolve_skill` dan `patch_skill` lewat approval (celah 9) | `skill_ledger.rs` | unit test ledger | T5 |
+| [x] | P05-T6 | Ledger | `skill_ledger.json`, `learn_skill`, `skill_stats`; `evolve_skill` dan `patch_skill` lewat approval (celah 9) | `skill_ledger.rs` | unit test ledger | T5 |
 | [ ] | P05-T7 | `install_skill` | unduh lewat `net::fetch` (celah 3), pasang ke folder aplikasi | `agent.rs` | tes: URL privat ditolak | T3, T5 |
 | [ ] | P05-T8 | Dedupe embeddings | embeddings untuk dedupe memory bila API tersedia, error jelas bila tidak | `agent_memory.rs` | tes jalur tanpa key | T1 |
 

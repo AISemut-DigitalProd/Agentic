@@ -79,6 +79,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 human_summary,
             } => {
                 self.ui.log(&format!("⏸ {human_summary}"));
+                self.settle_skills(false);
                 push_observation(&mut self.state, format!("The run paused: {human_summary}"));
                 let blocked = matches!(kind, FailureKind::AuthRequired | FailureKind::Blocked);
                 self.pause_run(if blocked {
