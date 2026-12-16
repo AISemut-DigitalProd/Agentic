@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use agentic_core::agent::{ActionOutcome, NO_ACTIVE_TAB};
-use agentic_core::tools::Risk;
+use agentic_core::approval::Risk;
 use serde_json::Value;
 use tauri::{AppHandle, Url};
 use webkit2gtk::WebViewExt;

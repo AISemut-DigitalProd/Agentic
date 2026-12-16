@@ -1,7 +1,7 @@
 use std::sync::mpsc::Sender;
 
 use agentic_core::agent::{ActionExecutor, ActionOutcome, CompletionEvent};
-use agentic_core::tools::Risk;
+use agentic_core::approval::Risk;
 use serde_json::Value;
 use tauri::AppHandle;
 

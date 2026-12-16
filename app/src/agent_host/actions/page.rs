@@ -1,7 +1,8 @@
 use std::time::{Duration, Instant};
 
 use agentic_core::agent::{ActionOutcome, NO_ACTIVE_TAB, Observation};
-use agentic_core::tools::{describe_action, page_action_risk};
+use agentic_core::approval::page_action_risk;
+use agentic_core::tools::describe_action;
 use serde_json::Value;
 use tauri::Webview;
 

@@ -9,11 +9,8 @@ File ini satu-satunya pintu masuk pekerjaan. Cukup perintahkan: "kerjakan roadma
 
 1. Baca spec di atas dan aturan `~/.claude/CLAUDE.md` sebelum mulai.
 2. Kerjakan plan berurutan, P01 sampai P10. Ambil tiket pertama yang statusnya `[ ]` dan semua tiket di kolom "Butuh"-nya sudah `[x]`.
-3. Sebelum memulai sebuah plan, cek apakah file detailnya (`2026-12-16-plan-NN-*.md`) sudah ada.
-   - Sudah ada: ikuti langkah TDD di file itu.
-   - Belum ada: tulis dulu dengan skill `superpowers:writing-plans`, berdasarkan tabel tiket plan itu, spec, dan kode yang sudah ada. Simpan, minta user meninjau, baru eksekusi.
-4. Setiap tiket selesai: tes hijau, `scripts/check.sh` hijau, satu commit, lalu ganti `[ ]` menjadi `[x]` di file ini.
-5. Tiket yang butuh sudo atau keputusan user (instal paket, izin GNOME, prasyarat matriks): berhenti dan minta user.
+3. Setiap tiket selesai: tes hijau, `scripts/check.sh` hijau, satu commit, lalu ganti `[ ]` menjadi `[x]` di file ini.
+4. Tiket yang butuh sudo atau keputusan user (instal paket, izin GNOME, prasyarat matriks): berhenti dan minta user.
 
 Aturan yang berlaku untuk semua tiket: nol komentar, setiap file kode di bawah 200 baris, `scripts/check.sh` hijau, satu commit per tiket, Slancar read-only, API key tidak pernah masuk repo, log, atau audit.
 
@@ -74,7 +71,7 @@ Tujuan: semua rem keselamatan dan daya tahan run Mochi aktif, plus perbaikan cel
 
 | | ID | Tiket | Cakupan | Sumber Mochi | Bukti selesai | Butuh |
 |---|---|---|---|---|---|---|
-| [ ] | P04-T1 | `approval::risk` | level Read/Write/External, host sensitif; `schedule` dan `delegate_task` bukan read-only (celah 8) | `approvals.rs`, `agent_consent_risk` | unit test per tool dan host | P03 |
+| [x] | P04-T1 | `approval::risk` | level Read/Write/External, host sensitif; `schedule` dan `delegate_task` bukan read-only (celah 8) | `approvals.rs`, `agent_consent_risk` | unit test per tool dan host | P03 |
 | [ ] | P04-T2 | `approval::gate` dan audit | `allow_once` → `allow_all`/auto-allow (default off) → `need`; Allow/Always/Deny; Always ditolak untuk python/rust; kedaluwarsa saat tab/URL berubah; `audit.jsonl` dipotong 1 MiB | `agent_allow_pending`, `agent_deny_pending` | fixture C12, C31; audit tanpa secret | T1 |
 | [ ] | P04-T3 | Guard stagnasi dan retry | `StagnationGuard` 2× SwitchStrategy + ANTI-LOOP, 3× PauseForUser; `RetryBudget` 2/aksi 6/run, backoff 400→3200 ms | `StagnationGuard`, `RetryBudget` | fixture C14 | P03 |
 | [ ] | P04-T4 | Verify gate | tolak `done` bila milestone belum selesai atau perubahan belum diverifikasi, nag sekali | gate `done` | unit test | T3 |

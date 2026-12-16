@@ -1,0 +1,110 @@
+use serde_json::Value;
+
+use super::risk::{Risk, page_action_risk};
+use crate::tools::is_read_only;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HostSource {
+    Page,
+    ActionUrl,
+    Fixed(&'static str),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ConsentSpec {
+    pub risk: Risk,
+    pub tool: String,
+    pub host: HostSource,
+}
+
+const PAGE_ACTIONS: [&str; 13] = [
+    "click", "dblclick", "click_xy", "hover", "drag", "type", "scroll", "press", "shortcut",
+    "select", "check", "batch", "eval_js",
+];
+const SCHEDULE_LIST: &str = "list";
+const MEMORY_EDITS: [&str; 2] = ["replace", "remove"];
+
+pub fn consent_spec(name: &str, action: &Value) -> Option<ConsentSpec> {
+    if PAGE_ACTIONS.contains(&name) {
+        let tool = format!("browser.{name}");
+        return Some(spec(
+            page_action_risk(name, action),
+            &tool,
+            HostSource::Page,
+        ));
+    }
+    if is_read_only(name) {
+        return None;
+    }
+    fixed_spec(name, action).or_else(|| dynamic_spec(name, action))
+}
+
+fn fixed_spec(name: &str, action: &Value) -> Option<ConsentSpec> {
+    use HostSource::{ActionUrl, Fixed, Page};
+    use Risk::{External, Write};
+    let (risk, tool, host) = match name {
+        "navigate" => (Write, "browser.navigate", ActionUrl),
+        "open_tab" => (Write, "browser.open_tab", ActionUrl),
+        "close_tab" => (Write, "browser.close_tab", Page),
+        "desktop_move" | "desktop_click" | "desktop_scroll" => {
+            (External, "desktop.mouse", Fixed("system"))
+        }
+        "desktop_type" | "desktop_key" => (External, "desktop.keyboard", Fixed("system")),
+        "desktop_focus" => (External, "desktop.focus", Fixed("system")),
+        "fibo" => (Write, "agent.fibo", Fixed("fibo")),
+        "paperbanana" => (Write, "agent.paperbanana", Fixed("paperbanana")),
+        "find_files" => (External, "files.find", Fixed("filesystem")),
+        "organize_files" => (Write, "files.organize", Fixed("filesystem")),
+        "open_app" => (External, "app.open", Fixed("local")),
+        "open_path" => (External, "path.open", Fixed("local")),
+        "write_file" => (Write, "file.write", Fixed("workspace")),
+        "patch_file" => (Write, "file.patch", Fixed("workspace")),
+        "execute_rust" => (Write, "rust.execute", Fixed("local")),
+        "execute_python" => (Write, "python.execute", Fixed("session")),
+        "run_code" => (Write, "code.run", Fixed("local")),
+        "create_skill" => (Write, "agent.create_skill", Page),
+        "install_skill" => (External, "agent.install_skill", Page),
+        "delete_skill" => (Write, "agent.delete_skill", Page),
+        "install_mcp" => (External, "agent.install_mcp", Page),
+        "remove_mcp" => (Write, "agent.remove_mcp", Page),
+        "learn_skill" => (Write, "agent.learn_skill", Page),
+        "evolve_skill" => (Write, "agent.evolve_skill", Page),
+        "patch_skill" => (Write, "agent.patch_skill", Page),
+        "delegate_task" => (External, "agent.delegate_task", Fixed("agents")),
+        "schedule" if schedules_change(action) => (Write, "agent.schedule", Fixed("scheduler")),
+        "memory" if edits_memory(action) => (Write, "agent.memory", Fixed("memory")),
+        _ => return None,
+    };
+    Some(spec(risk, tool, host))
+}
+
+fn dynamic_spec(name: &str, action: &Value) -> Option<ConsentSpec> {
+    let server = action["server"].as_str().unwrap_or_default();
+    let tool = action["tool"].as_str().unwrap_or_default();
+    let label = match name {
+        "mcp" => format!("mcp.{server}.{tool}"),
+        "mcp_resource" => format!("mcp.{server}.resource"),
+        "mcp_prompt" => format!("mcp.{server}.prompt"),
+        "webmcp" => format!("webmcp.{tool}"),
+        _ => return None,
+    };
+    Some(spec(Risk::External, &label, HostSource::Page))
+}
+
+fn schedules_change(action: &Value) -> bool {
+    action["op"].as_str().unwrap_or(SCHEDULE_LIST) != SCHEDULE_LIST
+}
+
+fn edits_memory(action: &Value) -> bool {
+    action["op"]
+        .as_str()
+        .is_some_and(|op| MEMORY_EDITS.contains(&op))
+}
+
+fn spec(risk: Risk, tool: &str, host: HostSource) -> ConsentSpec {
+    ConsentSpec {
+        risk,
+        tool: tool.to_string(),
+        host,
+    }
+}

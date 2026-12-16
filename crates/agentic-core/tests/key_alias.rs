@@ -1,4 +1,5 @@
-use agentic_core::tools::{Risk, page_action_risk, tool_call_to_action};
+use agentic_core::approval::{Risk, page_action_risk};
+use agentic_core::tools::tool_call_to_action;
 use serde_json::json;
 
 #[test]

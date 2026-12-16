@@ -1,8 +1,8 @@
 use std::time::Duration;
 
 use agentic_core::agent::ActionOutcome;
+use agentic_core::approval::Risk;
 use agentic_core::tabs::Tab;
-use agentic_core::tools::Risk;
 use serde_json::Value;
 use tauri::{Manager, Url};
 
