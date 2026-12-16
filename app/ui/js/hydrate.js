@@ -1,0 +1,61 @@
+function renderHydratedOutputs(outputs) {
+  if (!outputs.length) {
+    document.querySelectorAll('#chat .ag-out-card').forEach(card => card.remove());
+    return;
+  }
+  outputs.forEach(item => window.agentOutput(item));
+}
+
+function resetChatState(chat) {
+  chat.innerHTML = '';
+  stepGroup = null;
+  window.__agentRenderedCount = 0;
+}
+
+function renderEmptyThread(chat, state, outputs) {
+  if (!chat.querySelector('#agentWelcome')) resetWelcomeView();
+  stepGroup = null;
+  window.__agentRenderedCount = 0;
+  renderHydratedOutputs(outputs);
+  const welcome = document.getElementById('agentWelcome');
+  if (welcome) welcome.hidden = outputs.length > 0;
+  if (!outputs.length && Array.isArray(state.recentPrompts)) window.agentHistoryRender(state.recentPrompts);
+  if (Array.isArray(state.threads)) window.agentThreadsRender(state.threads, state.activeThreadId);
+}
+
+function replayLogs(chat, logs, outputs) {
+  if ((window.__agentRenderedCount || 0) >= logs.length && chat.querySelector('.step,.msg')) {
+    renderHydratedOutputs(outputs);
+    return;
+  }
+  resetChatState(chat);
+  logs.forEach(line => window.agentLog(String(line || '')));
+  renderHydratedOutputs(outputs);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function hydrateTranscript(state) {
+  const chat = document.getElementById('chat');
+  if (!chat) return;
+  const outputs = Array.isArray(state.outputs) ? state.outputs : [];
+  const activeThread = state.activeThreadId || null;
+  const mustReset = !!state.forceReset || activeThread !== (window.__activeThreadId || null);
+  window.__activeThreadId = activeThread;
+  if (mustReset) resetChatState(chat);
+  if (state.logs.length === 0) renderEmptyThread(chat, state, outputs);
+  else replayLogs(chat, state.logs, outputs);
+}
+
+window.agentHydrate = function (state) {
+  if (!state || typeof state !== 'object') return;
+  if (state.status) window.agentStatus(state.status);
+  renderAgentQuestion(state.question);
+  if (state.pending) window.agentApproval(state.pending, state.pendingArguments, state.canRememberApproval);
+  else window.agentApprovalHide();
+  renderRunControls(state);
+  renderHandoffBanner(state.handoffNotice);
+  renderMilestones(state.milestones, state.cycle);
+  if (Array.isArray(state.threads)) window.agentThreadsRender(state.threads, state.activeThreadId);
+  if (Array.isArray(state.logs)) hydrateTranscript(state);
+  else if (Array.isArray(state.outputs)) renderHydratedOutputs(state.outputs);
+};

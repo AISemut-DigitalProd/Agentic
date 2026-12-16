@@ -3,6 +3,124 @@
   <head>
     <meta charset="utf-8" />
     <title>Agent</title>
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/chat.css" />
+    <link rel="stylesheet" href="css/steps.css" />
+    <link rel="stylesheet" href="css/approval.css" />
+    <link rel="stylesheet" href="css/composer.css" />
+    <link rel="stylesheet" href="css/output.css" />
+    <link rel="stylesheet" href="css/memory.css" />
   </head>
-  <body></body>
+  <body>
+<div class="app">
+ <div class="pane" id="pane-memory" hidden>
+  <div class="subp-head">
+    <div class="subp-l">
+      <button class="subp-back" id="memBack">‹ Agent</button>
+      <b>Memory &amp; History</b>
+      <span class="subp-badge" id="memCount">0</span>
+    </div>
+    <button class="subp-danger" id="memClear">Clear all</button>
+  </div>
+  <div class="subp-searchbar">
+    <div class="dl-search-wrap">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input class="dl-search" id="memSearch" type="search" placeholder="Filter saved memories…">
+    </div>
+  </div>
+  <div class="list" id="memList"></div>
+ </div>
+ <div class="pane" id="pane-agent">
+  <div class="ag-head">
+    <div class="ag-title">
+      <b>AISemut_Agentic</b>
+      <span class="ag-badge" id="agentBadge"><span class="dot"></span><span id="agentState">Idle</span></span>
+    </div>
+    <div class="ag-actions">
+      <button class="ag-ico" id="agentNew" title="New chat">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button class="ag-ico" id="agentMem" title="Memory &amp; History">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="ag-subbar">
+    <div class="ag-ctrl">
+      <button class="ag-pill warn" id="agentPause" title="Pause / Resume" hidden>⏸ Pause</button>
+      <button class="ag-pill danger" id="agentStop" title="Stop agent" hidden>■ Stop</button>
+    </div>
+    <button class="ag-pill" id="agentLayout" title="Toggle panel layout">Full Tab</button>
+  </div>
+  <div id="handoffBanner" class="ag-handoff" hidden></div>
+  <div id="milestoneBox" class="ag-milestones" hidden>
+    <div id="milestoneHead" style="font-size:10.5px;color:var(--dim);font-weight:600;margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px">Milestones</div>
+    <div id="milestoneList" style="display:flex;flex-direction:column;gap:3px"></div>
+  </div>
+  <div class="chat" id="chat">
+    <div class="ag-welcome" id="agentWelcome">
+      <div class="ag-hero">
+        <h3>AISemut_Agentic</h3>
+        <p>Give a task — the agent plans milestones and works directly in the active tab.</p>
+      </div>
+      <div class="ag-recents" id="recentChats" hidden>
+        <div class="ag-rec-title">Last 5 chats</div>
+        <div id="recentChatsList" style="display:flex;flex-direction:column;gap:5px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="histpanel" id="histPanel" style="display:none"></div>
+  <div id="agentQuestion" hidden aria-live="polite" style="padding:9px 11px;border:1px solid var(--line);border-radius:10px">
+    <div id="agentReplyHint" style="color:var(--dim);font-size:11px"></div>
+    <div id="agentChoices" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:3px"></div>
+  </div>
+  <div id="approval" hidden style="padding:10px 12px;border:1px solid #5a3a3a;background:#2a1c1e;border-radius:10px">
+    <div id="apprText" style="font-size:11.5px;color:#ffd9d9;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere"></div>
+    <pre id="apprArgs" hidden style="margin:6px 0;max-height:110px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px"></pre>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+      <button class="hbtn" id="apprAllow">Allow once</button>
+      <button class="hbtn" id="apprAlways" hidden>Always allow</button>
+      <button class="hbtn" id="apprDeny">Deny</button>
+    </div>
+    <div id="apprScope" hidden style="margin-top:6px;font-size:11px;color:#ffd9d9">Browser actions are remembered per site; files, apps, Python and MCP apply until this run stops. Persistent auto-allow is in Settings → AI.</div>
+  </div>
+  <div class="composer">
+    <div class="modelmenu" id="modelMenu"></div>
+    <div id="mentionMenu" hidden style="max-height:160px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:#171a1f"></div>
+    <textarea id="prompt" rows="2" placeholder="Ask the agent…"></textarea>
+    <div class="crow">
+      <button class="iconbtn" id="mention" title="Mention tab (@)">@</button>
+      <button class="iconbtn" id="attach" title="Attach image">+</button>
+      <button class="iconbtn" id="modelBtn" title="Choose model">◆</button>
+      <span class="modelNow" id="modelNow">auto</span>
+      <span style="flex:1"></span>
+      <button class="sendbtn" id="send" title="Send">→</button>
+    </div>
+    <input id="file" type="file" accept="image/*" hidden>
+    <div id="thumb" class="thumbstrip"></div>
+  </div>
+ </div>
+</div>
+    <script src="js/ipc.js"></script>
+    <script src="js/markdown.js"></script>
+    <script src="js/bubbles.js"></script>
+    <script src="js/step_parse.js"></script>
+    <script src="js/steps.js"></script>
+    <script src="js/stream.js"></script>
+    <script src="js/log.js"></script>
+    <script src="js/status.js"></script>
+    <script src="js/controls.js"></script>
+    <script src="js/approval.js"></script>
+    <script src="js/question.js"></script>
+    <script src="js/threads.js"></script>
+    <script src="js/memory.js"></script>
+    <script src="js/output_card.js"></script>
+    <script src="js/output_pane.js"></script>
+    <script src="js/milestones.js"></script>
+    <script src="js/hydrate.js"></script>
+    <script src="js/models.js"></script>
+    <script src="js/mention.js"></script>
+    <script src="js/composer.js"></script>
+    <script src="js/layout.js"></script>
+  </body>
 </html>

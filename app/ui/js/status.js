@@ -1,0 +1,29 @@
+const RUNNING_STATUS_HINTS = ['berjalan', 'langkah', 'job #'];
+const PAUSED_STATUS_HINTS = ['jeda', 'wait'];
+const DONE_STATUS_HINT = 'selesai';
+
+function closeFinishedGroup(lower) {
+  removeLiveLine();
+  finishStepGroup(lower === 'stopped' ? 'Stopped' : 'Completed');
+}
+
+function badgeClassFor(lower, finished) {
+  if (RUNNING_STATUS_HINTS.some(hint => lower.includes(hint))) return 'run';
+  if (PAUSED_STATUS_HINTS.some(hint => lower.includes(hint))) return 'pause';
+  if (finished || lower.includes(DONE_STATUS_HINT)) return 'ok';
+  return '';
+}
+
+window.agentStatus = function (text) {
+  const el = document.getElementById('agentState');
+  const badge = document.getElementById('agentBadge');
+  const t = String(text || 'Idle');
+  const l = t.trim().toLowerCase();
+  const finished = l === 'done' || l === 'stopped';
+  if (finished && stepGroup) closeFinishedGroup(l);
+  if (el) el.textContent = t;
+  if (!badge) return;
+  badge.classList.remove('run', 'pause', 'ok');
+  const badgeClass = badgeClassFor(l, finished);
+  if (badgeClass) badge.classList.add(badgeClass);
+};

@@ -1,0 +1,136 @@
+function renderInlineMd(raw) {
+  const codes = [];
+  let s = String(raw || '').replace(/`([^`\n]+)`/g, (_, code) => {
+    const idx = codes.length;
+    codes.push('<code class="md-code">' + escHtml(code) + '</code>');
+    return '\u0000CODE' + idx + '\u0000';
+  });
+  const links = [];
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (full, label, href) => {
+    const safe = /^(https?:\/\/|mailto:)/i.test(href) ? href : '';
+    if (!safe) return full;
+    const idx = links.length;
+    links.push('<a class="md-link" href="' + escHtml(safe) + '" target="_blank" rel="noopener noreferrer">' + escHtml(label) + '</a>');
+    return '\u0000LINK' + idx + '\u0000';
+  });
+  s = escHtml(s);
+  s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/__(.+?)__/g, '<strong>$1</strong>');
+  s = s.replace(/~~(.+?)~~/g, '<del>$1</del>');
+  s = s.replace(/(^|[\s(])\*([^*\n]+?)\*(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>');
+  s = s.replace(/(^|[\s(])_([^_\n]+?)_(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>');
+  s = s.replace(/\u0000LINK(\d+)\u0000/g, (_, i) => links[Number(i)] || '');
+  s = s.replace(/\u0000CODE(\d+)\u0000/g, (_, i) => codes[Number(i)] || '');
+  return s;
+}
+
+function renderAgentMarkdown(raw) {
+  const text = String(raw || '').replace(/\r\n?/g, '\n').trim();
+  if (!text) return '';
+  const blocks = [];
+  let src = text.replace(/```([a-zA-Z0-9_+-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+    const idx = blocks.length;
+    const cleanCode = code.replace(/\n$/, '');
+    const head = lang ? '<div class="md-pre-lang">' + escHtml(lang) + '</div>' : '';
+    blocks.push('<div class="md-pre-wrap">' + head + '<pre class="md-pre"><code>' + escHtml(cleanCode) + '</code></pre></div>');
+    return '\n\u0000BLK' + idx + '\u0000\n';
+  });
+
+  const lines = src.split('\n');
+  const out = [];
+  let i = 0;
+  const splitRow = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+  const isSep = (line) => /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(line.trim());
+
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+    if (!trimmed) { i++; continue; }
+
+    const blkMatch = trimmed.match(/^\u0000BLK(\d+)\u0000$/);
+    if (blkMatch) {
+      out.push(blocks[Number(blkMatch[1])] || '');
+      i++;
+      continue;
+    }
+
+    if (/^([-*_])\1{2,}$/.test(trimmed)) {
+      out.push('<hr class="md-hr">');
+      i++;
+      continue;
+    }
+
+    const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+    if (hMatch) {
+      const lvl = hMatch[1].length;
+      out.push('<h' + lvl + ' class="md-h">' + renderInlineMd(hMatch[2]) + '</h' + lvl + '>');
+      i++;
+      continue;
+    }
+
+    if (trimmed.includes('|') && i + 1 < lines.length && isSep(lines[i + 1])) {
+      const headers = splitRow(trimmed);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].trim() && lines[i].includes('|')) {
+        rows.push(splitRow(lines[i]));
+        i++;
+      }
+      let tHtml = '<div class="md-table-wrap"><table class="md-table"><thead><tr>' +
+        headers.map(h => '<th>' + renderInlineMd(h) + '</th>').join('') +
+        '</tr></thead><tbody>';
+      for (const r of rows) {
+        tHtml += '<tr>' + headers.map((_, ci) => '<td>' + renderInlineMd(r[ci] || '') + '</td>').join('') + '</tr>';
+      }
+      tHtml += '</tbody></table></div>';
+      out.push(tHtml);
+      continue;
+    }
+
+    if (/^>\s?/.test(trimmed)) {
+      const qLines = [];
+      while (i < lines.length && /^>\s?/.test(lines[i].trim())) {
+        qLines.push(renderInlineMd(lines[i].trim().replace(/^>\s?/, '')));
+        i++;
+      }
+      out.push('<blockquote class="md-quote">' + qLines.join('<br>') + '</blockquote>');
+      continue;
+    }
+
+    if (/^[-*•]\s+/.test(trimmed)) {
+      const items = [];
+      while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i])) {
+        items.push('<li>' + renderInlineMd(lines[i].replace(/^\s*[-*•]\s+/, '')) + '</li>');
+        i++;
+      }
+      out.push('<ul class="md-list">' + items.join('') + '</ul>');
+      continue;
+    }
+
+    if (/^\d+[.)]\s+/.test(trimmed)) {
+      const items = [];
+      while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) {
+        items.push('<li>' + renderInlineMd(lines[i].replace(/^\s*\d+[.)]\s+/, '')) + '</li>');
+        i++;
+      }
+      out.push('<ol class="md-list">' + items.join('') + '</ol>');
+      continue;
+    }
+
+    const pLines = [];
+    while (i < lines.length) {
+      const cur = lines[i];
+      const ct = cur.trim();
+      if (!ct || /^\u0000BLK\d+\u0000$/.test(ct) || /^(#{1,4})\s+/.test(ct) ||
+          /^([-*_])\1{2,}$/.test(ct) || /^>\s?/.test(ct) ||
+          /^[-*•]\s+/.test(ct) || /^\d+[.)]\s+/.test(ct) ||
+          (ct.includes('|') && i + 1 < lines.length && isSep(lines[i + 1]))) {
+        break;
+      }
+      pLines.push(renderInlineMd(ct));
+      i++;
+    }
+    if (pLines.length) out.push('<p class="md-p">' + pLines.join('<br>') + '</p>');
+  }
+  return '<div class="md-body">' + out.join('') + '</div>';
+}
