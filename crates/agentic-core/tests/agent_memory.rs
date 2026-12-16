@@ -7,6 +7,7 @@ mod stub_runtime;
 
 use std::time::Instant;
 
+use agentic_core::checkpoint::{RunCheckpoint, RunStore};
 use agentic_core::llm::ChatReply;
 use agentic_core::memory::{MemoryStore, MemoryTarget};
 use recording_ui::RecordingUi;
@@ -92,4 +93,62 @@ fn json_text_remember_saves_too() {
     let reply = text_reply("{\"action\":\"remember\",\"text\":\"Zona waktu WIB\"}");
     run_with_memory(&store, vec![reply]);
     assert_eq!(store.list(MemoryTarget::Memory), ["Zona waktu WIB"]);
+}
+
+#[test]
+fn memory_search_filters_both_files() {
+    let (_dir, store) = memory();
+    store.add(MemoryTarget::Memory, "Suka kopi").unwrap();
+    store.add(MemoryTarget::User, "Kopi tanpa gula").unwrap();
+    store.add(MemoryTarget::Memory, "Dark mode").unwrap();
+    let call = reply_with_call("memory_search", json!({"query": "kopi"}));
+    let (rt, ui) = run_with_memory(&store, vec![call]);
+    assert_eq!(
+        tool_contents(&rt)[0],
+        "Memory results for “kopi”:\nMemory:\n- Suka kopi\n- Kopi tanpa gula"
+    );
+    assert!(
+        ui.lines()
+            .contains(&"🔎 memory_search “kopi” → 2 hasil".to_string())
+    );
+}
+
+#[test]
+fn memory_search_reports_none() {
+    let (_dir, store) = memory();
+    let call = reply_with_call("memory_search", json!({"query": "teh"}));
+    let (rt, _) = run_with_memory(&store, vec![call]);
+    assert_eq!(tool_contents(&rt)[0], "Memory results for “teh”:\nnone");
+}
+
+#[test]
+fn session_search_reads_saved_run_files() {
+    let (dir, _store) = memory();
+    let runs = RunStore::at(dir.path().join("agent-runs"));
+    let past = RunCheckpoint {
+        task: "pesan tiket kereta".into(),
+        done: true,
+        ..RunCheckpoint::default()
+    };
+    runs.save(&runs.new_run_file(), &past).unwrap();
+    let call = reply_with_call("session_search", json!({"query": "kereta", "limit": 50}));
+    let runs_for_rt = runs.clone();
+    let (rt, ui, _) = run_configured(vec![call], TICKS, |rt| rt.with_run_store(runs_for_rt));
+    let content = &tool_contents(&rt)[0];
+    assert!(content.starts_with("[run-"), "{content}");
+    assert!(content.ends_with("] (done) pesan tiket kereta — pesan tiket kereta"));
+    assert!(
+        ui.lines()
+            .contains(&"🔎 session_search('kereta'): 1 hasil".to_string())
+    );
+}
+
+#[test]
+fn session_search_without_matches() {
+    let call = reply_with_call("session_search", json!({"query": "zzz"}));
+    let (rt, _, _) = run_configured(vec![call], TICKS, |rt| rt);
+    assert_eq!(
+        tool_contents(&rt)[0],
+        "Tidak ada sesi agent yang cocok dengan 'zzz'."
+    );
 }

@@ -3,6 +3,7 @@ mod approval_pending;
 mod builtin;
 mod builtin_memory;
 mod builtin_plan;
+mod builtin_recall;
 mod builtin_run;
 mod completion;
 mod consent;

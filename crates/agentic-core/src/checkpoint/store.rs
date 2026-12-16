@@ -39,18 +39,25 @@ impl RunStore {
     }
 
     pub fn latest_unfinished(&self) -> Option<PathBuf> {
-        let mut runs: Vec<(PathBuf, RunCheckpoint)> = fs::read_dir(&self.dir)
-            .ok()?
+        self.runs_newest_first()
+            .into_iter()
+            .find(|(_, checkpoint)| !checkpoint.done)
+            .map(|(path, _)| path)
+    }
+
+    pub(super) fn runs_newest_first(&self) -> Vec<(PathBuf, RunCheckpoint)> {
+        let Ok(entries) = fs::read_dir(&self.dir) else {
+            return Vec::new();
+        };
+        let mut runs: Vec<(PathBuf, RunCheckpoint)> = entries
             .flatten()
             .map(|entry| entry.path())
             .filter(|path| is_run_file(path))
             .filter_map(|path| Self::load(&path).map(|checkpoint| (path, checkpoint)))
             .collect();
         runs.sort_by_key(|(path, checkpoint)| (checkpoint.at, path.clone()));
-        runs.into_iter()
-            .rev()
-            .find(|(_, checkpoint)| !checkpoint.done)
-            .map(|(path, _)| path)
+        runs.reverse();
+        runs
     }
 }
 

@@ -36,6 +36,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "recall_observation" => self.recall(action),
             "remember" => self.remember(action),
             "memory" => self.memory_op(action),
+            "memory_search" => self.memory_search(action),
+            "session_search" => self.session_search(action),
             _ => return None,
         };
         Some(outcome)
