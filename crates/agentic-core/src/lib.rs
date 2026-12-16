@@ -10,6 +10,7 @@ pub mod net;
 pub mod prompt;
 pub mod safety;
 pub mod settings;
+pub mod skills;
 pub mod tabs;
 pub mod tools;
 pub mod usage;
