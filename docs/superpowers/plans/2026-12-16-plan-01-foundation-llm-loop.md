@@ -605,7 +605,7 @@ fn default_soft_step_limit_is_40() {
   - `pub enum ReplyEffect { DispatchQueue, ExecuteAction(Value), Scheduled, Stopped }`
   - Konstanta `MAX_JSON_RETRIES: u32 = 2`, `MAX_MODEL_RETRIES: u32 = 3`, `NOT_JSON_NUDGE = "Your last reply was not valid JSON. Send ONLY one JSON object."`
 
-- [ ] **Step 1: Tulis test yang gagal**
+- [x] **Step 1: Tulis test yang gagal**
 
 ```rust
 #[test]
@@ -660,10 +660,10 @@ fn unauthorized_error_records_bad_model_label() {
 
 Helper `reply_with_calls`, `text_reply`, `NullUi` di file test. `ReplyEffect` butuh `PartialEq`, `Debug`. Label model untuk `bad_models` diambil dari segmen `"<label>: "` setelah `"All models failed — "` (rencana ini belum punya daftar model settings; rencana 04 menggantinya dengan pencocokan ke settings seperti Mochi).
 
-- [ ] **Step 2: Jalankan**, expected FAIL.
-- [ ] **Step 3: Implementasi** mengikuti `agent.rs:4751-4880` dan `agent.rs:5451-5473`, dengan dua titik yang diserahkan ke rencana 04 lewat cabang yang sudah ada sekarang: error konteks (`is_context_or_limit_error`) untuk sementara diperlakukan seperti error model biasa; kompresi riwayat dan handoff dipasang di rencana 04. Token run dijumlahkan; `preferred_model` diisi label model; `llm_in_flight` di-set `false` setiap kali balasan diterapkan.
-- [ ] **Step 4: Jalankan test dan `scripts/check.sh`**, expected PASS.
-- [ ] **Step 5: Commit** `feat(agent): apply model replies, json nudges, and model error backoff`
+- [x] **Step 2: Jalankan**, expected FAIL.
+- [x] **Step 3: Implementasi** mengikuti `agent.rs:4751-4880` dan `agent.rs:5451-5473`, dengan dua titik yang diserahkan ke rencana 04 lewat cabang yang sudah ada sekarang: error konteks (`is_context_or_limit_error`) untuk sementara diperlakukan seperti error model biasa; kompresi riwayat dan handoff dipasang di rencana 04. Token run dijumlahkan; `preferred_model` diisi label model; `llm_in_flight` di-set `false` setiap kali balasan diterapkan.
+- [x] **Step 4: Jalankan test dan `scripts/check.sh`**, expected PASS.
+- [x] **Step 5: Commit** `feat(agent): apply model replies, json nudges, and model error backoff`
 
 ---
 
