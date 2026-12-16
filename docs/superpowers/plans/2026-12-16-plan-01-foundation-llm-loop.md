@@ -235,7 +235,7 @@ fn third_transient_failure_opens_for_120_seconds() {
   - `pub fn messages_need_vision(messages: &[Value]) -> bool`
   - Konstanta `MIN_CONTEXT_TOKENS: u32 = 8_000`, `CHARS_PER_TOKEN: u32 = 4`
 
-- [ ] **Step 1: Tulis test yang gagal**
+- [x] **Step 1: Tulis test yang gagal**
 
 ```rust
 #[test]
@@ -283,10 +283,10 @@ fn auxiliary_label_wins_for_images() {
 
 Helper `three_models`, `text_model`, `vision_model` didefinisikan di file test.
 
-- [ ] **Step 2: Jalankan**, expected FAIL.
-- [ ] **Step 3: Implementasi** mengikuti `ai.rs:359-451`. Kunci sort routing: `(aux_first, vision_ok, context_ok)` dengan sort stabil; kebutuhan konteks `panjang JSON messages / 4` minimal `MIN_CONTEXT_TOKENS`.
-- [ ] **Step 4: Jalankan test dan `scripts/check.sh`**, expected PASS.
-- [ ] **Step 5: Commit** `feat(llm): add attempt ordering and vision/context routing`
+- [x] **Step 2: Jalankan**, expected FAIL.
+- [x] **Step 3: Implementasi** mengikuti `ai.rs:359-451`. Kunci sort routing: `(aux_first, vision_ok, context_ok)` dengan sort stabil; kebutuhan konteks `panjang JSON messages / 4` minimal `MIN_CONTEXT_TOKENS`.
+- [x] **Step 4: Jalankan test dan `scripts/check.sh`**, expected PASS.
+- [x] **Step 5: Commit** `feat(llm): add attempt ordering and vision/context routing`
 
 ---
 
