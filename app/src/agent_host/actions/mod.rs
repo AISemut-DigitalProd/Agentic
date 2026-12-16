@@ -9,6 +9,7 @@ mod tabs;
 mod upload_prompt;
 mod visual;
 mod wait;
+mod webmcp;
 
 use std::time::Duration;
 
@@ -48,6 +49,7 @@ pub fn route(executor: &PageExecutor, action: &Value) -> ActionOutcome {
         "browser_diagnostics" => inspect::browser_diagnostics(executor),
         "assert" => assert::assert_text(executor, action),
         "install_skill" => skills::install_skill(executor, action),
+        "webmcp" => webmcp::call_site_tool(executor, action),
         other => unknown(executor, other),
     }
 }

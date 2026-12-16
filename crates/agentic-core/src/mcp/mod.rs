@@ -15,6 +15,7 @@ mod server_requests;
 mod stdio;
 mod stdio_pool;
 mod stdio_reader;
+pub mod webmcp;
 
 pub use catalog::{
     CATALOG_BUDGET, CATALOG_TOOL_LIMIT, McpTool, OUTPUT_PREVIEW_CHARS, parse_tools, preview,

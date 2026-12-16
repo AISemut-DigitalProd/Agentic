@@ -3,7 +3,7 @@ use tauri::{
     AppHandle, Manager, PhysicalPosition, PhysicalSize, Url, Webview, WebviewBuilder, WebviewUrl,
 };
 
-use crate::bridge::{dialog, upload};
+use crate::bridge::{WEBMCP_JS, dialog, upload};
 use crate::state::AppState;
 use crate::window::layout::PanelMode;
 use crate::window::{MAIN_WINDOW, TAB_LABEL_PREFIX, current_layout};
@@ -22,6 +22,7 @@ pub fn create_tab_webview(app: &AppHandle, id: u64, url: &str) -> tauri::Result<
         .ok_or(tauri::Error::WindowNotFound)?;
     let parsed = Url::parse(url).map_err(tauri::Error::InvalidUrl)?;
     let builder = WebviewBuilder::new(tab_label(id), WebviewUrl::External(parsed))
+        .initialization_script(WEBMCP_JS)
         .on_page_load(|webview, payload| {
             if payload.event() == PageLoadEvent::Finished {
                 record_page(&webview, Some(payload.url().as_str()), None);

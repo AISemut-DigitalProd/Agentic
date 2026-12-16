@@ -14,6 +14,7 @@ mod scripted_run;
 mod snapshot_cases;
 mod tab_cases;
 mod visual_cases;
+mod webmcp_cases;
 
 use std::path::PathBuf;
 use std::time::Duration;
@@ -61,6 +62,7 @@ pub fn spawn(app: AppHandle) {
         visual_cases::run(&app, &mut report).await;
         form_cases::run(&app, &mut report).await;
         navigation_cases::run(&app, &mut report).await;
+        webmcp_cases::run(&app, &mut report).await;
         let _ = std::fs::remove_dir_all(scratch_root());
         app.exit(report.exit_code());
     });

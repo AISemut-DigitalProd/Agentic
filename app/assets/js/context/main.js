@@ -19,6 +19,7 @@ function agenticContext() {
     fp: fp,
     text: rawText.slice(0, AGENTIC_TEXT_LIMIT),
     elements: out,
+    webmcp: agenticSiteTools(),
     scroll: { y: Math.round(scrollY), height: Math.round(document.body ? document.body.scrollHeight : 0) }
   });
 }

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>WebMCP fixture</title>
+  </head>
+  <body>
+    <p id="status">Kedai kopi</p>
+    <script>
+      navigator.modelContext.registerTool({
+        name: 'order',
+        description: 'Pesan kopi',
+        inputSchema: {
+          type: 'object',
+          required: ['size'],
+          properties: { size: { type: 'string', enum: ['S', 'M', 'L'] }, extras: { type: 'array', items: { type: 'string' } } }
+        },
+        execute: async (args) => {
+          document.getElementById('status').textContent = 'Pesanan ' + args.size;
+          return { ok: true, size: args.size };
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -17,3 +17,5 @@ pub use eval::{EVAL_TIMED_OUT, EVAL_TIMEOUT, eval, eval_with_timeout};
 pub use eval_async::eval_async;
 pub use snapshot_image::{snapshot_jpeg, snapshot_png};
 pub use snapshot_text::snapshot_text_js;
+
+pub const WEBMCP_JS: &str = include_str!("../../assets/js/webmcp.js");
