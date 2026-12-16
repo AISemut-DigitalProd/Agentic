@@ -1,0 +1,65 @@
+use std::time::Duration;
+
+use serde_json::Value;
+
+use super::completion::ActionOutcome;
+use super::milestones::MilestoneStatus;
+use super::ports::{ActionExecutor, AgentUi, LlmPort};
+use super::question::Question;
+use super::runtime::AgentRuntime;
+
+pub const EMPTY_QUESTION: &str = "Supply a nonempty question to ask_user.";
+pub const AUTO_CONTINUE_OFF_LOG: &str =
+    "⏸ Auto-Continuation is disabled in Settings — click Resume to continue.";
+pub const AUTO_CONTINUE_OFF_STATUS: &str = "Paused (auto-continue off)";
+const DEFAULT_SUMMARY: &str = "selesai";
+const WAIT_FOR_DEFAULT_MS: u64 = 1200;
+const WAIT_FOR_MIN_MS: u64 = 200;
+const WAIT_FOR_MAX_MS: u64 = 8000;
+
+impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
+    pub(super) fn ask_user(&mut self, action: &Value) -> ActionOutcome {
+        match Question::from_action(action) {
+            Some(question) => ActionOutcome::AskUser { question },
+            None => ActionOutcome::Continue {
+                observation: EMPTY_QUESTION.into(),
+            },
+        }
+    }
+
+    pub(super) fn done(&mut self, action: &Value) -> ActionOutcome {
+        for milestone in &mut self.state.milestones {
+            if milestone.status == MilestoneStatus::InProgress {
+                milestone.status = MilestoneStatus::Done;
+            }
+        }
+        self.state.paused = false;
+        ActionOutcome::Done {
+            summary: action["summary"]
+                .as_str()
+                .unwrap_or(DEFAULT_SUMMARY)
+                .to_string(),
+        }
+    }
+
+    pub(super) fn need_continuation(&mut self, action: &Value) -> ActionOutcome {
+        self.state.need_continuation = Some(action.clone());
+        self.ui.log(AUTO_CONTINUE_OFF_LOG);
+        ActionOutcome::Pause {
+            observation: "ok: need_continuation".into(),
+            status: AUTO_CONTINUE_OFF_STATUS.into(),
+        }
+    }
+
+    pub(super) fn wait_for(&mut self, action: &Value) -> ActionOutcome {
+        let ms = action["ms"]
+            .as_u64()
+            .unwrap_or(WAIT_FOR_DEFAULT_MS)
+            .clamp(WAIT_FOR_MIN_MS, WAIT_FOR_MAX_MS);
+        self.ui.log(&format!("→ wait {ms} ms"));
+        ActionOutcome::Wait {
+            observation: format!("ok: wait_for ms={ms}"),
+            delay: Duration::from_millis(ms),
+        }
+    }
+}

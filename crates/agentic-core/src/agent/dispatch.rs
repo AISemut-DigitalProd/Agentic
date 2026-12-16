@@ -1,17 +1,29 @@
 use std::time::Instant;
 
-use serde_json::Value;
+use serde_json::{Value, json};
 
+use super::builtin::builtin_name;
 use super::completion::ActionOutcome;
 use super::observation::push_observation;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
+use super::question::Question;
 use super::runtime::AgentRuntime;
 use super::status::set_status;
-use crate::tools::{ACTION_KEY, changes_page_state, tool_call_to_action};
+use crate::tools::{changes_page_state, describe_action, tool_call_to_action};
 
 const DONE_STATUS: &str = "Done";
-const WAITING_STATUS: &str = "Waiting for user";
+const WAITING_STATUS: &str = "Waiting for your reply";
 const STOPPED_STATUS: &str = "Stopped";
+const SKIPPED_FOR_QUESTION: &str =
+    "Skipped while awaiting the user's answer. Reconsider after the reply.";
+const UNSUMMARIZED_ACTIONS: [&str; 6] = [
+    "plan",
+    "milestone_update",
+    "need_continuation",
+    "done",
+    "wait_for",
+    "ask_user",
+];
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn dispatch_next(&mut self, now: Instant) {
@@ -25,7 +37,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     pub(super) fn execute_action(&mut self, action: &Value, now: Instant) {
-        if changes_page_state(action[ACTION_KEY].as_str().unwrap_or_default()) {
+        let name = builtin_name(action).to_string();
+        if !UNSUMMARIZED_ACTIONS.contains(&name.as_str()) {
+            self.state.last_summary = format!("{name} {}", describe_action(action));
+        }
+        if changes_page_state(&name) {
             self.state.state_changed = true;
         }
         let outcome = match self.try_builtin(action, now) {
@@ -47,19 +63,43 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             }
             ActionOutcome::Async => self.state.awaiting_completion = true,
             ActionOutcome::Done { summary } => {
+                if self.state.active_tool_call_id.is_some() {
+                    push_observation(&mut self.state, format!("ok: done {summary}"));
+                }
                 self.finish_run(DONE_STATUS);
                 self.ui.log(&format!("✅ {summary}"));
             }
-            ActionOutcome::AskUser { question } => {
-                self.ui.log(&format!("❓ {question}"));
-                self.state.question = Some(question);
-                self.finish_run(WAITING_STATUS);
+            ActionOutcome::AskUser { question } => self.wait_for_answer(question),
+            ActionOutcome::Pause {
+                observation,
+                status,
+            } => {
+                push_observation(&mut self.state, observation);
+                self.state.paused = true;
+                self.finish_run(&status);
             }
             ActionOutcome::Stop { reason } => {
                 self.finish_run(STOPPED_STATUS);
                 self.ui.log(&format!("⏹ {reason}"));
             }
         }
+    }
+
+    fn wait_for_answer(&mut self, question: Question) {
+        self.ui.log(&format!("❓ {}", question.text));
+        let payload = serde_json::to_string(&question).unwrap_or_default();
+        push_observation(
+            &mut self.state,
+            format!("Waiting for the user's reply to {payload}"),
+        );
+        while let Some(call) = self.state.tool_queue.pop_front() {
+            self.state.messages.push(json!({
+                "role": "tool", "tool_call_id": call.id, "content": SKIPPED_FOR_QUESTION
+            }));
+        }
+        self.state.question_id = self.state.question_id.wrapping_add(1);
+        self.state.question = Some(question);
+        self.finish_run(WAITING_STATUS);
     }
 
     fn finish_run(&mut self, status: &str) {

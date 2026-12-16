@@ -10,7 +10,8 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use agentic_core::agent::{
-    ActionExecutor, ActionOutcome, AgentRuntime, PAUSED_LOG, RESUMED_LOG, STOPPED_LOG, fill_slot,
+    ActionExecutor, ActionOutcome, AgentRuntime, PAUSED_LOG, Question, RESUMED_LOG, STOPPED_LOG,
+    fill_slot,
 };
 use holding_llm::HoldingLlm;
 use recording_ui::RecordingUi;
@@ -67,7 +68,7 @@ fn chat_answers_pending_question() {
     let (mut rt, _, _, _) = build();
     rt.chat("SYS", "task", Instant::now());
     rt.state.running = false;
-    rt.state.question = Some("Which one?".into());
+    rt.state.question = Question::from_action(&json!({"question": "Which one?"}));
     rt.chat("SYS", "ok", Instant::now());
     assert_eq!(
         rt.state.messages.last().unwrap()["content"],

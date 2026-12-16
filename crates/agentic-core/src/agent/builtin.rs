@@ -8,12 +8,35 @@ use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use crate::tools::ACTION_KEY;
 
+const NEED_CONTINUATION: &str = "need_continuation";
+const STATUS_KEY: &str = "status";
+
+pub fn builtin_name(action: &Value) -> &str {
+    let continuation = action[STATUS_KEY]
+        .as_str()
+        .is_some_and(|status| status.eq_ignore_ascii_case(NEED_CONTINUATION));
+    if continuation {
+        NEED_CONTINUATION
+    } else {
+        action[ACTION_KEY].as_str().unwrap_or_default()
+    }
+}
+
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn try_builtin(&mut self, action: &Value, _now: Instant) -> Option<ActionOutcome> {
-        match action[ACTION_KEY].as_str().unwrap_or_default() {
-            "recall_observation" => Some(self.recall(action)),
-            _ => None,
-        }
+        let outcome = match builtin_name(action) {
+            "plan" => self.plan(action),
+            "milestone_update" => self.milestone_update(action),
+            "todo" => self.todo(action),
+            "note" => self.note(action),
+            "ask_user" => self.ask_user(action),
+            "done" => self.done(action),
+            NEED_CONTINUATION => self.need_continuation(action),
+            "wait_for" => self.wait_for(action),
+            "recall_observation" => self.recall(action),
+            _ => return None,
+        };
+        Some(outcome)
     }
 
     fn recall(&mut self, action: &Value) -> ActionOutcome {

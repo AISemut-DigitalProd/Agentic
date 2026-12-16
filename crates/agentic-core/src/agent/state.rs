@@ -3,7 +3,9 @@ use std::time::Instant;
 
 use serde_json::Value;
 
+use super::milestones::Milestone;
 use super::observation_store::ObservationStore;
+use super::question::Question;
 use super::reply_slot::ReplySlot;
 use crate::llm::ToolCall;
 
@@ -31,7 +33,13 @@ pub struct AgentState {
     pub preferred_model: Option<String>,
     pub run_input_tokens: u64,
     pub run_output_tokens: u64,
-    pub question: Option<String>,
+    pub question: Option<Question>,
+    pub question_id: u64,
+    pub milestones: Vec<Milestone>,
+    pub scratchpad: Vec<String>,
+    pub verify_nagged: bool,
+    pub last_summary: String,
+    pub need_continuation: Option<Value>,
     pub status_text: String,
     pub reply: ReplySlot,
     pub obs_store: ObservationStore,
@@ -61,6 +69,12 @@ impl Default for AgentState {
             run_input_tokens: 0,
             run_output_tokens: 0,
             question: None,
+            question_id: 0,
+            milestones: Vec::new(),
+            scratchpad: Vec::new(),
+            verify_nagged: false,
+            last_summary: String::new(),
+            need_continuation: None,
             status_text: String::new(),
             reply: ReplySlot::default(),
             obs_store: ObservationStore::default(),

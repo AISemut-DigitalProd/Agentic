@@ -1,11 +1,14 @@
 mod advance;
 mod builtin;
+mod builtin_plan;
+mod builtin_run;
 mod completion;
 mod control;
 mod dispatch;
 mod evidence;
 mod extract_json;
 mod llm_bridge;
+mod milestones;
 mod model_error;
 mod observation;
 mod observation_event;
@@ -14,6 +17,7 @@ mod page_context;
 mod page_guards;
 mod page_llm;
 mod ports;
+mod question;
 mod reply_handler;
 mod reply_slot;
 mod runtime;
@@ -23,6 +27,9 @@ mod stream_buffer;
 mod text_reply;
 mod tick;
 
+pub use builtin::builtin_name;
+pub use builtin_plan::{MAX_SCRATCHPAD, NOTE_CHARS};
+pub use builtin_run::{AUTO_CONTINUE_OFF_LOG, AUTO_CONTINUE_OFF_STATUS, EMPTY_QUESTION};
 pub use completion::{ActionOutcome, CompletionEvent};
 pub use control::{PAUSED_LOG, RESUMED_LOG, STOPPED_LOG};
 pub use evidence::{
@@ -31,6 +38,7 @@ pub use evidence::{
 };
 pub use extract_json::extract_json;
 pub use llm_bridge::LlmBridge;
+pub use milestones::{Milestone, MilestoneStatus};
 pub use model_error::MAX_MODEL_RETRIES;
 pub use observation::push_observation;
 pub use observation_event::Observation;
@@ -39,6 +47,7 @@ pub use page_context::{page_context_message, page_fingerprint};
 pub use page_guards::{GUARD_TTL, MAX_GUARD_EVENTS, PageGuards, upload_page_allowed};
 pub use page_llm::PageAwareLlm;
 pub use ports::{ActionExecutor, AgentUi, BrowserPort, EvalFuture, LlmPort, NO_ACTIVE_TAB};
+pub use question::{MAX_CHOICE_CHARS, MAX_CHOICES, Question};
 pub use reply_handler::{ReplyEffect, apply_reply};
 pub use reply_slot::{ReplyResult, ReplySlot, fill_slot, take_slot};
 pub use runtime::{AgentRuntime, STALL_TICK_LIMIT, STREAM_FLUSH_INTERVAL, TICK_INTERVAL};

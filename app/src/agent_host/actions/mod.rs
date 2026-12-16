@@ -1,3 +1,4 @@
+mod assert;
 mod completion;
 mod inspect;
 mod navigation;
@@ -24,7 +25,6 @@ use crate::tabs::active_webview;
 
 pub(super) const WAIT_SELECTOR: &str = "wait_selector";
 const UNKNOWN_WAIT: Duration = Duration::from_millis(600);
-const DEFAULT_SUMMARY: &str = "selesai";
 
 pub fn route(executor: &PageExecutor, action: &Value) -> ActionOutcome {
     let name = action[ACTION_KEY].as_str().unwrap_or_default();
@@ -34,7 +34,6 @@ pub fn route(executor: &PageExecutor, action: &Value) -> ActionOutcome {
     match name {
         "navigate" => navigation::navigate(executor, action["url"].as_str()),
         "back" => navigation::back(executor, action),
-        "wait_for" => navigation::wait_for(executor, action),
         "open_tab" => tabs::open_new_tab(executor, action),
         "switch_tab" => tabs::switch_to_tab(executor, action),
         "close_tab" => tabs::close_nth_tab(executor, action),
@@ -45,12 +44,7 @@ pub fn route(executor: &PageExecutor, action: &Value) -> ActionOutcome {
         "upload_file" => page_guard_actions::upload_file(executor, action),
         "handle_dialog" => page_guard_actions::handle_dialog(executor, action),
         "browser_diagnostics" => inspect::browser_diagnostics(executor),
-        "done" => ActionOutcome::Done {
-            summary: action["summary"]
-                .as_str()
-                .unwrap_or(DEFAULT_SUMMARY)
-                .to_string(),
-        },
+        "assert" => assert::assert_text(executor, action),
         other => unknown(executor, other),
     }
 }

@@ -73,8 +73,9 @@ fn scripted_run_plans_navigates_and_finishes() {
     rt.start("SYSTEM", "open example.com", now);
     run_ticks(&mut rt, &mut now, 20);
     assert!(!rt.state.running);
-    assert_eq!(probe.executed_actions(), ["plan", "navigate", "done"]);
-    assert_eq!(tool_messages(&rt.state), 2);
+    assert_eq!(probe.executed_actions(), ["navigate"]);
+    assert_eq!(tool_messages(&rt.state), 3);
+    assert_eq!(rt.state.status_text, "Done");
     assert_eq!(probe.llm_start_count(), 3);
 }
 
@@ -87,7 +88,8 @@ fn queued_tool_calls_run_before_next_model_turn() {
     let mut now = Instant::now();
     rt.start("SYSTEM", "two clicks", now);
     run_ticks(&mut rt, &mut now, 10);
-    assert_eq!(probe.executed_actions(), ["click", "click", "done"]);
+    assert_eq!(probe.executed_actions(), ["click", "click"]);
+    assert!(!rt.state.running);
     assert_eq!(probe.llm_start_count(), 1);
 }
 
@@ -98,8 +100,9 @@ fn json_text_reply_drives_the_executor() {
     let mut now = Instant::now();
     rt.start("SYSTEM", "finish", now);
     run_ticks(&mut rt, &mut now, 4);
-    assert_eq!(probe.executed_actions(), ["done"]);
+    assert!(probe.executed_actions().is_empty());
     assert!(!rt.state.running);
+    assert_eq!(rt.state.status_text, "Done");
 }
 
 #[test]

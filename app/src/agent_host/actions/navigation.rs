@@ -14,9 +14,6 @@ use crate::tabs::{active_webview, open_tab};
 
 pub const NAVIGATE_SETTLE: Duration = Duration::from_millis(2500);
 const BACK_SETTLE: Duration = Duration::from_millis(2000);
-const WAIT_FOR_DEFAULT_MS: u64 = 1200;
-const WAIT_FOR_MIN_MS: u64 = 200;
-const WAIT_FOR_MAX_MS: u64 = 8000;
 const NAVIGATE_WITHOUT_URL: &str = "navigate action without url.";
 const URL_REJECTED: &str = "URL rejected (http/https only).";
 
@@ -59,18 +56,6 @@ pub fn back(executor: &PageExecutor, action: &Value) -> ActionOutcome {
     ActionOutcome::Wait {
         observation: ok_summary(action),
         delay: BACK_SETTLE,
-    }
-}
-
-pub fn wait_for(executor: &PageExecutor, action: &Value) -> ActionOutcome {
-    let ms = action["ms"]
-        .as_u64()
-        .unwrap_or(WAIT_FOR_DEFAULT_MS)
-        .clamp(WAIT_FOR_MIN_MS, WAIT_FOR_MAX_MS);
-    executor.log(&format!("→ wait {ms} ms"));
-    ActionOutcome::Wait {
-        observation: ok_summary(action),
-        delay: Duration::from_millis(ms),
     }
 }
 

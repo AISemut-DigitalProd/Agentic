@@ -84,10 +84,23 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "status": self.state.status_text,
             "running": self.state.running,
             "paused": self.state.paused,
-            "question": self.state.question,
-            "milestones": [],
+            "question": self.question_payload(),
+            "milestones": self.state.milestones,
             "cycle": FIRST_CYCLE,
             "pending": Value::Null,
         })
+    }
+
+    fn question_payload(&self) -> Value {
+        self.state
+            .question
+            .as_ref()
+            .map_or(Value::Null, |question| {
+                json!({
+                    "id": self.state.question_id,
+                    "text": question.text,
+                    "choices": question.choices,
+                })
+            })
     }
 }

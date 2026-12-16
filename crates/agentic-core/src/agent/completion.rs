@@ -3,6 +3,7 @@ use std::time::Duration;
 use serde_json::Value;
 
 use super::observation_event::Observation;
+use super::question::Question;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum CompletionEvent {
@@ -24,7 +25,11 @@ pub enum ActionOutcome {
         summary: String,
     },
     AskUser {
-        question: String,
+        question: Question,
+    },
+    Pause {
+        observation: String,
+        status: String,
     },
     Stop {
         reason: String,

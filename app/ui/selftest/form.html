@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>Form fixture</title>
+  </head>
+  <body>
+    <form id="signup">
+      <input id="name" placeholder="Nama" />
+      <input id="email" type="email" placeholder="Email" />
+      <input id="city" placeholder="Kota" />
+      <button id="submit" type="submit">Kirim</button>
+    </form>
+    <p id="thanks" hidden>Terima kasih, data tersimpan</p>
+    <script>
+      document.getElementById('signup').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const filled = ['name', 'email', 'city'].every((id) => document.getElementById(id).value.trim());
+        document.getElementById('thanks').hidden = !filled;
+      });
+    </script>
+  </body>
+</html>
