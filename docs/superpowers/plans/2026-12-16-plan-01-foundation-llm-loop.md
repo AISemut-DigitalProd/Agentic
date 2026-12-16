@@ -450,7 +450,7 @@ Isi tiap test:
   - `pub async fn probe_capabilities(http: &reqwest::Client, base_url: &str, api_key: &str) -> Result<EndpointCapabilities, String>`
   - `pub fn apply_capabilities(spec: &mut ModelSpec, caps: &EndpointCapabilities)` mengisi `context_tokens` dan `vision` bila masih default.
 
-- [ ] **Step 1: Tulis test yang gagal**
+- [x] **Step 1: Tulis test yang gagal**
 
 `tests/llm_capabilities.rs` memakai `wiremock` dengan fixture yang meniru respons kroombox:
 - `GET /v1/models` → `data[0].id = "/mnt/hdd/nmd/models/qwen4/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf"`, `data[0].meta.n_ctx = 262144`, `data[0].architecture.input_modalities = ["text"]`
@@ -460,9 +460,9 @@ Assert `context_tokens == Some(262_144)`, `!vision`, `total_slots == Some(1)`. T
 
 `tests/live_qwen.rs` diberi `#[ignore]`, membaca `AGENTIC_BASE_URL` dan `AGENTIC_API_KEY` dari env, menjalankan probe lalu `chat_stream` dengan satu tool `navigate` dan pesan `"Open https://example.com"`; assert ada tool call `navigate` dengan argumen `url` berisi `example.com`.
 
-- [ ] **Step 2: Jalankan `cargo test -p agentic-core --test llm_capabilities`**, expected FAIL.
-- [ ] **Step 3: Implementasi** `/props` berada di root server: buang sufiks `/v1` dari base URL. Probe tidak pernah gagal hanya karena `/props` tidak ada.
-- [ ] **Step 4: Jalankan unit test**, expected PASS. **Jalankan uji live (user menyediakan key lewat env, tidak di-commit):**
+- [x] **Step 2: Jalankan `cargo test -p agentic-core --test llm_capabilities`**, expected FAIL.
+- [x] **Step 3: Implementasi** `/props` berada di root server: buang sufiks `/v1` dari base URL. Probe tidak pernah gagal hanya karena `/props` tidak ada.
+- [x] **Step 4: Jalankan unit test**, expected PASS. **Jalankan uji live (user menyediakan key lewat env, tidak di-commit):**
 
 ```bash
 AGENTIC_BASE_URL=http://100.90.80.90:8090/v1 AGENTIC_API_KEY=<key> cargo test -p agentic-core --test live_qwen -- --ignored --nocapture
@@ -470,7 +470,7 @@ AGENTIC_BASE_URL=http://100.90.80.90:8090/v1 AGENTIC_API_KEY=<key> cargo test -p
 
 Expected: PASS.
 
-- [ ] **Step 5: `scripts/check.sh`, lalu commit** `feat(llm): probe endpoint capabilities and add live qwen test`
+- [x] **Step 5: `scripts/check.sh`, lalu commit** `feat(llm): probe endpoint capabilities and add live qwen test`
 
 ---
 
