@@ -4,11 +4,14 @@ mod builtin_harness;
 mod recording_ui;
 #[path = "support/replies.rs"]
 mod replies;
+#[path = "support/stub_runtime.rs"]
+mod stub_runtime;
 
 use agentic_core::agent::{MAX_SCRATCHPAD, MilestoneStatus};
-use builtin_harness::{Runtime, plan_call, run, tool_contents};
+use builtin_harness::{plan_call, run};
 use replies::{reply_with_call, text_reply};
 use serde_json::json;
+use stub_runtime::{Runtime, tool_contents};
 
 const TICKS: usize = 12;
 const LONG_TICKS: usize = 60;

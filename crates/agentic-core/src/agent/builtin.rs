@@ -34,6 +34,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             NEED_CONTINUATION => self.need_continuation(action, now),
             "wait_for" => self.wait_for(action),
             "recall_observation" => self.recall(action),
+            "remember" => self.remember(action),
+            "memory" => self.memory_op(action),
             _ => return None,
         };
         Some(outcome)

@@ -5,6 +5,7 @@ use agentic_core::agent::{AgentRuntime, CompletionEvent, Continuation, LlmBridge
 use agentic_core::approval::Approvals;
 use agentic_core::checkpoint::RunStore;
 use agentic_core::llm::{LlmClient, NO_MODELS_ERROR, resolve_models};
+use agentic_core::memory::MemoryStore;
 use agentic_core::prompt::base_prompt;
 use agentic_core::settings::{AgentSettings, chat_request_template, load_settings};
 use agentic_core::tools::openai_tools;
@@ -56,13 +57,14 @@ fn build_runtime(
         settings.agent_pointer_mode.clone(),
     )
     .with_vision(has_vision);
-    let approvals =
-        Approvals::from_paths(&app.state::<AppState>().paths, settings.agent_auto_allow);
+    let paths = &app.state::<AppState>().paths;
+    let approvals = Approvals::from_paths(paths, settings.agent_auto_allow);
     let mut runtime = AgentRuntime::new(executor, llm, PanelUi::new(app.clone()), receiver)
         .with_approvals(approvals)
         .with_context_compress(settings.agent_context_compress)
         .with_base_prompt(base_prompt())
-        .with_run_store(RunStore::at(app.state::<AppState>().paths.runs_dir()))
+        .with_run_store(RunStore::at(paths.runs_dir()))
+        .with_memory(MemoryStore::at(paths.memory_dir()))
         .with_continuation(Continuation {
             auto_continue: settings.agent_auto_continue,
             max_cycles: settings.agent_max_cycles,

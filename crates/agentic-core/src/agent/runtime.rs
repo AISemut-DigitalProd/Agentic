@@ -9,6 +9,7 @@ use super::state::AgentState;
 use super::status::set_status;
 use crate::approval::Approvals;
 use crate::checkpoint::RunStore;
+use crate::memory::MemoryStore;
 use crate::settings::UNLIMITED_CYCLES;
 
 pub const TICK_INTERVAL: Duration = Duration::from_millis(500);
@@ -28,6 +29,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) base_prompt: String,
     pub(super) continuation: Continuation,
     pub(super) runs: Option<RunStore>,
+    pub(super) memory: Option<MemoryStore>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -58,6 +60,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             base_prompt: String::new(),
             continuation: Continuation::default(),
             runs: None,
+            memory: None,
         }
     }
 
@@ -68,6 +71,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
 
     pub fn with_run_store(mut self, runs: RunStore) -> Self {
         self.runs = Some(runs);
+        self
+    }
+
+    pub fn with_memory(mut self, memory: MemoryStore) -> Self {
+        self.memory = Some(memory);
         self
     }
 
@@ -98,7 +106,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self.state = AgentState {
             max_steps: self.state.max_steps,
             messages: vec![json!({"role": "user", "content": task})],
-            extra_system_context: extra_context.to_string(),
+            extra_system_context: self.knowledge_context(extra_context),
             task: task.to_string(),
             running: true,
             pending_at: Some(now),

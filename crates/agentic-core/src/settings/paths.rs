@@ -16,6 +16,8 @@ const APPROVALS_FILE: &str = "approvals.json";
 const AUDIT_FILE: &str = "audit.jsonl";
 const EVIDENCE_DIR: &str = "agent-evidence";
 const RUNS_DIR: &str = "agent-runs";
+const SKILLS_DIR: &str = "skills";
+const SKILL_LEDGER_FILE: &str = "skill_ledger.json";
 const TOKEN_STATS_FILE: &str = "token-stats.json";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -65,6 +67,18 @@ impl AppPaths {
 
     pub fn runs_dir(&self) -> PathBuf {
         self.data_dir.join(RUNS_DIR)
+    }
+
+    pub fn memory_dir(&self) -> PathBuf {
+        self.data_dir.clone()
+    }
+
+    pub fn skills_dir(&self) -> PathBuf {
+        self.data_dir.join(SKILLS_DIR)
+    }
+
+    pub fn skill_ledger_file(&self) -> PathBuf {
+        self.data_dir.join(SKILL_LEDGER_FILE)
     }
 
     pub fn evidence_dir(&self) -> PathBuf {
