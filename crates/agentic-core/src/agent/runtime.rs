@@ -6,12 +6,13 @@ use serde_json::json;
 use super::completion::CompletionEvent;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::state::AgentState;
+use super::status::set_status;
 
 pub const TICK_INTERVAL: Duration = Duration::from_millis(500);
 pub const STREAM_FLUSH_INTERVAL: Duration = Duration::from_millis(100);
 pub const STALL_TICK_LIMIT: u32 = 20;
 
-const RUNNING_STATUS: &str = "Running";
+pub(super) const RUNNING_STATUS: &str = "Running";
 
 pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub state: AgentState,
@@ -32,6 +33,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         }
     }
 
+    pub fn llm(&self) -> &L {
+        &self.llm
+    }
+
     pub fn start(&mut self, system_prompt: &str, task: &str, now: Instant) {
         self.state = AgentState {
             max_steps: self.state.max_steps,
@@ -43,6 +48,6 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             pending_at: Some(now),
             ..AgentState::default()
         };
-        self.ui.status(RUNNING_STATUS);
+        set_status(&mut self.state, &self.ui, RUNNING_STATUS);
     }
 }

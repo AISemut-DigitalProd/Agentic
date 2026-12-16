@@ -1,0 +1,49 @@
+use std::sync::Arc;
+use std::sync::mpsc::channel;
+
+use agentic_core::agent::{AgentRuntime, LlmBridge, PageAwareLlm};
+use agentic_core::llm::{LlmClient, NO_MODELS_ERROR, resolve_models};
+use agentic_core::settings::{AgentSettings, chat_request_template, load_settings};
+use tauri::{AppHandle, Manager};
+
+use super::{AgentHost, HostRuntime, PageExecutor, PanelUi};
+use crate::bridge::{CONTEXT_JS, WebviewBrowser};
+use crate::state::AppState;
+
+pub fn spawn_setup(app: AppHandle) {
+    tauri::async_runtime::spawn(async move {
+        let settings = load_settings(&app.state::<AppState>().paths);
+        let http = reqwest::Client::new();
+        let models = resolve_models(&http, settings.models.clone()).await;
+        let host = app.state::<AgentHost>();
+        if models.is_empty() {
+            host.fail_setup(NO_MODELS_ERROR.to_string());
+            return;
+        }
+        let runtime = build_runtime(&app, &settings, http, models);
+        host.install(runtime);
+    });
+}
+
+fn build_runtime(
+    app: &AppHandle,
+    settings: &AgentSettings,
+    http: reqwest::Client,
+    models: Vec<agentic_core::llm::ModelSpec>,
+) -> HostRuntime {
+    let template = chat_request_template(settings, models, Vec::new());
+    let client = Arc::new(LlmClient::new(http));
+    let handle = tauri::async_runtime::handle().inner().clone();
+    let bridge = LlmBridge::new(client, handle, template);
+    let browser = Arc::new(WebviewBrowser::new(app.clone()));
+    let llm = PageAwareLlm::new(bridge, browser, CONTEXT_JS);
+    let (_completions, receiver) = channel();
+    let mut runtime = AgentRuntime::new(
+        PageExecutor::new(app.clone()),
+        llm,
+        PanelUi::new(app.clone()),
+        receiver,
+    );
+    runtime.state.max_steps = settings.agent_max_steps;
+    runtime
+}

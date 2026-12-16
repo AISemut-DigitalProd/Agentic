@@ -1,3 +1,4 @@
+pub mod agent_host;
 pub mod bridge;
 pub mod selftest;
 pub mod state;
@@ -7,6 +8,8 @@ pub mod window;
 use agentic_core::settings::AppPaths;
 use tauri::{Manager, WindowEvent};
 
+use agent_host::AgentHost;
+use agent_host::ops::agent_op;
 use state::AppState;
 use tabs::commands::{tab_close, tab_list, tab_new, tab_select};
 use window::{MAIN_WINDOW, apply_layout, build_main_window};
@@ -20,14 +23,17 @@ pub fn run() {
     };
     tauri::Builder::default()
         .manage(AppState::load(paths))
+        .manage(AgentHost::default())
         .invoke_handler(tauri::generate_handler![
-            tab_new, tab_select, tab_close, tab_list
+            tab_new, tab_select, tab_close, tab_list, agent_op
         ])
         .setup(move |app| {
             build_main_window(app.handle(), !self_test)?;
             tabs::restore_tabs(app.handle())?;
             if self_test {
                 selftest::spawn(app.handle().clone());
+            } else {
+                agent_host::start(app.handle());
             }
             Ok(())
         })

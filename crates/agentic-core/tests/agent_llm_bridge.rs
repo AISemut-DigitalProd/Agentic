@@ -41,7 +41,7 @@ async fn bridge_streams_tool_call_into_slot() {
     let reply = wait_for_reply(&slot).await.unwrap();
     assert_eq!(reply.tool_calls[0].name, "navigate");
     assert_eq!(
-        *bridge.stream_sink().lock().unwrap(),
+        bridge.stream_sink().lock().unwrap().reasoning,
         "Preparing tool navigate…\n"
     );
 }
@@ -58,5 +58,5 @@ async fn bridge_reports_non_stream_fallback_text() {
     bridge.start(vec![json!({"role":"user","content":"hi"})], slot.clone());
     let reply = wait_for_reply(&slot).await.unwrap();
     assert_eq!(reply.content, "hello");
-    assert_eq!(*bridge.stream_sink().lock().unwrap(), "hello");
+    assert_eq!(bridge.stream_sink().lock().unwrap().content, "hello");
 }

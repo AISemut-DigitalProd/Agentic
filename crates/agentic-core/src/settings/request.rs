@@ -1,0 +1,31 @@
+use serde_json::Value;
+
+use super::agent_settings::AgentSettings;
+use crate::llm::{ChatRequest, ModelSpec, SwitchMode, normalize_effort};
+
+pub fn chat_request_template(
+    settings: &AgentSettings,
+    models: Vec<ModelSpec>,
+    tools: Vec<Value>,
+) -> ChatRequest {
+    let (models, priority_count) = priority_first(models, &settings.agent_priority);
+    ChatRequest {
+        models,
+        priority_count,
+        mode: SwitchMode::parse(&settings.ai_switch_mode),
+        messages: Vec::new(),
+        tools,
+        auxiliary_label: settings.auxiliary_model.clone(),
+        global_effort: normalize_effort(&settings.agent_reasoning_effort),
+    }
+}
+
+fn priority_first(models: Vec<ModelSpec>, priority: &[String]) -> (Vec<ModelSpec>, usize) {
+    let (mut first, rest): (Vec<ModelSpec>, Vec<ModelSpec>) = models
+        .into_iter()
+        .partition(|m| priority.iter().any(|label| m.matches_label(label)));
+    first.sort_by_key(|m| priority.iter().position(|label| m.matches_label(label)));
+    let count = first.len();
+    first.extend(rest);
+    (first, count)
+}

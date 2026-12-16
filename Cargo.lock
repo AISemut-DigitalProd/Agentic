@@ -66,6 +66,8 @@ version = "0.1.0"
 dependencies = [
  "agentic-core",
  "javascriptcore-rs",
+ "reqwest",
+ "serde",
  "serde_json",
  "tauri",
  "tauri-build",

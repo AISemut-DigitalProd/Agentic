@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CompletionEvent {
     Observation { text: String },
@@ -5,9 +7,21 @@ pub enum CompletionEvent {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ActionOutcome {
-    Continue { observation: String },
+    Continue {
+        observation: String,
+    },
+    Wait {
+        observation: String,
+        delay: Duration,
+    },
     Async,
-    Done { summary: String },
-    AskUser { question: String },
-    Stop { reason: String },
+    Done {
+        summary: String,
+    },
+    AskUser {
+        question: String,
+    },
+    Stop {
+        reason: String,
+    },
 }

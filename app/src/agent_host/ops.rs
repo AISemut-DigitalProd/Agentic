@@ -1,0 +1,60 @@
+use std::time::Instant;
+
+use serde_json::Value;
+use tauri::{AppHandle, Manager};
+
+use super::hydrate::send_hydrate;
+use super::panel_ui::emit_log;
+use super::{AgentHost, BOOTSTRAP_SYSTEM_PROMPT, HostRuntime};
+use crate::state::AppState;
+use crate::tabs::show_only_active;
+use crate::window::layout::PanelMode;
+use crate::window::{MAIN_WINDOW, apply_layout};
+
+const MODELS_LOADING: &str = "AI models are still loading — try again in a moment.";
+const FULL_MODE: &str = "full";
+
+#[tauri::command]
+pub fn agent_op(app: AppHandle, payload: Value) {
+    match payload["op"].as_str().unwrap_or_default() {
+        "agentChat" => chat(&app, payload["text"].as_str().unwrap_or_default()),
+        "agentStop" => with_runtime(&app, HostRuntime::stop),
+        "agentPauseToggle" => with_runtime(&app, |rt| rt.toggle_pause(Instant::now())),
+        "agentLayout" => set_layout(&app, payload["mode"].as_str().unwrap_or_default()),
+        _ => {}
+    }
+    send_hydrate(&app);
+}
+
+fn chat(app: &AppHandle, text: &str) {
+    let host = app.state::<AgentHost>();
+    let mut guard = host.runtime();
+    if let Some(runtime) = guard.as_mut() {
+        runtime.chat(BOOTSTRAP_SYSTEM_PROMPT, text, Instant::now());
+        return;
+    }
+    drop(guard);
+    let message = host
+        .setup_error()
+        .unwrap_or_else(|| MODELS_LOADING.to_string());
+    emit_log(app, &message);
+}
+
+fn with_runtime(app: &AppHandle, action: impl FnOnce(&mut HostRuntime)) {
+    if let Some(runtime) = app.state::<AgentHost>().runtime().as_mut() {
+        action(runtime);
+    }
+}
+
+fn set_layout(app: &AppHandle, mode: &str) {
+    let mode = if mode == FULL_MODE {
+        PanelMode::Full
+    } else {
+        PanelMode::Side
+    };
+    app.state::<AppState>().set_panel_mode(mode);
+    if let Some(window) = app.get_window(MAIN_WINDOW) {
+        let _ = apply_layout(&window, mode);
+    }
+    let _ = show_only_active(app);
+}

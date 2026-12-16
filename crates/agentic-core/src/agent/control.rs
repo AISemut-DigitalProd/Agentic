@@ -1,0 +1,93 @@
+use std::time::Instant;
+
+use serde_json::{Value, json};
+
+use super::ports::{ActionExecutor, AgentUi, LlmPort};
+use super::runtime::{AgentRuntime, RUNNING_STATUS};
+use super::state::AgentState;
+use super::status::set_status;
+
+pub const PAUSED_LOG: &str = "⏸ Paused by user — click Resume to continue.";
+pub const RESUMED_LOG: &str = "▶ Melanjutkan eksekusi agent…";
+pub const STOPPED_LOG: &str = "■ Stopped.";
+const PAUSED_STATUS: &str = "Paused";
+const STOPPED_STATUS: &str = "Stopped";
+const FIRST_CYCLE: u32 = 1;
+
+impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
+    pub fn chat(&mut self, system_prompt: &str, text: &str, now: Instant) {
+        let text = text.trim();
+        if text.is_empty() {
+            return;
+        }
+        if self.state.question.take().is_some() {
+            self.state
+                .messages
+                .push(json!({"role": "user", "content": format!("User answer: {text}")}));
+            self.state.running = true;
+            self.state.pending_at = Some(now);
+            self.ui.log(&format!("▶ {text}"));
+            set_status(&mut self.state, &self.ui, RUNNING_STATUS);
+            return;
+        }
+        self.ui.log(&format!("▶ {text}"));
+        self.start(system_prompt, text, now);
+    }
+
+    pub fn pause(&mut self) {
+        if !self.state.running {
+            return;
+        }
+        self.state.running = false;
+        self.state.paused = true;
+        self.state.pending_at = None;
+        self.ui.log(PAUSED_LOG);
+        set_status(&mut self.state, &self.ui, PAUSED_STATUS);
+    }
+
+    pub fn resume(&mut self, now: Instant) {
+        let resumable =
+            self.state.paused || (!self.state.running && !self.state.messages.is_empty());
+        if !resumable {
+            return;
+        }
+        self.state.paused = false;
+        self.state.running = true;
+        self.ui.log(RESUMED_LOG);
+        set_status(&mut self.state, &self.ui, RUNNING_STATUS);
+        self.state.pending_at = Some(now);
+    }
+
+    pub fn toggle_pause(&mut self, now: Instant) {
+        if self.state.running {
+            self.pause();
+        } else {
+            self.resume(now);
+        }
+    }
+
+    pub fn stop(&mut self) {
+        let active = self.state.running || self.state.paused || self.state.question.is_some();
+        if active {
+            self.state = AgentState {
+                max_steps: self.state.max_steps,
+                ..AgentState::default()
+            };
+            self.ui.log(STOPPED_LOG);
+            set_status(&mut self.state, &self.ui, STOPPED_STATUS);
+        }
+        self.state.reply = Default::default();
+    }
+
+    pub fn hydrate_payload(&self) -> Value {
+        json!({
+            "status": self.state.status_text,
+            "running": self.state.running,
+            "paused": self.state.paused,
+            "question": self.state.question,
+            "milestones": [],
+            "cycle": FIRST_CYCLE,
+            "pending": Value::Null,
+        })
+    }
+}

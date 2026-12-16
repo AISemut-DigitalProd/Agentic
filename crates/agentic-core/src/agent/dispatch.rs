@@ -6,6 +6,7 @@ use super::completion::ActionOutcome;
 use super::observation::push_observation;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
+use super::status::set_status;
 use crate::tools::tool_call_to_action;
 
 const DONE_STATUS: &str = "Done";
@@ -34,6 +35,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 push_observation(&mut self.state, observation);
                 self.state.pending_at = Some(now);
             }
+            ActionOutcome::Wait { observation, delay } => {
+                push_observation(&mut self.state, observation);
+                self.state.pending_at = Some(now + delay);
+            }
             ActionOutcome::Async => self.state.awaiting_completion = true,
             ActionOutcome::Done { summary } => {
                 self.finish_run(DONE_STATUS);
@@ -54,6 +59,6 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     fn finish_run(&mut self, status: &str) {
         self.state.running = false;
         self.state.pending_at = None;
-        self.ui.status(status);
+        set_status(&mut self.state, &self.ui, status);
     }
 }

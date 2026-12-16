@@ -1,14 +1,15 @@
-use std::sync::{Arc, Mutex, PoisonError};
+use std::future::Future;
+use std::sync::{Arc, PoisonError};
 
 use serde_json::Value;
 use tokio::runtime::Handle;
 
 use super::ports::LlmPort;
 use super::reply_slot::{ReplySlot, fill_slot};
-use crate::llm::{ChatRequest, Chunk, LlmClient};
+use super::stream_buffer::StreamSink;
+use crate::llm::{ChatRequest, LlmClient};
 
-pub type StreamSink = Arc<Mutex<String>>;
-
+#[derive(Clone)]
 pub struct LlmBridge {
     client: Arc<LlmClient>,
     runtime: Handle,
@@ -29,31 +30,41 @@ impl LlmBridge {
     pub fn stream_sink(&self) -> StreamSink {
         Arc::clone(&self.stream_sink)
     }
-}
 
-impl LlmPort for LlmBridge {
-    fn start(&self, messages: Vec<Value>, sink: ReplySlot) {
+    pub fn runtime(&self) -> &Handle {
+        &self.runtime
+    }
+
+    pub fn run(&self, messages: Vec<Value>, sink: ReplySlot) -> impl Future<Output = ()> + use<> {
         let client = Arc::clone(&self.client);
         let stream = self.stream_sink();
         let request = ChatRequest {
             messages,
             ..self.request_template.clone()
         };
-        self.runtime.spawn(async move {
+        async move {
             let result = client
-                .chat_stream(request, |chunk| append_chunk(&stream, chunk))
+                .chat_stream(request, |chunk| {
+                    stream
+                        .lock()
+                        .unwrap_or_else(PoisonError::into_inner)
+                        .push(chunk);
+                })
                 .await;
             fill_slot(&sink, result);
-        });
+        }
     }
 }
 
-fn append_chunk(stream: &StreamSink, chunk: Chunk) {
-    let text = match chunk {
-        Chunk::Reasoning(text) | Chunk::Content(text) => text,
-    };
-    stream
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .push_str(&text);
+impl LlmPort for LlmBridge {
+    fn start(&self, messages: Vec<Value>, sink: ReplySlot) {
+        self.runtime.spawn(self.run(messages, sink));
+    }
+
+    fn begin_step(&self, _step: u32) {
+        self.stream_sink
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clear();
+    }
 }

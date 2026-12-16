@@ -25,7 +25,7 @@ fn is_effort_key(key: &str) -> bool {
         .any(|k| key.trim().eq_ignore_ascii_case(k))
 }
 
-fn normalize_effort(value: &str) -> Option<&'static str> {
+pub fn normalize_effort(value: &str) -> Option<&'static str> {
     match value.trim().to_ascii_lowercase().as_str() {
         "low" => Some("low"),
         "medium" | "med" => Some("medium"),

@@ -3,6 +3,7 @@ use std::time::{Duration, Instant};
 use super::ports::AgentUi;
 use super::reply_handler::ReplyEffect;
 use super::state::AgentState;
+use super::status::set_status;
 
 pub const MAX_MODEL_RETRIES: u32 = 3;
 const BACKOFF_BASE_SECS: u64 = 2;
@@ -33,7 +34,7 @@ pub fn apply_model_error(
     ui.log(&format!("⚠ {error} — agent paused"));
     state.running = false;
     state.paused = true;
-    ui.status(PAUSED_STATUS);
+    set_status(state, ui, PAUSED_STATUS);
     ReplyEffect::Stopped
 }
 

@@ -28,6 +28,7 @@ pub struct AgentState {
     pub run_input_tokens: u64,
     pub run_output_tokens: u64,
     pub question: Option<String>,
+    pub status_text: String,
     pub reply: ReplySlot,
 }
 
@@ -52,6 +53,7 @@ impl Default for AgentState {
             run_input_tokens: 0,
             run_output_tokens: 0,
             question: None,
+            status_text: String::new(),
             reply: ReplySlot::default(),
         }
     }
