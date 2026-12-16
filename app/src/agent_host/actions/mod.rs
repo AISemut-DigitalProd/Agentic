@@ -2,6 +2,8 @@ mod completion;
 mod inspect;
 mod navigation;
 mod page;
+mod page_guard_actions;
+mod upload_prompt;
 mod wait;
 
 use std::time::Duration;
@@ -30,6 +32,8 @@ pub fn route(executor: &PageExecutor, action: &Value) -> ActionOutcome {
     match name {
         "navigate" => navigation::navigate(executor, action["url"].as_str()),
         "inspect_page" => inspect::inspect_page(executor),
+        "upload_file" => page_guard_actions::upload_file(executor, action),
+        "handle_dialog" => page_guard_actions::handle_dialog(executor, action),
         "browser_diagnostics" => inspect::browser_diagnostics(executor),
         "done" => ActionOutcome::Done {
             summary: action["summary"]

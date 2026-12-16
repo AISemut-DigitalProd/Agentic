@@ -6,6 +6,7 @@ use tauri::{AppHandle, Manager};
 
 use super::AgentHost;
 use super::hydrate::send_hydrate_if_changed;
+use super::page_events::deliver_page_events;
 use super::panel_ui::emit_stream;
 
 pub fn spawn(app: AppHandle) {
@@ -29,6 +30,7 @@ pub fn spawn(app: AppHandle) {
 fn tick(app: &AppHandle) {
     if let Some(runtime) = app.state::<AgentHost>().runtime().as_mut() {
         runtime.tick(Instant::now());
+        deliver_page_events(app, runtime);
     }
     send_hydrate_if_changed(app);
 }

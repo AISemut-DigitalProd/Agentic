@@ -1,6 +1,8 @@
 use std::fs;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
+use agentic_core::agent::PageGuards;
 use agentic_core::settings::AppPaths;
 use agentic_core::tabs::TabRegistry;
 use serde_json::Value;
@@ -11,6 +13,8 @@ pub struct AppState {
     pub tabs: Mutex<TabRegistry>,
     pub panel_mode: Mutex<PanelMode>,
     pub paths: AppPaths,
+    pub page_guards: Mutex<PageGuards>,
+    agent_running: AtomicBool,
 }
 
 impl AppState {
@@ -23,11 +27,27 @@ impl AppState {
             tabs: Mutex::new(TabRegistry::from_session(&session)),
             panel_mode: Mutex::new(PanelMode::default()),
             paths,
+            page_guards: Mutex::default(),
+            agent_running: AtomicBool::new(false),
         }
     }
 
     pub fn registry(&self) -> MutexGuard<'_, TabRegistry> {
         self.tabs.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    pub fn guards(&self) -> MutexGuard<'_, PageGuards> {
+        self.page_guards
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    pub fn agent_running(&self) -> bool {
+        self.agent_running.load(Ordering::SeqCst)
+    }
+
+    pub fn set_agent_running(&self, running: bool) {
+        self.agent_running.store(running, Ordering::SeqCst);
     }
 
     pub fn panel_mode(&self) -> PanelMode {

@@ -23,6 +23,7 @@ pub fn agent_op(app: AppHandle, payload: Value) {
         "agentLayout" => set_layout(&app, payload["mode"].as_str().unwrap_or_default()),
         _ => {}
     }
+    sync_running(&app);
     send_hydrate(&app);
 }
 
@@ -30,6 +31,7 @@ fn chat(app: &AppHandle, text: &str) {
     let host = app.state::<AgentHost>();
     let mut guard = host.runtime();
     if let Some(runtime) = guard.as_mut() {
+        app.state::<AppState>().guards().clear();
         runtime.chat(BOOTSTRAP_SYSTEM_PROMPT, text, Instant::now());
         return;
     }
@@ -38,6 +40,15 @@ fn chat(app: &AppHandle, text: &str) {
         .setup_error()
         .unwrap_or_else(|| MODELS_LOADING.to_string());
     emit_log(app, &message);
+}
+
+fn sync_running(app: &AppHandle) {
+    let running = app
+        .state::<AgentHost>()
+        .runtime()
+        .as_ref()
+        .is_some_and(|rt| rt.state.running);
+    app.state::<AppState>().set_agent_running(running);
 }
 
 fn with_runtime(app: &AppHandle, action: impl FnOnce(&mut HostRuntime)) {

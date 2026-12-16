@@ -1,5 +1,6 @@
 mod action_cases;
 mod action_specs;
+mod dialog_cases;
 mod eval_cases;
 mod executor_driver;
 mod interaction_cases;
@@ -51,6 +52,7 @@ pub fn spawn(app: AppHandle) {
         panel_cases::run(&app, &mut report).await;
         action_cases::run(&app, &mut report).await;
         interaction_cases::run(&app, &mut report).await;
+        dialog_cases::run(&app, &mut report).await;
         let _ = std::fs::remove_dir_all(scratch_root());
         app.exit(report.exit_code());
     });

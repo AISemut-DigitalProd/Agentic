@@ -3,6 +3,7 @@ mod executor;
 mod hydrate;
 mod models;
 pub mod ops;
+mod page_events;
 pub(crate) mod panel_ui;
 mod ticker;
 

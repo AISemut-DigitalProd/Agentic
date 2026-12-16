@@ -3,6 +3,7 @@ use tauri::{
     AppHandle, Manager, PhysicalPosition, PhysicalSize, Url, Webview, WebviewBuilder, WebviewUrl,
 };
 
+use crate::bridge::{dialog, upload};
 use crate::state::AppState;
 use crate::window::layout::PanelMode;
 use crate::window::{MAIN_WINDOW, TAB_LABEL_PREFIX, current_layout};
@@ -29,11 +30,14 @@ pub fn create_tab_webview(app: &AppHandle, id: u64, url: &str) -> tauri::Result<
         .on_document_title_changed(|webview, title| record_page(&webview, None, Some(&title)));
     let mode = app.state::<AppState>().panel_mode();
     let page = current_layout(&window, mode)?.page;
-    window.add_child(
+    let webview = window.add_child(
         builder,
         PhysicalPosition::new(page.x, page.y),
         PhysicalSize::new(page.w, page.h),
-    )
+    )?;
+    dialog::attach(&webview, app.clone(), id);
+    upload::attach(&webview, app.clone(), id);
+    Ok(webview)
 }
 
 pub fn show_only_active(app: &AppHandle) -> tauri::Result<()> {

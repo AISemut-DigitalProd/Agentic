@@ -1,10 +1,14 @@
 mod action_js;
+mod agent_page;
 mod browser;
 mod context_js;
+pub mod dialog;
 mod eval;
 mod eval_async;
+pub mod upload;
 
 pub use action_js::{ACTION_TPL, JS_ACTIONS, action_js};
+pub use agent_page::intercepts;
 pub use browser::WebviewBrowser;
 pub use context_js::CONTEXT_JS;
 pub use eval::{EVAL_TIMED_OUT, EVAL_TIMEOUT, eval, eval_with_timeout};

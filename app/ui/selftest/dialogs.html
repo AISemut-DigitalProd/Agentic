@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Dialogs fixture</title>
+  </head>
+  <body>
+    <button id="confirm-btn" type="button">Confirm</button>
+    <button id="alert-btn" type="button">Alert</button>
+    <button id="prompt-btn" type="button">Prompt</button>
+    <input id="file-input" type="file" />
+    <div id="out"></div>
+    <script>
+      const out = document.getElementById('out');
+      document.getElementById('confirm-btn').addEventListener('click', () => {
+        out.textContent = String(confirm('Proceed?'));
+      });
+      document.getElementById('alert-btn').addEventListener('click', () => {
+        alert('Heads up');
+        out.textContent = 'alerted';
+      });
+      document.getElementById('prompt-btn').addEventListener('click', () => {
+        out.textContent = String(prompt('Name?', 'Mochi'));
+      });
+    </script>
+  </body>
+</html>
