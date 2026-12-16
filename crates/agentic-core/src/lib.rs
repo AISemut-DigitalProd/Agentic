@@ -6,6 +6,7 @@ pub mod guard;
 pub mod handoff;
 pub mod llm;
 pub mod memory;
+pub mod net;
 pub mod prompt;
 pub mod safety;
 pub mod settings;

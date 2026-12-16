@@ -90,7 +90,7 @@ Tujuan: memory dan skill Mochi lengkap, data hanya dari folder milik aplikasi, c
 |---|---|---|---|---|---|---|
 | [x] | P05-T1 | Store memory | `USER.md` 2000, `MEMORY.md` 4000, format bullet; `remember` otomatis; hapus/ganti lewat approval (celah 9) | `agent_memory.rs` | fixture C20 add/read/dedupe/replace | P04 |
 | [x] | P05-T2 | Tool memory | `memory`, `memory_search`, `session_search` (cari di file run) | `agent_memory.rs` | unit test pencarian | T1 |
-| [ ] | P05-T3 | `net::fetch` aman SSRF | hanya IP publik, pinning resolve, 5 redirect, 2 MiB. Ditarik maju dari Plan 07 karena dipakai `install_skill` | `agent_extra_tools.rs` | tes: IP privat, redirect ke privat, ukuran ditolak | P01 |
+| [x] | P05-T3 | `net::fetch` aman SSRF | hanya IP publik, pinning resolve, 5 redirect, 2 MiB. Ditarik maju dari Plan 07 karena dipakai `install_skill` | `agent_extra_tools.rs` | tes: IP privat, redirect ke privat, ukuran ditolak | P01 |
 | [ ] | P05-T4 | Discovery dan ranking skill | hanya `~/.local/share/aisemut-agentic/skills`; frontmatter 4 KB; skor +50/+12/+6/+5/+3/+2/+1/+4/−3 | `agent.rs:2666` | tes: folder agent lain tidak disentuh; urutan skor | P04 |
 | [ ] | P05-T5 | Tool skill | `list_skills`, `search_skills`, `use_skill` (isi di-fence), `create_skill`, `delete_skill`; alias `draft_skill`, `commit_skill` | `agent.rs` | fixture C19 | T4 |
 | [ ] | P05-T6 | Ledger | `skill_ledger.json`, `learn_skill`, `skill_stats`; `evolve_skill` dan `patch_skill` lewat approval (celah 9) | `skill_ledger.rs` | unit test ledger | T5 |
