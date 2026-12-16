@@ -4,6 +4,7 @@ mod inspect;
 mod navigation;
 mod page;
 mod page_guard_actions;
+mod skills;
 mod tabs;
 mod upload_prompt;
 mod visual;
@@ -46,6 +47,7 @@ pub fn route(executor: &PageExecutor, action: &Value) -> ActionOutcome {
         "handle_dialog" => page_guard_actions::handle_dialog(executor, action),
         "browser_diagnostics" => inspect::browser_diagnostics(executor),
         "assert" => assert::assert_text(executor, action),
+        "install_skill" => skills::install_skill(executor, action),
         other => unknown(executor, other),
     }
 }
