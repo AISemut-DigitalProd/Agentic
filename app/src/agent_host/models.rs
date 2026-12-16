@@ -38,13 +38,13 @@ fn build_runtime(
     let bridge = LlmBridge::new(client, handle, template);
     let browser = Arc::new(WebviewBrowser::new(app.clone()));
     let llm = PageAwareLlm::new(bridge, browser, CONTEXT_JS);
-    let (_completions, receiver) = channel();
-    let mut runtime = AgentRuntime::new(
-        PageExecutor::new(app.clone()),
-        llm,
-        PanelUi::new(app.clone()),
-        receiver,
+    let (completions, receiver) = channel();
+    let executor = PageExecutor::new(
+        app.clone(),
+        completions,
+        settings.agent_pointer_mode.clone(),
     );
+    let mut runtime = AgentRuntime::new(executor, llm, PanelUi::new(app.clone()), receiver);
     runtime.state.max_steps = settings.agent_max_steps;
     runtime
 }

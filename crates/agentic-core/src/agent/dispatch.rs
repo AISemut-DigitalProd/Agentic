@@ -7,7 +7,7 @@ use super::observation::push_observation;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use super::status::set_status;
-use crate::tools::tool_call_to_action;
+use crate::tools::{ACTION_KEY, changes_page_state, tool_call_to_action};
 
 const DONE_STATUS: &str = "Done";
 const WAITING_STATUS: &str = "Waiting for user";
@@ -25,6 +25,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     pub(super) fn execute_action(&mut self, action: &Value, now: Instant) {
+        if changes_page_state(action[ACTION_KEY].as_str().unwrap_or_default()) {
+            self.state.state_changed = true;
+        }
         let outcome = self.executor.execute(action);
         self.apply_outcome(outcome, now);
     }

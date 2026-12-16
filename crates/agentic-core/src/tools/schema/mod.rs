@@ -15,6 +15,9 @@ mod skills;
 mod visual;
 mod web;
 
+use std::collections::HashSet;
+use std::sync::OnceLock;
+
 use serde_json::Value;
 
 pub const TOOL_COUNT: usize = 91;
@@ -45,4 +48,16 @@ pub fn openai_tools() -> Vec<Value> {
         run_control::run_control_tools(),
     ]
     .concat()
+}
+
+pub fn is_schema_tool(name: &str) -> bool {
+    static NAMES: OnceLock<HashSet<String>> = OnceLock::new();
+    NAMES
+        .get_or_init(|| {
+            openai_tools()
+                .iter()
+                .filter_map(|tool| tool["function"]["name"].as_str().map(str::to_string))
+                .collect()
+        })
+        .contains(name)
 }

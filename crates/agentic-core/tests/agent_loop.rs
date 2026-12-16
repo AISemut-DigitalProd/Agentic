@@ -10,7 +10,7 @@ use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-use agentic_core::agent::{AgentRuntime, AgentState, CompletionEvent, TICK_INTERVAL};
+use agentic_core::agent::{AgentRuntime, AgentState, CompletionEvent, Observation, TICK_INTERVAL};
 use agentic_core::llm::ChatReply;
 use fakes::{FakeLlm, Probe, RecordingExecutor, Script};
 use null_ui::NullUi;
@@ -131,9 +131,9 @@ fn async_action_waits_for_completion_event() {
     run_ticks(&mut rt, &mut now, 5);
     assert_eq!(probe.llm_start_count(), 1);
     sender
-        .send(CompletionEvent::Observation {
-            text: "results".into(),
-        })
+        .send(CompletionEvent::Observation(Observation::new(
+            "results", now,
+        )))
         .unwrap();
     run_ticks(&mut rt, &mut now, 3);
     assert_eq!(probe.llm_start_count(), 2);

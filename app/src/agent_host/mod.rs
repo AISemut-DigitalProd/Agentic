@@ -1,8 +1,9 @@
+mod actions;
 mod executor;
 mod hydrate;
 mod models;
 pub mod ops;
-mod panel_ui;
+pub(crate) mod panel_ui;
 mod ticker;
 
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
@@ -11,7 +12,8 @@ use agentic_core::agent::{AgentRuntime, PageAwareLlm, StreamSink};
 use serde_json::Value;
 use tauri::AppHandle;
 
-pub use executor::{NAVIGATE_SETTLE, PageExecutor, is_web_url};
+pub use actions::{NAVIGATE_SETTLE, action_wait, is_failed_snippet};
+pub use executor::{PageExecutor, is_web_url};
 pub use panel_ui::PanelUi;
 
 pub const BOOTSTRAP_SYSTEM_PROMPT: &str = "You are the AISemut_Agentic agent: you drive the AISemut_Agentic browser for the user and act only through the tools you are given.";

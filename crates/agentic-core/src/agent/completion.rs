@@ -1,8 +1,10 @@
 use std::time::Duration;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+use super::observation_event::Observation;
+
+#[derive(Debug, Clone, PartialEq)]
 pub enum CompletionEvent {
-    Observation { text: String },
+    Observation(Observation),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

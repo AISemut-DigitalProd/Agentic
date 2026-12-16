@@ -1,7 +1,10 @@
 use std::time::Instant;
 
+use serde_json::json;
+
 use super::completion::CompletionEvent;
 use super::observation::push_observation;
+use super::observation_event::Observation;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::reply_handler::{ReplyEffect, apply_reply};
 use super::reply_slot::take_slot;
@@ -11,10 +14,8 @@ const RETRY_STEP_LOG: &str = "↻ retrying step";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub fn tick(&mut self, now: Instant) {
-        if let Ok(CompletionEvent::Observation { text }) = self.completions.try_recv() {
-            self.state.awaiting_completion = false;
-            push_observation(&mut self.state, text);
-            self.state.pending_at = Some(now);
+        if let Ok(CompletionEvent::Observation(observation)) = self.completions.try_recv() {
+            self.accept_completion(observation, now);
             return;
         }
         if self.state.awaiting_completion {
@@ -40,6 +41,23 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             return;
         }
         self.watch_for_stall(now);
+    }
+
+    fn accept_completion(&mut self, observation: Observation, now: Instant) {
+        if !self.state.running && !self.state.awaiting_completion {
+            return;
+        }
+        self.state.awaiting_completion = false;
+        if observation.verified {
+            self.state.verified = true;
+        }
+        push_observation(&mut self.state, observation.text);
+        if !observation.attachments.is_empty() {
+            self.state
+                .messages
+                .push(json!({"role": "user", "content": observation.attachments}));
+        }
+        self.state.pending_at = Some(now.max(observation.not_before));
     }
 
     fn apply_effect(&mut self, effect: ReplyEffect, now: Instant) {
