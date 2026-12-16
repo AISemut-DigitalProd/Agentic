@@ -21,6 +21,7 @@ pub enum ActionOutcome {
         delay: Duration,
     },
     Async,
+    Handled,
     Done {
         summary: String,
     },

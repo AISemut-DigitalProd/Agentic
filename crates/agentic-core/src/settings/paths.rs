@@ -15,6 +15,7 @@ const SESSION_FILE: &str = "session.json";
 const APPROVALS_FILE: &str = "approvals.json";
 const AUDIT_FILE: &str = "audit.jsonl";
 const EVIDENCE_DIR: &str = "agent-evidence";
+const RUNS_DIR: &str = "agent-runs";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppPaths {
@@ -55,6 +56,10 @@ impl AppPaths {
 
     pub fn audit_file(&self) -> PathBuf {
         self.data_dir.join(AUDIT_FILE)
+    }
+
+    pub fn runs_dir(&self) -> PathBuf {
+        self.data_dir.join(RUNS_DIR)
     }
 
     pub fn evidence_dir(&self) -> PathBuf {

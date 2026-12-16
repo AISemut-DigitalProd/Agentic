@@ -23,7 +23,7 @@ pub fn builtin_name(action: &Value) -> &str {
 }
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
-    pub(super) fn try_builtin(&mut self, action: &Value, _now: Instant) -> Option<ActionOutcome> {
+    pub(super) fn try_builtin(&mut self, action: &Value, now: Instant) -> Option<ActionOutcome> {
         let outcome = match builtin_name(action) {
             "plan" => self.plan(action),
             "milestone_update" => self.milestone_update(action),
@@ -31,7 +31,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "note" => self.note(action),
             "ask_user" => self.ask_user(action),
             "done" => self.done(action),
-            NEED_CONTINUATION => self.need_continuation(action),
+            NEED_CONTINUATION => self.need_continuation(action, now),
             "wait_for" => self.wait_for(action),
             "recall_observation" => self.recall(action),
             _ => return None,

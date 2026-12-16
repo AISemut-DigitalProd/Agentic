@@ -11,6 +11,7 @@ mod dispatch;
 mod evidence;
 mod extract_json;
 mod guard_hooks;
+mod handoff_trigger;
 mod llm_bridge;
 mod milestones;
 mod model_error;
@@ -24,6 +25,7 @@ mod ports;
 mod question;
 mod reply_handler;
 mod reply_slot;
+mod run_file;
 mod runtime;
 mod state;
 mod status;
@@ -45,9 +47,10 @@ pub use evidence::{
 };
 pub use extract_json::extract_json;
 pub use guard_hooks::{ANTI_LOOP_WARNING, MAX_FAILED_ACTIONS};
+pub use handoff_trigger::HANDOFF_DELAY;
 pub use llm_bridge::LlmBridge;
 pub use milestones::{Milestone, MilestoneStatus};
-pub use model_error::MAX_MODEL_RETRIES;
+pub use model_error::{MAX_MODEL_RETRIES, retry_model_error};
 pub use observation::push_observation;
 pub use observation_event::{Failure, Observation};
 pub use observation_store::ObservationStore;
@@ -60,7 +63,10 @@ pub use ports::{
 pub use question::{MAX_CHOICE_CHARS, MAX_CHOICES, Question};
 pub use reply_handler::{ReplyEffect, apply_reply};
 pub use reply_slot::{ReplyResult, ReplySlot, fill_slot, take_slot};
-pub use runtime::{AgentRuntime, STALL_TICK_LIMIT, STREAM_FLUSH_INTERVAL, TICK_INTERVAL};
+pub use run_file::{NOTHING_TO_RESUME_LOG, RESUMING_LOG};
+pub use runtime::{
+    AgentRuntime, Continuation, STALL_TICK_LIMIT, STREAM_FLUSH_INTERVAL, TICK_INTERVAL,
+};
 pub use state::{AgentState, DEFAULT_MAX_STEPS};
 pub use stream_buffer::{STREAM_CHANNEL_KEEP, STREAM_CHANNEL_MAX, StreamBuffer, StreamSink};
 pub use text_reply::{MAX_JSON_RETRIES, NOT_JSON_NUDGE};

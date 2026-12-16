@@ -1,0 +1,113 @@
+#[path = "support/recording_ui.rs"]
+mod recording_ui;
+#[path = "support/scripted.rs"]
+mod scripted;
+
+use std::time::Instant;
+
+use agentic_core::agent::{AUTO_CONTINUE_OFF_LOG, AUTO_CONTINUE_OFF_STATUS, Continuation};
+use scripted::{call, drive, scripted, scroll};
+use serde_json::json;
+
+const OFF: Continuation = Continuation {
+    auto_continue: false,
+    max_cycles: 0,
+};
+
+fn has_line(lines: &[String], wanted: &str) -> bool {
+    lines.iter().any(|line| line == wanted)
+}
+
+#[test]
+fn need_continuation_pauses_when_auto_continue_is_off() {
+    let (rt, ui) = scripted(vec![call(
+        "need_continuation",
+        json!({"next_exact_action": "x"}),
+    )]);
+    let mut rt = rt.with_continuation(OFF);
+    let now = Instant::now();
+    rt.start("", "task", now);
+    drive(&mut rt, now, 4);
+    assert!(rt.state.paused && !rt.state.running);
+    assert_eq!(rt.state.status_text, AUTO_CONTINUE_OFF_STATUS);
+    assert!(has_line(&ui.lines(), AUTO_CONTINUE_OFF_LOG));
+}
+
+#[test]
+fn soft_step_limit_starts_a_clean_next_job() {
+    let (mut rt, ui) = scripted(vec![scroll(1), scroll(2), scroll(3)]);
+    let now = Instant::now();
+    rt.start("", "scroll the page", now);
+    rt.state.max_steps = 2;
+    drive(&mut rt, now, 6);
+    assert_eq!(rt.state.cycle, 2);
+    assert!(has_line(
+        &ui.lines(),
+        "↻ Auto-Continuing… Job #2 (soft step limit)"
+    ));
+    let system = rt.state.messages[0]["content"].as_str().unwrap();
+    assert!(
+        system.contains(
+            "=== KONTEKS HANDOFF DARI JOB SEBELUMNYA ===\n- Tujuan utama: scroll the page"
+        )
+    );
+    assert!(rt.state.status_text.starts_with("Job #2 · Step 1/2"));
+    assert_eq!(
+        rt.hydrate_payload()["handoffNotice"],
+        "Auto-Continuing… Job #2 (soft step limit)"
+    );
+}
+
+#[test]
+fn cycle_limit_pauses_instead_of_handing_off() {
+    let (rt, ui) = scripted(vec![scroll(1)]);
+    let mut rt = rt.with_continuation(Continuation {
+        auto_continue: true,
+        max_cycles: 1,
+    });
+    let now = Instant::now();
+    rt.start("", "task", now);
+    rt.state.max_steps = 1;
+    drive(&mut rt, now, 4);
+    assert!(rt.state.paused && !rt.state.running);
+    assert_eq!(rt.state.cycle, 1);
+    assert!(has_line(
+        &ui.lines(),
+        "⛔ Auto-Continuation cycle limit (1) reached — paused for review."
+    ));
+}
+
+#[test]
+fn context_limit_error_hands_off_when_history_is_short() {
+    let (mut rt, ui) = scripted(vec![Err("413 request too large".into())]);
+    let now = Instant::now();
+    rt.start("", "task", now);
+    drive(&mut rt, now, 2);
+    assert!(has_line(
+        &ui.lines(),
+        "⚠ Limit API/konteks terdeteksi (413 request too large) — memicu Auto-Handoff…"
+    ));
+    assert_eq!(rt.state.cycle, 2);
+}
+
+#[test]
+fn exhausted_model_retries_hand_off_or_pause() {
+    let errors = || {
+        (0..4)
+            .map(|_| Err("connection reset".to_string()))
+            .collect::<Vec<_>>()
+    };
+    let (mut rt, ui) = scripted(errors());
+    let now = Instant::now();
+    rt.start("", "task", now);
+    drive(&mut rt, now, 8);
+    assert!(has_line(
+        &ui.lines(),
+        "↻ Auto-Continuing… Job #2 (model error recovery)"
+    ));
+    let (rt, _) = scripted(errors());
+    let mut rt = rt.with_continuation(OFF);
+    rt.start("", "task", now);
+    drive(&mut rt, now, 8);
+    assert_eq!(rt.state.status_text, "Paused (model error)");
+}

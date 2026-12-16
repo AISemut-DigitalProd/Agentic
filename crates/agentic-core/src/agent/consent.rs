@@ -53,6 +53,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self.state.running = false;
         self.state.pending_at = None;
         set_status(&mut self.state, &self.ui, WAITING_STATUS);
+        self.save_run(false);
     }
 
     fn resolve_host(&self, spec: &ConsentSpec, action: &Value, page_host: &str) -> Option<String> {

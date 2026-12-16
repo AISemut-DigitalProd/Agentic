@@ -8,6 +8,7 @@ pub const DEFAULT_BASE_URL: &str = "http://100.90.80.90:8090/v1";
 pub const DEFAULT_SWITCH_MODE: &str = "priority_round_robin";
 pub const DEFAULT_POINTER_MODE: &str = "on_action";
 pub const DEFAULT_PANEL_MODE: &str = "side";
+pub const UNLIMITED_CYCLES: u32 = 0;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -18,6 +19,8 @@ pub struct AgentSettings {
     pub auxiliary_model: String,
     pub agent_max_steps: u32,
     pub agent_auto_allow: bool,
+    pub agent_auto_continue: bool,
+    pub agent_max_cycles: u32,
     pub agent_context_compress: bool,
     pub agent_pointer_mode: String,
     pub agent_reasoning_effort: String,
@@ -33,6 +36,8 @@ impl Default for AgentSettings {
             auxiliary_model: String::new(),
             agent_max_steps: DEFAULT_MAX_STEPS,
             agent_auto_allow: false,
+            agent_auto_continue: true,
+            agent_max_cycles: UNLIMITED_CYCLES,
             agent_context_compress: true,
             agent_pointer_mode: DEFAULT_POINTER_MODE.into(),
             agent_reasoning_effort: String::new(),

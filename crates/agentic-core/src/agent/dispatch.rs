@@ -31,7 +31,7 @@ const UNSUMMARIZED_ACTIONS: [&str; 6] = [
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn dispatch_next(&mut self, now: Instant) {
         let Some(call) = self.state.tool_queue.pop_front() else {
-            self.advance();
+            self.advance(now);
             return;
         };
         let action = tool_call_to_action(&call.name, &call.arguments);
@@ -88,6 +88,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 self.state.pending_at = Some(now + delay);
             }
             ActionOutcome::Async => self.state.awaiting_completion = true,
+            ActionOutcome::Handled => {}
             ActionOutcome::Done { summary } => {
                 if self.state.active_tool_call_id.is_some() {
                     push_observation(&mut self.state, format!("ok: done {summary}"));
@@ -132,5 +133,6 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self.state.running = false;
         self.state.pending_at = None;
         set_status(&mut self.state, &self.ui, status);
+        self.save_run(status == DONE_STATUS);
     }
 }

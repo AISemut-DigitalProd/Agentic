@@ -58,7 +58,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     pub fn toggle_pause(&mut self, now: Instant) {
-        if self.state.running {
+        if self.state.messages.is_empty() {
+            self.resume_latest_run(now);
+        } else if self.state.running {
             self.pause();
         } else {
             self.resume(now);
@@ -71,6 +73,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             || self.state.question.is_some()
             || self.state.pending_approval.is_some();
         if active {
+            self.save_run(false);
             self.state = AgentState {
                 max_steps: self.state.max_steps,
                 ..AgentState::default()
@@ -90,6 +93,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "question": self.question_payload(),
             "milestones": self.state.milestones,
             "cycle": self.state.cycle,
+            "handoffNotice": self.state.handoff_notice,
             "pending": pending.map(|p| p.detail()),
             "pendingArguments": pending.map_or(Value::Null, |p| p.arguments_preview()),
             "canRememberApproval": pending.is_some(),

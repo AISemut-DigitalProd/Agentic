@@ -8,6 +8,8 @@ use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::state::AgentState;
 use super::status::set_status;
 use crate::approval::Approvals;
+use crate::checkpoint::RunStore;
+use crate::settings::UNLIMITED_CYCLES;
 
 pub const TICK_INTERVAL: Duration = Duration::from_millis(500);
 pub const STREAM_FLUSH_INTERVAL: Duration = Duration::from_millis(100);
@@ -24,6 +26,23 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) approvals: Approvals,
     pub(super) context_compress: bool,
     pub(super) base_prompt: String,
+    pub(super) continuation: Continuation,
+    pub(super) runs: Option<RunStore>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Continuation {
+    pub auto_continue: bool,
+    pub max_cycles: u32,
+}
+
+impl Default for Continuation {
+    fn default() -> Self {
+        Self {
+            auto_continue: true,
+            max_cycles: UNLIMITED_CYCLES,
+        }
+    }
 }
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
@@ -37,7 +56,19 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             approvals: Approvals::default(),
             context_compress: true,
             base_prompt: String::new(),
+            continuation: Continuation::default(),
+            runs: None,
         }
+    }
+
+    pub fn with_continuation(mut self, continuation: Continuation) -> Self {
+        self.continuation = continuation;
+        self
+    }
+
+    pub fn with_run_store(mut self, runs: RunStore) -> Self {
+        self.runs = Some(runs);
+        self
     }
 
     pub fn with_base_prompt(mut self, base_prompt: String) -> Self {
@@ -68,10 +99,12 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             max_steps: self.state.max_steps,
             messages: vec![json!({"role": "user", "content": task})],
             extra_system_context: extra_context.to_string(),
+            task: task.to_string(),
             running: true,
             pending_at: Some(now),
             ..AgentState::default()
         };
+        self.new_run_file();
         self.refresh_system_prompt();
         set_status(&mut self.state, &self.ui, RUNNING_STATUS);
     }

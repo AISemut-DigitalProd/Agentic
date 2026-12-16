@@ -7,7 +7,7 @@ mod replies;
 
 use std::time::Instant;
 
-use agentic_core::agent::{AUTO_CONTINUE_OFF_LOG, AUTO_CONTINUE_OFF_STATUS, MilestoneStatus};
+use agentic_core::agent::MilestoneStatus;
 use builtin_harness::{plan_call, run, tool_contents};
 use replies::{reply_with_call, reply_with_calls, text_reply};
 use serde_json::json;
@@ -66,14 +66,22 @@ fn ask_user_without_question_is_rejected() {
 }
 
 #[test]
-fn need_continuation_pauses_with_auto_continue_message() {
-    let reply = text_reply("{\"status\":\"NEED_CONTINUATION\",\"next\":\"isi form\"}");
+fn need_continuation_hands_off_to_the_next_job() {
+    let reply = text_reply("{\"status\":\"NEED_CONTINUATION\",\"next_exact_action\":\"isi form\"}");
     let (rt, ui, _) = run(vec![reply], TICKS);
-    assert!(rt.state.paused && !rt.state.running);
-    assert_eq!(rt.state.status_text, AUTO_CONTINUE_OFF_STATUS);
-    assert!(ui.lines().contains(&AUTO_CONTINUE_OFF_LOG.to_string()));
-    let saved = rt.state.need_continuation.as_ref().unwrap();
-    assert_eq!(saved["next"], "isi form");
+    assert!(rt.state.running && !rt.state.paused);
+    assert_eq!(rt.state.cycle, 2);
+    assert_eq!(rt.state.status_text, "Job #2 · Running");
+    let handoff = rt.state.messages[1]["content"].as_str().unwrap();
+    assert!(handoff.starts_with(
+        "=== AUTO-CONTINUATION HANDOFF (Job #2) ===\nAlasan handoff: model checkpoint"
+    ));
+    assert!(handoff.contains("Aksi tepat berikutnya (nextExactAction):\nisi form"));
+    assert!(
+        ui.lines()
+            .contains(&"↻ Auto-Continuing… Job #2 (model checkpoint)".to_string())
+    );
+    assert_eq!(rt.state.messages.len(), 2);
 }
 
 #[test]

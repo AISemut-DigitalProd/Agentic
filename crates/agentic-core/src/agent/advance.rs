@@ -1,5 +1,8 @@
+use std::time::Instant;
+
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
+use super::state::FIRST_CYCLE;
 use super::status::set_status;
 use crate::context::hygiene::{
     COMPRESS_ABOVE_MESSAGES, KEEP_PAGE_CONTEXTS, KEEP_TAIL_MESSAGES, MAX_SCREENSHOTS,
@@ -11,15 +14,19 @@ const STEP_LIMIT_LOG: &str = "⏸ Step soft limit reached — click Resume to co
 const STOPPED_STATUS: &str = "Stopped";
 const UNLIMITED_STEPS: &str = "∞";
 const NO_STEP_LIMIT: u32 = 0;
+const STEP_LIMIT_HANDOFF: &str = "soft step limit";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
-    pub(super) fn advance(&mut self) {
-        if self.state.collecting > 0 {
-            return;
-        }
+    pub(super) fn advance(&mut self, now: Instant) {
         let limit = self.state.max_steps;
         if limit > NO_STEP_LIMIT && self.state.step >= limit {
-            self.pause_for_step_limit();
+            if !self.trigger_handoff(None, STEP_LIMIT_HANDOFF, now) {
+                self.pause_for_step_limit();
+            }
+            return;
+        }
+        if self.state.collecting > 0 {
+            self.state.pending_at = None;
             return;
         }
         if let Err(reason) = self.llm.ready() {
@@ -34,7 +41,14 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             limit.to_string()
         };
         let step = self.state.step;
-        set_status(&mut self.state, &self.ui, &format!("Step {step}/{total}"));
+        let cycle = self.state.cycle;
+        let status = if cycle > FIRST_CYCLE {
+            format!("Job #{cycle} · Step {step}/{total}")
+        } else {
+            format!("Step {step}/{total}")
+        };
+        set_status(&mut self.state, &self.ui, &status);
+        self.save_run(false);
         self.llm.begin_step(step);
         self.ui
             .stream_notice(&format!("Step {step} — Inspecting page & planning…"));

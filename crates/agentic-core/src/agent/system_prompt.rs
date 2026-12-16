@@ -21,6 +21,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             &state.failed_actions,
             state.last_expect.as_deref(),
         );
+        let handoff_block = state
+            .active_handoff
+            .as_ref()
+            .map(|handoff| handoff.prompt_block())
+            .unwrap_or_default();
         build_agent_system_prompt(&PromptContext {
             base_prompt: &self.base_prompt,
             current_url: &current_url,
@@ -28,7 +33,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             soft_step_limit: state.max_steps,
             cycle: state.cycle,
             milestones: &state.milestones,
-            handoff_block: "",
+            handoff_block: &handoff_block,
             extra_context: &extra,
             near_token_limit,
         })

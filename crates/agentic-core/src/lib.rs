@@ -1,7 +1,9 @@
 pub mod agent;
 pub mod approval;
+pub mod checkpoint;
 pub mod context;
 pub mod guard;
+pub mod handoff;
 pub mod llm;
 pub mod prompt;
 pub mod settings;

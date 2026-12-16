@@ -1,8 +1,9 @@
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use serde_json::json;
 
 use super::completion::CompletionEvent;
+use super::model_error::{pause_for_model_error, retry_model_error};
 use super::observation::push_observation;
 use super::observation_event::Observation;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
@@ -11,6 +12,9 @@ use super::reply_slot::take_slot;
 use super::runtime::{AgentRuntime, STALL_TICK_LIMIT};
 
 const RETRY_STEP_LOG: &str = "↻ retrying step";
+const CONTEXT_HANDOFF: &str = "API/context limit";
+const RECOVERY_HANDOFF: &str = "model error recovery";
+const MODEL_HANDOFF_DELAY: Duration = Duration::from_secs(3);
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub fn tick(&mut self, now: Instant) {
@@ -90,13 +94,28 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             ReplyEffect::DispatchQueue => self.dispatch_next(now),
             ReplyEffect::ExecuteAction(action) => self.execute_action(&action, now),
             ReplyEffect::Scheduled | ReplyEffect::Stopped => {}
+            ReplyEffect::ContextLimit(error) => {
+                if self.trigger_handoff(None, CONTEXT_HANDOFF, now) {
+                    self.state.pending_at = Some(now + MODEL_HANDOFF_DELAY);
+                    return;
+                }
+                let effect = retry_model_error(&mut self.state, &error, now, &self.ui);
+                self.apply_effect(effect, now);
+            }
+            ReplyEffect::ModelGaveUp(error) => {
+                if self.trigger_handoff(None, RECOVERY_HANDOFF, now) {
+                    self.state.pending_at = Some(now + MODEL_HANDOFF_DELAY);
+                    return;
+                }
+                pause_for_model_error(&mut self.state, &error, &self.ui);
+            }
         }
     }
 
     fn run_due_step(&mut self, now: Instant) {
         self.state.stall = 0;
         if self.state.tool_queue.is_empty() {
-            self.advance();
+            self.advance(now);
             return;
         }
         self.state.pending_at = None;

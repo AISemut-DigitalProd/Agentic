@@ -1,8 +1,9 @@
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
 
-use agentic_core::agent::{AgentRuntime, CompletionEvent, LlmBridge, PageAwareLlm};
+use agentic_core::agent::{AgentRuntime, CompletionEvent, Continuation, LlmBridge, PageAwareLlm};
 use agentic_core::approval::Approvals;
+use agentic_core::checkpoint::RunStore;
 use agentic_core::llm::{LlmClient, NO_MODELS_ERROR, resolve_models};
 use agentic_core::prompt::base_prompt;
 use agentic_core::settings::{AgentSettings, chat_request_template, load_settings};
@@ -55,7 +56,12 @@ fn build_runtime(
     let mut runtime = AgentRuntime::new(executor, llm, PanelUi::new(app.clone()), receiver)
         .with_approvals(approvals)
         .with_context_compress(settings.agent_context_compress)
-        .with_base_prompt(base_prompt());
+        .with_base_prompt(base_prompt())
+        .with_run_store(RunStore::at(app.state::<AppState>().paths.runs_dir()))
+        .with_continuation(Continuation {
+            auto_continue: settings.agent_auto_continue,
+            max_cycles: settings.agent_max_cycles,
+        });
     runtime.state.max_steps = settings.agent_max_steps;
     runtime
 }

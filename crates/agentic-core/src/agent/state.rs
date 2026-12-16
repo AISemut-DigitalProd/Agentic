@@ -1,4 +1,5 @@
 use std::collections::VecDeque;
+use std::path::PathBuf;
 use std::time::Instant;
 
 use serde_json::Value;
@@ -10,6 +11,7 @@ use super::question::Question;
 use super::reply_slot::ReplySlot;
 use crate::approval::Grants;
 use crate::guard::{RetryBudget, StagnationGuard};
+use crate::handoff::HandoffState;
 use crate::llm::ToolCall;
 
 pub const DEFAULT_MAX_STEPS: u32 = 40;
@@ -43,7 +45,6 @@ pub struct AgentState {
     pub scratchpad: Vec<String>,
     pub verify_nagged: bool,
     pub last_summary: String,
-    pub need_continuation: Option<Value>,
     pub status_text: String,
     pub reply: ReplySlot,
     pub obs_store: ObservationStore,
@@ -55,6 +56,10 @@ pub struct AgentState {
     pub extra_system_context: String,
     pub last_expect: Option<String>,
     pub cycle: u32,
+    pub task: String,
+    pub run_file: Option<PathBuf>,
+    pub active_handoff: Option<HandoffState>,
+    pub handoff_notice: Option<String>,
 }
 
 impl Default for AgentState {
@@ -86,7 +91,6 @@ impl Default for AgentState {
             scratchpad: Vec::new(),
             verify_nagged: false,
             last_summary: String::new(),
-            need_continuation: None,
             status_text: String::new(),
             reply: ReplySlot::default(),
             obs_store: ObservationStore::default(),
@@ -98,6 +102,10 @@ impl Default for AgentState {
             extra_system_context: String::new(),
             last_expect: None,
             cycle: FIRST_CYCLE,
+            task: String::new(),
+            run_file: None,
+            active_handoff: None,
+            handoff_notice: None,
         }
     }
 }

@@ -17,6 +17,8 @@ pub enum ReplyEffect {
     ExecuteAction(Value),
     Scheduled,
     Stopped,
+    ContextLimit(String),
+    ModelGaveUp(String),
 }
 
 pub fn apply_reply(

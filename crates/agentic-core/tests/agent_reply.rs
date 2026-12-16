@@ -90,7 +90,7 @@ fn prose_three_times_stops_the_run() {
 }
 
 #[test]
-fn model_error_backs_off_2_4_8_then_pauses() {
+fn model_error_backs_off_2_4_8_then_gives_up() {
     let mut state = running_state();
     let now = Instant::now();
     for secs in [2, 4, 8] {
@@ -99,8 +99,7 @@ fn model_error_backs_off_2_4_8_then_pauses() {
         assert_eq!(state.pending_at, Some(now + Duration::from_secs(secs)));
     }
     let last = apply_reply(&mut state, Err(UNREACHABLE.into()), now, &NullUi);
-    assert_eq!(last, ReplyEffect::Stopped);
-    assert!(state.paused && !state.running);
+    assert_eq!(last, ReplyEffect::ModelGaveUp(UNREACHABLE.into()));
 }
 
 #[test]

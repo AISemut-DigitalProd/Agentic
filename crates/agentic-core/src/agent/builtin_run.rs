@@ -1,4 +1,4 @@
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde_json::Value;
 
@@ -14,6 +14,7 @@ pub const AUTO_CONTINUE_OFF_LOG: &str =
     "⏸ Auto-Continuation is disabled in Settings — click Resume to continue.";
 pub const AUTO_CONTINUE_OFF_STATUS: &str = "Paused (auto-continue off)";
 const DEFAULT_SUMMARY: &str = "selesai";
+const MODEL_CHECKPOINT: &str = "model checkpoint";
 const WAIT_FOR_DEFAULT_MS: u64 = 1200;
 const WAIT_FOR_MIN_MS: u64 = 200;
 const WAIT_FOR_MAX_MS: u64 = 8000;
@@ -49,8 +50,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         }
     }
 
-    pub(super) fn need_continuation(&mut self, action: &Value) -> ActionOutcome {
-        self.state.need_continuation = Some(action.clone());
+    pub(super) fn need_continuation(&mut self, action: &Value, now: Instant) -> ActionOutcome {
+        if self.trigger_handoff(Some(action), MODEL_CHECKPOINT, now) || self.state.paused {
+            return ActionOutcome::Handled;
+        }
         self.ui.log(AUTO_CONTINUE_OFF_LOG);
         ActionOutcome::Pause {
             observation: "ok: need_continuation".into(),
