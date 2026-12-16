@@ -1,11 +1,22 @@
 mod config;
 mod endpoint;
 mod install;
+mod path_env;
+mod rpc;
 mod server;
+mod server_requests;
+mod stdio;
+mod stdio_pool;
+mod stdio_reader;
 
 pub use config::McpConfig;
 pub use endpoint::{
     ENDPOINT_POLICY_ERROR, INVALID_NAME_ERROR, sanitize_name, transport_url, valid_header,
 };
 pub use install::InstallRequest;
+pub use path_env::enriched_path;
+pub use rpc::{CLIENT_NAME, METHOD_NOT_FOUND, PROTOCOL_VERSION};
 pub use server::{MCP_SOURCE, McpServer, parse_servers};
+pub use server_requests::{HandlerFuture, RejectServerRequests, ServerRequestHandler};
+pub use stdio::{EXITED_ERROR, INIT_TIMEOUT, REQUEST_TIMEOUT, StdioSession, TIMEOUT_ERROR};
+pub use stdio_pool::StdioPool;

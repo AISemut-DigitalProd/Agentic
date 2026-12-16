@@ -104,7 +104,7 @@ Tujuan: MCP stdio dan HTTP penuh, hanya dari `mcp.json` milik aplikasi, celah 4 
 | | ID | Tiket | Cakupan | Sumber Mochi | Bukti selesai | Butuh |
 |---|---|---|---|---|---|---|
 | [x] | P06-T1 | Config | `mcp.json` di config dir; `install_mcp`, `remove_mcp`; tidak membaca config agent lain | `mcp.rs` | unit test baca/tulis | P04 |
-| [ ] | P06-T2 | Transport stdio | protokol `2024-11-05`, satu proses persisten per server (celah 4), restart bila mati | `mcp.rs` | tes dengan server MCP palsu: 2 panggilan, 1 PID | T1 |
+| [x] | P06-T2 | Transport stdio | protokol `2024-11-05`, satu proses persisten per server (celah 4), restart bila mati | `mcp.rs` | tes dengan server MCP palsu: 2 panggilan, 1 PID | T1 |
 | [ ] | P06-T3 | Transport HTTP | streamable HTTP, `initialize`, simpan session id (celah 5) | `mcp.rs` | tes wiremock: header session id terkirim | T1 |
 | [ ] | P06-T4 | OAuth | OAuth 2.1 PKCE dan DCR, token di secrets 0600 | `mcp.rs` | tes alur dengan server palsu | T3 |
 | [ ] | P06-T5 | Tool MCP | `list_mcp`, `mcp_tools`, `mcp`, `mcp_resource`, `mcp_prompt`; gerbang External; hasil di-fence | `mcp.rs`, `agent_tools.rs` | fixture C18 | T2, T3 |
