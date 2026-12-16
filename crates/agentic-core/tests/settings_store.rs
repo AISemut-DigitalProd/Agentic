@@ -2,7 +2,8 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
 use agentic_core::settings::{
-    AgentSettings, AppPaths, Secrets, fill_missing_keys, load_settings, save_settings,
+    AgentSettings, AppPaths, Secrets, fill_missing_keys, load_settings, normalize_pointer_mode,
+    save_settings,
 };
 
 const SECRET: &str = "kb-q4-secret";
@@ -75,4 +76,13 @@ fn stored_secret_wins_over_env_key() {
     let secrets = Secrets::from([(MODEL_KEY.into(), SECRET.into())]);
     fill_missing_keys(&mut s, &secrets, Some("from-env".into()));
     assert_eq!(s.models[0].api_key, SECRET);
+}
+
+#[test]
+fn pointer_mode_normalizes_like_mochi() {
+    assert_eq!(normalize_pointer_mode(" ALWAYS "), "always");
+    assert_eq!(normalize_pointer_mode("Off"), "off");
+    assert_eq!(normalize_pointer_mode("on_action"), "on_action");
+    assert_eq!(normalize_pointer_mode("bogus"), "on_action");
+    assert_eq!(normalize_pointer_mode(""), "on_action");
 }

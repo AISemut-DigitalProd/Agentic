@@ -28,7 +28,7 @@ pub fn run() {
             tab_new, tab_select, tab_close, tab_list, agent_op
         ])
         .setup(move |app| {
-            build_main_window(app.handle(), !self_test)?;
+            build_main_window(app.handle())?;
             tabs::restore_tabs(app.handle())?;
             if self_test {
                 selftest::spawn(app.handle().clone());

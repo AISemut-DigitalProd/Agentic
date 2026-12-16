@@ -1,5 +1,6 @@
 mod agent_settings;
 mod paths;
+mod pointer_mode;
 mod request;
 mod secrets;
 mod store;
@@ -9,6 +10,7 @@ pub use agent_settings::{
     DEFAULT_SWITCH_MODE,
 };
 pub use paths::{APP_DIR_NAME, AppPaths};
+pub use pointer_mode::normalize_pointer_mode;
 pub use request::chat_request_template;
 pub use secrets::{Secrets, secret_key_for};
 pub use store::{API_KEY_ENV, fill_missing_keys, load_settings, save_settings};

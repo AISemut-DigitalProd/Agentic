@@ -44,7 +44,7 @@ pub async fn eval_with_timeout(webview: &Webview, js: &str, limit: Duration) -> 
     }
 }
 
-fn js_value_to_json(value: &javascriptcore::Value) -> Value {
+pub(super) fn js_value_to_json(value: &javascriptcore::Value) -> Value {
     if value.is_undefined() {
         return Value::Null;
     }

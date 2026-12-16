@@ -16,11 +16,10 @@ const WINDOW_HEIGHT: f64 = 820.0;
 const TAB_STRIP_PAGE: &str = "tabs.html";
 const AGENT_PAGE: &str = "agent.html";
 
-pub fn build_main_window(app: &AppHandle, visible: bool) -> tauri::Result<Window> {
+pub fn build_main_window(app: &AppHandle) -> tauri::Result<Window> {
     let window = tauri::window::WindowBuilder::new(app, MAIN_WINDOW)
         .title(WINDOW_TITLE)
         .inner_size(WINDOW_WIDTH, WINDOW_HEIGHT)
-        .visible(visible)
         .build()?;
     let layout = current_layout(&window, PanelMode::Side)?;
     add_shell_child(&window, TAB_STRIP_LABEL, TAB_STRIP_PAGE, layout.tab_strip)?;

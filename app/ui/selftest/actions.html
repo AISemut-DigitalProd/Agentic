@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Actions fixture</title>
+    <style>
+      body { margin: 0; font: 13px sans-serif; }
+      .spot { position: absolute; left: 10px; }
+      .box { position: absolute; top: 10px; width: 50px; height: 50px; background: #ccd; }
+      #menu.open { background: #fd0; }
+    </style>
+  </head>
+  <body>
+    <button id="counter-btn" class="spot" style="top: 10px" type="button">Add one</button>
+    <span id="count" style="position: absolute; left: 120px; top: 10px">0</span>
+    <input id="text-input" class="spot" style="top: 50px" type="text" />
+    <div id="editable" class="spot" style="top: 90px; width: 150px; height: 24px" contenteditable="true"></div>
+    <select id="color" class="spot" style="top: 130px">
+      <option value="">-</option>
+      <option value="red">red</option>
+      <option value="blue">blue</option>
+    </select>
+    <input id="agree" class="spot" style="top: 170px" type="checkbox" />
+    <div id="menu" class="spot" style="top: 200px; width: 80px; height: 24px">Menu</div>
+    <form id="keys-form" class="spot" style="top: 240px">
+      <input id="key-input" type="text" />
+    </form>
+    <a id="away-link" class="spot" style="top: 280px" href="fixture.html">Go away</a>
+    <div id="box-a" class="box" style="left: 200px"></div>
+    <div id="box-b" class="box" style="left: 300px"></div>
+    <canvas id="pad" width="100" height="100" style="position: absolute; left: 200px; top: 100px; background: #eee"></canvas>
+    <div style="height: 3000px; width: 1px"></div>
+    <script src="actions.js"></script>
+  </body>
+</html>

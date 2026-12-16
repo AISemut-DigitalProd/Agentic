@@ -61,7 +61,7 @@ Tujuan: semua tool interaksi halaman, navigasi, tab, visual, rencana, dan kontro
 | | ID | Tiket | Cakupan | Sumber Mochi | Bukti selesai | Butuh |
 |---|---|---|---|---|---|---|
 | [x] | P03-T1 | `tools::schema` | 91 skema dipecah per kategori, teks verbatim, "Slancar" → "AISemut_Agentic" | `agent_tools.rs` `openai_tools()` | tes: tepat 91, nama unik, `every_tool_maps_to_a_legacy_action` | P02 |
-| [ ] | P03-T2 | Template aksi JS dan pointer | `ACTION_TPL` per aksi; overlay pointer `off`/`on_action`/`always`, reduced-motion | `agent.rs:365`, template pointer | self-test JS tiap aksi di 3 mode | T1 |
+| [x] | P03-T2 | Template aksi JS dan pointer | `ACTION_TPL` per aksi; overlay pointer `off`/`on_action`/`always`, reduced-motion | `agent.rs:365`, template pointer | self-test JS tiap aksi di 3 mode | T1 |
 | [ ] | P03-T3 | Interaksi halaman | `click`, `dblclick`, `click_xy`, `hover`, `drag`, `type`, `press`, `shortcut`, `select`, `check`, `scroll`, `batch`, `eval_js`; nama tombol langsung (`enter`, `tab`, `escape`, panah, huruf, modifier) → `press` | `execute_agent_action` | fixture C03–C09 lolos di app | T2 |
 | [ ] | P03-T4 | Upload dan dialog | `bridge::upload` untuk `upload_file`, `bridge::dialog` untuk `handle_dialog` (alert/confirm/prompt) | `agent.rs` | fixture: file terpasang, dialog dijawab | T3 |
 | [ ] | P03-T5 | Navigasi dan tab | `navigate` (gerbang http/https, tolak `javascript:`/`file:`), `back`, `open_tab`, `switch_tab`, `close_tab`, `list_tabs`, `wait_for`, `wait_selector`; mention `@tab N` dan `@all` dengan budget | `agent.rs` | tes gerbang URL; fixture C01, C11 | T3 |

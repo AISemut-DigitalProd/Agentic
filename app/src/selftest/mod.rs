@@ -1,3 +1,5 @@
+mod action_cases;
+mod action_specs;
 mod eval_cases;
 mod ipc_cases;
 mod panel_cases;
@@ -45,6 +47,7 @@ pub fn spawn(app: AppHandle) {
         snapshot_cases::run(&app, &mut report).await;
         ipc_cases::run(&app, &mut report).await;
         panel_cases::run(&app, &mut report).await;
+        action_cases::run(&app, &mut report).await;
         let _ = std::fs::remove_dir_all(scratch_root());
         app.exit(report.exit_code());
     });
