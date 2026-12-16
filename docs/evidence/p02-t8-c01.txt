@@ -1,0 +1,17 @@
+P02-T8 live smoke (cikal C01)
+Date: 2026-12-16
+Model: Qwen kroombox (default custom provider), API key from AGENTIC_API_KEY, not recorded
+Prompt sent through agent_op agentChat: "buka example.com"
+
+agentLog: ▶ buka example.com
+agentStatus: Running
+agentStatus: Step 1/40
+agentLog: 🤖 Qwen kroombox [tools]: navigate
+agentLog: → navigate https://example.com
+agentStatus: Step 2/40
+agentLog: 🤖 Qwen kroombox [tools]: done
+agentStatus: Done
+agentLog: ✅ Berhasil membuka https://example.com. Halaman "Example Domain" sudah termuat, menampilkan teks bahwa domain ini ditujukan untuk contoh dokumentasi (tersedia dalam beberapa bahasa) dan sebuah tautan "Learn more".
+
+Active tab after run: https://example.com/ | Example Domain
+Result: PASS

@@ -52,7 +52,7 @@ Tujuan: aplikasi terbuka dengan tab browser dan panel agent, loop dari Plan 01 t
 | [x] | P02-T5 | `CONTEXT_JS` dan `bridge::snapshot` | port `agent.rs:267` ke `app/assets/js/` dipecah per fungsi: 120 elemen, `data-agentic-ref`, shadow DOM kedalaman 4, redaksi, 6 canvas, teks 2400, fingerprint, `<untrusted_page>` | `agent.rs:267` | self-test fixture HTML: ref ada, password `[REDACTED]` (C13), fingerprint stabil | T4 |
 | [x] | P02-T6 | Ticker, IPC, `AgentUi` | ticker 500/100 ms, perintah `agentChat`, `agentAllow`, `agentAlways`, `agentDeny`, `agentStop`, `agentPauseToggle`; event `agentLog`, `agentStatus`, `agentStream`, `agentHydrate`; `advance` memakai snapshot | `agent_tick`, `ui_agent.html` | log dan stream muncul di panel saat chat ke Qwen | T5 |
 | [x] | P02-T7 | Panel UI | port `ui_agent.html` dipecah HTML/CSS/JS: log, stream, blok reasoning terpisah, kartu approval, layout samping dan Full-Tab, kerangka panel output | `src/ui_agent.html` | tampilan setara Mochi; Full-Tab bisa dibuka-tutup | T6 |
-| [ ] | P02-T8 | Smoke ujung ke ujung | `navigate` dan `done` minimal di dispatcher, run nyata ke Qwen | — | "buka example.com" berhasil live (cikal C01) | T7 |
+| [x] | P02-T8 | Smoke ujung ke ujung | `navigate` dan `done` minimal di dispatcher, run nyata ke Qwen | — | "buka example.com" berhasil live (cikal C01) | T7 |
 
 ## Plan 03 — Tool browser dan 91 skema
 

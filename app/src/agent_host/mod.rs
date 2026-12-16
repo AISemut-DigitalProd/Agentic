@@ -1,5 +1,6 @@
 mod executor;
 mod hydrate;
+mod minimal_tools;
 mod models;
 pub mod ops;
 mod panel_ui;
@@ -11,7 +12,8 @@ use agentic_core::agent::{AgentRuntime, PageAwareLlm, StreamSink};
 use serde_json::Value;
 use tauri::AppHandle;
 
-pub use executor::PageExecutor;
+pub use executor::{NAVIGATE_SETTLE, PageExecutor, is_web_url};
+pub use minimal_tools::minimal_tools;
 pub use panel_ui::PanelUi;
 
 pub const BOOTSTRAP_SYSTEM_PROMPT: &str = "You are the AISemut_Agentic agent: you drive the AISemut_Agentic browser for the user and act only through the tools you are given.";

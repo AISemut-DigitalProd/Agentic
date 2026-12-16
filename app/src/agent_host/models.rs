@@ -6,7 +6,7 @@ use agentic_core::llm::{LlmClient, NO_MODELS_ERROR, resolve_models};
 use agentic_core::settings::{AgentSettings, chat_request_template, load_settings};
 use tauri::{AppHandle, Manager};
 
-use super::{AgentHost, HostRuntime, PageExecutor, PanelUi};
+use super::{AgentHost, HostRuntime, PageExecutor, PanelUi, minimal_tools};
 use crate::bridge::{CONTEXT_JS, WebviewBrowser};
 use crate::state::AppState;
 
@@ -31,7 +31,7 @@ fn build_runtime(
     http: reqwest::Client,
     models: Vec<agentic_core::llm::ModelSpec>,
 ) -> HostRuntime {
-    let template = chat_request_template(settings, models, Vec::new());
+    let template = chat_request_template(settings, models, minimal_tools());
     let client = Arc::new(LlmClient::new(http));
     let handle = tauri::async_runtime::handle().inner().clone();
     let bridge = LlmBridge::new(client, handle, template);
