@@ -1,5 +1,6 @@
 mod eval_cases;
 mod report;
+mod snapshot_cases;
 mod tab_cases;
 
 use std::path::PathBuf;
@@ -39,14 +40,23 @@ pub fn spawn(app: AppHandle) {
         let mut report = Report::default();
         tab_cases::run(&app, &mut report).await;
         eval_cases::run(&app, &mut report).await;
+        snapshot_cases::run(&app, &mut report).await;
         let _ = std::fs::remove_dir_all(scratch_root());
         app.exit(report.exit_code());
     });
 }
 
 pub async fn wait_until_ready(webview: &Webview) -> Result<(), String> {
+    wait_until_loaded(webview, "").await
+}
+
+pub async fn wait_until_loaded(webview: &Webview, url_prefix: &str) -> Result<(), String> {
+    let probe = format!(
+        "{READY_STATE_JS}==='{READY_STATE_COMPLETE}'&&location.href.startsWith({})",
+        json!(url_prefix)
+    );
     for _ in 0..READY_POLL_ATTEMPTS {
-        if eval(webview, READY_STATE_JS).await == Ok(json!(READY_STATE_COMPLETE)) {
+        if eval(webview, &probe).await == Ok(json!(true)) {
             return Ok(());
         }
         tokio::time::sleep(READY_POLL_INTERVAL).await;
