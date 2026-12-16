@@ -2,6 +2,7 @@ use std::time::Duration;
 
 use serde_json::Value;
 
+use super::mcp_runner::McpOutcome;
 use super::observation_event::Observation;
 use super::question::Question;
 
@@ -9,6 +10,7 @@ use super::question::Question;
 pub enum CompletionEvent {
     Observation(Observation),
     LiveContext(Option<Value>),
+    Mcp(McpOutcome),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

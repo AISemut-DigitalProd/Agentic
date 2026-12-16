@@ -1,6 +1,7 @@
 mod advance;
 mod approval_pending;
 mod builtin;
+mod builtin_mcp;
 mod builtin_mcp_config;
 mod builtin_memory;
 mod builtin_plan;
@@ -20,6 +21,8 @@ mod guard_hooks;
 mod handoff_trigger;
 mod knowledge;
 mod llm_bridge;
+mod mcp_events;
+mod mcp_runner;
 mod memory_embedder;
 mod milestones;
 mod model_error;
@@ -45,6 +48,7 @@ mod tick;
 
 pub use approval_pending::PendingApproval;
 pub use builtin::builtin_name;
+pub use builtin_mcp::{INVALID_MCP_CALL, MAX_MCP_ARGUMENT_BYTES, invalid_mcp_call};
 pub use builtin_mcp_config::MCP_UNAVAILABLE;
 pub use builtin_memory::MEMORY_UNAVAILABLE;
 pub use builtin_plan::{MAX_SCRATCHPAD, NOTE_CHARS};
@@ -60,8 +64,10 @@ pub use evidence::{
 pub use extract_json::extract_json;
 pub use guard_hooks::{ANTI_LOOP_WARNING, MAX_FAILED_ACTIONS};
 pub use handoff_trigger::HANDOFF_DELAY;
-pub use knowledge::{RELEVANT_SKILL_LIMIT, SKILLS_GUIDE};
+pub use knowledge::{MCP_GUIDE, RELEVANT_SKILL_LIMIT, SKILLS_GUIDE};
 pub use llm_bridge::LlmBridge;
+pub use mcp_events::OAUTH_WAIT_STATUS;
+pub use mcp_runner::{McpOutcome, McpRunner};
 pub use memory_embedder::MemoryEmbedder;
 pub use milestones::{Milestone, MilestoneStatus};
 pub use model_error::{MAX_MODEL_RETRIES, retry_model_error};

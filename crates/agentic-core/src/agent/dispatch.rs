@@ -3,6 +3,7 @@ use std::time::Instant;
 use serde_json::{Value, json};
 
 use super::builtin::builtin_name;
+use super::builtin_mcp::{INVALID_MCP_CALL, invalid_mcp_call};
 use super::completion::ActionOutcome;
 use super::observation::push_observation;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
@@ -12,6 +13,7 @@ use super::status::set_status;
 use crate::context::hygiene::{COMPRESS_ABOVE_MESSAGES, KEEP_TAIL_MESSAGES, compress_history};
 use crate::tools::{changes_page_state, describe_action, tool_call_to_action};
 
+const MCP_ACTION: &str = "mcp";
 const DONE_STATUS: &str = "Done";
 const WAITING_STATUS: &str = "Waiting for your reply";
 const STOPPED_STATUS: &str = "Stopped";
@@ -58,6 +60,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if changes_page_state(&name) {
             self.state.state_changed = true;
         }
+        if name == MCP_ACTION && invalid_mcp_call(action) {
+            let observation = INVALID_MCP_CALL.to_string();
+            self.apply_outcome(ActionOutcome::Continue { observation }, now);
+            return;
+        }
         if self.held_for_consent(&name, action) {
             return;
         }
@@ -77,7 +84,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         }
     }
 
-    fn apply_outcome(&mut self, outcome: ActionOutcome, now: Instant) {
+    pub(super) fn apply_outcome(&mut self, outcome: ActionOutcome, now: Instant) {
         match outcome {
             ActionOutcome::Continue { mut observation } => {
                 self.flag_injection(&mut observation);

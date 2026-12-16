@@ -34,10 +34,13 @@ pub fn consent_spec(name: &str, action: &Value) -> Option<ConsentSpec> {
             HostSource::Page,
         ));
     }
+    if let Some(spec) = dynamic_spec(name, action) {
+        return Some(spec);
+    }
     if is_read_only(name) {
         return None;
     }
-    fixed_spec(name, action).or_else(|| dynamic_spec(name, action))
+    fixed_spec(name, action)
 }
 
 fn fixed_spec(name: &str, action: &Value) -> Option<ConsentSpec> {

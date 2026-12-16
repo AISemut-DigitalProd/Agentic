@@ -2,12 +2,13 @@ use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
 
 use agentic_core::agent::{
-    AgentRuntime, CompletionEvent, Continuation, LlmBridge, MemoryEmbedder, PageAwareLlm,
+    AgentRuntime, CompletionEvent, Continuation, LlmBridge, McpRunner, MemoryEmbedder, PageAwareLlm,
 };
 use agentic_core::approval::Approvals;
 use agentic_core::checkpoint::RunStore;
 use agentic_core::llm::{LlmClient, NO_MODELS_ERROR, resolve_models};
-use agentic_core::mcp::McpConfig;
+use agentic_core::mcp::oauth::TokenStore;
+use agentic_core::mcp::{McpConfig, McpHub};
 use agentic_core::memory::{EmbeddingConfig, MemoryStore};
 use agentic_core::prompt::base_prompt;
 use agentic_core::settings::{AgentSettings, chat_request_template, load_secrets, load_settings};
@@ -46,6 +47,7 @@ fn build_runtime(
     receiver: Receiver<CompletionEvent>,
 ) -> HostRuntime {
     let embedder = memory_embedder(app, settings, &http, &completions);
+    let mcp = mcp_runner(app, &completions);
     let has_vision = models.iter().any(|model| model.effective_vision());
     let template = chat_request_template(settings, models, openai_tools());
     let stats = TokenStats::at(app.state::<AppState>().paths.token_stats_file());
@@ -75,6 +77,7 @@ fn build_runtime(
             paths.skill_ledger_file(),
         ))
         .with_mcp_config(McpConfig::new(paths.mcp_file()))
+        .with_mcp(mcp)
         .with_continuation(Continuation {
             auto_continue: settings.agent_auto_continue,
             max_cycles: settings.agent_max_cycles,
@@ -100,4 +103,14 @@ fn memory_embedder(
         handle: tauri::async_runtime::handle().inner().clone(),
         completions: completions.clone(),
     })
+}
+
+fn mcp_runner(app: &AppHandle, completions: &Sender<CompletionEvent>) -> McpRunner {
+    let paths = app.state::<AppState>().paths.clone();
+    let hub = McpHub::new(McpConfig::new(paths.mcp_file()), TokenStore::new(paths));
+    McpRunner {
+        hub: Arc::new(hub),
+        handle: tauri::async_runtime::handle().inner().clone(),
+        completions: completions.clone(),
+    }
 }

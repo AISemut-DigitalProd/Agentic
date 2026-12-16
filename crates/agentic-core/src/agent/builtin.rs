@@ -51,6 +51,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "skill_stats" => self.skill_stats(),
             "install_mcp" => self.install_mcp(action),
             "remove_mcp" => self.remove_mcp(action),
+            "list_mcp" => self.list_mcp(),
+            "mcp_tools" => self.mcp_tools(action),
+            "mcp" => self.mcp_call(action),
+            "mcp_resource" => self.mcp_resource(action),
+            "mcp_prompt" => self.mcp_prompt(action),
             _ => return None,
         };
         Some(outcome)

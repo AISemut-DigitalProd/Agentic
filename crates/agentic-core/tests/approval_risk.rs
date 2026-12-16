@@ -87,6 +87,17 @@ fn system_and_code_tools_use_fixed_hosts() {
 }
 
 #[test]
+fn mcp_resources_and_prompts_ask_despite_read_only_label() {
+    let resource = spec_of("mcp_resource", json!({"server":"fs","uri":"a"})).unwrap();
+    assert_eq!(
+        (resource.risk, resource.tool.as_str()),
+        (Risk::External, "mcp.fs.resource")
+    );
+    let prompt = spec_of("mcp_prompt", json!({"server":"fs"})).unwrap();
+    assert_eq!(prompt.tool, "mcp.fs.prompt");
+}
+
+#[test]
 fn mcp_labels_carry_server_and_tool() {
     let call = spec_of("mcp", json!({"server":"fs","tool":"read"})).unwrap();
     assert_eq!(

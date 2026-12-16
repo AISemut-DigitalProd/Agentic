@@ -4,6 +4,7 @@ use std::time::{Duration, Instant};
 use serde_json::json;
 
 use super::completion::CompletionEvent;
+use super::mcp_runner::McpRunner;
 use super::memory_embedder::MemoryEmbedder;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::state::AgentState;
@@ -36,6 +37,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) skills: Option<SkillLibrary>,
     pub(super) embedder: Option<MemoryEmbedder>,
     pub(super) mcp_config: Option<McpConfig>,
+    pub(super) mcp: Option<McpRunner>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -70,6 +72,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             skills: None,
             embedder: None,
             mcp_config: None,
+            mcp: None,
         }
     }
 

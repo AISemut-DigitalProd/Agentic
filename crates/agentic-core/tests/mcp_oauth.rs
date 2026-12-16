@@ -1,7 +1,9 @@
 #[path = "support/http_server.rs"]
 mod http_server;
-#[path = "support/oauth_server.rs"]
-mod oauth_server;
+#[path = "support/oauth_discovery.rs"]
+mod oauth_discovery;
+#[path = "support/oauth_tokens.rs"]
+mod oauth_tokens;
 
 use std::collections::HashMap;
 use std::fs;
@@ -13,7 +15,8 @@ use agentic_core::mcp::oauth::{
 };
 use agentic_core::settings::AppPaths;
 use http_server::{http_server, rpc_ok};
-use oauth_server::{mount_discovery, mount_token, token_request_body};
+use oauth_discovery::mount_discovery;
+use oauth_tokens::{mount_token, token_request_body};
 use reqwest::Client;
 use serde_json::json;
 use tempfile::TempDir;

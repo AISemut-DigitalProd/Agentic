@@ -24,6 +24,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                     self.accept_completion(observation, now)
                 }
                 CompletionEvent::LiveContext(message) => self.accept_live_context(message, now),
+                CompletionEvent::Mcp(outcome) => self.accept_mcp(outcome, now),
             }
             return;
         }
@@ -52,7 +53,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self.watch_for_stall(now);
     }
 
-    fn accept_completion(&mut self, observation: Observation, now: Instant) {
+    pub(super) fn accept_completion(&mut self, observation: Observation, now: Instant) {
         if !self.state.running && !self.state.awaiting_completion {
             return;
         }

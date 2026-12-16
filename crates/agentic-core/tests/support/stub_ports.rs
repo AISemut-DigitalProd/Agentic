@@ -37,9 +37,9 @@ impl LlmPort for QueueLlm {
     }
 }
 
-pub type Runtime = AgentRuntime<PageStub, QueueLlm, RecordingUi>;
+pub type Runtime<E = PageStub> = AgentRuntime<E, QueueLlm, RecordingUi>;
 
-pub fn tool_contents(rt: &Runtime) -> Vec<String> {
+pub fn tool_contents<E: ActionExecutor>(rt: &Runtime<E>) -> Vec<String> {
     rt.state
         .messages
         .iter()
