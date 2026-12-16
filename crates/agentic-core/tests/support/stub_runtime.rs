@@ -11,6 +11,8 @@ use serde_json::Value;
 
 use super::recording_ui::RecordingUi;
 
+pub const DEFAULT_TASK: &str = "task";
+
 pub struct PageStub;
 
 impl ActionExecutor for PageStub {
@@ -39,6 +41,15 @@ pub fn run_configured(
     ticks: usize,
     configure: impl FnOnce(Runtime) -> Runtime,
 ) -> (Runtime, RecordingUi, QueueLlm) {
+    run_task(DEFAULT_TASK, replies, ticks, configure)
+}
+
+pub fn run_task(
+    task: &str,
+    replies: Vec<ChatReply>,
+    ticks: usize,
+    configure: impl FnOnce(Runtime) -> Runtime,
+) -> (Runtime, RecordingUi, QueueLlm) {
     let (ui, llm) = (RecordingUi::default(), QueueLlm::default());
     llm.0.lock().unwrap().extend(replies);
     let (_sender, receiver) = channel();
@@ -49,7 +60,7 @@ pub fn run_configured(
         receiver,
     ));
     let now = Instant::now();
-    rt.start("SYS", "task", now);
+    rt.start("SYS", task, now);
     for _ in 0..ticks {
         rt.tick(now);
     }

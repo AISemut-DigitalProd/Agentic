@@ -1,0 +1,118 @@
+use std::fs;
+
+use serde_json::Value;
+
+use super::completion::ActionOutcome;
+use super::ports::{ActionExecutor, AgentUi, LlmPort};
+use super::runtime::AgentRuntime;
+use crate::skills::{SkillEntry, fence_skill};
+
+pub const SKILLS_UNAVAILABLE: &str = "Skill library is not configured.";
+pub const LIST_LIMIT: usize = 60;
+pub const SEARCH_LIMIT: usize = 15;
+
+impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
+    pub(super) fn list_skills(&mut self) -> ActionOutcome {
+        let entries = self.skill_entries();
+        let summary: Vec<String> = entries
+            .iter()
+            .take(LIST_LIMIT)
+            .map(|entry| format!("{} [{}]", entry.name, entry.source))
+            .collect();
+        let message = if entries.is_empty() {
+            "belum ada".to_string()
+        } else if entries.len() > LIST_LIMIT {
+            format!(
+                "{} (+{} lagi, pakai search_skills untuk filter)",
+                summary.join(", "),
+                entries.len() - LIST_LIMIT
+            )
+        } else {
+            summary.join(", ")
+        };
+        self.ui
+            .log(&format!("🧩 {} skill ditemukan", entries.len()));
+        ActionOutcome::Continue {
+            observation: format!(
+                "Daftar skill terpasang ({} total): {message}",
+                entries.len()
+            ),
+        }
+    }
+
+    pub(super) fn search_skills(&mut self, action: &Value) -> ActionOutcome {
+        let query = action["query"]
+            .as_str()
+            .unwrap_or_default()
+            .trim()
+            .to_ascii_lowercase();
+        let hits = self
+            .skills
+            .as_ref()
+            .map(|skills| skills.search(&query, SEARCH_LIMIT))
+            .unwrap_or_default();
+        self.ui.log(&format!(
+            "🔎 search_skills “{query}” → {} hasil",
+            hits.len()
+        ));
+        let body = if hits.is_empty() {
+            "tidak ditemukan".to_string()
+        } else {
+            hits.join("\n")
+        };
+        ActionOutcome::Continue {
+            observation: format!("Hasil pencarian skill “{query}”:\n{body}"),
+        }
+    }
+
+    pub(super) fn use_skill(&mut self, action: &Value) -> ActionOutcome {
+        let name = action["name"]
+            .as_str()
+            .unwrap_or_default()
+            .trim()
+            .to_string();
+        let found = self.skills.as_ref().and_then(|skills| skills.find(&name));
+        let loaded = found.and_then(|entry| {
+            fs::read_to_string(&entry.path)
+                .ok()
+                .map(|body| (entry, body))
+        });
+        let Some((entry, body)) = loaded else {
+            self.ui.log(&format!("🧩 skill '{name}' tidak ditemukan"));
+            return ActionOutcome::Continue {
+                observation: format!(
+                    "Skill '{name}' is unavailable. Use search_skills to find an installed skill."
+                ),
+            };
+        };
+        self.activate_skill(&entry);
+        ActionOutcome::Continue {
+            observation: self.skill_observation(&entry, &body),
+        }
+    }
+
+    fn activate_skill(&mut self, entry: &SkillEntry) {
+        let active = &mut self.state.active_skills;
+        if !active
+            .iter()
+            .any(|name| name.eq_ignore_ascii_case(&entry.name))
+        {
+            active.push(entry.name.clone());
+        }
+        self.ui.log(&format!(
+            "🧩 pakai skill: {} [{}]",
+            entry.name, entry.source
+        ));
+    }
+
+    pub(super) fn skill_observation(&self, entry: &SkillEntry, body: &str) -> String {
+        fence_skill(&entry.name, &entry.source, body)
+    }
+
+    fn skill_entries(&self) -> Vec<SkillEntry> {
+        self.skills
+            .as_ref()
+            .map(|skills| skills.entries())
+            .unwrap_or_default()
+    }
+}

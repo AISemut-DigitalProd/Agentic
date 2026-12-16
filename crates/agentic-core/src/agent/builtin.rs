@@ -38,6 +38,13 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "memory" => self.memory_op(action),
             "memory_search" => self.memory_search(action),
             "session_search" => self.session_search(action),
+            "list_skills" => self.list_skills(),
+            "search_skills" => self.search_skills(action),
+            "use_skill" => self.use_skill(action),
+            "create_skill" => self.create_skill(action),
+            "delete_skill" => self.delete_skill(action),
+            "draft_skill" => self.draft_skill(action),
+            "commit_skill" => self.commit_skill(),
             _ => return None,
         };
         Some(outcome)

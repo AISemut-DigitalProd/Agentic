@@ -60,6 +60,9 @@ pub struct AgentState {
     pub run_file: Option<PathBuf>,
     pub active_handoff: Option<HandoffState>,
     pub handoff_notice: Option<String>,
+    pub active_skills: Vec<String>,
+    pub skill_touched: bool,
+    pub skill_draft: Option<(String, String)>,
 }
 
 impl Default for AgentState {
@@ -106,6 +109,9 @@ impl Default for AgentState {
             run_file: None,
             active_handoff: None,
             handoff_notice: None,
+            active_skills: Vec::new(),
+            skill_touched: false,
+            skill_draft: None,
         }
     }
 }

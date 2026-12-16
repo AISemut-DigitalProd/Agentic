@@ -8,6 +8,7 @@ use agentic_core::llm::{LlmClient, NO_MODELS_ERROR, resolve_models};
 use agentic_core::memory::MemoryStore;
 use agentic_core::prompt::base_prompt;
 use agentic_core::settings::{AgentSettings, chat_request_template, load_settings};
+use agentic_core::skills::SkillLibrary;
 use agentic_core::tools::openai_tools;
 use agentic_core::usage::TokenStats;
 use tauri::{AppHandle, Manager};
@@ -65,6 +66,10 @@ fn build_runtime(
         .with_base_prompt(base_prompt())
         .with_run_store(RunStore::at(paths.runs_dir()))
         .with_memory(MemoryStore::at(paths.memory_dir()))
+        .with_skills(SkillLibrary::new(
+            paths.skills_dir(),
+            paths.skill_ledger_file(),
+        ))
         .with_continuation(Continuation {
             auto_continue: settings.agent_auto_continue,
             max_cycles: settings.agent_max_cycles,

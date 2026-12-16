@@ -11,6 +11,7 @@ use crate::approval::Approvals;
 use crate::checkpoint::RunStore;
 use crate::memory::MemoryStore;
 use crate::settings::UNLIMITED_CYCLES;
+use crate::skills::SkillLibrary;
 
 pub const TICK_INTERVAL: Duration = Duration::from_millis(500);
 pub const STREAM_FLUSH_INTERVAL: Duration = Duration::from_millis(100);
@@ -30,6 +31,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) continuation: Continuation,
     pub(super) runs: Option<RunStore>,
     pub(super) memory: Option<MemoryStore>,
+    pub(super) skills: Option<SkillLibrary>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -61,6 +63,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             continuation: Continuation::default(),
             runs: None,
             memory: None,
+            skills: None,
         }
     }
 
@@ -76,6 +79,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
 
     pub fn with_memory(mut self, memory: MemoryStore) -> Self {
         self.memory = Some(memory);
+        self
+    }
+
+    pub fn with_skills(mut self, skills: SkillLibrary) -> Self {
+        self.skills = Some(skills);
         self
     }
 
@@ -106,7 +114,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self.state = AgentState {
             max_steps: self.state.max_steps,
             messages: vec![json!({"role": "user", "content": task})],
-            extra_system_context: self.knowledge_context(extra_context),
+            extra_system_context: self.knowledge_context(extra_context, task),
             task: task.to_string(),
             running: true,
             pending_at: Some(now),
