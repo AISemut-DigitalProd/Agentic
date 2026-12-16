@@ -93,7 +93,7 @@ git commit -m "chore: bootstrap workspace, agentic-core crate, and rule checker"
   - `pub struct Provider { pub id: &'static str, pub label: &'static str, pub base_url: &'static str, pub needs_key: bool }` dan `pub const PROVIDERS: &[Provider]`
   - `pub fn reasoning_effort(spec: &ModelSpec, global_override: Option<&'static str>) -> Option<&'static str>`
 
-- [ ] **Step 1: Tulis test yang gagal**
+- [x] **Step 1: Tulis test yang gagal**
 
 ```rust
 #[test]
@@ -139,15 +139,15 @@ fn reasoning_effort_is_opt_in_from_tags() {
 
 Test helper `provider(id)` mencari di `PROVIDERS`. Tambahkan juga test `effective_context` dan `effective_vision` dengan nilai persis dari `Slancar/crates/slancar-core/src/settings.rs:209-260` (salin aturan substring model dan angka default-nya).
 
-- [ ] **Step 2: Jalankan `cargo test -p agentic-core --test llm_model_spec`**, expected FAIL (modul belum ada).
+- [x] **Step 2: Jalankan `cargo test -p agentic-core --test llm_model_spec`**, expected FAIL (modul belum ada).
 
-- [ ] **Step 3: Implementasi**
+- [x] **Step 3: Implementasi**
 
 Salin aturan dari `Slancar/crates/slancar-core/src/ai.rs:26-107` (provider) dan `ai.rs:613-636` (reasoning effort, kini `global_override` dioper sebagai parameter, bukan global static). `parse_line`: pisah `|`, trim, minimal 3 bagian non-kosong, bagian 4 `context_tokens`, bagian 5 `vision` bernilai true untuk `1|true|yes|vision`. Label `custom` memakai `"Custom"` tanpa elipsis.
 
-- [ ] **Step 4: Jalankan test**, expected PASS. Jalankan `bash scripts/check.sh`, expected lolos.
+- [x] **Step 4: Jalankan test**, expected PASS. Jalankan `bash scripts/check.sh`, expected lolos.
 
-- [ ] **Step 5: Commit** `feat(llm): add model spec, provider list, and reasoning effort`
+- [x] **Step 5: Commit** `feat(llm): add model spec, provider list, and reasoning effort`
 
 ---
 
