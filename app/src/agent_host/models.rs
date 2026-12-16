@@ -10,6 +10,7 @@ use agentic_core::settings::{AgentSettings, chat_request_template, load_settings
 use agentic_core::tools::openai_tools;
 use tauri::{AppHandle, Manager};
 
+use super::panel_ui::emit_log;
 use super::{AgentHost, HostRuntime, PageExecutor, PanelUi};
 use crate::bridge::{CONTEXT_JS, WebviewBrowser};
 use crate::state::AppState;
@@ -44,7 +45,9 @@ fn build_runtime(
     let handle = tauri::async_runtime::handle().inner().clone();
     let bridge = LlmBridge::new(client, handle, template);
     let browser = Arc::new(WebviewBrowser::new(app.clone()));
-    let llm = PageAwareLlm::new(bridge, browser, CONTEXT_JS);
+    let alert_app = app.clone();
+    let llm = PageAwareLlm::new(bridge, browser, CONTEXT_JS)
+        .with_injection_alert(Arc::new(move |line: &str| emit_log(&alert_app, line)));
     let executor = PageExecutor::new(
         app.clone(),
         completions,

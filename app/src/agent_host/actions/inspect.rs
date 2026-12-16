@@ -1,6 +1,7 @@
 use std::time::Instant;
 
 use agentic_core::agent::{ActionOutcome, NO_ACTIVE_TAB, Observation};
+use agentic_core::safety::{PAGE_LABEL, fence_untrusted_content};
 use serde_json::Value;
 
 use super::active_page;
@@ -22,7 +23,7 @@ pub fn inspect_page(executor: &PageExecutor) -> ActionOutcome {
     executor.log("🔎 browser_inspect_page");
     send_when_ready(executor.completions.clone(), async move {
         let text = text_or(eval(&webview, CONTEXT_JS).await, NO_CONTEXT, INSPECT_FAILED);
-        Observation::new(text, Instant::now())
+        Observation::new(fence_untrusted_content(PAGE_LABEL, &text), Instant::now())
     });
     ActionOutcome::Async
 }

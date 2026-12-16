@@ -183,9 +183,7 @@ fn advance_waits_while_collecting() {
     let now = Instant::now();
     rt.start("SYSTEM", "bandingkan", now);
     rt.state.collecting = 1;
-    for _ in 0..30 {
-        rt.tick(now);
-    }
+    (0..30).for_each(|_| rt.tick(now));
     assert_eq!(probe.llm_start_count(), 0);
     let payload = json!({"title": "A", "url": "https://a.dev", "text": "isi"}).to_string();
     let message = live_context_message(0, &payload);
@@ -193,6 +191,6 @@ fn advance_waits_while_collecting() {
     rt.tick(now);
     rt.tick(now);
     assert_eq!(probe.llm_start_count(), 1);
-    let context = &rt.state.messages[2]["content"];
-    assert!(context.as_str().unwrap().starts_with("Konteks live [t1]"));
+    let context = rt.state.messages[2]["content"].as_str().unwrap();
+    assert!(context.starts_with("<untrusted_page>\nKonteks live [t1]"));
 }

@@ -67,7 +67,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             }
             not_before = not_before.max(self.state.pending_at.unwrap_or(now));
         }
-        push_observation(&mut self.state, observation.text);
+        let mut text = observation.text;
+        self.flag_injection(&mut text);
+        push_observation(&mut self.state, text);
         if !observation.attachments.is_empty() {
             self.state
                 .messages
@@ -80,7 +82,12 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if self.state.collecting == 0 {
             return;
         }
-        if let Some(message) = message {
+        if let Some(mut message) = message {
+            if let Some(content) = message["content"].as_str() {
+                let mut content = content.to_string();
+                self.flag_injection(&mut content);
+                message["content"] = content.into();
+            }
             self.state.messages.push(message);
         }
         self.state.collecting -= 1;

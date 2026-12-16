@@ -137,7 +137,7 @@ async fn mentions(app: &AppHandle) -> Result<(), String> {
     let content = message.ok_or("no live context")?["content"].clone();
     let text = content.as_str().unwrap_or_default();
     check(
-        text.starts_with("Konteks live [t2] "),
+        text.starts_with("<untrusted_page>\nKonteks live [t2] "),
         &format!("content {text:?}"),
     )?;
     check(tabs(app) == before, "mention collection mutated tabs")

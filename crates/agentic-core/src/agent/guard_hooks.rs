@@ -7,6 +7,7 @@ use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use super::status::set_status;
 use crate::guard::{FailureKind, RetryDecision, StagnationVerdict};
+use crate::safety::{append_injection_warning, injection_log, unfence};
 
 pub const ANTI_LOOP_WARNING: &str = "ANTI-LOOP WARNING: Aksi yang sama tidak mengubah DOM/layar. WAJIB ganti strategi sekarang (mis. pakai inspect_visual lalu click_xy pada kanvas, shortcut keyboard, eval_js, atau ref lain).";
 pub const MAX_FAILED_ACTIONS: usize = 8;
@@ -95,5 +96,15 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self.state.paused = true;
         self.state.pending_at = None;
         set_status(&mut self.state, &self.ui, status);
+    }
+}
+
+impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
+    pub(super) fn flag_injection(&self, text: &mut String) {
+        let scanned = unfence(text);
+        let signals = append_injection_warning(text, &scanned);
+        if !signals.is_empty() {
+            self.ui.log(&injection_log(&signals));
+        }
     }
 }

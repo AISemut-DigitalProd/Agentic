@@ -6,12 +6,16 @@ use super::llm_bridge::LlmBridge;
 use super::page_context::{page_context_message, page_fingerprint};
 use super::ports::{BrowserPort, LlmPort, NO_ACTIVE_TAB};
 use super::reply_slot::ReplySlot;
+use crate::safety::injection_log;
+
+pub type InjectionAlert = Arc<dyn Fn(&str) + Send + Sync>;
 
 pub struct PageAwareLlm {
     inner: LlmBridge,
     browser: Arc<dyn BrowserPort>,
     context_js: &'static str,
     last_fingerprint: Arc<Mutex<String>>,
+    alert: Option<InjectionAlert>,
 }
 
 impl PageAwareLlm {
@@ -21,7 +25,13 @@ impl PageAwareLlm {
             browser,
             context_js,
             last_fingerprint: Arc::default(),
+            alert: None,
         }
+    }
+
+    pub fn with_injection_alert(mut self, alert: InjectionAlert) -> Self {
+        self.alert = Some(alert);
+        self
     }
 
     pub fn bridge(&self) -> &LlmBridge {
@@ -35,6 +45,7 @@ impl LlmPort for PageAwareLlm {
         let browser = Arc::clone(&self.browser);
         let context_js = self.context_js;
         let fingerprint = Arc::clone(&self.last_fingerprint);
+        let alert = self.alert.clone();
         self.inner.runtime().spawn(async move {
             let raw = match browser.eval(context_js).await {
                 Ok(Value::String(raw)) => raw,
@@ -44,7 +55,11 @@ impl LlmPort for PageAwareLlm {
                 *fingerprint.lock().unwrap_or_else(PoisonError::into_inner) = fp;
             }
             let mut messages = messages;
-            messages.push(page_context_message(&raw));
+            let (context, signals) = page_context_message(&raw);
+            if let Some(alert) = alert.filter(|_| !signals.is_empty()) {
+                alert(&injection_log(&signals));
+            }
+            messages.push(context);
             bridge.run(messages, sink).await;
         });
     }

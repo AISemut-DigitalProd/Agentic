@@ -56,7 +56,7 @@ pub use observation_event::{Failure, Observation};
 pub use observation_store::ObservationStore;
 pub use page_context::{page_context_message, page_fingerprint};
 pub use page_guards::{GUARD_TTL, MAX_GUARD_EVENTS, PageGuards, upload_page_allowed};
-pub use page_llm::PageAwareLlm;
+pub use page_llm::{InjectionAlert, PageAwareLlm};
 pub use ports::{
     ActionExecutor, AgentUi, BrowserPort, EvalFuture, LlmPort, NO_ACTIVE_TAB, PageView,
 };

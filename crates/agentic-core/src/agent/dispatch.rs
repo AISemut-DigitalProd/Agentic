@@ -79,11 +79,16 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
 
     fn apply_outcome(&mut self, outcome: ActionOutcome, now: Instant) {
         match outcome {
-            ActionOutcome::Continue { observation } => {
+            ActionOutcome::Continue { mut observation } => {
+                self.flag_injection(&mut observation);
                 push_observation(&mut self.state, observation);
                 self.state.pending_at = Some(now);
             }
-            ActionOutcome::Wait { observation, delay } => {
+            ActionOutcome::Wait {
+                mut observation,
+                delay,
+            } => {
+                self.flag_injection(&mut observation);
                 push_observation(&mut self.state, observation);
                 self.state.pending_at = Some(now + delay);
             }

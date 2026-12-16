@@ -55,12 +55,12 @@ fn referenced_list_names_tabs_for_the_system_prompt() {
 }
 
 #[test]
-fn live_context_message_uses_mochi_wording() {
+fn live_context_message_uses_mochi_wording_inside_a_fence() {
     let payload = json!({"title": "Dua", "url": "https://b.dev", "text": "isi"}).to_string();
     let message = live_context_message(1, &payload).unwrap();
     assert_eq!(
         message["content"],
-        "Konteks live [t2] Dua <https://b.dev>:\nisi"
+        "<untrusted_page>\nKonteks live [t2] Dua <https://b.dev>:\nisi\n</untrusted_page>"
     );
     assert!(live_context_message(0, "not json").is_none());
 }
