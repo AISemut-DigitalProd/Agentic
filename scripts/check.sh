@@ -44,6 +44,9 @@ check_no_comments() {
   report_matches "rust comments" '^\s*(//|/\*|\*/)' rs || violations=1
   report_matches "toml comments" '^\s*#' toml || violations=1
   report_matches "html comments" '<!--' html || violations=1
+  report_matches "js comments" '^\s*(//|/\*)' js || violations=1
+  report_matches "css comments" '^\s*/\*' css || violations=1
+  report_matches "json comments" '^\s*//' json || violations=1
   report_matches "markdown comments" '<!--' md || violations=1
   return "$violations"
 }

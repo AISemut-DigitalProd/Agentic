@@ -1,0 +1,92 @@
+pub const TAB_STRIP_HEIGHT: f64 = 40.0;
+pub const AGENT_PANEL_WIDTH: f64 = 420.0;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum PanelMode {
+    #[default]
+    Side,
+    Full,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Rect {
+    pub x: u32,
+    pub y: u32,
+    pub w: u32,
+    pub h: u32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ShellLayout {
+    pub tab_strip: Rect,
+    pub page: Rect,
+    pub panel: Rect,
+}
+
+pub fn compute_layout(width: u32, height: u32, scale: f64, mode: PanelMode) -> ShellLayout {
+    let strip_height = to_physical(TAB_STRIP_HEIGHT, scale).min(height);
+    let below_strip = height.saturating_sub(strip_height);
+    match mode {
+        PanelMode::Side => side_layout(width, height, scale, strip_height, below_strip),
+        PanelMode::Full => full_layout(width, strip_height, below_strip),
+    }
+}
+
+fn side_layout(
+    width: u32,
+    height: u32,
+    scale: f64,
+    strip_height: u32,
+    below_strip: u32,
+) -> ShellLayout {
+    let panel_width = to_physical(AGENT_PANEL_WIDTH, scale).min(width);
+    let page_width = width.saturating_sub(panel_width);
+    let page_height = if page_width == 0 { 0 } else { below_strip };
+    ShellLayout {
+        tab_strip: Rect {
+            x: 0,
+            y: 0,
+            w: page_width,
+            h: strip_height,
+        },
+        page: Rect {
+            x: 0,
+            y: strip_height,
+            w: page_width,
+            h: page_height,
+        },
+        panel: Rect {
+            x: page_width,
+            y: 0,
+            w: panel_width,
+            h: height,
+        },
+    }
+}
+
+fn full_layout(width: u32, strip_height: u32, below_strip: u32) -> ShellLayout {
+    ShellLayout {
+        tab_strip: Rect {
+            x: 0,
+            y: 0,
+            w: width,
+            h: strip_height,
+        },
+        page: Rect {
+            x: 0,
+            y: strip_height,
+            w: 0,
+            h: below_strip,
+        },
+        panel: Rect {
+            x: 0,
+            y: strip_height,
+            w: width,
+            h: below_strip,
+        },
+    }
+}
+
+fn to_physical(logical: f64, scale: f64) -> u32 {
+    (logical * scale).round() as u32
+}
