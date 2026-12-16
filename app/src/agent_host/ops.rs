@@ -23,6 +23,9 @@ pub fn agent_op(app: AppHandle, payload: Value) {
     match payload["op"].as_str().unwrap_or_default() {
         "agentChat" => chat(&app, payload["text"].as_str().unwrap_or_default()),
         "agentStop" => with_runtime(&app, HostRuntime::stop),
+        "agentAllow" => with_runtime(&app, |rt| rt.allow_pending(false, Instant::now())),
+        "agentAlways" => with_runtime(&app, |rt| rt.allow_pending(true, Instant::now())),
+        "agentDeny" => with_runtime(&app, |rt| rt.deny_pending(Instant::now())),
         "agentPauseToggle" => with_runtime(&app, |rt| rt.toggle_pause(Instant::now())),
         "agentLayout" => set_layout(&app, payload["mode"].as_str().unwrap_or_default()),
         _ => {}

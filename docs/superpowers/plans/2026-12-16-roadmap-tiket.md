@@ -72,7 +72,7 @@ Tujuan: semua rem keselamatan dan daya tahan run Mochi aktif, plus perbaikan cel
 | | ID | Tiket | Cakupan | Sumber Mochi | Bukti selesai | Butuh |
 |---|---|---|---|---|---|---|
 | [x] | P04-T1 | `approval::risk` | level Read/Write/External, host sensitif; `schedule` dan `delegate_task` bukan read-only (celah 8) | `approvals.rs`, `agent_consent_risk` | unit test per tool dan host | P03 |
-| [ ] | P04-T2 | `approval::gate` dan audit | `allow_once` → `allow_all`/auto-allow (default off) → `need`; Allow/Always/Deny; Always ditolak untuk python/rust; kedaluwarsa saat tab/URL berubah; `audit.jsonl` dipotong 1 MiB | `agent_allow_pending`, `agent_deny_pending` | fixture C12, C31; audit tanpa secret | T1 |
+| [x] | P04-T2 | `approval::gate` dan audit | `allow_once` → `allow_all`/auto-allow (default off) → `need`; Allow/Always/Deny; Always ditolak untuk python/rust; kedaluwarsa saat tab/URL berubah; `audit.jsonl` dipotong 1 MiB | `agent_allow_pending`, `agent_deny_pending` | fixture C12, C31; audit tanpa secret | T1 |
 | [ ] | P04-T3 | Guard stagnasi dan retry | `StagnationGuard` 2× SwitchStrategy + ANTI-LOOP, 3× PauseForUser; `RetryBudget` 2/aksi 6/run, backoff 400→3200 ms | `StagnationGuard`, `RetryBudget` | fixture C14 | P03 |
 | [ ] | P04-T4 | Verify gate | tolak `done` bila milestone belum selesai atau perubahan belum diverifikasi, nag sekali | gate `done` | unit test | T3 |
 | [ ] | P04-T5 | `context::hygiene` | `prune_visual_context(4)`, `compact_page_observations(1)` stub `obs#N`, `compress_history(10)` di atas 14 pesan, `near_token_limit` 26.000 | `context.rs` | unit test tiap fungsi | P03 |

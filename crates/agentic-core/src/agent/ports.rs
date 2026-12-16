@@ -10,8 +10,23 @@ pub const NO_ACTIVE_TAB: &str = "No active tab.";
 
 pub type EvalFuture = Pin<Box<dyn Future<Output = Result<Value, String>> + Send>>;
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PageView {
+    pub tab_id: u64,
+    pub url: String,
+    pub host: String,
+}
+
 pub trait ActionExecutor {
     fn execute(&mut self, action: &Value) -> ActionOutcome;
+
+    fn page_view(&self) -> Option<PageView> {
+        None
+    }
+
+    fn tab_host(&self, _index: usize) -> Option<String> {
+        None
+    }
 }
 
 pub trait LlmPort {

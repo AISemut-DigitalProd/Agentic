@@ -1,10 +1,10 @@
 use std::time::Duration;
 
 use agentic_core::agent::ActionOutcome;
-use agentic_core::approval::Risk;
+use agentic_core::approval::host_of_url;
 use agentic_core::tabs::Tab;
 use serde_json::Value;
-use tauri::{Manager, Url};
+use tauri::Manager;
 
 use super::ok_summary;
 use crate::agent_host::{PageExecutor, is_web_url};
@@ -23,9 +23,6 @@ pub fn open_new_tab(executor: &PageExecutor, action: &Value) -> ActionOutcome {
     };
     if !is_web_url(url) {
         return logged(executor, URL_REJECTED);
-    }
-    if !executor.consent(Risk::Write, "browser.open_tab", &host_of(url)) {
-        return not_approved("browser.open_tab");
     }
     executor.log(&format!("↗ open_tab {url}"));
     if let Err(error) = open_tab(&executor.app, url.trim()) {
@@ -51,9 +48,6 @@ pub fn close_nth_tab(executor: &PageExecutor, action: &Value) -> ActionOutcome {
     let Some(tab) = nth_tab(executor, index) else {
         return logged(executor, &format!("close_tab index {index} tidak valid"));
     };
-    if !executor.consent(Risk::Write, "browser.close_tab", &host_of(&tab.url)) {
-        return not_approved("browser.close_tab");
-    }
     if let Err(error) = close_tab(&executor.app, tab.id) {
         return logged(executor, &format!("close_tab failed: {error}"));
     }
@@ -74,17 +68,8 @@ pub fn list_open_tabs(executor: &PageExecutor) -> ActionOutcome {
     }
 }
 
-pub fn host_of(url: &str) -> String {
-    Url::parse(url.trim())
-        .ok()
-        .and_then(|url| url.host_str().map(str::to_string))
-        .unwrap_or_default()
-}
-
-pub fn not_approved(tool: &str) -> ActionOutcome {
-    ActionOutcome::Stop {
-        reason: format!("{tool} not approved"),
-    }
+pub fn nth_tab_host(executor: &PageExecutor, index: usize) -> Option<String> {
+    nth_tab(executor, index).map(|tab| host_of_url(&tab.url))
 }
 
 fn tab_index(action: &Value) -> usize {

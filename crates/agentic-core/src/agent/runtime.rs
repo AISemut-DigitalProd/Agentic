@@ -7,6 +7,7 @@ use super::completion::CompletionEvent;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::state::AgentState;
 use super::status::set_status;
+use crate::approval::Approvals;
 
 pub const TICK_INTERVAL: Duration = Duration::from_millis(500);
 pub const STREAM_FLUSH_INTERVAL: Duration = Duration::from_millis(100);
@@ -20,6 +21,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) llm: L,
     pub(super) ui: U,
     pub(super) completions: Receiver<CompletionEvent>,
+    pub(super) approvals: Approvals,
 }
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
@@ -30,7 +32,17 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             llm,
             ui,
             completions,
+            approvals: Approvals::default(),
         }
+    }
+
+    pub fn with_approvals(mut self, approvals: Approvals) -> Self {
+        self.approvals = approvals;
+        self
+    }
+
+    pub fn approvals_mut(&mut self) -> &mut Approvals {
+        &mut self.approvals
     }
 
     pub fn llm(&self) -> &L {

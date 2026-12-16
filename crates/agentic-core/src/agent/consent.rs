@@ -1,0 +1,72 @@
+use serde_json::Value;
+
+use super::approval_pending::{PendingApproval, is_view_bound};
+use super::ports::{ActionExecutor, AgentUi, LlmPort, PageView};
+use super::runtime::AgentRuntime;
+use super::status::set_status;
+use crate::approval::{
+    ConsentRequest, ConsentSpec, GateDecision, HostSource, consent_spec, host_of_url, is_web_url,
+};
+
+const WAITING_STATUS: &str = "Waiting for permission";
+const NAVIGATE: &str = "navigate";
+const URL_KEY: &str = "url";
+const INDEX_KEY: &str = "index";
+
+impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
+    pub(super) fn held_for_consent(&mut self, name: &str, action: &Value) -> bool {
+        let Some(spec) = consent_spec(name, action) else {
+            return false;
+        };
+        let view = self.executor.page_view();
+        let page_host = view.as_ref().map(|v| v.host.clone()).unwrap_or_default();
+        let Some(host) = self.resolve_host(&spec, action, &page_host) else {
+            return false;
+        };
+        if name == NAVIGATE && host == page_host {
+            return false;
+        }
+        let request = ConsentRequest {
+            risk: spec.risk,
+            tool: spec.tool,
+            host,
+        };
+        if self.approvals.decide(&mut self.state.grants, &request) == GateDecision::Allow {
+            return false;
+        }
+        self.hold(action, request, view);
+        true
+    }
+
+    fn hold(&mut self, action: &Value, request: ConsentRequest, view: Option<PageView>) {
+        let view = view.filter(|_| is_view_bound(&request.tool));
+        let pending = PendingApproval {
+            action: action.clone(),
+            request,
+            view,
+        };
+        self.ui.log(&format!(
+            "⏸ Waiting for permission: {}. Use Allow/Deny in the Agent panel.",
+            pending.detail()
+        ));
+        self.state.pending_approval = Some(pending);
+        self.state.running = false;
+        self.state.pending_at = None;
+        set_status(&mut self.state, &self.ui, WAITING_STATUS);
+    }
+
+    fn resolve_host(&self, spec: &ConsentSpec, action: &Value, page_host: &str) -> Option<String> {
+        match spec.host {
+            HostSource::Page => Some(page_host.to_string()),
+            HostSource::Fixed(host) => Some(host.to_string()),
+            HostSource::TabIndex => {
+                let index = action[INDEX_KEY].as_u64().unwrap_or_default() as usize;
+                self.executor.tab_host(index)
+            }
+            HostSource::ActionUrl => {
+                let url = action[URL_KEY].as_str().unwrap_or_default();
+                is_web_url(url).then(|| host_of_url(url))
+            }
+        }
+    }
+}

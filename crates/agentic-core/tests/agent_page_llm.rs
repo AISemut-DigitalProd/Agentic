@@ -13,6 +13,7 @@ use std::time::{Duration, Instant};
 use agentic_core::agent::{
     ActionExecutor, ActionOutcome, AgentRuntime, AgentUi, LlmBridge, NO_ACTIVE_TAB, PageAwareLlm,
 };
+use agentic_core::approval::Approvals;
 use agentic_core::llm::LlmClient;
 use fake_browser::FakeBrowser;
 use llm_server::{NAVIGATE_SSE, any_chat, model_on, request_for, sse_response, text_completion};
@@ -53,7 +54,7 @@ fn runtime<U: AgentUi>(
     let bridge = LlmBridge::new(client, tokio::runtime::Handle::current(), template);
     let llm = PageAwareLlm::new(bridge, Arc::new(browser), CONTEXT_JS);
     let (_sender, receiver) = channel();
-    AgentRuntime::new(executor, llm, ui, receiver)
+    AgentRuntime::new(executor, llm, ui, receiver).with_approvals(auto_allow())
 }
 
 fn active_browser(result: Result<Value, String>) -> FakeBrowser {
@@ -144,4 +145,11 @@ async fn streamed_tool_call_reaches_the_executor() {
     }
     assert_eq!(*executor.executed.lock().unwrap(), ["navigate"]);
     assert!(!rt.state.running);
+}
+
+fn auto_allow() -> Approvals {
+    Approvals {
+        auto_allow: true,
+        ..Approvals::default()
+    }
 }

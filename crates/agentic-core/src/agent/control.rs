@@ -46,8 +46,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     pub fn resume(&mut self, now: Instant) {
-        let resumable =
-            self.state.paused || (!self.state.running && !self.state.messages.is_empty());
+        let resumable = self.state.pending_approval.is_none()
+            && (self.state.paused || (!self.state.running && !self.state.messages.is_empty()));
         if !resumable {
             return;
         }
@@ -67,7 +67,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     pub fn stop(&mut self) {
-        let active = self.state.running || self.state.paused || self.state.question.is_some();
+        let active = self.state.running
+            || self.state.paused
+            || self.state.question.is_some()
+            || self.state.pending_approval.is_some();
         if active {
             self.state = AgentState {
                 max_steps: self.state.max_steps,
@@ -80,6 +83,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     pub fn hydrate_payload(&self) -> Value {
+        let pending = self.state.pending_approval.as_ref();
         json!({
             "status": self.state.status_text,
             "running": self.state.running,
@@ -87,7 +91,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "question": self.question_payload(),
             "milestones": self.state.milestones,
             "cycle": FIRST_CYCLE,
-            "pending": Value::Null,
+            "pending": pending.map(|p| p.detail()),
+            "pendingArguments": pending.map_or(Value::Null, |p| p.arguments_preview()),
+            "canRememberApproval": pending.is_some(),
         })
     }
 

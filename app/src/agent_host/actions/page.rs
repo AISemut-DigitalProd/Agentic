@@ -1,13 +1,11 @@
 use std::time::{Duration, Instant};
 
 use agentic_core::agent::{ActionOutcome, NO_ACTIVE_TAB, Observation};
-use agentic_core::approval::page_action_risk;
 use agentic_core::tools::describe_action;
 use serde_json::Value;
 use tauri::Webview;
 
 use super::completion::send_when_ready;
-use super::tabs::not_approved;
 use super::wait::{action_wait, is_failed_snippet, logs_snippet};
 use super::{WAIT_SELECTOR, active_page};
 use crate::agent_host::PageExecutor;
@@ -33,10 +31,6 @@ pub fn run_js_action(executor: &PageExecutor, name: &str, action: &Value) -> Act
             .unwrap_or(UNKNOWN_TARGET);
         executor.log(&format!("⏳ menunggu selector/teks: {target}"));
     } else {
-        let tool = format!("browser.{name}");
-        if !executor.consent(page_action_risk(name, action), &tool, &page_host(&webview)) {
-            return not_approved(&tool);
-        }
         executor.log(&format!("→ {name} {}", describe_action(action)));
     }
     spawn_js(executor, webview, name, action);
@@ -66,12 +60,4 @@ fn snippet_of(result: Result<Value, String>) -> String {
         Err(_) => JS_ERROR.to_string(),
     };
     text.chars().take(SNIPPET_CHARS).collect()
-}
-
-pub fn page_host(webview: &Webview) -> String {
-    webview
-        .url()
-        .ok()
-        .and_then(|url| url.host_str().map(str::to_string))
-        .unwrap_or_default()
 }

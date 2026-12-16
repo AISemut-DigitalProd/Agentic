@@ -3,10 +3,12 @@ use std::time::Instant;
 
 use serde_json::Value;
 
+use super::approval_pending::PendingApproval;
 use super::milestones::Milestone;
 use super::observation_store::ObservationStore;
 use super::question::Question;
 use super::reply_slot::ReplySlot;
+use crate::approval::Grants;
 use crate::llm::ToolCall;
 
 pub const DEFAULT_MAX_STEPS: u32 = 40;
@@ -43,6 +45,8 @@ pub struct AgentState {
     pub status_text: String,
     pub reply: ReplySlot,
     pub obs_store: ObservationStore,
+    pub grants: Grants,
+    pub pending_approval: Option<PendingApproval>,
 }
 
 impl Default for AgentState {
@@ -78,6 +82,8 @@ impl Default for AgentState {
             status_text: String::new(),
             reply: ReplySlot::default(),
             obs_store: ObservationStore::default(),
+            grants: Grants::default(),
+            pending_approval: None,
         }
     }
 }

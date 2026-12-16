@@ -11,6 +11,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use agentic_core::agent::{AgentRuntime, AgentState, CompletionEvent, Observation, TICK_INTERVAL};
+use agentic_core::approval::Approvals;
 use agentic_core::llm::ChatReply;
 use fakes::{FakeLlm, Probe, RecordingExecutor, Script};
 use null_ui::NullUi;
@@ -34,7 +35,7 @@ fn build(
         probe: Arc::clone(&probe),
     };
     (
-        AgentRuntime::new(executor, llm, NullUi, receiver),
+        AgentRuntime::new(executor, llm, NullUi, receiver).with_approvals(auto_allow()),
         probe,
         sender,
     )
@@ -153,4 +154,11 @@ fn soft_step_limit_pauses_run() {
     assert!(rt.state.paused);
     assert!(!rt.state.running);
     assert_eq!(probe.llm_start_count(), 3);
+}
+
+fn auto_allow() -> Approvals {
+    Approvals {
+        auto_allow: true,
+        ..Approvals::default()
+    }
 }

@@ -7,6 +7,7 @@ use crate::tools::is_read_only;
 pub enum HostSource {
     Page,
     ActionUrl,
+    TabIndex,
     Fixed(&'static str),
 }
 
@@ -40,12 +41,12 @@ pub fn consent_spec(name: &str, action: &Value) -> Option<ConsentSpec> {
 }
 
 fn fixed_spec(name: &str, action: &Value) -> Option<ConsentSpec> {
-    use HostSource::{ActionUrl, Fixed, Page};
+    use HostSource::{ActionUrl, Fixed, Page, TabIndex};
     use Risk::{External, Write};
     let (risk, tool, host) = match name {
         "navigate" => (Write, "browser.navigate", ActionUrl),
         "open_tab" => (Write, "browser.open_tab", ActionUrl),
-        "close_tab" => (Write, "browser.close_tab", Page),
+        "close_tab" => (Write, "browser.close_tab", TabIndex),
         "desktop_move" | "desktop_click" | "desktop_scroll" => {
             (External, "desktop.mouse", Fixed("system"))
         }

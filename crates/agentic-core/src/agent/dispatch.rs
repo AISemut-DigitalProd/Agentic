@@ -44,6 +44,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if changes_page_state(&name) {
             self.state.state_changed = true;
         }
+        if self.held_for_consent(&name, action) {
+            return;
+        }
         let outcome = match self.try_builtin(action, now) {
             Some(outcome) => outcome,
             None => self.executor.execute(action),

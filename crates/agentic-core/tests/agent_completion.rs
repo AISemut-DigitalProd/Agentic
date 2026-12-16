@@ -41,6 +41,7 @@ fn started_with(
         probe: Arc::clone(&probe),
     };
     let mut runtime = AgentRuntime::new(executor, llm, NullUi, receiver);
+    runtime.approvals_mut().auto_allow = true;
     let now = Instant::now();
     runtime.start("SYSTEM", "task", now);
     runtime.tick(now);

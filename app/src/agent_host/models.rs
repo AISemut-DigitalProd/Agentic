@@ -2,6 +2,7 @@ use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
 
 use agentic_core::agent::{AgentRuntime, CompletionEvent, LlmBridge, PageAwareLlm};
+use agentic_core::approval::Approvals;
 use agentic_core::llm::{LlmClient, NO_MODELS_ERROR, resolve_models};
 use agentic_core::settings::{AgentSettings, chat_request_template, load_settings};
 use agentic_core::tools::openai_tools;
@@ -48,7 +49,10 @@ fn build_runtime(
         settings.agent_pointer_mode.clone(),
     )
     .with_vision(has_vision);
-    let mut runtime = AgentRuntime::new(executor, llm, PanelUi::new(app.clone()), receiver);
+    let approvals =
+        Approvals::from_paths(&app.state::<AppState>().paths, settings.agent_auto_allow);
+    let mut runtime = AgentRuntime::new(executor, llm, PanelUi::new(app.clone()), receiver)
+        .with_approvals(approvals);
     runtime.state.max_steps = settings.agent_max_steps;
     runtime
 }

@@ -41,7 +41,7 @@ pub fn save_settings(paths: &AppPaths, settings: &AgentSettings) -> io::Result<(
     write_private(&paths.secrets_file(), &to_pretty_json(&secrets)?)
 }
 
-fn write_private(path: &Path, contents: &str) -> io::Result<()> {
+pub(crate) fn write_private(path: &Path, contents: &str) -> io::Result<()> {
     let mut file = OpenOptions::new()
         .write(true)
         .create(true)

@@ -45,7 +45,8 @@ fn build() -> (Runtime, WaitingExecutor, HoldingLlm, RecordingUi) {
         RecordingUi::default(),
     );
     let (_sender, receiver) = channel();
-    let runtime = AgentRuntime::new(executor.clone(), llm.clone(), ui.clone(), receiver);
+    let mut runtime = AgentRuntime::new(executor.clone(), llm.clone(), ui.clone(), receiver);
+    runtime.approvals_mut().auto_allow = true;
     (runtime, executor, llm, ui)
 }
 

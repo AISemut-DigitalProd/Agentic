@@ -17,6 +17,7 @@ use serde_json::Value;
 use tauri::Webview;
 
 pub use navigation::NAVIGATE_SETTLE;
+pub use tabs::nth_tab_host;
 pub use wait::{action_wait, is_failed_snippet};
 
 use super::PageExecutor;

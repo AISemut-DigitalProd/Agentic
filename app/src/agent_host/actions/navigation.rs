@@ -1,13 +1,10 @@
 use std::time::Duration;
 
 use agentic_core::agent::{ActionOutcome, NO_ACTIVE_TAB};
-use agentic_core::approval::Risk;
 use serde_json::Value;
 use tauri::{AppHandle, Url};
 use webkit2gtk::WebViewExt;
 
-use super::page::page_host;
-use super::tabs::{host_of, not_approved};
 use super::{active_page, ok_summary};
 use crate::agent_host::{PageExecutor, is_web_url};
 use crate::tabs::{active_webview, open_tab};
@@ -23,15 +20,6 @@ pub fn navigate(executor: &PageExecutor, url: Option<&str>) -> ActionOutcome {
     };
     if !is_web_url(url) {
         return reject(executor, URL_REJECTED);
-    }
-    let target_host = host_of(url);
-    let current_host = active_page(executor)
-        .map(|w| page_host(&w))
-        .unwrap_or_default();
-    if target_host != current_host
-        && !executor.consent(Risk::Write, "browser.navigate", &target_host)
-    {
-        return not_approved("browser.navigate");
     }
     executor.log(&format!("→ navigate {url}"));
     if let Err(error) = open_or_navigate(&executor.app, url) {

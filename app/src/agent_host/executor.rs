@@ -1,19 +1,12 @@
 use std::sync::mpsc::Sender;
 
-use agentic_core::agent::{ActionExecutor, ActionOutcome, CompletionEvent};
-use agentic_core::approval::Risk;
+use agentic_core::agent::{ActionExecutor, ActionOutcome, CompletionEvent, PageView};
 use serde_json::Value;
 use tauri::AppHandle;
 
-use super::actions::route;
+use super::actions::{nth_tab_host, route};
 use super::panel_ui::emit_log;
-
-const WEB_SCHEMES: [&str; 2] = ["http://", "https://"];
-
-pub fn is_web_url(url: &str) -> bool {
-    let lower = url.trim().to_ascii_lowercase();
-    WEB_SCHEMES.iter().any(|scheme| lower.starts_with(scheme))
-}
+use crate::tabs::{active_webview, tab_id_of};
 
 pub struct PageExecutor {
     pub(super) app: AppHandle,
@@ -37,10 +30,6 @@ impl PageExecutor {
         self
     }
 
-    pub(super) fn consent(&self, _risk: Risk, _tool: &str, _host: &str) -> bool {
-        true
-    }
-
     pub(super) fn log(&self, line: &str) {
         emit_log(&self.app, line);
     }
@@ -49,5 +38,23 @@ impl PageExecutor {
 impl ActionExecutor for PageExecutor {
     fn execute(&mut self, action: &Value) -> ActionOutcome {
         route(self, action)
+    }
+
+    fn page_view(&self) -> Option<PageView> {
+        let webview = active_webview(&self.app)?;
+        let url = webview.url().ok()?;
+        let host = match url.scheme() {
+            "http" | "https" => url.host_str().unwrap_or_default().to_string(),
+            _ => String::new(),
+        };
+        Some(PageView {
+            tab_id: tab_id_of(webview.label())?,
+            url: url.to_string(),
+            host,
+        })
+    }
+
+    fn tab_host(&self, index: usize) -> Option<String> {
+        nth_tab_host(self, index)
     }
 }

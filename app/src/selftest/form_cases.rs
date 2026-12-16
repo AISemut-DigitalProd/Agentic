@@ -9,6 +9,8 @@ use crate::tabs::{active_webview, open_tab};
 
 const FORM_URL: &str = "tauri://localhost/selftest/form.html";
 const THANKS: &str = "Terima kasih, data tersimpan";
+const GRANTED_LOG: &str = "✔ Permission granted for this action.";
+const GATED_ACTIONS: usize = 4;
 
 pub async fn run(app: &AppHandle, report: &mut Report) {
     report.record(
@@ -58,6 +60,8 @@ async fn form_flow(app: &AppHandle) -> Result<(), String> {
         .any(|m| m["content"] == asserted.as_str());
     check(has_assert, &format!("assert missing, log {:?}", ui.lines()))?;
     check(state.verified, "run not verified")?;
+    let granted = ui.lines().iter().filter(|l| *l == GRANTED_LOG).count();
+    check(granted == GATED_ACTIONS, &format!("approvals {granted}"))?;
     let all_done = state
         .milestones
         .iter()

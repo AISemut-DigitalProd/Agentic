@@ -13,4 +13,5 @@ pub use paths::{APP_DIR_NAME, AppPaths};
 pub use pointer_mode::normalize_pointer_mode;
 pub use request::chat_request_template;
 pub use secrets::{Secrets, secret_key_for};
+pub(crate) use store::write_private;
 pub use store::{API_KEY_ENV, fill_missing_keys, load_settings, save_settings};

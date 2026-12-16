@@ -74,6 +74,9 @@ pub async fn run_script(app: &AppHandle, replies: Vec<ChatReply>) -> (ScriptedRu
     runtime.start("SYS", "isi form lalu verifikasi", Instant::now());
     for _ in 0..MAX_TICKS {
         runtime.tick(Instant::now());
+        if runtime.state.pending_approval.is_some() {
+            runtime.allow_pending(false, Instant::now());
+        }
         if !runtime.state.running {
             break;
         }
