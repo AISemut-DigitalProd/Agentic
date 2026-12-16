@@ -4,6 +4,8 @@ mod recording_ui;
 mod replies;
 #[path = "support/skill_support.rs"]
 mod skill_support;
+#[path = "support/stub_ports.rs"]
+mod stub_ports;
 #[path = "support/stub_runtime.rs"]
 mod stub_runtime;
 
@@ -13,7 +15,8 @@ use std::time::Instant;
 use replies::{reply_with_call, text_reply};
 use serde_json::json;
 use skill_support::{library, run, use_call, write_skill};
-use stub_runtime::{STOP_ACTION, run_task, tool_contents};
+use stub_ports::{STOP_ACTION, tool_contents};
+use stub_runtime::run_task;
 
 const SELF_LEARN_STEPS: usize = 6;
 const LONG_TICKS: usize = 60;

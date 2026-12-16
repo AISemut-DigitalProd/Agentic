@@ -8,7 +8,8 @@ use tempfile::TempDir;
 
 use super::recording_ui::RecordingUi;
 use super::replies::reply_with_call;
-use super::stub_runtime::{Runtime, run_configured};
+use super::stub_ports::Runtime;
+use super::stub_runtime::run_configured;
 
 pub const TICKS: usize = 12;
 

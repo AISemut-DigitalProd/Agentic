@@ -4,6 +4,7 @@ use std::time::{Duration, Instant};
 use serde_json::json;
 
 use super::completion::CompletionEvent;
+use super::memory_embedder::MemoryEmbedder;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::state::AgentState;
 use super::status::set_status;
@@ -32,6 +33,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) runs: Option<RunStore>,
     pub(super) memory: Option<MemoryStore>,
     pub(super) skills: Option<SkillLibrary>,
+    pub(super) embedder: Option<MemoryEmbedder>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -64,6 +66,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             runs: None,
             memory: None,
             skills: None,
+            embedder: None,
         }
     }
 

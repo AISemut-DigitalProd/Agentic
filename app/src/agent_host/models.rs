@@ -1,13 +1,15 @@
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
 
-use agentic_core::agent::{AgentRuntime, CompletionEvent, Continuation, LlmBridge, PageAwareLlm};
+use agentic_core::agent::{
+    AgentRuntime, CompletionEvent, Continuation, LlmBridge, MemoryEmbedder, PageAwareLlm,
+};
 use agentic_core::approval::Approvals;
 use agentic_core::checkpoint::RunStore;
 use agentic_core::llm::{LlmClient, NO_MODELS_ERROR, resolve_models};
-use agentic_core::memory::MemoryStore;
+use agentic_core::memory::{EmbeddingConfig, MemoryStore};
 use agentic_core::prompt::base_prompt;
-use agentic_core::settings::{AgentSettings, chat_request_template, load_settings};
+use agentic_core::settings::{AgentSettings, chat_request_template, load_secrets, load_settings};
 use agentic_core::skills::SkillLibrary;
 use agentic_core::tools::openai_tools;
 use agentic_core::usage::TokenStats;
@@ -42,6 +44,7 @@ fn build_runtime(
     completions: Sender<CompletionEvent>,
     receiver: Receiver<CompletionEvent>,
 ) -> HostRuntime {
+    let embedder = memory_embedder(app, settings, &http, &completions);
     let has_vision = models.iter().any(|model| model.effective_vision());
     let template = chat_request_template(settings, models, openai_tools());
     let stats = TokenStats::at(app.state::<AppState>().paths.token_stats_file());
@@ -75,5 +78,24 @@ fn build_runtime(
             max_cycles: settings.agent_max_cycles,
         });
     runtime.state.max_steps = settings.agent_max_steps;
-    runtime
+    match embedder {
+        Some(embedder) => runtime.with_memory_embedder(embedder),
+        None => runtime,
+    }
+}
+
+fn memory_embedder(
+    app: &AppHandle,
+    settings: &AgentSettings,
+    http: &reqwest::Client,
+    completions: &Sender<CompletionEvent>,
+) -> Option<MemoryEmbedder> {
+    let secrets = load_secrets(&app.state::<AppState>().paths);
+    let config = EmbeddingConfig::from_settings(settings, &secrets)?;
+    Some(MemoryEmbedder {
+        http: http.clone(),
+        config,
+        handle: tauri::async_runtime::handle().inner().clone(),
+        completions: completions.clone(),
+    })
 }

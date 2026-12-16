@@ -3,7 +3,8 @@ use serde_json::json;
 
 use super::recording_ui::RecordingUi;
 use super::replies::reply_with_call;
-use super::stub_runtime::{QueueLlm, Runtime, run_configured};
+use super::stub_ports::{QueueLlm, Runtime};
+use super::stub_runtime::run_configured;
 
 pub fn run(replies: Vec<ChatReply>, ticks: usize) -> (Runtime, RecordingUi, QueueLlm) {
     run_configured(replies, ticks, |rt| rt)

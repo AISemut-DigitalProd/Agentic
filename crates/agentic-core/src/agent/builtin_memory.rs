@@ -8,27 +8,54 @@ use crate::memory::{MemoryStore, MemoryTarget};
 pub const MEMORY_UNAVAILABLE: &str = "Memory store is not configured.";
 const DEFAULT_TARGET: &str = "memory";
 const DEFAULT_OP: &str = "list";
+const ADD_OP: &str = "add";
+const DEDUPE_NOTICE: &str = "semantic dedupe unavailable";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn remember(&mut self, action: &Value) -> ActionOutcome {
         let text = action["text"].as_str().unwrap_or_default();
-        if let Some(memory) = self.memory.as_ref().filter(|_| !text.is_empty()) {
-            let _ = memory.add(MemoryTarget::Memory, text);
-            self.ui.log(&format!("🧠 diingat: {text}"));
+        let observation = format!("ok: {}", self.state.last_summary);
+        let Some(memory) = self.memory.clone().filter(|_| !text.is_empty()) else {
+            return ActionOutcome::Continue { observation };
+        };
+        self.ui.log(&format!("🧠 diingat: {text}"));
+        let reply = observation.clone();
+        let deferred = self.add_memory_async(MemoryTarget::Memory, text, move |result| {
+            remember_reply(reply, result)
+        });
+        if let Some(outcome) = deferred {
+            return outcome;
         }
-        ActionOutcome::Continue {
-            observation: format!("ok: {}", self.state.last_summary),
-        }
+        let _ = memory.add(MemoryTarget::Memory, text);
+        ActionOutcome::Continue { observation }
     }
 
     pub(super) fn memory_op(&mut self, action: &Value) -> ActionOutcome {
         let op = action["op"].as_str().unwrap_or(DEFAULT_OP);
+        if op == ADD_OP {
+            let target = MemoryTarget::parse(action["target"].as_str().unwrap_or(DEFAULT_TARGET));
+            let text = action["text"].as_str().unwrap_or_default();
+            let deferred = self.add_memory_async(target, text, |result| {
+                result.unwrap_or_else(|error| format!("Gagal: {error}"))
+            });
+            if let Some(outcome) = deferred {
+                self.ui.log(&format!("🧠 memory({op}): {text}"));
+                return outcome;
+            }
+        }
         let out = match self.memory.as_ref() {
             Some(memory) => run_memory_op(memory, op, action),
             None => MEMORY_UNAVAILABLE.to_string(),
         };
         self.ui.log(&format!("🧠 memory({op}): {out}"));
         ActionOutcome::Continue { observation: out }
+    }
+}
+
+fn remember_reply(observation: String, result: Result<String, String>) -> String {
+    match result {
+        Ok(saved) if saved.contains(DEDUPE_NOTICE) => format!("{observation} ({saved})"),
+        _ => observation,
     }
 }
 

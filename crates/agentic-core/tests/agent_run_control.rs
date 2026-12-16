@@ -4,6 +4,8 @@ mod builtin_harness;
 mod recording_ui;
 #[path = "support/replies.rs"]
 mod replies;
+#[path = "support/stub_ports.rs"]
+mod stub_ports;
 #[path = "support/stub_runtime.rs"]
 mod stub_runtime;
 
@@ -13,7 +15,7 @@ use agentic_core::agent::MilestoneStatus;
 use builtin_harness::{plan_call, run};
 use replies::{reply_with_call, reply_with_calls, text_reply};
 use serde_json::json;
-use stub_runtime::tool_contents;
+use stub_ports::tool_contents;
 
 const TICKS: usize = 12;
 const SKIPPED: &str = "Skipped while awaiting the user's answer. Reconsider after the reply.";

@@ -2,6 +2,8 @@
 mod recording_ui;
 #[path = "support/replies.rs"]
 mod replies;
+#[path = "support/stub_ports.rs"]
+mod stub_ports;
 #[path = "support/stub_runtime.rs"]
 mod stub_runtime;
 
@@ -13,7 +15,8 @@ use agentic_core::memory::{MemoryStore, MemoryTarget};
 use recording_ui::RecordingUi;
 use replies::{reply_with_call, text_reply};
 use serde_json::json;
-use stub_runtime::{Runtime, run_configured, tool_contents};
+use stub_ports::{Runtime, tool_contents};
+use stub_runtime::run_configured;
 use tempfile::TempDir;
 
 const TICKS: usize = 12;

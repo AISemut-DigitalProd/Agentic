@@ -4,12 +4,14 @@ mod recording_ui;
 mod replies;
 #[path = "support/skill_support.rs"]
 mod skill_support;
+#[path = "support/stub_ports.rs"]
+mod stub_ports;
 #[path = "support/stub_runtime.rs"]
 mod stub_runtime;
 
 use replies::text_reply;
 use skill_support::{library, run, use_call, write_skill};
-use stub_runtime::tool_contents;
+use stub_ports::tool_contents;
 
 const WARNING: &str = "⚠ SECURITY WARNING: possible prompt injection detected";
 

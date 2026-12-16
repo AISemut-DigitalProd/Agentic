@@ -12,12 +12,16 @@ const SECRETS_MODE: u32 = 0o600;
 
 pub fn load_settings(paths: &AppPaths) -> AgentSettings {
     let mut settings: AgentSettings = read_json(&paths.settings_file()).unwrap_or_default();
-    let secrets: Secrets = read_json(&paths.secrets_file()).unwrap_or_default();
+    let secrets = load_secrets(paths);
     let env_key = std::env::var(API_KEY_ENV)
         .ok()
         .filter(|key| !key.is_empty());
     fill_missing_keys(&mut settings, &secrets, env_key);
     settings
+}
+
+pub fn load_secrets(paths: &AppPaths) -> Secrets {
+    read_json(&paths.secrets_file()).unwrap_or_default()
 }
 
 pub fn fill_missing_keys(settings: &mut AgentSettings, secrets: &Secrets, env_key: Option<String>) {

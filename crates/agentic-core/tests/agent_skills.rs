@@ -4,6 +4,8 @@ mod recording_ui;
 mod replies;
 #[path = "support/skill_support.rs"]
 mod skill_support;
+#[path = "support/stub_ports.rs"]
+mod stub_ports;
 #[path = "support/stub_runtime.rs"]
 mod stub_runtime;
 
@@ -14,7 +16,8 @@ use agentic_core::agent::SKILLS_GUIDE;
 use replies::{reply_with_call, text_reply};
 use serde_json::json;
 use skill_support::{TICKS, library, run, use_call, write_skill};
-use stub_runtime::{run_task, tool_contents};
+use stub_ports::tool_contents;
+use stub_runtime::run_task;
 
 #[test]
 fn list_and_search_report_installed_skills() {

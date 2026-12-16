@@ -14,4 +14,4 @@ pub use pointer_mode::normalize_pointer_mode;
 pub use request::chat_request_template;
 pub use secrets::{Secrets, secret_key_for};
 pub(crate) use store::write_private;
-pub use store::{API_KEY_ENV, fill_missing_keys, load_settings, save_settings};
+pub use store::{API_KEY_ENV, fill_missing_keys, load_secrets, load_settings, save_settings};

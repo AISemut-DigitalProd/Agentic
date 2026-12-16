@@ -25,6 +25,8 @@ pub struct AgentSettings {
     pub agent_pointer_mode: String,
     pub agent_reasoning_effort: String,
     pub agent_panel_mode: String,
+    pub embed_base: String,
+    pub embed_model: String,
 }
 
 impl Default for AgentSettings {
@@ -42,6 +44,8 @@ impl Default for AgentSettings {
             agent_pointer_mode: DEFAULT_POINTER_MODE.into(),
             agent_reasoning_effort: String::new(),
             agent_panel_mode: DEFAULT_PANEL_MODE.into(),
+            embed_base: String::new(),
+            embed_model: String::new(),
         }
     }
 }
