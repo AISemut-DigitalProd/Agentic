@@ -1,0 +1,67 @@
+use serde_json::{Value, json};
+
+use super::builder::tool;
+
+pub(super) fn desktop_tools() -> Vec<Value> {
+    vec![
+        tool(
+            "screen_text",
+            "Read on-screen text and coordinates via Apple Vision OCR.",
+            json!({}),
+            &[],
+        ),
+        tool(
+            "desktop_move",
+            "Move the macOS mouse cursor to screen coordinates {x, y}.",
+            json!({
+                "x": { "type": "number" },
+                "y": { "type": "number" }
+            }),
+            &["x", "y"],
+        ),
+        tool(
+            "desktop_click",
+            "Click at macOS screen coordinates {x, y}.",
+            json!({
+                "x": { "type": "number" },
+                "y": { "type": "number" },
+                "double": { "type": "boolean" }
+            }),
+            &["x", "y"],
+        ),
+        tool(
+            "desktop_type",
+            "Type Unicode text into the frontmost app of any macOS application. Uses the clipboard paste path; set restore_clipboard=false to keep the text on the clipboard.",
+            json!({
+                "text": { "type": "string" },
+                "restore_clipboard": { "type": "boolean" }
+            }),
+            &["text"],
+        ),
+        tool(
+            "desktop_key",
+            "Press one key system-wide, optionally with modifiers. Keys: letters, digits, return, tab, space, esc, arrows, home, end, pageup, pagedown, forwarddelete, delete, f1..f12. Mods: cmd, shift, alt, ctrl.",
+            json!({
+                "key": { "type": "string" },
+                "mods": { "type": "array", "items": { "type": "string" } }
+            }),
+            &["key"],
+        ),
+        tool(
+            "desktop_scroll",
+            "Scroll the window under the cursor. Positive dy scrolls up, negative scrolls down.",
+            json!({
+                "dy": { "type": "integer", "minimum": -50, "maximum": 50 }
+            }),
+            &["dy"],
+        ),
+        tool(
+            "desktop_focus",
+            "Bring a running macOS app to the front by name or bundle id, so later typing and shortcuts land in it.",
+            json!({
+                "app": { "type": "string" }
+            }),
+            &["app"],
+        ),
+    ]
+}

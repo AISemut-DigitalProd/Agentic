@@ -1,0 +1,2167 @@
+[
+  {
+    "function": {
+      "description": "Create a step-by-step milestone plan for multi-step tasks.",
+      "name": "plan",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "milestones": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "success": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "milestones"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Update status of a milestone in the current plan.",
+      "name": "milestone_update",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "index": {
+            "type": "integer"
+          },
+          "note": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "in_progress",
+              "done",
+              "failed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "status"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Click a DOM element by ref (e.g. e3), CSS selector, or visible text.",
+      "name": "click",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "selector": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Double-click a DOM element (e.g. to enter text edit mode in visual editors).",
+      "name": "dblclick",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "selector": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Click or double-click at viewport coordinates {x, y} (useful for <canvas>).",
+      "name": "click_xy",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "double": {
+            "type": "boolean"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Hover over a DOM element by ref, selector, or text.",
+      "name": "hover",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "selector": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Drag from a ref or {from_x, from_y} to {to_x, to_y} or to_ref.",
+      "name": "drag",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "from_x": {
+            "type": "number"
+          },
+          "from_y": {
+            "type": "number"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "to_ref": {
+            "type": "string"
+          },
+          "to_x": {
+            "type": "number"
+          },
+          "to_y": {
+            "type": "number"
+          }
+        },
+        "required": [],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Type text into an input, textarea, contenteditable, or currently active element.",
+      "name": "type",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "clear": {
+            "type": "boolean"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "selector": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Press a keyboard key (e.g. Enter, Tab, Escape) optionally on a target element.",
+      "name": "press",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Send a keyboard shortcut (e.g. Meta+a, Ctrl+c, Delete, or single key like 't').",
+      "name": "shortcut",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "keys": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Select an option in a <select> dropdown by ref/selector and option text/value.",
+      "name": "select",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "selector": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Toggle or check a checkbox/radio element.",
+      "name": "check",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "selector": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Scroll the page vertically by dy pixels (positive = down, negative = up).",
+      "name": "scroll",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "dx": {
+            "type": "number"
+          },
+          "dy": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "dy"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Run 2-10 fast UI actions (click/type/press/scroll/shortcut) in sequence.",
+      "name": "batch",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "delay_ms": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "steps"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Capture the current viewport and send it to the vision model for validation (layout, animation/canvas output, text overlap, coding previews). Saves a JPEG evidence file.",
+      "name": "inspect_visual",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "question": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Capture a PNG screenshot of the current viewport as evidence; when a vision model is configured the image is also attached for visual validation of coding/animation/UI results.",
+      "name": "screenshot",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "question": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Execute JavaScript in the active page and return the result.",
+      "name": "eval_js",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Save a page to Hot Bookmark under a category (defaults to the first category).",
+      "name": "hot_bookmark_add",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "category": {
+            "description": "Category id or name",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "description": "Page URL; omit for the active tab",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "List Hot Bookmark categories and their saved pages.",
+      "name": "hot_bookmark_categories",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Navigate the active tab to a URL.",
+      "name": "navigate",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Go back one page in browser history.",
+      "name": "back",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Open a URL in a new browser tab and make it the active tab. Do not call list_tabs/switch_tab afterwards unless you open additional tabs.",
+      "name": "open_tab",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Switch active tab by zero-based index (only needed when several tabs already exist).",
+      "name": "switch_tab",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "index": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "index"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Close a tab by zero-based index.",
+      "name": "close_tab",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "index": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "index"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "List all open browser tabs with their index, title, and URL.",
+      "name": "list_tabs",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Wait for a given number of milliseconds.",
+      "name": "wait_for",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "ms": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ms"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Wait until a CSS selector appears on the page.",
+      "name": "wait_selector",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "ms": {
+            "type": "integer"
+          },
+          "selector": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "selector"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Verify that specific text appears on the current page.",
+      "name": "assert",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Save standalone HTML and show it as a clickable inline output card in Mochi Agent (previewed in the right-side Output Pane, no new tab).",
+      "name": "render_html",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "html": {
+            "type": "string"
+          },
+          "mode": {
+            "description": "Use 'replace' (default) to create or update the existing output card with the same name in place; use 'append' to append additional slides/sections into an existing multi-slide deck card without creating a duplicate card.",
+            "enum": [
+              "replace",
+              "append"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "html"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Render a declarative OpenUI spec (hero, kpi_grid/stats, card, table, chart, tabs, timeline, callout, code, list, grid) as a self-contained HTML artifact with zero CDN assets, shown in Mochi Agent's Output Pane.",
+      "name": "render_openui",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "components": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "theme": {
+            "enum": [
+              "dark",
+              "light"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "components"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Run an OpenCLI website/app adapter command without a shell (e.g. args [\"hn\", \"top\", \"--limit\", \"10\"]). Read-only subcommands run directly; mutating verbs require explicit approval.",
+      "name": "opencli",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "args": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "timeout_secs": {
+            "maximum": 30,
+            "minimum": 3,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "args"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Generate publication-quality academic diagrams and plots with the PaperBanana 5-agent workflow (Retriever, Planner, Stylist, Visualizer, Critic). Runs the local dwzhu-pku/PaperBanana runner for PNG candidates in the right-side Output Pane; when the repo is not installed it returns an install hint so the agent can fall back to Mochi's built-in 5-stage vector SVG pipeline via render_html.",
+      "name": "paperbanana",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "aspect_ratio": {
+            "description": "Canvas aspect ratio; 16:9 default",
+            "enum": [
+              "21:9",
+              "16:9",
+              "3:2",
+              "4:3"
+            ],
+            "type": "string"
+          },
+          "caption": {
+            "description": "Figure caption / visual intent, e.g. 'Figure 1: Overview of the proposed pipeline'",
+            "type": "string"
+          },
+          "content": {
+            "description": "Methodology text to turn into a figure",
+            "type": "string"
+          },
+          "exp_mode": {
+            "enum": [
+              "demo_full",
+              "demo_planner_critic"
+            ],
+            "type": "string"
+          },
+          "max_critic_rounds": {
+            "maximum": 3,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "name": {
+            "description": "Output card name/slug; reuse it to update the same card in place",
+            "type": "string"
+          },
+          "num_candidates": {
+            "maximum": 4,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "task": {
+            "description": "diagram (default) or plot",
+            "enum": [
+              "diagram",
+              "plot"
+            ],
+            "type": "string"
+          },
+          "timeout_secs": {
+            "maximum": 600,
+            "minimum": 15,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "content",
+          "caption"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Generate or refine an image with Bria FIBO: builds a validated JSON-native structured prompt (disentangled lighting, objects, aesthetics) and calls Bria/Fal/Replicate when an API key is set. Without a key it returns the schema-only structured prompt ready for ComfyUI.",
+      "name": "fibo",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "aspect_ratio": {
+            "description": "Canvas aspect ratio; 16:9 default",
+            "enum": [
+              "1:1",
+              "16:9",
+              "9:16",
+              "4:3",
+              "3:2",
+              "21:9"
+            ],
+            "type": "string"
+          },
+          "mode": {
+            "description": "generate (default), refine, or inspire",
+            "enum": [
+              "generate",
+              "refine",
+              "inspire"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "description": "Output card name/slug; reuse it to update the same card in place",
+            "type": "string"
+          },
+          "prompt": {
+            "description": "Image prompt or refinement instruction",
+            "type": "string"
+          },
+          "seed": {
+            "description": "Optional deterministic seed",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "structured_prompt": {
+            "description": "Existing FIBO JSON schema to refine while preserving its disentangled attributes",
+            "type": "object"
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Optimize an SVG with the zero-dependency Rust optimizer or report local vector CLI availability (svgo, potrace, inkscape).",
+      "name": "vector_tools",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "name": {
+            "description": "Output card name/slug",
+            "type": "string"
+          },
+          "op": {
+            "description": "optimize_svg (default when svg is passed) or doctor",
+            "enum": [
+              "optimize_svg",
+              "doctor"
+            ],
+            "type": "string"
+          },
+          "svg": {
+            "description": "Raw SVG markup to optimize",
+            "type": "string"
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Export the current page as PDF into the artifacts folder.",
+      "name": "export_pdf",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Export the current viewport as PNG into the artifacts folder.",
+      "name": "export_image",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Read on-screen text and coordinates via Apple Vision OCR.",
+      "name": "screen_text",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Move the macOS mouse cursor to screen coordinates {x, y}.",
+      "name": "desktop_move",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Click at macOS screen coordinates {x, y}.",
+      "name": "desktop_click",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "double": {
+            "type": "boolean"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Type Unicode text into the frontmost app of any macOS application. Uses the clipboard paste path; set restore_clipboard=false to keep the text on the clipboard.",
+      "name": "desktop_type",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "restore_clipboard": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Press one key system-wide, optionally with modifiers. Keys: letters, digits, return, tab, space, esc, arrows, home, end, pageup, pagedown, forwarddelete, delete, f1..f12. Mods: cmd, shift, alt, ctrl.",
+      "name": "desktop_key",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "mods": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Scroll the window under the cursor. Positive dy scrolls up, negative scrolls down.",
+      "name": "desktop_scroll",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "dy": {
+            "maximum": 50,
+            "minimum": -50,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dy"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Bring a running macOS app to the front by name or bundle id, so later typing and shortcuts land in it.",
+      "name": "desktop_focus",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "app": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "app"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Search stored agent memories and page history.",
+      "name": "memory_search",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Save an important fact or preference into persistent memory.",
+      "name": "remember",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Manage curated persistent memory in USER.md (profile/preferences) or MEMORY.md (facts/lessons).",
+      "name": "memory",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "old_text": {
+            "type": "string"
+          },
+          "op": {
+            "enum": [
+              "add",
+              "replace",
+              "remove",
+              "list"
+            ],
+            "type": "string"
+          },
+          "target": {
+            "enum": [
+              "memory",
+              "user"
+            ],
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Full-text search past agent sessions and conversations (SQLite FTS5).",
+      "name": "session_search",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "limit": {
+            "type": "integer"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Search the web without navigating the active browser tab.",
+      "name": "web_search",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "limit": {
+            "type": "integer"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Fetch and extract readable text from a URL without opening a tab.",
+      "name": "web_extract",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Legacy alias of web_extract: fetch and extract readable text over plain HTTP (no hidden WebView, no logged-in cookies).",
+      "name": "background_browse",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Read a file inside AISemut_Agentic workspace (or artifacts/<name>).",
+      "name": "read_file",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "end_line": {
+            "type": "integer"
+          },
+          "path": {
+            "type": "string"
+          },
+          "start_line": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Write a file inside AISemut_Agentic workspace (or artifacts/<name>).",
+      "name": "write_file",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Replace a specific text block in a file inside AISemut_Agentic workspace.",
+      "name": "patch_file",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "replacement": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "target",
+          "replacement"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "List files and folders inside AISemut_Agentic workspace.",
+      "name": "list_dir",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Search text across files inside AISemut_Agentic workspace.",
+      "name": "search_files",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Find files/folders by name inside Home, Desktop, Documents or Downloads. Names only, never file contents; requires approval.",
+      "name": "find_files",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "limit": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "path": {
+            "description": "Folder inside an allowed root; defaults to Home",
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Move, copy, rename or create folders inside Home, Desktop, Documents or Downloads. Rejects '..' and symlinks, never deletes, requires approval.",
+      "name": "organize_files",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "action": {
+            "enum": [
+              "move",
+              "copy",
+              "rename",
+              "mkdir"
+            ],
+            "type": "string"
+          },
+          "from": {
+            "description": "Source path (unused by mkdir)",
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          },
+          "to": {
+            "description": "Destination path or new folder",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "from",
+          "to"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Open a macOS application by name or .app path. Requires approval.",
+      "name": "open_app",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "name_or_path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name_or_path"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Open a file or folder with its default macOS app (allowed folders only). Requires approval.",
+      "name": "open_path",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Run sandboxed Python in the shared AISemut_Agentic workspace with a timeout.",
+      "name": "run_code",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "timeout_secs": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Run Python in this agent session's isolated workspace. Returns stdout, stderr, exit code and generated files. Modules saved with write_file under pyhelpers/ are importable (workspace + pyhelpers are on sys.path, read-only; stdlib wins name clashes). Use for calculations, data analysis, helper scripts and charts.",
+      "name": "execute_python",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "timeout_secs": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Compile and run a standalone Rust standard-library program when Rust fits a bounded calculation or text transformation. Pass text through stdin. Returns stdout, stderr and compile/run status. No network, project access, Cargo packages, or output files.",
+      "name": "execute_rust",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "input": {
+            "type": "string"
+          },
+          "timeout_secs": {
+            "maximum": 30,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "List files generated or saved in this agent session's Python workspace.",
+      "name": "list_workspace_files",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Preview the first lines of a CSV, JSON, TXT or other text file in the session workspace.",
+      "name": "read_file_preview",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "filename": {
+            "type": "string"
+          },
+          "max_lines": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "filename"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Manage the task todo list (list, add, done).",
+      "name": "todo",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "index": {
+            "type": "integer"
+          },
+          "op": {
+            "enum": [
+              "list",
+              "add",
+              "done"
+            ],
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Run an isolated sub-agent for research, web extraction, file work, or analysis (max 2 concurrent). In orchestration mode, optionally set role (researcher/coder/analyst/reviewer), pass inline context, and pick a worker model.",
+      "name": "delegate_task",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "context": {
+            "description": "Inline data, notes, or snippet to hand to the worker",
+            "type": "string"
+          },
+          "goal": {
+            "type": "string"
+          },
+          "role": {
+            "description": "Subtask role: researcher, coder, analyst, reviewer, worker",
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "worker": {
+            "description": "Preferred worker model label (optional)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Manage recurring scheduled agent jobs (add, list, remove).",
+      "name": "schedule",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "expr": {
+            "description": "e.g. every:30m, every:2h, daily:09:00",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "op": {
+            "enum": [
+              "add",
+              "list",
+              "remove"
+            ],
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Queue a local file path so the next file-upload picker fills automatically without blocking.",
+      "name": "upload_file",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Set how the next JS confirm/alert dialog should be answered (accept=true/false).",
+      "name": "handle_dialog",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "accept": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "accept"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Retrieve the full stored page context for an earlier observation ID (e.g. obs#3).",
+      "name": "recall_observation",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "List all installed markdown skills.",
+      "name": "list_skills",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Search installed skills by keyword.",
+      "name": "search_skills",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Load the full instructions of a named skill.",
+      "name": "use_skill",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Create or update a reusable markdown skill.",
+      "name": "create_skill",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "content"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Crystallize a newly learned reusable procedure into a structured skill (frontmatter, steps, verification, pitfalls).",
+      "name": "learn_skill",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pitfalls": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "verification": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "steps"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Improve an existing skill with a lesson/fix discovered during this run and bump its revision count.",
+      "name": "evolve_skill",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "lesson": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "replacement": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "lesson"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Surgically patch an existing AISemut_Agentic skill markdown file.",
+      "name": "patch_skill",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "replacement": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "target",
+          "replacement"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Show skill usage and success/failure statistics.",
+      "name": "skill_stats",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Install a skill from a GitHub raw/blob URL.",
+      "name": "install_skill",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "url"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Delete a skill by name.",
+      "name": "delete_skill",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "List configured MCP servers and their status.",
+      "name": "list_mcp",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "List tools exposed by an MCP server.",
+      "name": "mcp_tools",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "server": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "server"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Call a tool on a connected MCP server.",
+      "name": "mcp",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "arguments": {
+            "type": "object"
+          },
+          "server": {
+            "type": "string"
+          },
+          "tool": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "server",
+          "tool"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Read a resource URI from an MCP server.",
+      "name": "mcp_resource",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "server": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "server",
+          "uri"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Get a prompt from an MCP server.",
+      "name": "mcp_prompt",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "arguments": {
+            "type": "object"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "server": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "server",
+          "prompt"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Install a stdio or HTTP MCP server.",
+      "name": "install_mcp",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "args": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "command": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Remove a configured MCP server.",
+      "name": "remove_mcp",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Call a WebMCP tool registered by the current website.",
+      "name": "webmcp",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "arguments": {
+            "type": "object"
+          },
+          "tool": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tool"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Request automatic handoff to a fresh job when near step/context limits.",
+      "name": "need_continuation",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "completed_milestones": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "current_state_summary": {
+            "type": "string"
+          },
+          "current_url": {
+            "type": "string"
+          },
+          "next_exact_action": {
+            "type": "string"
+          },
+          "remaining_milestones": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "current_state_summary",
+          "next_exact_action"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Pause and show a question in chat when user input is required for an important decision. Ask users to sign in themselves; never ask for passwords.",
+      "name": "ask_user",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "choices": {
+            "description": "Distinct meaningful choices. Omit for an open-ended question.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "type": "array"
+          },
+          "question": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Finish the task and present the final summary to the user.",
+      "name": "done",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "summary"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  }
+]
