@@ -29,7 +29,7 @@ Tujuan: `agentic-core` bisa bicara ke LLM mana pun ala Mochi dan menjalankan loo
 |---|---|---|---|---|---|
 | [x] | P01-T1 | Bootstrap workspace dan pemeriksa aturan. User menjalankan `sudo apt install -y build-essential pkg-config libssl-dev curl` dan rustup | `Cargo.toml`, `crates/agentic-core`, `scripts/check.sh` | `git init`, `cargo build` dan `check.sh` hijau | — |
 | [x] | P01-T2 | ModelSpec, daftar provider, reasoning effort | `llm/model_spec.rs`, `llm/providers.rs`, `llm/reasoning.rs` | `tests/llm_model_spec.rs`; `Debug` menyensor key | T1 |
-| [ ] | P01-T3 | Klasifikasi error dan circuit breaker (300/120 dtk) | `llm/error_kind.rs`, `llm/breaker.rs` | `tests/llm_errors.rs` | T2 |
+| [x] | P01-T3 | Klasifikasi error dan circuit breaker (300/120 dtk) | `llm/error_kind.rs`, `llm/breaker.rs` | `tests/llm_errors.rs` | T2 |
 | [ ] | P01-T4 | Urutan percobaan dan routing model | `llm/switch_mode.rs`, `llm/attempt_order.rs`, `llm/route.rs` | `tests/llm_routing.rs` | T3 |
 | [ ] | P01-T5 | Payload, akumulator SSE, parser tool call | `llm/payload.rs`, `llm/sse_accumulator.rs`, `llm/tool_call_parse.rs` | `tests/llm_sse.rs`; argumen terpecah tersambung | T2 |
 | [ ] | P01-T6 | Transport HTTP, slot endpoint, klien failover | `llm/transport.rs`, `llm/endpoint_slots.rs`, `llm/client.rs`, `llm/failover.rs` | `tests/llm_client.rs`; 401 failover, key tidak bocor | T4, T5 |

@@ -166,7 +166,7 @@ Salin aturan dari `Slancar/crates/slancar-core/src/ai.rs:26-107` (provider) dan 
   - `pub struct CircuitBreaker` dengan `new()`, `is_open(&self, key: &str, now: Instant) -> bool`, `record_success(&mut self, key: &str)`, `record_failure(&mut self, key: &str, kind: ErrorKind, now: Instant)`, `mark_tools_unsupported(&mut self, key: &str)`, `supports_tools(&self, key: &str) -> bool`
   - Konstanta: `PERMANENT_COOLDOWN = Duration::from_secs(300)`, `TRANSIENT_COOLDOWN = Duration::from_secs(120)`, `TRANSIENT_FAILURE_THRESHOLD: u32 = 3`
 
-- [ ] **Step 1: Tulis test yang gagal**
+- [x] **Step 1: Tulis test yang gagal**
 
 ```rust
 #[test]
@@ -212,10 +212,10 @@ fn third_transient_failure_opens_for_120_seconds() {
 }
 ```
 
-- [ ] **Step 2: Jalankan**, expected FAIL.
-- [ ] **Step 3: Implementasi** dengan urutan pengecekan dan daftar substring persis dari `Slancar/crates/slancar-core/src/ai.rs:302-357` dan `ai.rs:945-960`. Daftar substring jadi `const` array bernama per kategori (`CONTEXT_LIMIT_MARKERS`, dst.). Breaker memakai `HashMap<String, CircuitState>` milik struct, bukan static global, supaya bisa diuji; satu instance dibagi lewat `Arc<Mutex<_>>` di Task 6.
-- [ ] **Step 4: Jalankan test dan `scripts/check.sh`**, expected PASS.
-- [ ] **Step 5: Commit** `feat(llm): classify provider errors and add circuit breaker`
+- [x] **Step 2: Jalankan**, expected FAIL.
+- [x] **Step 3: Implementasi** dengan urutan pengecekan dan daftar substring persis dari `Slancar/crates/slancar-core/src/ai.rs:302-357` dan `ai.rs:945-960`. Daftar substring jadi `const` array bernama per kategori (`CONTEXT_LIMIT_MARKERS`, dst.). Breaker memakai `HashMap<String, CircuitState>` milik struct, bukan static global, supaya bisa diuji; satu instance dibagi lewat `Arc<Mutex<_>>` di Task 6.
+- [x] **Step 4: Jalankan test dan `scripts/check.sh`**, expected PASS.
+- [x] **Step 5: Commit** `feat(llm): classify provider errors and add circuit breaker`
 
 ---
 
