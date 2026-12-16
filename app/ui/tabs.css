@@ -1,0 +1,95 @@
+:root {
+  color-scheme: light dark;
+  --strip-bg: #eef1f4;
+  --tab-bg: #dde2e8;
+  --tab-active-bg: #ffffff;
+  --tab-fg: #1f2933;
+  --accent: #0e7490;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --strip-bg: #15191e;
+    --tab-bg: #222831;
+    --tab-active-bg: #2f3742;
+    --tab-fg: #e5e9f0;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--strip-bg);
+  color: var(--tab-fg);
+  font: 13px system-ui, sans-serif;
+  user-select: none;
+}
+
+#strip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  padding: 0 6px;
+  box-sizing: border-box;
+}
+
+#tabs {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 200px;
+  min-width: 80px;
+  height: 28px;
+  padding: 0 6px 0 10px;
+  border-radius: 7px;
+  background: var(--tab-bg);
+  cursor: pointer;
+}
+
+.tab.active {
+  background: var(--tab-active-bg);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.tab .title {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+button {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--tab-bg);
+}
+
+.tab .close {
+  width: 20px;
+  height: 20px;
+  line-height: 1;
+}
+
+#new-tab {
+  width: 28px;
+  height: 28px;
+  font-size: 18px;
+}
