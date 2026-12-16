@@ -9,6 +9,7 @@ use super::endpoint_slots::EndpointSlots;
 use super::failover;
 use super::model_spec::ModelSpec;
 use super::switch_mode::{RoundRobinCursor, SwitchMode};
+use crate::usage::{TokenStats, estimate_tokens};
 
 pub const NO_MODELS_ERROR: &str = "No AI models configured. Open Settings → AI models.";
 
@@ -29,6 +30,7 @@ pub struct LlmClient {
     pub(super) breaker: Arc<Mutex<CircuitBreaker>>,
     pub(super) cursor: RoundRobinCursor,
     pub(super) slots: EndpointSlots,
+    pub(super) token_stats: TokenStats,
 }
 
 impl LlmClient {
@@ -38,7 +40,13 @@ impl LlmClient {
             breaker: Arc::new(Mutex::new(CircuitBreaker::new())),
             cursor: RoundRobinCursor::default(),
             slots: EndpointSlots::new(),
+            token_stats: TokenStats::default(),
         }
+    }
+
+    pub fn with_token_stats(mut self, token_stats: TokenStats) -> Self {
+        self.token_stats = token_stats;
+        self
     }
 
     pub async fn chat_stream(
@@ -56,6 +64,19 @@ impl LlmClient {
 
     pub fn slots(&self) -> &EndpointSlots {
         &self.slots
+    }
+
+    pub(super) fn record_usage(&self, spec: &ModelSpec, messages: &[Value], reply: &ChatReply) {
+        let input = match reply.input_tokens {
+            0 => estimate_tokens(&serde_json::to_string(messages).unwrap_or_default()),
+            reported => reported,
+        };
+        let output = match reply.output_tokens {
+            0 => estimate_tokens(&reply.content),
+            reported => reported,
+        };
+        self.token_stats
+            .record(&spec.label, input, output, reply.cached_tokens);
     }
 
     pub(super) fn breaker(&self) -> MutexGuard<'_, CircuitBreaker> {

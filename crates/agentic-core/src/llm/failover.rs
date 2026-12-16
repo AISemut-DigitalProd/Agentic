@@ -39,6 +39,7 @@ pub(super) async fn run(
         let error = match result {
             Ok(reply) => {
                 client.breaker().record_success(&spec.key());
+                client.record_usage(spec, &request.messages, &reply);
                 return Ok(reply);
             }
             Err(error) => error,

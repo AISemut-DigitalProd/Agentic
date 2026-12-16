@@ -79,7 +79,7 @@ Tujuan: semua rem keselamatan dan daya tahan run Mochi aktif, plus perbaikan cel
 | [x] | P04-T6 | Prompt | `prompt::system` aset `.md` verbatim (SYSTEM, PYTHON, VERIFY, CODING_ANIMATION, STANDARDS); `prompt::dynamic` milestone ✓●✕○, runtime state, `isNearLimit` | `SYSTEM_PROMPT` `agent.rs:172`, `build_dynamic_system_prompt` | snapshot test prompt | T5 |
 | [x] | P04-T7 | Handoff dan checkpoint | handoff soft limit 40, `need_continuation`, error konteks/model → `[system, handoff]`; `RunCheckpoint` ke `agent-runs/run-*.json`; resume setelah restart; cancel membersihkan state; `agent_chat` memanggil `new_run_file` (celah 10) | `HandoffState`, `RunCheckpoint` | fixture C15, C16 | T6 |
 | [x] | P04-T8 | Fence dan detektor injeksi | `fence_untrusted_content` selalu escape (celah 2); detektor aktif, peringatan ke model dan tanda di UI tanpa blokir (celah 1) | detektor Mochi | korpus 5 payload injeksi | P03 |
-| [ ] | P04-T9 | Token usage | `token_stats` termasuk panggilan streaming (celah 7) | `token_stats.rs` | tes: usage SSE tercatat | P01 |
+| [x] | P04-T9 | Token usage | `token_stats` termasuk panggilan streaming (celah 7) | `token_stats.rs` | tes: usage SSE tercatat | P01 |
 | [ ] | P04-T10 | Keputusan `chat_via_node` | evaluasi relay LAN `ai.rs:154`; bila bukan bagian agent, dicatat sebagai non-goal di spec | `ai.rs:154` | keputusan tertulis | — |
 
 ## Plan 05 — Memory dan skill

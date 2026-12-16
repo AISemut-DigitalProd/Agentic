@@ -10,3 +10,4 @@ pub mod safety;
 pub mod settings;
 pub mod tabs;
 pub mod tools;
+pub mod usage;

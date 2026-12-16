@@ -8,6 +8,7 @@ use agentic_core::llm::{LlmClient, NO_MODELS_ERROR, resolve_models};
 use agentic_core::prompt::base_prompt;
 use agentic_core::settings::{AgentSettings, chat_request_template, load_settings};
 use agentic_core::tools::openai_tools;
+use agentic_core::usage::TokenStats;
 use tauri::{AppHandle, Manager};
 
 use super::panel_ui::emit_log;
@@ -41,7 +42,8 @@ fn build_runtime(
 ) -> HostRuntime {
     let has_vision = models.iter().any(|model| model.effective_vision());
     let template = chat_request_template(settings, models, openai_tools());
-    let client = Arc::new(LlmClient::new(http));
+    let stats = TokenStats::at(app.state::<AppState>().paths.token_stats_file());
+    let client = Arc::new(LlmClient::new(http).with_token_stats(stats));
     let handle = tauri::async_runtime::handle().inner().clone();
     let bridge = LlmBridge::new(client, handle, template);
     let browser = Arc::new(WebviewBrowser::new(app.clone()));
