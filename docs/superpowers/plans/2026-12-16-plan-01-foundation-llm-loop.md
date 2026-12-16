@@ -396,7 +396,7 @@ fn non_stream_arguments_accept_string_or_object() {
   - `impl LlmClient { pub async fn chat_stream(&self, request: ChatRequest, on_chunk: impl FnMut(Chunk) + Send) -> Result<ChatReply, String> ; pub async fn chat(&self, request: ChatRequest) -> Result<ChatReply, String> ; pub fn slots(&self) -> &EndpointSlots }`
   - Konstanta `REQUEST_TIMEOUT = Duration::from_secs(120)`, `NO_MODELS_ERROR = "No AI models configured. Open Settings → AI models."`
 
-- [ ] **Step 1: Tulis test yang gagal dengan `wiremock`**
+- [x] **Step 1: Tulis test yang gagal dengan `wiremock`**
 
 ```rust
 #[tokio::test]
@@ -430,10 +430,10 @@ Isi tiap test:
 - `unreachable_endpoint_reports_label_without_key`: base URL `http://127.0.0.1:9/v1`, key `"kb-secret"`; error diawali `"All models failed — "`, mengandung label, tidak mengandung `"kb-secret"`, selesai di bawah 5 detik.
 - `single_slot_endpoint_serializes_requests`: mock dengan delay 300 ms, dua `chat` bersamaan ke endpoint yang sama; total waktu minimal 600 ms.
 
-- [ ] **Step 2: Jalankan**, expected FAIL.
-- [ ] **Step 3: Implementasi** alur failover persis `ai.rs:470-611`: route → attempt order → per model: coba stream dengan tools bila didukung; `ToolsUnsupported` → tandai lalu coba tanpa tools; bila stream gagal → coba non-stream di model yang sama; sukses → `record_success`; gagal → `record_failure`, `BadRequest` langsung return `"{label}: {err}"`, lainnya dikumpulkan; akhir `"All models failed — a | b"`. Header `Authorization: Bearer` hanya bila key tidak kosong. Error transport reqwest dipetakan ke `classify_error(0, ...)` dengan pesan yang tidak memuat header. Status non-2xx dibaca body-nya lalu `classify_error(status, body)`. Slot di-`acquire` sebelum setiap percobaan dan dilepas setelahnya.
-- [ ] **Step 4: Jalankan test dan `scripts/check.sh`**, expected PASS.
-- [ ] **Step 5: Commit** `feat(llm): add http transport, endpoint slots, and failover client`
+- [x] **Step 2: Jalankan**, expected FAIL.
+- [x] **Step 3: Implementasi** alur failover persis `ai.rs:470-611`: route → attempt order → per model: coba stream dengan tools bila didukung; `ToolsUnsupported` → tandai lalu coba tanpa tools; bila stream gagal → coba non-stream di model yang sama; sukses → `record_success`; gagal → `record_failure`, `BadRequest` langsung return `"{label}: {err}"`, lainnya dikumpulkan; akhir `"All models failed — a | b"`. Header `Authorization: Bearer` hanya bila key tidak kosong. Error transport reqwest dipetakan ke `classify_error(0, ...)` dengan pesan yang tidak memuat header. Status non-2xx dibaca body-nya lalu `classify_error(status, body)`. Slot di-`acquire` sebelum setiap percobaan dan dilepas setelahnya.
+- [x] **Step 4: Jalankan test dan `scripts/check.sh`**, expected PASS.
+- [x] **Step 5: Commit** `feat(llm): add http transport, endpoint slots, and failover client`
 
 ---
 

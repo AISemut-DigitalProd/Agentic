@@ -1,0 +1,120 @@
+use std::time::Instant;
+
+use serde_json::Value;
+
+use super::attempt_order::build_attempt_order;
+use super::chat_reply::ChatReply;
+use super::chunk::Chunk;
+use super::client::{ChatRequest, LlmClient, NO_MODELS_ERROR};
+use super::error_kind::{ErrorKind, LlmError};
+use super::model_spec::ModelSpec;
+use super::payload::build_payload;
+use super::route::route_models;
+use super::transport::{ChunkSink, send_once, send_stream};
+
+const ALL_FAILED_PREFIX: &str = "All models failed — ";
+const FAILURE_SEPARATOR: &str = " | ";
+
+pub(super) async fn run(
+    client: &LlmClient,
+    request: &ChatRequest,
+    mut sink: Option<&mut ChunkSink<'_>>,
+) -> Result<ChatReply, String> {
+    if request.models.is_empty() {
+        return Err(NO_MODELS_ERROR.to_string());
+    }
+    let routed = route_models(&request.models, &request.messages, &request.auxiliary_label);
+    let order = build_attempt_order(
+        &routed,
+        request.priority_count,
+        request.mode,
+        &client.breaker(),
+        &client.cursor,
+        Instant::now(),
+    );
+    let mut failures = Vec::new();
+    for index in order {
+        let spec = &routed[index];
+        let result = try_model(client, request, spec, sink.as_deref_mut()).await;
+        let error = match result {
+            Ok(reply) => {
+                client.breaker().record_success(&spec.key());
+                return Ok(reply);
+            }
+            Err(error) => error,
+        };
+        client
+            .breaker()
+            .record_failure(&spec.key(), error.kind, Instant::now());
+        let line = format!("{}: {}", spec.label, error.message);
+        if error.kind == ErrorKind::BadRequest {
+            return Err(line);
+        }
+        failures.push(line);
+    }
+    Err(format!(
+        "{ALL_FAILED_PREFIX}{}",
+        failures.join(FAILURE_SEPARATOR)
+    ))
+}
+
+async fn try_model(
+    client: &LlmClient,
+    request: &ChatRequest,
+    spec: &ModelSpec,
+    mut sink: Option<&mut ChunkSink<'_>>,
+) -> Result<ChatReply, LlmError> {
+    let key = spec.key();
+    let try_tools = !request.tools.is_empty() && client.breaker().supports_tools(&key);
+    let mut result = attempt(client, request, spec, try_tools, sink.as_deref_mut()).await;
+    if matches!(&result, Err(error) if error.kind == ErrorKind::ToolsUnsupported) {
+        client.breaker().mark_tools_unsupported(&key);
+        result = attempt(client, request, spec, false, sink.as_deref_mut()).await;
+    }
+    let Some(sink) = sink else {
+        return result.map(|reply| with_native_flag(reply, try_tools));
+    };
+    if result.is_ok() {
+        return result.map(|reply| with_native_flag(reply, try_tools));
+    }
+    let fallback_tools = !request.tools.is_empty() && client.breaker().supports_tools(&key);
+    match attempt(client, request, spec, fallback_tools, None).await {
+        Ok(reply) => {
+            if !reply.content.trim().is_empty() {
+                sink(Chunk::Content(reply.content.clone()));
+            }
+            Ok(with_native_flag(reply, fallback_tools))
+        }
+        Err(_) => result,
+    }
+}
+
+async fn attempt(
+    client: &LlmClient,
+    request: &ChatRequest,
+    spec: &ModelSpec,
+    with_tools: bool,
+    sink: Option<&mut ChunkSink<'_>>,
+) -> Result<ChatReply, LlmError> {
+    let tools: &[Value] = if with_tools { &request.tools } else { &[] };
+    let payload = build_payload(
+        spec,
+        &request.messages,
+        tools,
+        sink.is_some(),
+        request.global_effort,
+    );
+    let _permit = client.slots.acquire(&spec.base_url).await;
+    match sink {
+        Some(sink) => send_stream(&client.http, spec, &payload, sink).await,
+        None => send_once(&client.http, spec, &payload).await,
+    }
+}
+
+fn with_native_flag(reply: ChatReply, sent_tools: bool) -> ChatReply {
+    let used_native_tools = sent_tools && !reply.tool_calls.is_empty();
+    ChatReply {
+        used_native_tools,
+        ..reply
+    }
+}

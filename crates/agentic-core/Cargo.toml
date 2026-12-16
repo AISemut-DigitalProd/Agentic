@@ -4,5 +4,12 @@ version = "0.1.0"
 edition.workspace = true
 
 [dependencies]
+futures-util = "0.3.34"
+reqwest = { version = "0.13.5", default-features = false, features = ["stream", "json", "rustls"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
+tokio = { version = "1.54.2", features = ["rt", "sync", "time", "macros"] }
+
+[dev-dependencies]
+tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread", "test-util", "time"] }
+wiremock = "0.6.5"

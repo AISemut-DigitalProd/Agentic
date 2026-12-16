@@ -32,7 +32,7 @@ Tujuan: `agentic-core` bisa bicara ke LLM mana pun ala Mochi dan menjalankan loo
 | [x] | P01-T3 | Klasifikasi error dan circuit breaker (300/120 dtk) | `llm/error_kind.rs`, `llm/breaker.rs` | `tests/llm_errors.rs` | T2 |
 | [x] | P01-T4 | Urutan percobaan dan routing model | `llm/switch_mode.rs`, `llm/attempt_order.rs`, `llm/route.rs` | `tests/llm_routing.rs` | T3 |
 | [x] | P01-T5 | Payload, akumulator SSE, parser tool call | `llm/payload.rs`, `llm/sse_accumulator.rs`, `llm/tool_call_parse.rs` | `tests/llm_sse.rs`; argumen terpecah tersambung | T2 |
-| [ ] | P01-T6 | Transport HTTP, slot endpoint, klien failover | `llm/transport.rs`, `llm/endpoint_slots.rs`, `llm/client.rs`, `llm/failover.rs` | `tests/llm_client.rs`; 401 failover, key tidak bocor | T4, T5 |
+| [x] | P01-T6 | Transport HTTP, slot endpoint, klien failover | `llm/transport.rs`, `llm/endpoint_slots.rs`, `llm/client.rs`, `llm/failover.rs` | `tests/llm_client.rs`; 401 failover, key tidak bocor | T4, T5 |
 | [ ] | P01-T7 | Probe kapabilitas dan uji live Qwen kroombox | `llm/capabilities.rs` | `tests/live_qwen.rs` lolos dengan `AGENTIC_API_KEY` | T6 |
 | [ ] | P01-T8 | `extract_json`, tool call ke aksi, label read-only | `agent/extract_json.rs`, `tools/action_mapping.rs`, `tools/read_only.rs` | `tests/agent_parsing.rs` | T1 |
 | [ ] | P01-T9 | State agent, port, observasi | `agent/state.rs`, `agent/ports.rs`, `agent/observation.rs` | `tests/agent_state.rs` | T8 |
