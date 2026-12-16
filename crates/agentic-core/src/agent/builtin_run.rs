@@ -7,6 +7,7 @@ use super::milestones::MilestoneStatus;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::question::Question;
 use super::runtime::AgentRuntime;
+use crate::guard::verify_gate;
 
 pub const EMPTY_QUESTION: &str = "Supply a nonempty question to ask_user.";
 pub const AUTO_CONTINUE_OFF_LOG: &str =
@@ -28,6 +29,12 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     pub(super) fn done(&mut self, action: &Value) -> ActionOutcome {
+        if let Some(nag) = verify_gate(&mut self.state) {
+            self.ui.log(nag.log);
+            return ActionOutcome::Continue {
+                observation: nag.message,
+            };
+        }
         for milestone in &mut self.state.milestones {
             if milestone.status == MilestoneStatus::InProgress {
                 milestone.status = MilestoneStatus::Done;

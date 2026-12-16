@@ -67,6 +67,7 @@ fn scripted_run_plans_navigates_and_finishes() {
             reply_with_call("plan", json!({"milestones":["open page"]})),
             reply_with_call("navigate", json!({"url":"https://example.com"})),
             reply_with_call("done", json!({"summary":"opened"})),
+            reply_with_call("done", json!({"summary":"opened"})),
         ]),
         &[],
     );
@@ -75,15 +76,18 @@ fn scripted_run_plans_navigates_and_finishes() {
     run_ticks(&mut rt, &mut now, 20);
     assert!(!rt.state.running);
     assert_eq!(probe.executed_actions(), ["navigate"]);
-    assert_eq!(tool_messages(&rt.state), 3);
+    assert_eq!(tool_messages(&rt.state), 4);
     assert_eq!(rt.state.status_text, "Done");
-    assert_eq!(probe.llm_start_count(), 3);
+    assert_eq!(probe.llm_start_count(), 4);
 }
 
 #[test]
 fn queued_tool_calls_run_before_next_model_turn() {
     let (mut rt, probe, _sender) = build(
-        queued(vec![reply_with_calls(&["click", "click", "done"])]),
+        queued(vec![
+            reply_with_calls(&["click", "click", "done"]),
+            reply_with_call("done", json!({"summary":"clicked"})),
+        ]),
         &[],
     );
     let mut now = Instant::now();
@@ -91,7 +95,7 @@ fn queued_tool_calls_run_before_next_model_turn() {
     run_ticks(&mut rt, &mut now, 10);
     assert_eq!(probe.executed_actions(), ["click", "click"]);
     assert!(!rt.state.running);
-    assert_eq!(probe.llm_start_count(), 1);
+    assert_eq!(probe.llm_start_count(), 2);
 }
 
 #[test]

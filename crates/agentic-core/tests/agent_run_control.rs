@@ -94,10 +94,14 @@ fn hydrate_lists_milestones() {
 fn done_closes_in_progress_milestones_and_recall_is_builtin() {
     let recall = reply_with_call("recall_observation", json!({"id": "obs#3"}));
     let done = reply_with_call("done", json!({"summary": "beres"}));
-    let (rt, ui, _) = run(vec![plan_call(), recall, done], TICKS);
+    let (rt, ui, _) = run(vec![plan_call(), recall, done.clone(), done], TICKS);
     assert_eq!(rt.state.milestones[0].status, MilestoneStatus::Done);
     let tools = tool_contents(&rt);
     assert_eq!(tools[1], "[obs#3] Observasi 'obs#3' tidak ditemukan.");
-    assert_eq!(tools[2], "ok: done beres");
+    assert!(
+        tools[2]
+            .starts_with("VERIFY GATE: Masih ada milestone yang belum selesai: [Isi form, Kirim].")
+    );
+    assert_eq!(tools[3], "ok: done beres");
     assert!(ui.lines().contains(&"✅ beres".to_string()));
 }
