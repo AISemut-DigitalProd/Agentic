@@ -1,27 +1,10 @@
-use std::collections::BTreeMap;
-
-use agentic_core::mcp::McpServer;
 use serde_json::{Value, json};
 use wiremock::matchers::{body_partial_json, header, method};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
+use super::http_server::rpc_ok;
+
 pub const SESSION: &str = "sess-abc";
-
-pub fn http_server(name: &str, mock: &MockServer) -> McpServer {
-    McpServer {
-        name: name.to_string(),
-        command: None,
-        args: Vec::new(),
-        url: Some(format!("{}/mcp", mock.uri())),
-        env: BTreeMap::new(),
-        headers: BTreeMap::new(),
-        enabled: true,
-    }
-}
-
-pub fn rpc_ok(result: Value) -> ResponseTemplate {
-    ResponseTemplate::new(200).set_body_json(json!({"jsonrpc": "2.0", "id": 1, "result": result}))
-}
 
 pub async fn mount_initialize(mock: &MockServer, session: &str) {
     Mock::given(method("POST"))

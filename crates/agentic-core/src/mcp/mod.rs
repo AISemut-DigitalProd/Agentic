@@ -4,6 +4,7 @@ mod http_body;
 mod http_pool;
 mod http_session;
 mod install;
+pub mod oauth;
 mod path_env;
 mod rpc;
 mod server;

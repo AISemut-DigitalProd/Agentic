@@ -1,10 +1,11 @@
 #[path = "support/http_mcp.rs"]
 mod http_mcp;
+#[path = "support/http_server.rs"]
+mod http_server;
 
 use agentic_core::mcp::{ENDPOINT_POLICY_ERROR, HttpPool, parse_rpc_text};
-use http_mcp::{
-    SESSION, http_server, methods_received, mount_initialize, mount_tools_list, rpc_ok,
-};
+use http_mcp::{SESSION, methods_received, mount_initialize, mount_tools_list};
+use http_server::{http_server, rpc_ok};
 use serde_json::json;
 use wiremock::matchers::{body_partial_json, header, method};
 use wiremock::{Mock, MockServer, ResponseTemplate};
