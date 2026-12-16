@@ -108,7 +108,7 @@ Tujuan: MCP stdio dan HTTP penuh, hanya dari `mcp.json` milik aplikasi, celah 4 
 | [x] | P06-T3 | Transport HTTP | streamable HTTP, `initialize`, simpan session id (celah 5) | `mcp.rs` | tes wiremock: header session id terkirim | T1 |
 | [x] | P06-T4 | OAuth | OAuth 2.1 PKCE dan DCR, token di secrets 0600 | `mcp.rs` | tes alur dengan server palsu | T3 |
 | [x] | P06-T5 | Tool MCP | `list_mcp`, `mcp_tools`, `mcp`, `mcp_resource`, `mcp_prompt`; gerbang External; hasil di-fence | `mcp.rs`, `agent_tools.rs` | fixture C18 | T2, T3 |
-| [ ] | P06-T6 | Sampling | `sampling/createMessage` dilayani lewat `llm::router` | `mcp.rs` | tes server palsu meminta sampling | T5 |
+| [x] | P06-T6 | Sampling | `sampling/createMessage` dilayani lewat `llm::router` | `mcp.rs` | tes server palsu meminta sampling | T5 |
 | [ ] | P06-T7 | `webmcp` | polyfill `navigator.modelContext` di halaman dan validasi argumen | `userscripts.rs:1853`, `toolbus.rs:213` | tes validasi tipe, enum, nested | T5 |
 
 ## Plan 07 — File, sandbox, web, kode

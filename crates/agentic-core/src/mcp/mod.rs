@@ -9,6 +9,7 @@ mod install;
 pub mod oauth;
 mod path_env;
 mod rpc;
+mod sampling;
 mod server;
 mod server_requests;
 mod stdio;
@@ -30,6 +31,10 @@ pub use hub::McpHub;
 pub use install::InstallRequest;
 pub use path_env::enriched_path;
 pub use rpc::{CLIENT_NAME, METHOD_NOT_FOUND, PROTOCOL_VERSION};
+pub use sampling::{
+    CREATE_MESSAGE, LlmSampler, SAMPLING_ERROR_PREFIX, SampleFuture, SamplingHandler, SamplingPort,
+    sampling_messages,
+};
 pub use server::{MCP_SOURCE, McpServer, parse_servers};
 pub use server_requests::{HandlerFuture, RejectServerRequests, ServerRequestHandler};
 pub use stdio::{EXITED_ERROR, INIT_TIMEOUT, REQUEST_TIMEOUT, StdioSession, TIMEOUT_ERROR};

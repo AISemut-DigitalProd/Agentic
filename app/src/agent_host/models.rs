@@ -8,7 +8,7 @@ use agentic_core::approval::Approvals;
 use agentic_core::checkpoint::RunStore;
 use agentic_core::llm::{LlmClient, NO_MODELS_ERROR, resolve_models};
 use agentic_core::mcp::oauth::TokenStore;
-use agentic_core::mcp::{McpConfig, McpHub};
+use agentic_core::mcp::{LlmSampler, McpConfig, McpHub, SamplingHandler, StdioPool};
 use agentic_core::memory::{EmbeddingConfig, MemoryStore};
 use agentic_core::prompt::base_prompt;
 use agentic_core::settings::{AgentSettings, chat_request_template, load_secrets, load_settings};
@@ -47,11 +47,12 @@ fn build_runtime(
     receiver: Receiver<CompletionEvent>,
 ) -> HostRuntime {
     let embedder = memory_embedder(app, settings, &http, &completions);
-    let mcp = mcp_runner(app, &completions);
     let has_vision = models.iter().any(|model| model.effective_vision());
     let template = chat_request_template(settings, models, openai_tools());
     let stats = TokenStats::at(app.state::<AppState>().paths.token_stats_file());
     let client = Arc::new(LlmClient::new(http).with_token_stats(stats));
+    let sampler = LlmSampler::new(client.clone(), template.clone());
+    let mcp = mcp_runner(app, &completions, sampler);
     let handle = tauri::async_runtime::handle().inner().clone();
     let bridge = LlmBridge::new(client, handle, template);
     let browser = Arc::new(WebviewBrowser::new(app.clone()));
@@ -105,9 +106,15 @@ fn memory_embedder(
     })
 }
 
-fn mcp_runner(app: &AppHandle, completions: &Sender<CompletionEvent>) -> McpRunner {
+fn mcp_runner(
+    app: &AppHandle,
+    completions: &Sender<CompletionEvent>,
+    sampler: LlmSampler,
+) -> McpRunner {
     let paths = app.state::<AppState>().paths.clone();
-    let hub = McpHub::new(McpConfig::new(paths.mcp_file()), TokenStore::new(paths));
+    let stdio = StdioPool::new(Arc::new(SamplingHandler::new(Arc::new(sampler))));
+    let hub =
+        McpHub::new(McpConfig::new(paths.mcp_file()), TokenStore::new(paths)).with_stdio(stdio);
     McpRunner {
         hub: Arc::new(hub),
         handle: tauri::async_runtime::handle().inner().clone(),
