@@ -1,6 +1,6 @@
 use std::time::{Duration, Instant};
 
-use agentic_core::agent::{ActionOutcome, NO_ACTIVE_TAB, Observation};
+use agentic_core::agent::{ActionOutcome, Failure, NO_ACTIVE_TAB, Observation};
 use agentic_core::tools::describe_action;
 use serde_json::Value;
 use tauri::Webview;
@@ -48,8 +48,11 @@ fn spawn_js(executor: &PageExecutor, webview: Webview, name: &str, action: &Valu
         if logs_snippet(&name, &snippet) {
             emit_log(&app, &format!("  ↳ {snippet}"));
         }
-        Observation::new(format!("Hasil aksi {name}: {snippet}"), not_before)
-            .failed(is_failed_snippet(&snippet))
+        let failure = is_failed_snippet(&snippet).then(|| Failure {
+            key: format!("browser.{name}"),
+            detail: snippet.clone(),
+        });
+        Observation::new(format!("Hasil aksi {name}: {snippet}"), not_before).failed(failure)
     });
 }
 

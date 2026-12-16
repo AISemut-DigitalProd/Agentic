@@ -37,6 +37,10 @@ pub trait LlmPort {
     }
 
     fn begin_step(&self, _step: u32) {}
+
+    fn page_fingerprint(&self) -> String {
+        String::new()
+    }
 }
 
 pub trait AgentUi {

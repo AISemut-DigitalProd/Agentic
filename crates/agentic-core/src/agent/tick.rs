@@ -56,13 +56,20 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if observation.verified {
             self.state.verified = true;
         }
+        let mut not_before = now.max(observation.not_before);
+        if let Some(failure) = &observation.failure {
+            if !self.retry_failed(&failure.key, &failure.detail, now) {
+                return;
+            }
+            not_before = not_before.max(self.state.pending_at.unwrap_or(now));
+        }
         push_observation(&mut self.state, observation.text);
         if !observation.attachments.is_empty() {
             self.state
                 .messages
                 .push(json!({"role": "user", "content": observation.attachments}));
         }
-        self.state.pending_at = Some(now.max(observation.not_before));
+        self.state.pending_at = Some(not_before);
     }
 
     fn accept_live_context(&mut self, message: Option<serde_json::Value>, now: Instant) {

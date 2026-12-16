@@ -2,12 +2,18 @@ use std::time::Instant;
 
 use serde_json::Value;
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Failure {
+    pub key: String,
+    pub detail: String,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Observation {
     pub text: String,
     pub attachments: Vec<Value>,
     pub not_before: Instant,
-    pub failed: bool,
+    pub failure: Option<Failure>,
     pub verified: bool,
 }
 
@@ -17,7 +23,7 @@ impl Observation {
             text: text.into(),
             attachments: Vec::new(),
             not_before,
-            failed: false,
+            failure: None,
             verified: false,
         }
     }
@@ -27,8 +33,8 @@ impl Observation {
         self
     }
 
-    pub fn failed(mut self, failed: bool) -> Self {
-        self.failed = failed;
+    pub fn failed(mut self, failure: Option<Failure>) -> Self {
+        self.failure = failure;
         self
     }
 

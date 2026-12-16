@@ -9,6 +9,7 @@ use super::observation_store::ObservationStore;
 use super::question::Question;
 use super::reply_slot::ReplySlot;
 use crate::approval::Grants;
+use crate::guard::{RetryBudget, StagnationGuard};
 use crate::llm::ToolCall;
 
 pub const DEFAULT_MAX_STEPS: u32 = 40;
@@ -47,6 +48,9 @@ pub struct AgentState {
     pub obs_store: ObservationStore,
     pub grants: Grants,
     pub pending_approval: Option<PendingApproval>,
+    pub stagnation: StagnationGuard,
+    pub retry_budget: RetryBudget,
+    pub failed_actions: Vec<String>,
 }
 
 impl Default for AgentState {
@@ -84,6 +88,9 @@ impl Default for AgentState {
             obs_store: ObservationStore::default(),
             grants: Grants::default(),
             pending_approval: None,
+            stagnation: StagnationGuard::default(),
+            retry_budget: RetryBudget::default(),
+            failed_actions: Vec::new(),
         }
     }
 }

@@ -130,7 +130,7 @@ async fn effect_case(
         observation.text == wanted,
         &format!("got {:?}", observation.text),
     )?;
-    check(!observation.failed, "marked failed")?;
+    check(observation.failure.is_none(), "marked failed")?;
     check(
         eval(webview, effect).await? == json!(true),
         "effect missing",

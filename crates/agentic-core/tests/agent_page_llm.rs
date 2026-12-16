@@ -11,7 +11,8 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use agentic_core::agent::{
-    ActionExecutor, ActionOutcome, AgentRuntime, AgentUi, LlmBridge, NO_ACTIVE_TAB, PageAwareLlm,
+    ActionExecutor, ActionOutcome, AgentRuntime, AgentUi, LlmBridge, LlmPort, NO_ACTIVE_TAB,
+    PageAwareLlm,
 };
 use agentic_core::approval::Approvals;
 use agentic_core::llm::LlmClient;
@@ -126,7 +127,7 @@ async fn snapshot_goes_to_llm_copy_not_state_messages() {
     let messages = first_request_messages(&server).await;
     assert_eq!(rt.state.messages.len(), before);
     assert_eq!(messages.len(), before + 1);
-    assert_eq!(rt.llm().last_fingerprint(), "u|1|2|input|hi");
+    assert_eq!(rt.llm().page_fingerprint(), "u|1|2|input|hi");
 }
 
 #[tokio::test(flavor = "multi_thread")]

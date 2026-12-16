@@ -38,8 +38,13 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
 
     pub(super) fn execute_action(&mut self, action: &Value, now: Instant) {
         let name = builtin_name(action).to_string();
-        if !UNSUMMARIZED_ACTIONS.contains(&name.as_str()) {
+        let guarded = self.state.grants.allow_once.is_none()
+            && !UNSUMMARIZED_ACTIONS.contains(&name.as_str());
+        if guarded {
             self.state.last_summary = format!("{name} {}", describe_action(action));
+            if !self.stagnation_allows(&name, action, now) {
+                return;
+            }
         }
         if changes_page_state(&name) {
             self.state.state_changed = true;

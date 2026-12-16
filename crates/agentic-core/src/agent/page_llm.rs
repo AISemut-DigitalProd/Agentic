@@ -24,13 +24,6 @@ impl PageAwareLlm {
         }
     }
 
-    pub fn last_fingerprint(&self) -> String {
-        self.last_fingerprint
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clone()
-    }
-
     pub fn bridge(&self) -> &LlmBridge {
         &self.inner
     }
@@ -66,5 +59,12 @@ impl LlmPort for PageAwareLlm {
 
     fn begin_step(&self, step: u32) {
         self.inner.begin_step(step);
+    }
+
+    fn page_fingerprint(&self) -> String {
+        self.last_fingerprint
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
     }
 }
