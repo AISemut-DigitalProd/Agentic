@@ -5,6 +5,7 @@ mod page;
 mod page_guard_actions;
 mod tabs;
 mod upload_prompt;
+mod visual;
 mod wait;
 
 use std::time::Duration;
@@ -38,6 +39,8 @@ pub fn route(executor: &PageExecutor, action: &Value) -> ActionOutcome {
         "switch_tab" => tabs::switch_to_tab(executor, action),
         "close_tab" => tabs::close_nth_tab(executor, action),
         "list_tabs" => tabs::list_open_tabs(executor),
+        "screenshot" => visual::screenshot(executor),
+        "inspect_visual" => visual::inspect_visual(executor, action),
         "inspect_page" => inspect::inspect_page(executor),
         "upload_file" => page_guard_actions::upload_file(executor, action),
         "handle_dialog" => page_guard_actions::handle_dialog(executor, action),

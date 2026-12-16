@@ -12,6 +12,7 @@ const TEST_CONFIG_DIR: &str = "config";
 const SETTINGS_FILE: &str = "settings.json";
 const SECRETS_FILE: &str = "secrets.json";
 const SESSION_FILE: &str = "session.json";
+const EVIDENCE_DIR: &str = "agent-evidence";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppPaths {
@@ -44,6 +45,10 @@ impl AppPaths {
 
     pub fn session_file(&self) -> PathBuf {
         self.data_dir.join(SESSION_FILE)
+    }
+
+    pub fn evidence_dir(&self) -> PathBuf {
+        self.data_dir.join(EVIDENCE_DIR)
     }
 }
 

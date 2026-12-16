@@ -28,7 +28,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if changes_page_state(action[ACTION_KEY].as_str().unwrap_or_default()) {
             self.state.state_changed = true;
         }
-        let outcome = self.executor.execute(action);
+        let outcome = match self.try_builtin(action, now) {
+            Some(outcome) => outcome,
+            None => self.executor.execute(action),
+        };
         self.apply_outcome(outcome, now);
     }
 

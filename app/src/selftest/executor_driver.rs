@@ -18,8 +18,13 @@ pub struct ExecutorDriver {
 
 impl ExecutorDriver {
     pub fn new(app: &AppHandle) -> Self {
+        Self::with_vision(app, false)
+    }
+
+    pub fn with_vision(app: &AppHandle, has_vision: bool) -> Self {
         let (sender, completions) = channel();
-        let executor = PageExecutor::new(app.clone(), sender, SELF_TEST_POINTER_MODE.into());
+        let executor = PageExecutor::new(app.clone(), sender, SELF_TEST_POINTER_MODE.into())
+            .with_vision(has_vision);
         Self {
             executor,
             completions,

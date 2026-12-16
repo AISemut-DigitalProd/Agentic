@@ -1,5 +1,6 @@
 use std::time::Instant;
 
+use agentic_core::agent::screenshot_observation;
 use agentic_core::llm::{
     CircuitBreaker, ErrorKind, ModelSpec, RoundRobinCursor, SwitchMode, build_attempt_order,
     messages_need_vision, route_models,
@@ -129,4 +130,16 @@ fn small_context_models_move_back_for_long_prompts() {
     };
     let routed = route_models(&[small, big], &messages, "");
     assert_eq!(routed[0].label, "big");
+}
+
+#[test]
+fn image_attachment_routes_to_vision_model() {
+    let observation = screenshot_observation("/tmp/step.png", Some("AAAA".into()));
+    let messages = vec![
+        json!({"role": "tool", "tool_call_id": "call_0", "content": observation.text}),
+        json!({"role": "user", "content": observation.attachments}),
+    ];
+    assert!(messages_need_vision(&messages));
+    let routed = route_models(&[text_model("a"), vision_model("b")], &messages, "");
+    assert_eq!(routed[0].label, "b");
 }

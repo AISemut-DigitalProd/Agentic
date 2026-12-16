@@ -11,6 +11,7 @@ mod panel_cases;
 mod report;
 mod snapshot_cases;
 mod tab_cases;
+mod visual_cases;
 
 use std::path::PathBuf;
 use std::time::Duration;
@@ -55,6 +56,7 @@ pub fn spawn(app: AppHandle) {
         action_cases::run(&app, &mut report).await;
         interaction_cases::run(&app, &mut report).await;
         dialog_cases::run(&app, &mut report).await;
+        visual_cases::run(&app, &mut report).await;
         navigation_cases::run(&app, &mut report).await;
         let _ = std::fs::remove_dir_all(scratch_root());
         app.exit(report.exit_code());

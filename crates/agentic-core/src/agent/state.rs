@@ -3,6 +3,7 @@ use std::time::Instant;
 
 use serde_json::Value;
 
+use super::observation_store::ObservationStore;
 use super::reply_slot::ReplySlot;
 use crate::llm::ToolCall;
 
@@ -33,6 +34,7 @@ pub struct AgentState {
     pub question: Option<String>,
     pub status_text: String,
     pub reply: ReplySlot,
+    pub obs_store: ObservationStore,
 }
 
 impl Default for AgentState {
@@ -61,6 +63,7 @@ impl Default for AgentState {
             question: None,
             status_text: String::new(),
             reply: ReplySlot::default(),
+            obs_store: ObservationStore::default(),
         }
     }
 }

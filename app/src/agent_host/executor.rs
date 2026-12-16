@@ -19,6 +19,7 @@ pub struct PageExecutor {
     pub(super) app: AppHandle,
     pub(super) completions: Sender<CompletionEvent>,
     pub(super) pointer_mode: String,
+    pub(super) has_vision: bool,
 }
 
 impl PageExecutor {
@@ -27,7 +28,13 @@ impl PageExecutor {
             app,
             completions,
             pointer_mode,
+            has_vision: false,
         }
+    }
+
+    pub fn with_vision(mut self, has_vision: bool) -> Self {
+        self.has_vision = has_vision;
+        self
     }
 
     pub(super) fn consent(&self, _risk: Risk, _tool: &str, _host: &str) -> bool {

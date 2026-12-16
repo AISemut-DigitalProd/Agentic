@@ -65,7 +65,7 @@ Tujuan: semua tool interaksi halaman, navigasi, tab, visual, rencana, dan kontro
 | [x] | P03-T3 | Interaksi halaman | `click`, `dblclick`, `click_xy`, `hover`, `drag`, `type`, `press`, `shortcut`, `select`, `check`, `scroll`, `batch`, `eval_js`; nama tombol langsung (`enter`, `tab`, `escape`, panah, huruf, modifier) → `press` | `execute_agent_action` | fixture C03–C09 lolos di app | T2 |
 | [x] | P03-T4 | Upload dan dialog | `bridge::upload` untuk `upload_file`, `bridge::dialog` untuk `handle_dialog` (alert/confirm/prompt) | `agent.rs` | fixture: file terpasang, dialog dijawab | T3 |
 | [x] | P03-T5 | Navigasi dan tab | `navigate` (gerbang http/https, tolak `javascript:`/`file:`), `back`, `open_tab`, `switch_tab`, `close_tab`, `list_tabs`, `wait_for`, `wait_selector`; mention `@tab N` dan `@all` dengan budget | `agent.rs` | tes gerbang URL; fixture C01, C11 | T3 |
-| [ ] | P03-T6 | Visual | `inspect_visual`, `screenshot` (snapshot WebKitGTK JPEG), `recall_observation`; routing vision; tanpa vision jatuh ke teks | `agent.rs`, `route_models` | tes routing; fixture canvas + `click_xy` (C17 tanpa OCR) | T3 |
+| [x] | P03-T6 | Visual | `inspect_visual`, `screenshot` (snapshot WebKitGTK JPEG), `recall_observation`; routing vision; tanpa vision jatuh ke teks | `agent.rs`, `route_models` | tes routing; fixture canvas + `click_xy` (C17 tanpa OCR) | T3 |
 | [ ] | P03-T7 | Rencana dan kontrol run | `plan`, `milestone_update`, `todo`, `assert`, `need_continuation`, `ask_user`, `done`; alias `note`, `inspect_page`, `browser_diagnostics` | `agent.rs` | fixture C10 (form + assert); `ask_user` pause dan resume | T3 |
 
 ## Plan 04 — Approval, guard, handoff, checkpoint, konteks, prompt

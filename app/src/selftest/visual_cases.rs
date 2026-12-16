@@ -1,0 +1,78 @@
+use std::path::Path;
+
+use agentic_core::agent::Observation;
+use serde_json::json;
+use tauri::{AppHandle, Webview};
+
+use super::Report;
+use super::action_cases::{check, open_actions_fixture};
+use super::executor_driver::ExecutorDriver;
+use crate::bridge::{eval, snapshot_jpeg};
+
+const PNG_MAGIC: [u8; 4] = [0x89, b'P', b'N', b'G'];
+const JPEG_MAGIC: [u8; 2] = [0xFF, 0xD8];
+const SAVED_PREFIX: &str = "Screenshot saved to ";
+const SAVED_SUFFIX: &str = " (no vision model";
+const JPEG_DATA_URL: &str = "data:image/jpeg;base64,";
+const CANVAS_CENTER: (u32, u32) = (250, 150);
+
+pub async fn run(app: &AppHandle, report: &mut Report) {
+    let webview = match open_actions_fixture(app).await {
+        Ok(webview) => webview,
+        Err(error) => return report.record("visual_setup", Err(error)),
+    };
+    report.record("screenshot_writes_png", screenshot(app).await);
+    report.record("snapshot_jpeg_has_magic", jpeg(&webview).await);
+    report.record(
+        "c17_inspect_visual_then_click_xy",
+        inspect_then_click(app, &webview).await,
+    );
+}
+
+async fn screenshot(app: &AppHandle) -> Result<(), String> {
+    let mut driver = ExecutorDriver::new(app);
+    let observation = driver.complete(&json!({"action": "screenshot"})).await?;
+    check(observation.verified, "screenshot not verified")?;
+    let path = saved_path(&observation)?;
+    let bytes = std::fs::read(Path::new(&path)).map_err(|e| e.to_string())?;
+    check(bytes.starts_with(&PNG_MAGIC), "file is not a PNG")
+}
+
+fn saved_path(observation: &Observation) -> Result<String, String> {
+    observation
+        .text
+        .strip_prefix(SAVED_PREFIX)
+        .and_then(|rest| rest.split(SAVED_SUFFIX).next())
+        .map(str::to_string)
+        .ok_or_else(|| format!("unexpected text {:?}", observation.text))
+}
+
+async fn jpeg(webview: &Webview) -> Result<(), String> {
+    let bytes = snapshot_jpeg(webview).await?;
+    check(bytes.starts_with(&JPEG_MAGIC), "snapshot is not a JPEG")
+}
+
+async fn inspect_then_click(app: &AppHandle, webview: &Webview) -> Result<(), String> {
+    eval(webview, "window.resetFixture()").await?;
+    let mut driver = ExecutorDriver::with_vision(app, true);
+    let question = json!({"action": "inspect_visual", "question": "Di mana kanvas?"});
+    let observation = driver.complete(&question).await?;
+    let url = observation
+        .attachments
+        .first()
+        .map(|a| a["image_url"]["url"].clone());
+    let has_jpeg = url
+        .as_ref()
+        .and_then(|u| u.as_str())
+        .is_some_and(|u| u.starts_with(JPEG_DATA_URL));
+    check(has_jpeg && observation.verified, "no JPEG attachment")?;
+    let (x, y) = CANVAS_CENTER;
+    driver
+        .complete(&json!({"action": "click_xy", "x": x, "y": y}))
+        .await?;
+    let clicks = eval(webview, "JSON.stringify(window.canvasClicks)").await?;
+    check(
+        clicks == json!("[[50,50]]"),
+        &format!("canvas clicks {clicks}"),
+    )
+}

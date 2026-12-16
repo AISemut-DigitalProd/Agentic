@@ -35,6 +35,7 @@ fn build_runtime(
     completions: Sender<CompletionEvent>,
     receiver: Receiver<CompletionEvent>,
 ) -> HostRuntime {
+    let has_vision = models.iter().any(|model| model.effective_vision());
     let template = chat_request_template(settings, models, openai_tools());
     let client = Arc::new(LlmClient::new(http));
     let handle = tauri::async_runtime::handle().inner().clone();
@@ -45,7 +46,8 @@ fn build_runtime(
         app.clone(),
         completions,
         settings.agent_pointer_mode.clone(),
-    );
+    )
+    .with_vision(has_vision);
     let mut runtime = AgentRuntime::new(executor, llm, PanelUi::new(app.clone()), receiver);
     runtime.state.max_steps = settings.agent_max_steps;
     runtime
