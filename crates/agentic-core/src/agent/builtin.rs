@@ -49,6 +49,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "evolve_skill" => self.evolve_skill(action),
             "patch_skill" => self.patch_skill(action),
             "skill_stats" => self.skill_stats(),
+            "install_mcp" => self.install_mcp(action),
+            "remove_mcp" => self.remove_mcp(action),
             _ => return None,
         };
         Some(outcome)

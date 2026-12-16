@@ -1,6 +1,7 @@
 mod advance;
 mod approval_pending;
 mod builtin;
+mod builtin_mcp_config;
 mod builtin_memory;
 mod builtin_plan;
 mod builtin_recall;
@@ -44,6 +45,7 @@ mod tick;
 
 pub use approval_pending::PendingApproval;
 pub use builtin::builtin_name;
+pub use builtin_mcp_config::MCP_UNAVAILABLE;
 pub use builtin_memory::MEMORY_UNAVAILABLE;
 pub use builtin_plan::{MAX_SCRATCHPAD, NOTE_CHARS};
 pub use builtin_run::{AUTO_CONTINUE_OFF_LOG, AUTO_CONTINUE_OFF_STATUS, EMPTY_QUESTION};

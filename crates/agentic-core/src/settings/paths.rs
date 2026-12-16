@@ -19,6 +19,7 @@ const RUNS_DIR: &str = "agent-runs";
 const SKILLS_DIR: &str = "skills";
 const SKILL_LEDGER_FILE: &str = "skill_ledger.json";
 const TOKEN_STATS_FILE: &str = "token-stats.json";
+const MCP_FILE: &str = "mcp.json";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppPaths {
@@ -79,6 +80,10 @@ impl AppPaths {
 
     pub fn skill_ledger_file(&self) -> PathBuf {
         self.data_dir.join(SKILL_LEDGER_FILE)
+    }
+
+    pub fn mcp_file(&self) -> PathBuf {
+        self.config_dir.join(MCP_FILE)
     }
 
     pub fn evidence_dir(&self) -> PathBuf {

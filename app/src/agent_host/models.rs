@@ -7,6 +7,7 @@ use agentic_core::agent::{
 use agentic_core::approval::Approvals;
 use agentic_core::checkpoint::RunStore;
 use agentic_core::llm::{LlmClient, NO_MODELS_ERROR, resolve_models};
+use agentic_core::mcp::McpConfig;
 use agentic_core::memory::{EmbeddingConfig, MemoryStore};
 use agentic_core::prompt::base_prompt;
 use agentic_core::settings::{AgentSettings, chat_request_template, load_secrets, load_settings};
@@ -73,6 +74,7 @@ fn build_runtime(
             paths.skills_dir(),
             paths.skill_ledger_file(),
         ))
+        .with_mcp_config(McpConfig::new(paths.mcp_file()))
         .with_continuation(Continuation {
             auto_continue: settings.agent_auto_continue,
             max_cycles: settings.agent_max_cycles,

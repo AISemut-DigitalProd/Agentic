@@ -5,6 +5,7 @@ pub mod context;
 pub mod guard;
 pub mod handoff;
 pub mod llm;
+pub mod mcp;
 pub mod memory;
 pub mod net;
 pub mod prompt;
