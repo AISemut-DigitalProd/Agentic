@@ -3,6 +3,7 @@ pub mod approval;
 pub mod checkpoint;
 pub mod code;
 pub mod context;
+pub mod delegate;
 pub mod files;
 pub mod guard;
 pub mod handoff;

@@ -13,6 +13,7 @@ use super::state::AgentState;
 use super::status::set_status;
 use crate::approval::Approvals;
 use crate::checkpoint::RunStore;
+use crate::delegate::DelegateRunner;
 use crate::files::FileTools;
 use crate::mcp::McpConfig;
 use crate::memory::MemoryStore;
@@ -49,6 +50,8 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) harness: Option<HarnessSetup>,
     pub(super) scheduler: Option<Scheduler>,
     pub(super) last_schedule_check: u64,
+    pub(super) delegate: Option<DelegateRunner>,
+    pub(super) run_serial: u64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -90,6 +93,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             harness: None,
             scheduler: None,
             last_schedule_check: 0,
+            delegate: None,
+            run_serial: 0,
         }
     }
 
@@ -137,6 +142,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     pub fn start(&mut self, extra_context: &str, task: &str, now: Instant) {
+        self.run_serial = self.run_serial.wrapping_add(1);
         self.state = AgentState {
             max_steps: self.state.max_steps,
             messages: vec![json!({"role": "user", "content": task})],

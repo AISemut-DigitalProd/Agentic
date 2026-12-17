@@ -23,6 +23,7 @@ use agentic_core::usage::TokenStats;
 use agentic_linux::code::LinuxCodeSandbox;
 use tauri::{AppHandle, Manager};
 
+use super::delegate_setup::delegate_runner;
 use super::harness_setup::harness_setup;
 use super::local_clock::LocalClock;
 use super::panel_ui::emit_log;
@@ -61,6 +62,7 @@ fn build_runtime(
     let client = Arc::new(LlmClient::new(http).with_token_stats(stats));
     let sampler = LlmSampler::new(client.clone(), template.clone());
     let mcp = mcp_runner(app, &completions, sampler);
+    let delegate = delegate_runner(settings, client.clone(), &template, &completions);
     let code = CodeRunner {
         sandbox: Arc::new(LinuxCodeSandbox::new(&settings.python_mode)),
         completions: completions.clone(),
@@ -94,6 +96,7 @@ fn build_runtime(
         .with_files(FileTools::new(paths, &home_dir()))
         .with_code_runner(code)
         .with_harness(harness_setup(paths, settings))
+        .with_delegate(delegate)
         .with_scheduler(Scheduler::new(paths.schedules_file(), Arc::new(LocalClock)))
         .with_continuation(Continuation {
             auto_continue: settings.agent_auto_continue,

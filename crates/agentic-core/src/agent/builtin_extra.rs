@@ -24,6 +24,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "execute_python" => self.execute_python(action),
             "execute_rust" => self.execute_rust(action),
             "schedule" => self.schedule(action),
+            "delegate_task" => self.delegate_task(action),
             _ => return None,
         };
         Some(outcome)

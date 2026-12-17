@@ -66,6 +66,7 @@ pub struct AgentState {
     pub skill_draft: Option<(String, String)>,
     pub failed_tool_traces: Vec<(String, String)>,
     pub succeeded_tool_names: Vec<String>,
+    pub delegates_pending: u32,
 }
 
 impl Default for AgentState {
@@ -118,6 +119,7 @@ impl Default for AgentState {
             skill_draft: None,
             failed_tool_traces: Vec::new(),
             succeeded_tool_names: Vec::new(),
+            delegates_pending: 0,
         }
     }
 }

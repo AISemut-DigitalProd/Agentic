@@ -74,6 +74,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             || self.state.pending_approval.is_some();
         if active {
             self.save_run(false);
+            self.run_serial = self.run_serial.wrapping_add(1);
             self.state = AgentState {
                 max_steps: self.state.max_steps,
                 ..AgentState::default()

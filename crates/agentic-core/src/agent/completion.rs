@@ -6,6 +6,7 @@ use super::mcp_runner::McpOutcome;
 use super::observation_event::Observation;
 use super::question::Question;
 use crate::code::CodeOutcome;
+use crate::delegate::DelegateOutcome;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum CompletionEvent {
@@ -13,6 +14,7 @@ pub enum CompletionEvent {
     LiveContext(Option<Value>),
     Mcp(McpOutcome),
     Code(CodeOutcome),
+    Delegate(DelegateOutcome),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

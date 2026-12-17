@@ -1,0 +1,77 @@
+use std::time::Instant;
+
+use serde_json::{Value, json};
+
+use super::completion::ActionOutcome;
+use super::ports::{ActionExecutor, AgentUi, LlmPort};
+use super::runtime::AgentRuntime;
+use crate::delegate::{DelegateBrief, DelegateOutcome, DelegateRunner};
+
+pub const DELEGATE_UNAVAILABLE: &str = "Sub-agent workers are not configured.";
+pub const SUBAGENT_DONE_LOG: &str = "🤝 Sub-agent selesai";
+const DELEGATE_ACTION: &str = "delegate_task";
+
+impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
+    pub fn with_delegate(mut self, runner: DelegateRunner) -> Self {
+        self.delegate = Some(runner);
+        self
+    }
+
+    pub(super) fn delegate_task(&mut self, action: &Value) -> ActionOutcome {
+        let brief = match DelegateBrief::from_action(action) {
+            Ok(brief) => brief,
+            Err(observation) => return ActionOutcome::Continue { observation },
+        };
+        let Some(runner) = self.delegate.as_ref() else {
+            return ActionOutcome::Continue {
+                observation: DELEGATE_UNAVAILABLE.into(),
+            };
+        };
+        let models = runner.pool_for(&brief);
+        let primary = models
+            .first()
+            .map(|model| model.label.clone())
+            .unwrap_or_default();
+        self.ui.log(&format!(
+            "🤝 Worker [{primary}] ({}): {}",
+            brief.role, brief.goal
+        ));
+        let call_id = self.state.active_tool_call_id.take();
+        runner.spawn(self.run_serial, call_id, brief, models);
+        self.state.delegates_pending = self.state.delegates_pending.saturating_add(1);
+        ActionOutcome::Async
+    }
+
+    pub(super) fn launch_queued_delegate(&mut self, now: Instant) {
+        let next_is_delegate = self
+            .state
+            .tool_queue
+            .front()
+            .is_some_and(|call| call.name == DELEGATE_ACTION);
+        if self.state.delegates_pending > 0 && next_is_delegate {
+            self.dispatch_next(now);
+        }
+    }
+
+    pub(super) fn accept_delegate(&mut self, outcome: DelegateOutcome, now: Instant) {
+        if outcome.run != self.run_serial {
+            return;
+        }
+        self.ui.log(SUBAGENT_DONE_LOG);
+        let mut report = outcome.report;
+        self.flag_injection(&mut report);
+        let message = match outcome.call_id {
+            Some(id) => json!({"role": "tool", "tool_call_id": id, "content": report}),
+            None => json!({"role": "user", "content": report}),
+        };
+        self.state.messages.push(message);
+        self.state.delegates_pending = self.state.delegates_pending.saturating_sub(1);
+        if self.state.delegates_pending > 0 || !self.state.awaiting_completion {
+            return;
+        }
+        self.state.awaiting_completion = false;
+        if self.state.running && self.state.pending_at.is_none() {
+            self.state.pending_at = Some(now);
+        }
+    }
+}

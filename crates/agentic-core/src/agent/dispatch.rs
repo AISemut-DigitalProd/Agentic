@@ -99,7 +99,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 push_observation(&mut self.state, observation);
                 self.state.pending_at = Some(now + delay);
             }
-            ActionOutcome::Async => self.state.awaiting_completion = true,
+            ActionOutcome::Async => {
+                self.state.awaiting_completion = true;
+                self.launch_queued_delegate(now);
+            }
             ActionOutcome::Handled => {}
             ActionOutcome::Done { summary } => {
                 self.settle_skills(true);

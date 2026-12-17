@@ -26,6 +26,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 CompletionEvent::LiveContext(message) => self.accept_live_context(message, now),
                 CompletionEvent::Mcp(outcome) => self.accept_mcp(outcome, now),
                 CompletionEvent::Code(outcome) => self.accept_code(outcome, now),
+                CompletionEvent::Delegate(outcome) => self.accept_delegate(outcome, now),
             }
             return;
         }
