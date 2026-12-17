@@ -18,6 +18,7 @@ mod builtin_schedule;
 mod builtin_skill_files;
 mod builtin_skill_learning;
 mod builtin_skills;
+mod builtin_vector;
 mod code_events;
 mod code_runner;
 mod completion;

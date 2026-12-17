@@ -1,6 +1,7 @@
 use agentic_core::agent::HarnessSetup;
 use agentic_core::harness::PreflightReport;
 use agentic_core::settings::{AgentSettings, AppPaths, normalize_orchestration_mode};
+use agentic_core::vector::detect_vector_clis;
 
 const WORKER_LABELS_SHOWN: usize = 4;
 
@@ -26,6 +27,10 @@ fn preflight_report(settings: &AgentSettings) -> PreflightReport {
             "offline (Python stdlib only, mode={})",
             settings.python_mode
         ),
+        vector_clis: detect_vector_clis()
+            .into_iter()
+            .map(|(name, _)| name.to_string())
+            .collect(),
         ..PreflightReport::default()
     }
 }

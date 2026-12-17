@@ -27,6 +27,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "delegate_task" => self.delegate_task(action),
             "hot_bookmark_add" => self.hot_bookmark_add(action),
             "hot_bookmark_categories" => self.hot_bookmark_categories(),
+            "vector_tools" => self.vector_tools(action),
             _ => return None,
         };
         Some(outcome)

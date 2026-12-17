@@ -24,3 +24,4 @@ pub mod skills;
 pub mod tabs;
 pub mod tools;
 pub mod usage;
+pub mod vector;
