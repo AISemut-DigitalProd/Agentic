@@ -1,0 +1,23 @@
+use serde_json::Value;
+
+use super::builtin::builtin_name;
+use super::completion::ActionOutcome;
+use super::ports::{ActionExecutor, AgentUi, LlmPort};
+use super::runtime::AgentRuntime;
+
+impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
+    pub(super) fn try_extra_builtin(&mut self, action: &Value) -> Option<ActionOutcome> {
+        let outcome = match builtin_name(action) {
+            "read_file" => self.read_file(action),
+            "write_file" => self.write_file(action),
+            "patch_file" => self.patch_file(action),
+            "list_dir" => self.list_dir(action),
+            "search_files" => self.search_files(action),
+            "find_files" => self.find_files(action),
+            "list_workspace_files" => self.list_workspace_files(),
+            "read_file_preview" => self.read_file_preview(action),
+            _ => return None,
+        };
+        Some(outcome)
+    }
+}

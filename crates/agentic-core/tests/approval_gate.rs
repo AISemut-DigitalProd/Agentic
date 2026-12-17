@@ -86,14 +86,14 @@ fn always_on_python_is_never_saved_and_lasts_only_for_the_run() {
 #[test]
 fn always_allow_auto_runs_later_actions_until_stop() {
     let dir = tempdir().unwrap();
-    let write = reply_with_call("write_file", json!({"path":"a.txt"}));
-    let patch = reply_with_call("patch_file", json!({"path":"a.txt"}));
-    let mut gate = gate_run(dir.path(), vec![write, patch]);
+    let open_app = reply_with_call("open_app", json!({"name_or_path":"gedit"}));
+    let open_path = reply_with_call("open_path", json!({"path":"Documents"}));
+    let mut gate = gate_run(dir.path(), vec![open_app, open_path]);
     gate.rt.allow_pending(true, gate.now);
     for _ in 0..3 {
         gate.rt.tick(gate.now);
     }
-    assert_eq!(gate.executor.names(), ["write_file", "patch_file"]);
+    assert_eq!(gate.executor.names(), ["open_app", "open_path"]);
     assert!(!Approvals::default().auto_allow);
 }
 

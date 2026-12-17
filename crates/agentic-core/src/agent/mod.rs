@@ -1,6 +1,9 @@
 mod advance;
 mod approval_pending;
 mod builtin;
+mod builtin_extra;
+mod builtin_file_session;
+mod builtin_files;
 mod builtin_mcp;
 mod builtin_mcp_config;
 mod builtin_memory;
@@ -48,6 +51,8 @@ mod tick;
 
 pub use approval_pending::PendingApproval;
 pub use builtin::builtin_name;
+pub use builtin_file_session::{ADHOC_SESSION, DEFAULT_PREVIEW_LINES};
+pub use builtin_files::{DEFAULT_FIND_LIMIT, FILES_UNAVAILABLE};
 pub use builtin_mcp::{INVALID_MCP_CALL, MAX_MCP_ARGUMENT_BYTES, invalid_mcp_call};
 pub use builtin_mcp_config::MCP_UNAVAILABLE;
 pub use builtin_memory::MEMORY_UNAVAILABLE;

@@ -9,7 +9,7 @@ pub use agent_settings::{
     AgentSettings, DEFAULT_BASE_URL, DEFAULT_MODEL_LABEL, DEFAULT_PANEL_MODE, DEFAULT_POINTER_MODE,
     DEFAULT_SWITCH_MODE, UNLIMITED_CYCLES,
 };
-pub use paths::{APP_DIR_NAME, AppPaths};
+pub use paths::{APP_DIR_NAME, AppPaths, home_dir};
 pub use pointer_mode::normalize_pointer_mode;
 pub use request::chat_request_template;
 pub use secrets::{Secrets, secret_key_for};

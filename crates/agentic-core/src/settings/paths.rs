@@ -20,6 +20,9 @@ const SKILLS_DIR: &str = "skills";
 const SKILL_LEDGER_FILE: &str = "skill_ledger.json";
 const TOKEN_STATS_FILE: &str = "token-stats.json";
 const MCP_FILE: &str = "mcp.json";
+const WORKSPACE_DIR: &str = "workspace";
+const ARTIFACTS_DIR: &str = "artifacts";
+const SESSION_WORKSPACES_DIR: &str = "workspaces";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppPaths {
@@ -89,6 +92,18 @@ impl AppPaths {
     pub fn evidence_dir(&self) -> PathBuf {
         self.data_dir.join(EVIDENCE_DIR)
     }
+
+    pub fn workspace_dir(&self) -> PathBuf {
+        self.data_dir.join(WORKSPACE_DIR)
+    }
+
+    pub fn artifacts_dir(&self) -> PathBuf {
+        self.data_dir.join(ARTIFACTS_DIR)
+    }
+
+    pub fn workspaces_dir(&self) -> PathBuf {
+        self.data_dir.join(SESSION_WORKSPACES_DIR)
+    }
 }
 
 fn xdg_base(variable: &str, fallback: &str) -> PathBuf {
@@ -98,6 +113,6 @@ fn xdg_base(variable: &str, fallback: &str) -> PathBuf {
     }
 }
 
-fn home_dir() -> PathBuf {
+pub fn home_dir() -> PathBuf {
     env::var_os(HOME_ENV).map(PathBuf::from).unwrap_or_default()
 }

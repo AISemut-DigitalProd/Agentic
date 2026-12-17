@@ -56,7 +56,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "mcp" => self.mcp_call(action),
             "mcp_resource" => self.mcp_resource(action),
             "mcp_prompt" => self.mcp_prompt(action),
-            _ => return None,
+            _ => return self.try_extra_builtin(action),
         };
         Some(outcome)
     }

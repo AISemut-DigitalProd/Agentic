@@ -6,12 +6,15 @@ use agentic_core::agent::{
 };
 use agentic_core::approval::Approvals;
 use agentic_core::checkpoint::RunStore;
+use agentic_core::files::FileTools;
 use agentic_core::llm::{LlmClient, NO_MODELS_ERROR, resolve_models};
 use agentic_core::mcp::oauth::TokenStore;
 use agentic_core::mcp::{LlmSampler, McpConfig, McpHub, SamplingHandler, StdioPool};
 use agentic_core::memory::{EmbeddingConfig, MemoryStore};
 use agentic_core::prompt::base_prompt;
-use agentic_core::settings::{AgentSettings, chat_request_template, load_secrets, load_settings};
+use agentic_core::settings::{
+    AgentSettings, chat_request_template, home_dir, load_secrets, load_settings,
+};
 use agentic_core::skills::SkillLibrary;
 use agentic_core::tools::openai_tools;
 use agentic_core::usage::TokenStats;
@@ -79,6 +82,7 @@ fn build_runtime(
         ))
         .with_mcp_config(McpConfig::new(paths.mcp_file()))
         .with_mcp(mcp)
+        .with_files(FileTools::new(paths, &home_dir()))
         .with_continuation(Continuation {
             auto_continue: settings.agent_auto_continue,
             max_cycles: settings.agent_max_cycles,

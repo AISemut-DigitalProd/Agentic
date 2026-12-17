@@ -117,7 +117,7 @@ Tujuan: agent bisa bekerja dengan file lokal, web, dan menjalankan kode di sandb
 
 | | ID | Tiket | Cakupan | Sumber Mochi | Bukti selesai | Butuh |
 |---|---|---|---|---|---|---|
-| [ ] | P07-T1 | Jail file | workspace dan `allowed_roots`; `read_file`, `write_file`, `patch_file`, `list_dir`, `search_files`, `find_files`, `list_workspace_files`, `read_file_preview` | `agent_extra_tools.rs` | tes: `../` dan symlink keluar root ditolak | P04 |
+| [x] | P07-T1 | Jail file | workspace dan `allowed_roots`; `read_file`, `write_file`, `patch_file`, `list_dir`, `search_files`, `find_files`, `list_workspace_files`, `read_file_preview` | `agent_extra_tools.rs` | tes: `../` dan symlink keluar root ditolak | P04 |
 | [ ] | P07-T2 | `organize_files` | pindah/rename tanpa hapus, lewat approval | `agent_extra_tools.rs` | fixture C27 bagian file | T1 |
 | [ ] | P07-T3 | Web | `net::search` DuckDuckGo dan `unwrap_ddg_url`, `net::extract` `html_to_text`; `web_search`, `web_extract`, `background_browse` | `web_search`, `web_extract` | fixture C02; link tidak ganda | P05-T3 |
 | [ ] | P07-T4 | Sandbox | `agentic-linux`: `bwrap` default, Docker `--network none`, 512 MB, 1 CPU, timeout 1–120 dtk | `sandbox-exec` | tes: jaringan tertutup, timeout memotong | P01 |

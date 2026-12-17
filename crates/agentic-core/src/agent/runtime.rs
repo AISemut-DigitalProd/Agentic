@@ -11,6 +11,7 @@ use super::state::AgentState;
 use super::status::set_status;
 use crate::approval::Approvals;
 use crate::checkpoint::RunStore;
+use crate::files::FileTools;
 use crate::mcp::McpConfig;
 use crate::memory::MemoryStore;
 use crate::settings::UNLIMITED_CYCLES;
@@ -38,6 +39,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) embedder: Option<MemoryEmbedder>,
     pub(super) mcp_config: Option<McpConfig>,
     pub(super) mcp: Option<McpRunner>,
+    pub(super) files: Option<FileTools>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -73,6 +75,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             embedder: None,
             mcp_config: None,
             mcp: None,
+            files: None,
         }
     }
 
