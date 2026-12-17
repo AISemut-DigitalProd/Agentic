@@ -4,7 +4,9 @@ version = "0.1.0"
 edition.workspace = true
 
 [dependencies]
+agentic-core = { version = "0.1.0", path = "../agentic-core" }
 getrandom = "0.3.4"
+serde_json = "1.0.157"
 
 [dev-dependencies]
 tempfile = "3.27.0"

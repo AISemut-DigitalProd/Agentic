@@ -1,6 +1,7 @@
 pub mod agent;
 pub mod approval;
 pub mod checkpoint;
+pub mod code;
 pub mod context;
 pub mod files;
 pub mod guard;

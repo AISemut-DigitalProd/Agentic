@@ -29,7 +29,9 @@ dependencies = [
 name = "agentic-linux"
 version = "0.1.0"
 dependencies = [
+ "agentic-core",
  "getrandom 0.3.4",
+ "serde_json",
  "tempfile",
 ]
 
@@ -77,6 +79,7 @@ name = "app"
 version = "0.1.0"
 dependencies = [
  "agentic-core",
+ "agentic-linux",
  "base64 0.22.1",
  "gtk",
  "javascriptcore-rs",

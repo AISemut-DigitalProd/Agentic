@@ -5,12 +5,14 @@ use serde_json::Value;
 use super::mcp_runner::McpOutcome;
 use super::observation_event::Observation;
 use super::question::Question;
+use crate::code::CodeOutcome;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum CompletionEvent {
     Observation(Observation),
     LiveContext(Option<Value>),
     Mcp(McpOutcome),
+    Code(CodeOutcome),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

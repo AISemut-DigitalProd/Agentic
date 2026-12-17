@@ -9,6 +9,7 @@ pub const DEFAULT_SWITCH_MODE: &str = "priority_round_robin";
 pub const DEFAULT_POINTER_MODE: &str = "on_action";
 pub const DEFAULT_PANEL_MODE: &str = "side";
 pub const UNLIMITED_CYCLES: u32 = 0;
+pub const DEFAULT_PYTHON_MODE: &str = "auto";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -27,6 +28,7 @@ pub struct AgentSettings {
     pub agent_panel_mode: String,
     pub embed_base: String,
     pub embed_model: String,
+    pub python_mode: String,
 }
 
 impl Default for AgentSettings {
@@ -46,6 +48,7 @@ impl Default for AgentSettings {
             agent_panel_mode: DEFAULT_PANEL_MODE.into(),
             embed_base: String::new(),
             embed_model: String::new(),
+            python_mode: DEFAULT_PYTHON_MODE.into(),
         }
     }
 }

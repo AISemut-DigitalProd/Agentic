@@ -16,6 +16,7 @@ tauri-build = { version = "2.8.1", features = [] }
 
 [dependencies]
 agentic-core = { version = "0.1.0", path = "../crates/agentic-core" }
+agentic-linux = { version = "0.1.0", path = "../crates/agentic-linux" }
 javascriptcore-rs = "2.1.0"
 reqwest = { version = "0.13.5", default-features = false, features = ["rustls"] }
 serde = { version = "1.0.230", features = ["derive"] }

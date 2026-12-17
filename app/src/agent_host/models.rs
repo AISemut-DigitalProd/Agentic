@@ -2,7 +2,8 @@ use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
 
 use agentic_core::agent::{
-    AgentRuntime, CompletionEvent, Continuation, LlmBridge, McpRunner, MemoryEmbedder, PageAwareLlm,
+    AgentRuntime, CodeRunner, CompletionEvent, Continuation, LlmBridge, McpRunner, MemoryEmbedder,
+    PageAwareLlm,
 };
 use agentic_core::approval::Approvals;
 use agentic_core::checkpoint::RunStore;
@@ -18,6 +19,7 @@ use agentic_core::settings::{
 use agentic_core::skills::SkillLibrary;
 use agentic_core::tools::openai_tools;
 use agentic_core::usage::TokenStats;
+use agentic_linux::code::LinuxCodeSandbox;
 use tauri::{AppHandle, Manager};
 
 use super::panel_ui::emit_log;
@@ -56,6 +58,10 @@ fn build_runtime(
     let client = Arc::new(LlmClient::new(http).with_token_stats(stats));
     let sampler = LlmSampler::new(client.clone(), template.clone());
     let mcp = mcp_runner(app, &completions, sampler);
+    let code = CodeRunner {
+        sandbox: Arc::new(LinuxCodeSandbox::new(&settings.python_mode)),
+        completions: completions.clone(),
+    };
     let handle = tauri::async_runtime::handle().inner().clone();
     let bridge = LlmBridge::new(client, handle, template);
     let browser = Arc::new(WebviewBrowser::new(app.clone()));
@@ -83,6 +89,7 @@ fn build_runtime(
         .with_mcp_config(McpConfig::new(paths.mcp_file()))
         .with_mcp(mcp)
         .with_files(FileTools::new(paths, &home_dir()))
+        .with_code_runner(code)
         .with_continuation(Continuation {
             auto_continue: settings.agent_auto_continue,
             max_cycles: settings.agent_max_cycles,
