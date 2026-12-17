@@ -6,6 +6,7 @@ pub mod context;
 pub mod files;
 pub mod guard;
 pub mod handoff;
+pub mod harness;
 pub mod llm;
 pub mod mcp;
 pub mod memory;

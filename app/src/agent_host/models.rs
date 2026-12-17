@@ -22,6 +22,7 @@ use agentic_core::usage::TokenStats;
 use agentic_linux::code::LinuxCodeSandbox;
 use tauri::{AppHandle, Manager};
 
+use super::harness_setup::harness_setup;
 use super::panel_ui::emit_log;
 use super::{AgentHost, HostRuntime, PageExecutor, PanelUi};
 use crate::bridge::{CONTEXT_JS, WebviewBrowser};
@@ -90,6 +91,7 @@ fn build_runtime(
         .with_mcp(mcp)
         .with_files(FileTools::new(paths, &home_dir()))
         .with_code_runner(code)
+        .with_harness(harness_setup(paths, settings))
         .with_continuation(Continuation {
             auto_continue: settings.agent_auto_continue,
             max_cycles: settings.agent_max_cycles,

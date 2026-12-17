@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use super::orchestration::SINGLE_MODE;
 use crate::agent::DEFAULT_MAX_STEPS;
 use crate::llm::ModelSpec;
 
@@ -29,6 +30,8 @@ pub struct AgentSettings {
     pub embed_base: String,
     pub embed_model: String,
     pub python_mode: String,
+    pub agent_orchestration_mode: String,
+    pub agent_orchestrator_model: String,
 }
 
 impl Default for AgentSettings {
@@ -49,6 +52,8 @@ impl Default for AgentSettings {
             embed_base: String::new(),
             embed_model: String::new(),
             python_mode: DEFAULT_PYTHON_MODE.into(),
+            agent_orchestration_mode: SINGLE_MODE.into(),
+            agent_orchestrator_model: String::new(),
         }
     }
 }

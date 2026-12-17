@@ -15,6 +15,9 @@ const APPEND_MODE: &str = "append";
 const HTML_SUMMARY: &str = "HTML preview ready — click to open the output pane.";
 const OPENUI_SUMMARY: &str = "Interactive OpenUI report ready — click to preview.";
 const OPENUI_PREFIX: &str = "openui-";
+const HTML_TOOL: &str = "render_html";
+const OPENUI_TOOL: &str = "render_openui";
+const SELF_JUDGE_LABEL: &str = "\n\nSELF-JUDGE: ";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn render_html(&mut self, action: &Value) -> ActionOutcome {
@@ -35,6 +38,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             match merge_append_html(&existing, html) {
                 Ok(merged) => merged,
                 Err(error) => {
+                    self.note_tool_failure(HTML_TOOL, &error);
                     self.ui
                         .log(&format!("render_html append rejected: {error}"));
                     return continue_with(format!(
@@ -46,9 +50,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             html.to_string()
         };
         if let Err(error) = self.write_artifact(&file, &final_html) {
+            self.note_tool_failure(HTML_TOOL, &error);
             self.ui.log(&format!("render_html failed: {error}"));
             return continue_with(format!("render_html failed: {error}"));
         }
+        let repair_hint = self.self_judge("html", &final_html);
         let summary = summary_or(action, HTML_SUMMARY);
         let draft = OutputDraft {
             slug: &slug,
@@ -59,17 +65,25 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         };
         let revision = self.publish_output(draft);
         self.state.verified = true;
+        self.note_tool_success(HTML_TOOL);
         self.ui.log(&format!("▣ render_html {}", file.display()));
-        settle(format!(
+        let mut observation = format!(
             "render_html OK: card '{name}' is revision v{revision} ({}). The output card is displayed inline in Mochi Agent (no new browser tab was opened); reusing the same name updates this same card in place.",
             file.display()
-        ))
+        );
+        if let Some(hint) = repair_hint {
+            observation.push_str(&format!(
+                "{SELF_JUDGE_LABEL}{hint} Repair in place with render_html (name: \"{name}\", mode: \"replace\")."
+            ));
+        }
+        settle(observation)
     }
 
     pub(super) fn render_openui(&mut self, action: &Value) -> ActionOutcome {
         let (title, html) = match render_openui_html(action) {
             Ok(rendered) => rendered,
             Err(error) => {
+                self.note_tool_failure(OPENUI_TOOL, &error);
                 self.ui.log(&format!("render_openui failed: {error}"));
                 return continue_with(format!(
                     "render_openui failed: {error}\nFix the OpenUI JSON spec (a JSON object with a non-empty `components` array) and retry."
@@ -83,12 +97,14 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let file = match written {
             Ok(file) => file,
             Err(error) => {
+                self.note_tool_failure(OPENUI_TOOL, &error);
                 self.ui.log(&format!("render_openui failed: {error}"));
                 return continue_with(format!(
                     "render_openui failed to write the artifact: {error}. Fix the OpenUI JSON spec and retry."
                 ));
             }
         };
+        let repair_hint = self.self_judge("openui", &html);
         let summary = summary_or(action, OPENUI_SUMMARY);
         let draft = OutputDraft {
             slug: &slug,
@@ -99,10 +115,15 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         };
         let revision = self.publish_output(draft);
         self.state.verified = true;
+        self.note_tool_success(OPENUI_TOOL);
         self.ui.log(&format!("🧩 render_openui {title}"));
-        settle(format!(
+        let mut observation = format!(
             "render_openui OK: '{title}' is displayed as an interactive OpenUI card (revision v{revision}) in Mochi Agent main view (no new browser tab was opened). Revising with the same title updates this same card in place."
-        ))
+        );
+        if let Some(hint) = repair_hint {
+            observation.push_str(&format!("{SELF_JUDGE_LABEL}{hint}"));
+        }
+        settle(observation)
     }
 }
 

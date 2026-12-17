@@ -1,10 +1,12 @@
 use std::time::Instant;
 
+use super::harness_hooks::ToolTrace;
 use super::observation_event::{Failure, Observation};
 use crate::safety::fence_untrusted_content;
 
 const ERROR_MARKER: &str = "' error: ";
 const DEFAULT_KEY: &str = "web";
+const UNAVAILABLE_MARKER: &str = "unavailable:";
 
 pub fn web_observation(report: String, now: Instant) -> Observation {
     let key = report
@@ -19,5 +21,10 @@ pub fn web_observation(report: String, now: Instant) -> Observation {
         };
         return Observation::new(report, now).failed(Some(failure));
     }
-    Observation::new(fence_untrusted_content(&key, &report), now)
+    let trace = if report.contains(UNAVAILABLE_MARKER) {
+        ToolTrace::Failed(key.clone(), report.clone())
+    } else {
+        ToolTrace::Succeeded(key.clone())
+    };
+    Observation::new(fence_untrusted_content(&key, &report), now).traced(trace)
 }

@@ -14,6 +14,8 @@ pub const PYTHON_ERROR_LOG: &str = "🐍 execute_python: error";
 pub const PYTHON_LIMIT_STATUS: &str = "Paused (Python retry limit)";
 pub const RUN_CODE_LOG: &str = "🐍 run_code selesai";
 const ERROR_STATUS: &str = "error";
+const PYTHON_TOOL: &str = "execute_python";
+const PYTHON_FAILED: &str = "execute_python failed";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn accept_code(&mut self, outcome: CodeOutcome, now: Instant) {
@@ -39,12 +41,18 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if succeeded(result) {
             self.state.python_retries = 0;
             self.state.verified = true;
+            self.note_tool_success(PYTHON_TOOL);
             self.ui.log(PYTHON_SUCCESS_LOG);
             return ActionOutcome::Continue {
                 observation: result.to_string(),
             };
         }
         self.state.python_retries = self.state.python_retries.saturating_add(1);
+        let stderr = result["stderr"]
+            .as_str()
+            .filter(|text| !text.trim().is_empty())
+            .unwrap_or(PYTHON_FAILED);
+        self.note_tool_failure(PYTHON_TOOL, stderr);
         let hint = python_failure_hint(result);
         self.ui
             .log(hint.map(|(line, _)| line).unwrap_or(PYTHON_ERROR_LOG));

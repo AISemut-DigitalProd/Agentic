@@ -56,6 +56,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     pub(super) fn retry_failed(&mut self, action_key: &str, detail: &str, now: Instant) -> bool {
+        self.note_tool_failure(action_key, detail);
         match self.state.retry_budget.record_attempt(action_key, detail) {
             RetryDecision::Retry {
                 attempt,

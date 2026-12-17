@@ -13,12 +13,13 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             self.skills_block(task),
             self.mcp_block(),
         ];
-        if local.iter().all(String::is_empty) {
+        let harness = self.harness_block(task);
+        if local.iter().all(String::is_empty) && harness.is_empty() {
             return extra_context.to_string();
         }
         local
             .into_iter()
-            .chain([extra_context.to_string()])
+            .chain([extra_context.to_string(), harness])
             .filter(|section| !section.trim().is_empty())
             .map(|section| section.trim_end().to_string())
             .collect::<Vec<_>>()

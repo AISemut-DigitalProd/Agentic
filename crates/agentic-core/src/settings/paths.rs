@@ -23,6 +23,7 @@ const MCP_FILE: &str = "mcp.json";
 const WORKSPACE_DIR: &str = "workspace";
 const ARTIFACTS_DIR: &str = "artifacts";
 const SESSION_WORKSPACES_DIR: &str = "workspaces";
+const HARNESS_LIBRARY_FILE: &str = "harness/library.json";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppPaths {
@@ -103,6 +104,10 @@ impl AppPaths {
 
     pub fn workspaces_dir(&self) -> PathBuf {
         self.data_dir.join(SESSION_WORKSPACES_DIR)
+    }
+
+    pub fn harness_library_file(&self) -> PathBuf {
+        self.data_dir.join(HARNESS_LIBRARY_FILE)
     }
 }
 

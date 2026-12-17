@@ -142,7 +142,7 @@ Tujuan: semua fitur orkestrasi dan integrasi Mochi, celah 6 ditutup.
 
 | | ID | Tiket | Cakupan | Sumber Mochi | Bukti selesai | Butuh |
 |---|---|---|---|---|---|---|
-| [ ] | P09-T1 | Harness | preflight maks 560, lesson library maks 60, `reflect_contrast` di `done`, `judge_deliverable` untuk HTML | `harness.rs` | unit test batas dan overlay prompt | P04 |
+| [x] | P09-T1 | Harness | preflight maks 560, lesson library maks 60, `reflect_contrast` di `done`, `judge_deliverable` untuk HTML | `harness.rs` | unit test batas dan overlay prompt | P04 |
 | [ ] | P09-T2 | Scheduler | job berulang, `daily:HH:MM` menghormati jam, ID unik (celah 6); tool `schedule` | `scheduler.rs` | tes dengan `ClockPort` palsu | P04 |
 | [ ] | P09-T3 | Delegate | `delegate_task` sub-agent terisolasi, maks 2 bersamaan, peran researcher/coder/analyst/reviewer; antre di slot Qwen | `delegate_task` | tes: agent ke-3 menunggu | P04 |
 | [ ] | P09-T4 | Hot bookmark dan AI tab | `hot_bookmark_add`, `hot_bookmark_categories`, `read_ai_tab` | `agent.rs` | unit test penyimpanan | P02 |

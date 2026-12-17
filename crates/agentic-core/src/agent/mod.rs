@@ -26,6 +26,7 @@ mod evidence;
 mod extract_json;
 mod guard_hooks;
 mod handoff_trigger;
+mod harness_hooks;
 mod knowledge;
 mod llm_bridge;
 mod mcp_events;
@@ -79,6 +80,7 @@ pub use evidence::{
 pub use extract_json::extract_json;
 pub use guard_hooks::{ANTI_LOOP_WARNING, MAX_FAILED_ACTIONS};
 pub use handoff_trigger::HANDOFF_DELAY;
+pub use harness_hooks::{FAILURE_TRACE_CHARS, HarnessSetup, ToolTrace};
 pub use knowledge::{MCP_GUIDE, RELEVANT_SKILL_LIMIT, SKILLS_GUIDE};
 pub use llm_bridge::LlmBridge;
 pub use mcp_events::OAUTH_WAIT_STATUS;

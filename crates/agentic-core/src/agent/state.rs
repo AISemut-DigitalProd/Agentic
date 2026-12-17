@@ -64,6 +64,8 @@ pub struct AgentState {
     pub active_skills: Vec<String>,
     pub skill_touched: bool,
     pub skill_draft: Option<(String, String)>,
+    pub failed_tool_traces: Vec<(String, String)>,
+    pub succeeded_tool_names: Vec<String>,
 }
 
 impl Default for AgentState {
@@ -114,6 +116,8 @@ impl Default for AgentState {
             active_skills: Vec::new(),
             skill_touched: false,
             skill_draft: None,
+            failed_tool_traces: Vec::new(),
+            succeeded_tool_names: Vec::new(),
         }
     }
 }

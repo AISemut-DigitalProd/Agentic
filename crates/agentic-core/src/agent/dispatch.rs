@@ -103,6 +103,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             ActionOutcome::Handled => {}
             ActionOutcome::Done { summary } => {
                 self.settle_skills(true);
+                self.reflect_on_done();
                 if self.state.active_tool_call_id.is_some() {
                     push_observation(&mut self.state, format!("ok: done {summary}"));
                 }

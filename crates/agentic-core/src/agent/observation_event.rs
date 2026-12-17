@@ -2,6 +2,8 @@ use std::time::Instant;
 
 use serde_json::Value;
 
+use super::harness_hooks::ToolTrace;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Failure {
     pub key: String,
@@ -15,6 +17,7 @@ pub struct Observation {
     pub not_before: Instant,
     pub failure: Option<Failure>,
     pub verified: bool,
+    pub trace: Option<ToolTrace>,
 }
 
 impl Observation {
@@ -25,6 +28,7 @@ impl Observation {
             not_before,
             failure: None,
             verified: false,
+            trace: None,
         }
     }
 
@@ -40,6 +44,11 @@ impl Observation {
 
     pub fn verified(mut self, verified: bool) -> Self {
         self.verified = verified;
+        self
+    }
+
+    pub fn traced(mut self, trace: ToolTrace) -> Self {
+        self.trace = Some(trace);
         self
     }
 }

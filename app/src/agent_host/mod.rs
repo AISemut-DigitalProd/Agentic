@@ -1,5 +1,6 @@
 mod actions;
 mod executor;
+mod harness_setup;
 mod hydrate;
 pub mod mentions;
 mod models;

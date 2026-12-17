@@ -5,6 +5,7 @@ use serde_json::json;
 
 use super::code_runner::CodeRunner;
 use super::completion::CompletionEvent;
+use super::harness_hooks::HarnessSetup;
 use super::mcp_runner::McpRunner;
 use super::memory_embedder::MemoryEmbedder;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
@@ -44,6 +45,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) files: Option<FileTools>,
     pub(super) code: Option<CodeRunner>,
     pub(super) outputs: Vec<AgentOutput>,
+    pub(super) harness: Option<HarnessSetup>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -82,6 +84,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             files: None,
             code: None,
             outputs: Vec::new(),
+            harness: None,
         }
     }
 
