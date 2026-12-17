@@ -48,6 +48,7 @@ mod stream_buffer;
 mod system_prompt;
 mod text_reply;
 mod tick;
+mod web_observation;
 
 pub use approval_pending::PendingApproval;
 pub use builtin::builtin_name;
@@ -95,3 +96,4 @@ pub use runtime::{
 pub use state::{AgentState, DEFAULT_MAX_STEPS};
 pub use stream_buffer::{STREAM_CHANNEL_KEEP, STREAM_CHANNEL_MAX, StreamBuffer, StreamSink};
 pub use text_reply::{MAX_JSON_RETRIES, NOT_JSON_NUDGE};
+pub use web_observation::web_observation;
