@@ -1,5 +1,6 @@
 mod assert;
 mod completion;
+mod desktop;
 mod inspect;
 mod navigation;
 mod page;
@@ -51,6 +52,11 @@ pub fn route(executor: &PageExecutor, action: &Value) -> ActionOutcome {
         "assert" => assert::assert_text(executor, action),
         "install_skill" => skills::install_skill(executor, action),
         "webmcp" => webmcp::call_site_tool(executor, action),
+        "desktop_move" => desktop::desktop_move(executor, action),
+        "desktop_click" => desktop::desktop_click(executor, action),
+        "desktop_type" => desktop::desktop_type(executor, action),
+        "desktop_key" => desktop::desktop_key(executor, action),
+        "desktop_scroll" => desktop::desktop_scroll(executor, action),
         "web_search" => web::web_search(executor, action),
         "web_extract" | "background_browse" => web::web_extract(executor, action),
         other => unknown(executor, other),

@@ -22,6 +22,7 @@ pub struct RemoteSession {
     stream: u32,
     pub area: ScreenArea,
     pub restored: bool,
+    pub cursor: Option<(f64, f64)>,
 }
 
 impl RemoteSession {
@@ -94,6 +95,7 @@ async fn start_session(token: Option<&str>) -> Result<(RemoteSession, Option<Str
             height,
         },
         restored: token.is_some(),
+        cursor: None,
         proxy,
         session,
     };

@@ -1,10 +1,11 @@
 use std::fs;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use agentic_core::agent::PageGuards;
 use agentic_core::settings::AppPaths;
 use agentic_core::tabs::TabRegistry;
+use agentic_linux::desktop::DesktopControl;
 use serde_json::Value;
 
 use crate::window::layout::PanelMode;
@@ -14,6 +15,7 @@ pub struct AppState {
     pub panel_mode: Mutex<PanelMode>,
     pub paths: AppPaths,
     pub page_guards: Mutex<PageGuards>,
+    pub desktop: Arc<DesktopControl>,
     agent_running: AtomicBool,
 }
 
@@ -26,6 +28,7 @@ impl AppState {
         Self {
             tabs: Mutex::new(TabRegistry::from_session(&session)),
             panel_mode: Mutex::new(PanelMode::default()),
+            desktop: Arc::new(DesktopControl::new(&paths.data_dir)),
             paths,
             page_guards: Mutex::default(),
             agent_running: AtomicBool::new(false),
