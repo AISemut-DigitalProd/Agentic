@@ -1,6 +1,7 @@
 mod actions;
 mod delegate_setup;
 mod executor;
+mod fibo_setup;
 mod harness_setup;
 mod hydrate;
 mod local_clock;

@@ -1,4 +1,5 @@
 use agentic_core::agent::HarnessSetup;
+use agentic_core::fibo::FiboAccess;
 use agentic_core::harness::PreflightReport;
 use agentic_core::settings::{AgentSettings, AppPaths, normalize_orchestration_mode};
 use agentic_core::vector::detect_vector_clis;
@@ -31,6 +32,7 @@ fn preflight_report(settings: &AgentSettings) -> PreflightReport {
             .into_iter()
             .map(|(name, _)| name.to_string())
             .collect(),
+        fibo_available: FiboAccess::from_env().is_some(),
         ..PreflightReport::default()
     }
 }

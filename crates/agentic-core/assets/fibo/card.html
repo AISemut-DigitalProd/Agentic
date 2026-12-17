@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:28px 20px;background:radial-gradient(1200px 600px at 15% -10%,#1e3a8a55,transparent),radial-gradient(900px 500px at 110% 110%,#7c3aed44,transparent),#0b1020;color:#e2e8f0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.card{max-width:920px;margin:0 auto;background:rgba(17,24,39,.55);border:1px solid rgba(148,163,184,.22);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.45);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:22px 24px 26px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+h1{margin:0 auto 0 0;font-size:16px;font-weight:650;letter-spacing:.01em;color:#f1f5f9}
+.pill{font:600 11px/1 inherit;letter-spacing:.08em;text-transform:uppercase;color:#a5b4fc;background:rgba(99,102,241,.16);border:1px solid rgba(129,140,248,.35);padding:6px 10px;border-radius:999px}
+.frame{margin:0 0 16px;border-radius:12px;overflow:hidden;border:1px solid rgba(148,163,184,.18);background:#0f172a}
+.frame img{display:block;width:100%;height:auto}
+.placeholder{display:flex;flex-direction:column;gap:6px;padding:18px 16px;margin-bottom:16px;border:1px dashed rgba(148,163,184,.35);border-radius:12px;background:rgba(30,41,59,.35);font-size:13px;line-height:1.55;color:#cbd5e1}
+.placeholder b{color:#f8fafc;font-size:13.5px}
+.note{margin:0 0 14px;font-size:12.5px;line-height:1.5;color:#94a3b8}
+details{border:1px solid rgba(148,163,184,.2);border-radius:12px;background:rgba(2,6,23,.5);overflow:hidden}
+summary{cursor:pointer;padding:12px 14px;font-size:13px;font-weight:600;color:#e2e8f0;user-select:none}
+pre{margin:0;padding:14px 16px;overflow:auto;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#c7d2fe;white-space:pre-wrap;word-break:break-word;border-top:1px solid rgba(148,163,184,.14)}
+.copy{margin-top:14px;appearance:none;border:1px solid rgba(129,140,248,.45);background:rgba(99,102,241,.18);color:#e0e7ff;font:600 12.5px/1 inherit;padding:10px 14px;border-radius:9px;cursor:pointer;transition:background .15s,border-color .15s}
+.copy:hover{background:rgba(99,102,241,.3);border-color:rgba(165,180,252,.7)}
+.copy:focus-visible{outline:2px solid #818cf8;outline-offset:2px}
+</style>
+</head>
+<body>
+<main class="card">
+<header><h1>{{TITLE}}</h1><span class="pill">{{PROVIDER}}</span></header>
+{{MEDIA}}
+<p class="note">{{NOTE}}</p>
+<details open>
+<summary>FIBO JSON-native prompt</summary>
+<pre id="fibo-json">{{JSON}}</pre>
+</details>
+<button class="copy" id="copy" type="button">Copy FIBO JSON</button>
+</main>
+<script>
+(function(){
+  var button=document.getElementById('copy'), panel=document.getElementById('fibo-json');
+  if(!button||!panel){return;}
+  button.addEventListener('click',function(){
+    var text=panel.textContent||'';
+    function done(){button.textContent='Copied';setTimeout(function(){button.textContent='Copy FIBO JSON';},1200);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,function(){});
+    }else{
+      var area=document.createElement('textarea');
+      area.value=text;document.body.appendChild(area);area.select();
+      try{document.execCommand('copy');done();}catch(error){}
+      area.remove();
+    }
+  });
+})();
+</script>
+</body>
+</html>

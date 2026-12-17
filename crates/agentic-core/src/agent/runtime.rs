@@ -14,6 +14,7 @@ use super::status::set_status;
 use crate::approval::Approvals;
 use crate::checkpoint::RunStore;
 use crate::delegate::DelegateRunner;
+use crate::fibo::FiboRunner;
 use crate::files::FileTools;
 use crate::hot_bookmarks::HotBookmarks;
 use crate::mcp::McpConfig;
@@ -54,6 +55,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) delegate: Option<DelegateRunner>,
     pub(super) run_serial: u64,
     pub(super) hot_bookmarks: Option<HotBookmarks>,
+    pub(super) fibo: Option<FiboRunner>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -98,6 +100,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             delegate: None,
             run_serial: 0,
             hot_bookmarks: None,
+            fibo: None,
         }
     }
 

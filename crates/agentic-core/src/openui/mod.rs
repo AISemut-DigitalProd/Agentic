@@ -10,7 +10,8 @@ mod text_blocks;
 use serde_json::Value;
 
 use dispatch::render_components;
-use text::{esc, text_field};
+pub(crate) use text::esc;
+use text::text_field;
 
 const CSS: &str = include_str!("../../assets/openui/openui.css");
 const JS: &str = include_str!("../../assets/openui/openui.js");

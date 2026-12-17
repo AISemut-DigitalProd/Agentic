@@ -25,6 +25,7 @@ use agentic_linux::code::LinuxCodeSandbox;
 use tauri::{AppHandle, Manager};
 
 use super::delegate_setup::delegate_runner;
+use super::fibo_setup::fibo_runner;
 use super::harness_setup::harness_setup;
 use super::local_clock::LocalClock;
 use super::panel_ui::emit_log;
@@ -57,6 +58,7 @@ fn build_runtime(
     receiver: Receiver<CompletionEvent>,
 ) -> HostRuntime {
     let embedder = memory_embedder(app, settings, &http, &completions);
+    let fibo = fibo_runner(&http, &completions);
     let has_vision = models.iter().any(|model| model.effective_vision());
     let template = chat_request_template(settings, models, openai_tools());
     let stats = TokenStats::at(app.state::<AppState>().paths.token_stats_file());
@@ -98,6 +100,7 @@ fn build_runtime(
         .with_code_runner(code)
         .with_harness(harness_setup(paths, settings))
         .with_delegate(delegate)
+        .with_fibo(fibo)
         .with_hot_bookmarks(HotBookmarks::at(paths.hot_bookmarks_file()))
         .with_scheduler(Scheduler::new(paths.schedules_file(), Arc::new(LocalClock)))
         .with_continuation(Continuation {

@@ -7,6 +7,7 @@ use super::observation_event::Observation;
 use super::question::Question;
 use crate::code::CodeOutcome;
 use crate::delegate::DelegateOutcome;
+use crate::fibo::FiboOutcome;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum CompletionEvent {
@@ -15,6 +16,7 @@ pub enum CompletionEvent {
     Mcp(McpOutcome),
     Code(CodeOutcome),
     Delegate(DelegateOutcome),
+    Fibo(FiboOutcome),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

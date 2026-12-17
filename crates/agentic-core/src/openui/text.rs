@@ -45,7 +45,7 @@ pub(super) fn fmt_num(value: f64) -> String {
     text.trim_end_matches('0').trim_end_matches('.').to_string()
 }
 
-pub(super) fn esc(raw: &str) -> String {
+pub(crate) fn esc(raw: &str) -> String {
     let mut out = String::with_capacity(raw.len());
     for ch in raw.chars() {
         match ch {
