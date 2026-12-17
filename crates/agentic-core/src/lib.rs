@@ -15,6 +15,7 @@ pub mod openui;
 pub mod output;
 pub mod prompt;
 pub mod safety;
+pub mod scheduler;
 pub mod settings;
 pub mod skills;
 pub mod tabs;

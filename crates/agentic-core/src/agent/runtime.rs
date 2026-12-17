@@ -17,6 +17,7 @@ use crate::files::FileTools;
 use crate::mcp::McpConfig;
 use crate::memory::MemoryStore;
 use crate::output::AgentOutput;
+use crate::scheduler::Scheduler;
 use crate::settings::UNLIMITED_CYCLES;
 use crate::skills::SkillLibrary;
 
@@ -46,6 +47,8 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) code: Option<CodeRunner>,
     pub(super) outputs: Vec<AgentOutput>,
     pub(super) harness: Option<HarnessSetup>,
+    pub(super) scheduler: Option<Scheduler>,
+    pub(super) last_schedule_check: u64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -85,6 +88,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             code: None,
             outputs: Vec::new(),
             harness: None,
+            scheduler: None,
+            last_schedule_check: 0,
         }
     }
 

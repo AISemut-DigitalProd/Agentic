@@ -13,6 +13,7 @@ use agentic_core::mcp::oauth::TokenStore;
 use agentic_core::mcp::{LlmSampler, McpConfig, McpHub, SamplingHandler, StdioPool};
 use agentic_core::memory::{EmbeddingConfig, MemoryStore};
 use agentic_core::prompt::base_prompt;
+use agentic_core::scheduler::Scheduler;
 use agentic_core::settings::{
     AgentSettings, chat_request_template, home_dir, load_secrets, load_settings,
 };
@@ -23,6 +24,7 @@ use agentic_linux::code::LinuxCodeSandbox;
 use tauri::{AppHandle, Manager};
 
 use super::harness_setup::harness_setup;
+use super::local_clock::LocalClock;
 use super::panel_ui::emit_log;
 use super::{AgentHost, HostRuntime, PageExecutor, PanelUi};
 use crate::bridge::{CONTEXT_JS, WebviewBrowser};
@@ -92,6 +94,7 @@ fn build_runtime(
         .with_files(FileTools::new(paths, &home_dir()))
         .with_code_runner(code)
         .with_harness(harness_setup(paths, settings))
+        .with_scheduler(Scheduler::new(paths.schedules_file(), Arc::new(LocalClock)))
         .with_continuation(Continuation {
             auto_continue: settings.agent_auto_continue,
             max_cycles: settings.agent_max_cycles,

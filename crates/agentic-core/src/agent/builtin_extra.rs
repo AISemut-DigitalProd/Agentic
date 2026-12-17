@@ -23,6 +23,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "run_code" => self.run_code(action),
             "execute_python" => self.execute_python(action),
             "execute_rust" => self.execute_rust(action),
+            "schedule" => self.schedule(action),
             _ => return None,
         };
         Some(outcome)

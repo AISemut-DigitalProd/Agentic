@@ -1,0 +1,84 @@
+use std::fs;
+use std::path::PathBuf;
+use std::sync::Arc;
+
+use super::clock::ClockPort;
+use super::expr::{Schedule, parse_schedule};
+use super::job::{ScheduledJob, next_job_id};
+use crate::settings::write_private;
+
+pub const EMPTY_PROMPT_ERROR: &str = "Schedule prompt cannot be empty.";
+const FALLBACK_SCHEDULE: Schedule = Schedule::Every(3_600);
+
+#[derive(Clone)]
+pub struct Scheduler {
+    path: PathBuf,
+    clock: Arc<dyn ClockPort>,
+}
+
+impl Scheduler {
+    pub fn new(path: PathBuf, clock: Arc<dyn ClockPort>) -> Self {
+        Self { path, clock }
+    }
+
+    pub fn now_unix(&self) -> u64 {
+        self.clock.now_unix()
+    }
+
+    pub fn list(&self) -> Vec<ScheduledJob> {
+        fs::read_to_string(&self.path)
+            .ok()
+            .and_then(|raw| serde_json::from_str(&raw).ok())
+            .unwrap_or_default()
+    }
+
+    pub fn add(&self, expr: &str, prompt: &str) -> Result<ScheduledJob, String> {
+        let schedule = parse_schedule(expr)?;
+        let prompt = prompt.trim();
+        if prompt.is_empty() {
+            return Err(EMPTY_PROMPT_ERROR.into());
+        }
+        let mut jobs = self.list();
+        let job = ScheduledJob {
+            id: next_job_id(&jobs),
+            expr: expr.trim().to_string(),
+            prompt: prompt.to_string(),
+            enabled: true,
+            last_run_at: 0,
+            next_run_at: schedule.next_after(self.now_unix(), self.clock.utc_offset_secs()),
+        };
+        jobs.push(job.clone());
+        self.save(&jobs)?;
+        Ok(job)
+    }
+
+    pub fn remove(&self, id: &str) -> bool {
+        let mut jobs = self.list();
+        let before = jobs.len();
+        jobs.retain(|job| job.id != id);
+        jobs.len() != before && self.save(&jobs).is_ok()
+    }
+
+    pub fn pop_due(&self) -> Option<ScheduledJob> {
+        let now = self.now_unix();
+        let offset = self.clock.utc_offset_secs();
+        let mut jobs = self.list();
+        let job = jobs
+            .iter_mut()
+            .find(|job| job.enabled && now >= job.next_run_at)?;
+        let schedule = parse_schedule(&job.expr).unwrap_or(FALLBACK_SCHEDULE);
+        job.last_run_at = now;
+        job.next_run_at = schedule.next_after(now, offset);
+        let picked = job.clone();
+        self.save(&jobs).ok()?;
+        Some(picked)
+    }
+
+    fn save(&self, jobs: &[ScheduledJob]) -> Result<(), String> {
+        if let Some(parent) = self.path.parent() {
+            fs::create_dir_all(parent).map_err(|error| error.to_string())?;
+        }
+        let json = serde_json::to_string_pretty(jobs).map_err(|error| error.to_string())?;
+        write_private(&self.path, &json).map_err(|error| error.to_string())
+    }
+}

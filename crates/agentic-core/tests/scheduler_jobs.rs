@@ -1,0 +1,104 @@
+#[path = "support/fake_clock.rs"]
+mod fake_clock;
+
+use std::sync::Arc;
+
+use agentic_core::scheduler::{
+    EMPTY_PROMPT_ERROR, SCHEDULE_FORMAT_ERROR, Schedule, Scheduler, parse_schedule,
+};
+use fake_clock::FakeClock;
+use tempfile::TempDir;
+
+const HOUR: u64 = 3_600;
+const LOCAL_MIDNIGHT: u64 = 20_000 * 86_400;
+const JAKARTA_OFFSET: i64 = 7 * 3_600;
+
+fn scheduler(dir: &TempDir, clock: &FakeClock) -> Scheduler {
+    Scheduler::new(
+        dir.path().join("agent_schedules.json"),
+        Arc::new(clock.clone()),
+    )
+}
+
+fn local(hours: u64) -> u64 {
+    LOCAL_MIDNIGHT + hours * HOUR - JAKARTA_OFFSET as u64
+}
+
+#[test]
+fn expressions_parse_intervals_and_validate_daily_times() {
+    assert_eq!(parse_schedule("every:15m"), Ok(Schedule::Every(900)));
+    assert_eq!(parse_schedule(" EVERY:2h "), Ok(Schedule::Every(7_200)));
+    assert_eq!(parse_schedule("every:3s"), Ok(Schedule::Every(10)));
+    assert_eq!(
+        parse_schedule("daily:09:30"),
+        Ok(Schedule::Daily {
+            hour: 9,
+            minute: 30
+        })
+    );
+    assert_eq!(
+        parse_schedule("invalid"),
+        Err(SCHEDULE_FORMAT_ERROR.to_string())
+    );
+    assert!(parse_schedule("every:xm").unwrap_err().contains("every:Nm"));
+    assert!(
+        parse_schedule("daily:24:00")
+            .unwrap_err()
+            .contains("00:00 to 23:59")
+    );
+    assert!(parse_schedule("daily:9").is_err());
+}
+
+#[test]
+fn jobs_are_added_popped_when_due_and_removed() {
+    let dir = TempDir::new().unwrap();
+    let clock = FakeClock::at(1_000, 0);
+    let jobs = scheduler(&dir, &clock);
+    let job = jobs.add("every:10m", "Cek berita Rust").unwrap();
+    assert_eq!((job.id.as_str(), job.next_run_at), ("job-1", 1_600));
+    clock.set(1_500);
+    assert!(jobs.pop_due().is_none());
+    clock.set(1_600);
+    let due = jobs.pop_due().expect("due");
+    assert_eq!(
+        (due.id.as_str(), due.last_run_at, due.next_run_at),
+        ("job-1", 1_600, 2_200)
+    );
+    clock.set(1_601);
+    assert!(jobs.pop_due().is_none());
+    assert!(jobs.remove("job-1"));
+    assert!(!jobs.remove("job-1"));
+    assert!(jobs.list().is_empty());
+    assert_eq!(jobs.add("every:1h", "  ").unwrap_err(), EMPTY_PROMPT_ERROR);
+}
+
+#[test]
+fn daily_jobs_fire_at_the_local_wall_clock_time() {
+    let dir = TempDir::new().unwrap();
+    let clock = FakeClock::at(local(8), JAKARTA_OFFSET);
+    let jobs = scheduler(&dir, &clock);
+    let morning = jobs.add("daily:09:00", "Ringkas email").unwrap();
+    assert_eq!(morning.next_run_at, local(9));
+    clock.set(local(9) - 1);
+    assert!(jobs.pop_due().is_none());
+    clock.set(local(9) + 30);
+    let due = jobs.pop_due().expect("09:00 job");
+    assert_eq!(due.next_run_at, local(24 + 9));
+    clock.set(local(10));
+    let late = jobs.add("daily:09:00", "Besok pagi").unwrap();
+    assert_eq!(late.next_run_at, local(24 + 9));
+}
+
+#[test]
+fn job_ids_stay_unique_after_removal() {
+    let dir = TempDir::new().unwrap();
+    let clock = FakeClock::at(1_000, 0);
+    let jobs = scheduler(&dir, &clock);
+    jobs.add("every:1h", "a").unwrap();
+    jobs.add("every:1h", "b").unwrap();
+    assert!(jobs.remove("job-1"));
+    let third = jobs.add("every:1h", "c").unwrap();
+    assert_eq!(third.id, "job-3");
+    let ids: Vec<String> = jobs.list().into_iter().map(|job| job.id).collect();
+    assert_eq!(ids, ["job-2", "job-3"]);
+}

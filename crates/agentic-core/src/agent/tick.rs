@@ -34,6 +34,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             return;
         }
         if !self.state.running {
+            self.run_due_schedule(now);
             return;
         }
         if let Some(reply) = take_slot(&self.state.reply) {
