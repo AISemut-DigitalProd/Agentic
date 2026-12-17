@@ -2,8 +2,8 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use agentic_core::agent::{ActionOutcome, Observation, VISUAL_FAILED, visual_ocr_observation};
-use agentic_linux::desktop::SCREEN_TEXT_CHARS;
-use agentic_linux::ocr::{format_lines, png_size, recognize, scale_lines};
+use agentic_linux::ocr::png_size;
+use agentic_linux::vision::see_image;
 use tauri::Webview;
 
 use super::completion::send_when_ready;
@@ -17,10 +17,9 @@ const UNSCALED: f64 = 1.0;
 
 pub async fn ocr_text(webview: &Webview, path: PathBuf) -> Result<String, String> {
     let factor = device_scale(webview, &path).await;
-    tokio::task::spawn_blocking(move || recognize(&path))
+    tokio::task::spawn_blocking(move || see_image(&path, factor))
         .await
         .map_err(|error| error.to_string())?
-        .map(|lines| format_lines(&scale_lines(&lines, factor), SCREEN_TEXT_CHARS))
 }
 
 async fn device_scale(webview: &Webview, path: &Path) -> f64 {

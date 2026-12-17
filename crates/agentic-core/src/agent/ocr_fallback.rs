@@ -32,12 +32,34 @@ pub fn visual_ocr_observation(
         String::new()
     } else {
         format!(
-            " Pertanyaan validasi: {question}. Jawab dari teks OCR ini; bentuk/warna tidak terbaca tanpa model vision."
+            " Pertanyaan validasi: {question}. Jawab dari teks OCR dan peta visual ini; warna dan bentuk hanya perkiraan tanpa model vision."
         )
     };
     let text = format!(
         "inspect_visual: no vision model configured, so the viewport snapshot {path} was read with OCR.{asked}\n{}",
         ocr_section(ocr)
+    );
+    Observation::new(text, Instant::now()).verified(true)
+}
+
+pub fn image_description_observation(
+    path: &str,
+    question: &str,
+    seen: Result<String, String>,
+) -> Observation {
+    let question = question.trim();
+    let asked = if question.is_empty() {
+        String::new()
+    } else {
+        format!(" Pertanyaan: {question}.")
+    };
+    let body = match seen {
+        Ok(text) if text.trim().is_empty() => OCR_EMPTY.to_string(),
+        Ok(text) => text,
+        Err(error) => format!("describe_image failed: {error}"),
+    };
+    let text = format!(
+        "describe_image {path} (OCR text and visual map, coordinates are image pixels).{asked}\n{body}"
     );
     Observation::new(text, Instant::now()).verified(true)
 }

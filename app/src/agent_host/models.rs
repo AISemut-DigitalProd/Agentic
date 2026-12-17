@@ -19,7 +19,7 @@ use agentic_core::settings::{
     AgentSettings, chat_request_template, home_dir, load_secrets, load_settings,
 };
 use agentic_core::skills::SkillLibrary;
-use agentic_core::tools::openai_tools;
+use agentic_core::tools::agent_tools;
 use agentic_core::usage::TokenStats;
 use agentic_linux::code::LinuxCodeSandbox;
 use tauri::{AppHandle, Manager};
@@ -61,7 +61,7 @@ fn build_runtime(
     let fibo = fibo_runner(&http, &completions);
     let external = external_runner(&app.state::<AppState>().paths, &completions);
     let has_vision = models.iter().any(|model| model.effective_vision());
-    let template = chat_request_template(settings, models, openai_tools());
+    let template = chat_request_template(settings, models, agent_tools());
     let stats = TokenStats::at(app.state::<AppState>().paths.token_stats_file());
     let client = Arc::new(LlmClient::new(http).with_token_stats(stats));
     let sampler = LlmSampler::new(client.clone(), template.clone());

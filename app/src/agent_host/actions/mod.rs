@@ -4,6 +4,7 @@ mod assert;
 mod completion;
 mod desktop;
 mod export;
+mod image;
 mod inspect;
 mod navigation;
 mod page;
@@ -50,6 +51,7 @@ pub fn route(executor: &PageExecutor, action: &Value) -> ActionOutcome {
         "list_tabs" => tabs::list_open_tabs(executor),
         "screenshot" => visual::screenshot(executor),
         "inspect_visual" => visual::inspect_visual(executor, action),
+        "describe_image" => image::describe_image(executor, action),
         "inspect_page" => inspect::inspect_page(executor),
         "upload_file" => page_guard_actions::upload_file(executor, action),
         "handle_dialog" => page_guard_actions::handle_dialog(executor, action),

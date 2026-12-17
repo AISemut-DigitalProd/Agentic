@@ -1,6 +1,7 @@
-const READ_ONLY_TOOLS: [&str; 34] = [
+const READ_ONLY_TOOLS: [&str; 35] = [
     "list_tabs",
     "inspect_visual",
+    "describe_image",
     "screenshot",
     "browser_screenshot",
     "browser_inspect_page",

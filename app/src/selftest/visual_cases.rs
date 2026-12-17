@@ -17,6 +17,9 @@ const JPEG_DATA_URL: &str = "data:image/jpeg;base64,";
 const CANVAS_CENTER: (u32, u32) = (250, 150);
 const CANVAS_LABEL: &str = "TAP";
 const OCR_SLACK: i64 = 30;
+const RED_CIRCLE: &str = "- red circle center (";
+const TARGET_CENTER: i64 = 50;
+const MAP_SLACK: i64 = 12;
 
 pub async fn run(app: &AppHandle, report: &mut Report) {
     let webview = match open_actions_fixture(app).await {
@@ -33,6 +36,37 @@ pub async fn run(app: &AppHandle, report: &mut Report) {
         "c17_c26_ocr_without_vision_then_click_xy",
         ocr_then_click(app, &webview).await,
     );
+    report.record(
+        "c17_visual_map_without_vision_then_click_xy",
+        map_then_click(app, &webview).await,
+    );
+}
+
+async fn map_then_click(app: &AppHandle, webview: &Webview) -> Result<(), String> {
+    eval(webview, "window.resetFixture()").await?;
+    let mut driver = ExecutorDriver::with_vision(app, false);
+    let question = json!({"action": "inspect_visual", "question": "Where is the red circle?"});
+    let observation = driver.complete(&question).await?;
+    let line = observation
+        .text
+        .lines()
+        .find(|line| line.starts_with(RED_CIRCLE))
+        .ok_or_else(|| format!("no red circle in {:?}", observation.text))?;
+    let (x, y) = ocr_center(&line[RED_CIRCLE.len() - 1..], "")
+        .ok_or_else(|| format!("no center in {line}"))?;
+    driver
+        .complete(&json!({"action": "click_xy", "x": x, "y": y}))
+        .await?;
+    let clicks = eval(webview, "JSON.stringify(window.targetClicks)").await?;
+    let hit = clicks
+        .as_str()
+        .and_then(|text| serde_json::from_str::<Vec<(i64, i64)>>(text).ok())
+        .is_some_and(|clicks| {
+            clicks.len() == 1
+                && (clicks[0].0 - TARGET_CENTER).abs() <= MAP_SLACK
+                && (clicks[0].1 - TARGET_CENTER).abs() <= MAP_SLACK
+        });
+    check(hit, &format!("target clicks {clicks} from map ({x},{y})"))
 }
 
 async fn ocr_then_click(app: &AppHandle, webview: &Webview) -> Result<(), String> {

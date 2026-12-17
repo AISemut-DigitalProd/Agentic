@@ -1,6 +1,7 @@
 mod builder;
 mod code;
 mod desktop;
+mod extensions;
 mod files;
 mod integrations;
 mod mcp;
@@ -21,6 +22,7 @@ use std::sync::OnceLock;
 use serde_json::Value;
 
 pub const TOOL_COUNT: usize = 91;
+pub const EXTENSION_TOOL_COUNT: usize = 1;
 pub const PRODUCT_NAME: &str = "AISemut_Agentic";
 
 pub fn openai_tools() -> Vec<Value> {
@@ -50,11 +52,15 @@ pub fn openai_tools() -> Vec<Value> {
     .concat()
 }
 
+pub fn agent_tools() -> Vec<Value> {
+    [openai_tools(), extensions::extension_tools()].concat()
+}
+
 pub fn is_schema_tool(name: &str) -> bool {
     static NAMES: OnceLock<HashSet<String>> = OnceLock::new();
     NAMES
         .get_or_init(|| {
-            openai_tools()
+            agent_tools()
                 .iter()
                 .filter_map(|tool| tool["function"]["name"].as_str().map(str::to_string))
                 .collect()

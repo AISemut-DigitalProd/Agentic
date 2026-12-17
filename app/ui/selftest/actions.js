@@ -11,6 +11,7 @@ const byId = (id) => document.getElementById(id);
 window.resetFixture = () => {
   window.dblCount = 0;
   window.canvasClicks = [];
+  window.targetClicks = [];
   window.dragLog = {};
   window.keyLog = [];
   window.submitted = 0;
@@ -47,6 +48,12 @@ padContext.textAlign = 'center';
 padContext.textBaseline = 'middle';
 padContext.fillText('TAP', 50, 50);
 byId('pad').addEventListener('click', (event) => window.canvasClicks.push([event.offsetX, event.offsetY]));
+const targetContext = byId('target').getContext('2d');
+targetContext.fillStyle = '#c0392b';
+targetContext.beginPath();
+targetContext.arc(50, 50, 30, 0, Math.PI * 2);
+targetContext.fill();
+byId('target').addEventListener('click', (event) => window.targetClicks.push([event.offsetX, event.offsetY]));
 document.addEventListener('pointerdown', (event) => (window.dragLog.down = event.target.id));
 document.addEventListener('pointerup', (event) => (window.dragLog.up = event.target.id));
 byId('key-input').addEventListener('keydown', (event) => {

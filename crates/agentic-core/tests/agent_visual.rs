@@ -1,7 +1,7 @@
 use agentic_core::agent::{
     NO_VISION_MESSAGE, OCR_EMPTY, OCR_FALLBACK_HEADER, ObservationStore, RECALL_CHARS,
-    recall_observation, screenshot_observation, screenshot_ocr_observation, visual_observation,
-    visual_ocr_observation,
+    image_description_observation, recall_observation, screenshot_observation,
+    screenshot_ocr_observation, visual_observation, visual_ocr_observation,
 };
 
 const PATH: &str = "/data/agent-evidence/step-1.png";
@@ -98,4 +98,17 @@ fn visual_ocr_fallback_keeps_the_question_and_reports_failures() {
             .ends_with("OCR fallback failed: tesseract missing")
     );
     assert!(!failed.text.contains("Pertanyaan"));
+}
+
+#[test]
+fn describe_image_reports_the_map_question_and_failures() {
+    let seen = image_description_observation(PATH, " what is red? ", Ok("- red circle".into()));
+    assert!(seen.verified);
+    assert!(seen.text.contains("coordinates are image pixels"));
+    assert!(seen.text.contains("Pertanyaan: what is red?."));
+    assert!(seen.text.ends_with("- red circle"));
+    let empty = image_description_observation(PATH, "", Ok(" ".into()));
+    assert!(empty.text.ends_with(OCR_EMPTY));
+    let failed = image_description_observation(PATH, "", Err("not found".into()));
+    assert!(failed.text.ends_with("describe_image failed: not found"));
 }

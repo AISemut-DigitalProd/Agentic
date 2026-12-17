@@ -1,7 +1,8 @@
 use std::collections::HashSet;
 
 use agentic_core::tools::{
-    PRODUCT_NAME, TOOL_COUNT, is_read_only, openai_tools, tool_call_to_action,
+    EXTENSION_TOOL_COUNT, PRODUCT_NAME, TOOL_COUNT, agent_tools, is_read_only, is_schema_tool,
+    openai_tools, tool_call_to_action,
 };
 use serde_json::{Value, json};
 
@@ -106,4 +107,21 @@ fn openui_and_opencli_keep_their_arguments() {
     assert_eq!(cli["timeout_secs"], 10);
     assert!(is_read_only("render_openui"));
     assert!(!is_read_only("opencli"));
+}
+
+#[test]
+fn agent_tools_append_describe_image_after_the_mochi_set() {
+    let tools = agent_tools();
+    assert_eq!(tools.len(), TOOL_COUNT + EXTENSION_TOOL_COUNT);
+    assert_eq!(tools[..TOOL_COUNT], openai_tools()[..]);
+    let extra = &tools[TOOL_COUNT]["function"];
+    assert_eq!(extra["name"], "describe_image");
+    assert_eq!(extra["parameters"]["required"], json!(["path"]));
+    assert!(is_schema_tool("describe_image"));
+    assert!(is_read_only("describe_image"));
+    let action = tool_call_to_action("describe_image", &json!({"path": "Pictures/a.png"}));
+    assert_eq!(
+        action,
+        json!({"action": "describe_image", "path": "Pictures/a.png"})
+    );
 }
