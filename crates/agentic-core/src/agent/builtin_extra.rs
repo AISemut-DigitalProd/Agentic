@@ -29,6 +29,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "hot_bookmark_categories" => self.hot_bookmark_categories(),
             "vector_tools" => self.vector_tools(action),
             "fibo" => self.fibo(action),
+            "opencli" => self.opencli(action),
+            "paperbanana" => self.paperbanana(action),
             _ => return None,
         };
         Some(outcome)

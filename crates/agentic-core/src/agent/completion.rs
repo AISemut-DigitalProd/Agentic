@@ -7,6 +7,7 @@ use super::observation_event::Observation;
 use super::question::Question;
 use crate::code::CodeOutcome;
 use crate::delegate::DelegateOutcome;
+use crate::external::PaperBananaOutcome;
 use crate::fibo::FiboOutcome;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -17,6 +18,7 @@ pub enum CompletionEvent {
     Code(CodeOutcome),
     Delegate(DelegateOutcome),
     Fibo(FiboOutcome),
+    PaperBanana(PaperBananaOutcome),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

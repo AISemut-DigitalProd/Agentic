@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#F1F5F9;color:#0F172A;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.toolbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:14px 22px;background:#FFFFFF;border-bottom:1px solid #E2E8F0}
+.toolbar h1{margin:0 auto 0 0;font-size:15px;font-weight:600;color:#334155;letter-spacing:.01em}
+button{appearance:none;border:1px solid #CBD5E1;background:#FFFFFF;color:#0F172A;font:600 13px/1 inherit;padding:9px 14px;border-radius:8px;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{background:#F8FAFC;border-color:#94A3B8}
+button:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
+.paper{max-width:1180px;margin:28px auto 48px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:6px;box-shadow:0 1px 3px rgba(15,23,42,.08),0 10px 30px rgba(15,23,42,.05);padding:38px 44px 44px}
+.gallery{display:flex;flex-direction:column;gap:36px;margin:0}
+figure.item{margin:0;display:flex;flex-direction:column;gap:14px}
+.frame{overflow:auto;border:1px solid #EDF2F7;border-radius:4px;background:#FFFFFF;text-align:center}
+.frame img{display:block;max-width:100%;height:auto;margin:0 auto;cursor:zoom-in}
+.zoomed .frame{overflow:visible}
+.zoomed .frame img{max-width:none;width:auto;cursor:zoom-out}
+figcaption{max-width:78ch;margin:0 auto;text-align:center;font-size:13.5px;line-height:1.6;color:#475569}
+figcaption b{color:#0F172A;font-weight:600}
+.actions{display:flex;justify-content:center}
+@media print{.toolbar,.actions{display:none}.paper{margin:0;padding:0;border:0;box-shadow:none;max-width:none}}
+</style>
+</head>
+<body>
+<div class="toolbar"><h1>{{TITLE}}</h1><button id="zoom" type="button" aria-pressed="false">Zoom</button></div>
+<main class="paper"><section class="gallery" id="gallery">
+{{FIGURES}}</section></main>
+<script>
+(function(){
+  var gallery=document.getElementById('gallery'),btn=document.getElementById('zoom');
+  function toggle(){var z=gallery.classList.toggle('zoomed');btn.setAttribute('aria-pressed',z?'true':'false');}
+  btn.addEventListener('click',toggle);
+  gallery.querySelectorAll('img.fig').forEach(function(img){img.addEventListener('click',toggle);});
+  gallery.querySelectorAll('button.dl').forEach(function(button){
+    button.addEventListener('click',function(){
+      var img=gallery.querySelectorAll('img.fig')[Number(button.getAttribute('data-idx'))];
+      if(!img){return;}
+      var link=document.createElement('a');
+      link.href=img.src;
+      link.download='paperbanana-figure-'+(Number(button.getAttribute('data-idx'))+1)+'.png';
+      document.body.appendChild(link);link.click();link.remove();
+    });
+  });
+})();
+</script>
+</body>
+</html>

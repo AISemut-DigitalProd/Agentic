@@ -5,6 +5,7 @@ pub mod checkpoint;
 pub mod code;
 pub mod context;
 pub mod delegate;
+pub mod external;
 pub mod fibo;
 pub mod files;
 pub mod guard;

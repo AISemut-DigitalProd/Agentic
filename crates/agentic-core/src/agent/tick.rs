@@ -28,6 +28,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 CompletionEvent::Code(outcome) => self.accept_code(outcome, now),
                 CompletionEvent::Delegate(outcome) => self.accept_delegate(outcome, now),
                 CompletionEvent::Fibo(outcome) => self.accept_fibo(outcome, now),
+                CompletionEvent::PaperBanana(outcome) => self.accept_paperbanana(outcome, now),
             }
             return;
         }

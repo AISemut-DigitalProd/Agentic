@@ -14,6 +14,7 @@ use super::status::set_status;
 use crate::approval::Approvals;
 use crate::checkpoint::RunStore;
 use crate::delegate::DelegateRunner;
+use crate::external::ExternalRunner;
 use crate::fibo::FiboRunner;
 use crate::files::FileTools;
 use crate::hot_bookmarks::HotBookmarks;
@@ -56,6 +57,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) run_serial: u64,
     pub(super) hot_bookmarks: Option<HotBookmarks>,
     pub(super) fibo: Option<FiboRunner>,
+    pub(super) external: Option<ExternalRunner>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -101,6 +103,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             run_serial: 0,
             hot_bookmarks: None,
             fibo: None,
+            external: None,
         }
     }
 

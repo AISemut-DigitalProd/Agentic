@@ -148,7 +148,7 @@ Tujuan: semua fitur orkestrasi dan integrasi Mochi, celah 6 ditutup.
 | [x] | P09-T4 | Hot bookmark dan AI tab | `hot_bookmark_add`, `hot_bookmark_categories`, `read_ai_tab` | `agent.rs` | unit test penyimpanan | P02 |
 | [x] | P09-T5 | `vector_tools` | optimizer SVG Rust bawaan selalu jalan; tool eksternal hanya bila terdeteksi | vector tests Mochi | fixture C23 | P07 |
 | [x] | P09-T6 | `fibo` | skema JSON-native, URL gambar hanya saat provider sukses | fibo tests Mochi | fixture C22 jalur tanpa key | P05-T3 |
-| [ ] | P09-T7 | `opencli`, `paperbanana` | jalan bila program ada, error jelas bila tidak | `agent.rs` | tes jalur tidak terpasang | P07 |
+| [x] | P09-T7 | `opencli`, `paperbanana` | jalan bila program ada, error jelas bila tidak | `agent.rs` | tes jalur tidak terpasang | P07 |
 
 ## Plan 10 — Matriks live C01–C31
 

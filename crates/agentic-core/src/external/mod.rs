@@ -1,0 +1,21 @@
+mod capture;
+mod gallery;
+mod opencli;
+mod opencli_args;
+mod paperbanana;
+mod paperbanana_request;
+mod runner;
+
+pub use capture::{MAX_CAPTURE, cap_output};
+pub use gallery::{MAX_IMAGE_BYTES, wrap_png_gallery_html};
+pub use opencli::{
+    OPENCLI_INSTALL_HINT, find_opencli_binary, opencli_observation, run_opencli_with_bin,
+};
+pub use opencli_args::{
+    MAX_OPENCLI_ARGS, is_read_only_command, opencli_args, parse_and_validate_args,
+};
+pub use paperbanana::{
+    PAPERBANANA_INSTALL_HINT, find_paperbanana_root, paperbanana_roots, run_paperbanana_with_root,
+};
+pub use paperbanana_request::PaperBananaRequest;
+pub use runner::{ExternalRunner, PaperBananaJob, PaperBananaOutcome};

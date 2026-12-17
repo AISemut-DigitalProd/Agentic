@@ -1,6 +1,9 @@
 use serde_json::Value;
 
 use super::risk::{Risk, page_action_risk};
+use crate::external::{
+    PaperBananaRequest, is_read_only_command, opencli_args, parse_and_validate_args,
+};
 use crate::tools::is_read_only;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -23,6 +26,7 @@ const PAGE_ACTIONS: [&str; 13] = [
     "select", "check", "batch", "eval_js",
 ];
 const SCHEDULE_LIST: &str = "list";
+const OPENCLI: &str = "opencli";
 const MEMORY_EDITS: [&str; 2] = ["replace", "remove"];
 
 pub fn consent_spec(name: &str, action: &Value) -> Option<ConsentSpec> {
@@ -33,6 +37,9 @@ pub fn consent_spec(name: &str, action: &Value) -> Option<ConsentSpec> {
             &tool,
             HostSource::Page,
         ));
+    }
+    if name == OPENCLI {
+        return opencli_spec(action);
     }
     if let Some(spec) = dynamic_spec(name, action) {
         return Some(spec);
@@ -56,7 +63,9 @@ fn fixed_spec(name: &str, action: &Value) -> Option<ConsentSpec> {
         "desktop_type" | "desktop_key" => (External, "desktop.keyboard", Fixed("system")),
         "desktop_focus" => (External, "desktop.focus", Fixed("system")),
         "fibo" => (Write, "agent.fibo", Fixed("fibo")),
-        "paperbanana" => (Write, "agent.paperbanana", Fixed("paperbanana")),
+        "paperbanana" if paperbanana_valid(action) => {
+            (Write, "agent.paperbanana", Fixed("paperbanana"))
+        }
         "find_files" => (External, "files.find", Fixed("filesystem")),
         "organize_files" => (Write, "files.organize", Fixed("filesystem")),
         "open_app" => (External, "app.open", Fixed("local")),
@@ -93,6 +102,20 @@ fn dynamic_spec(name: &str, action: &Value) -> Option<ConsentSpec> {
         _ => return None,
     };
     Some(spec(Risk::External, &label, HostSource::Page))
+}
+
+fn opencli_spec(action: &Value) -> Option<ConsentSpec> {
+    let args = parse_and_validate_args(&opencli_args(action)).ok()?;
+    let risk = if is_read_only_command(&args) {
+        Risk::Read
+    } else {
+        Risk::Write
+    };
+    Some(spec(risk, "agent.opencli", HostSource::Fixed(OPENCLI)))
+}
+
+fn paperbanana_valid(action: &Value) -> bool {
+    PaperBananaRequest::from_action(action).validate().is_ok()
 }
 
 fn schedules_change(action: &Value) -> bool {
