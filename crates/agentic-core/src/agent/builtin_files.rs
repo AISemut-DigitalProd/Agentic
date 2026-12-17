@@ -81,6 +81,19 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         ActionOutcome::Continue { observation: out }
     }
 
+    pub(super) fn organize_files(&mut self, action: &Value) -> ActionOutcome {
+        let op = action["op"]
+            .as_str()
+            .or_else(|| action["operation"].as_str())
+            .unwrap_or_default();
+        let from = text(action, "from");
+        let to = text(action, "to");
+        let overwrite = action["overwrite"].as_bool().unwrap_or(false);
+        let out = self.file_output(|files| files.organize_files(op, from, to, overwrite));
+        self.ui.log(&format!("🗂 organize_files: {op}"));
+        ActionOutcome::Continue { observation: out }
+    }
+
     pub(super) fn mark_verified_unless_error(&mut self, out: &str) {
         if !out.starts_with(ERROR_PREFIX) {
             self.state.verified = true;

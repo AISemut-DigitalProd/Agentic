@@ -14,6 +14,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "list_dir" => self.list_dir(action),
             "search_files" => self.search_files(action),
             "find_files" => self.find_files(action),
+            "organize_files" => self.organize_files(action),
             "list_workspace_files" => self.list_workspace_files(),
             "read_file_preview" => self.read_file_preview(action),
             _ => return None,

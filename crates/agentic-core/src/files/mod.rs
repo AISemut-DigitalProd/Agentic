@@ -2,6 +2,7 @@ mod edit;
 mod find;
 mod jail;
 mod listing;
+mod organize;
 mod preview;
 mod roots;
 mod snapshot;

@@ -100,3 +100,21 @@ fn file_tools_report_when_unconfigured() {
     let (rt, _, _) = run_configured(vec![call], TICKS, |rt| rt);
     assert_eq!(tool_contents(&rt)[0], format!("Error: {FILES_UNAVAILABLE}"));
 }
+
+#[test]
+fn organize_files_waits_for_approval_then_moves_without_deleting() {
+    let sandbox = FileSandbox::new();
+    let source = sandbox.home().join("Downloads/invoice.pdf");
+    fs::write(&source, "pdf").unwrap();
+    let call = reply_with_call(
+        "organize_files",
+        json!({"action": "move", "from": "Downloads/invoice.pdf", "to": "Documents/invoice.pdf"}),
+    );
+    let (mut rt, ui) = run_with_files(&sandbox, vec![call]);
+    assert!(rt.state.pending_approval.is_some());
+    assert!(source.exists());
+    rt.allow_pending(false, Instant::now());
+    assert!(!source.exists());
+    assert!(sandbox.home().join("Documents/invoice.pdf").exists());
+    assert!(ui.lines().contains(&"🗂 organize_files: move".to_string()));
+}
