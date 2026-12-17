@@ -10,6 +10,8 @@ pub mod llm;
 pub mod mcp;
 pub mod memory;
 pub mod net;
+pub mod openui;
+pub mod output;
 pub mod prompt;
 pub mod safety;
 pub mod settings;

@@ -1,4 +1,5 @@
 pub mod agent_host;
+pub mod artifacts;
 pub mod bridge;
 pub mod selftest;
 pub mod state;
@@ -24,6 +25,7 @@ pub fn run() {
     tauri::Builder::default()
         .manage(AppState::load(paths))
         .manage(AgentHost::default())
+        .register_uri_scheme_protocol(artifacts::ARTIFACT_SCHEME, artifacts::serve_artifact)
         .invoke_handler(tauri::generate_handler![
             tab_new, tab_select, tab_close, tab_list, agent_op
         ])

@@ -10,7 +10,9 @@ const AGENT_EVENT_HANDLERS = {
   agentLog: payload => window.agentLog(payload),
   agentStatus: payload => window.agentStatus(payload),
   agentStream: payload => window.agentStream(payload?.think, payload?.content),
-  agentHydrate: payload => window.agentHydrate(payload)
+  agentHydrate: payload => window.agentHydrate(payload),
+  agentOutput: payload => window.agentOutput(payload),
+  agentOutputRemove: payload => window.agentOutputRemove(payload)
 };
 
 function listenToAgentEvents() {

@@ -1,0 +1,54 @@
+use serde_json::Value;
+
+use super::blocks::{render_card, render_hero, render_kpis};
+use super::chart::render_chart;
+use super::sections::{render_tabs, render_timeline};
+use super::table::render_table;
+use super::text::esc;
+use super::text_blocks::{render_callout, render_code, render_grid, render_list};
+
+const MAX_DEPTH: usize = 8;
+
+pub(super) fn render_components(items: &[Value], depth: usize, counter: &mut usize) -> String {
+    if depth > MAX_DEPTH {
+        return String::new();
+    }
+    let mut out = String::new();
+    for item in items {
+        out.push_str(&render_component(item, depth, counter));
+    }
+    out
+}
+
+pub(super) fn render_component(component: &Value, depth: usize, counter: &mut usize) -> String {
+    let Some(obj) = component.as_object() else {
+        return String::new();
+    };
+    let idx = *counter;
+    *counter += 1;
+    let kind = obj.get("type").and_then(Value::as_str).unwrap_or("");
+    match kind {
+        "hero" => render_hero(obj),
+        "kpi_grid" | "stats" => render_kpis(obj),
+        "card" => render_card(obj, depth, counter),
+        "table" => render_table(obj, idx),
+        "chart" => render_chart(obj, idx, "bar"),
+        "bar_chart" | "column_chart" => render_chart(obj, idx, "bar"),
+        "line_chart" | "area_chart" => render_chart(obj, idx, "line"),
+        "donut_chart" | "pie_chart" | "doughnut_chart" => render_chart(obj, idx, "donut"),
+        "tabs" => render_tabs(obj, idx, depth, counter),
+        "timeline" => render_timeline(obj),
+        "callout" => render_callout(obj),
+        "code" => render_code(obj),
+        "list" => render_list(obj),
+        "grid" => render_grid(obj, depth, counter),
+        other => format!(
+            r#"<div class="oui-empty">Unsupported OpenUI component type: {}</div>"#,
+            esc(if other.is_empty() {
+                "(missing type)"
+            } else {
+                other
+            })
+        ),
+    }
+}

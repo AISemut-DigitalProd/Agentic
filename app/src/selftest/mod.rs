@@ -9,6 +9,7 @@ mod http_fixture;
 mod interaction_cases;
 mod ipc_cases;
 mod navigation_cases;
+mod output_cases;
 mod panel_cases;
 mod report;
 mod scripted_run;
@@ -62,6 +63,7 @@ pub fn spawn(app: AppHandle) {
         dialog_cases::run(&app, &mut report).await;
         visual_cases::run(&app, &mut report).await;
         export_cases::run(&app, &mut report).await;
+        output_cases::run(&app, &mut report).await;
         form_cases::run(&app, &mut report).await;
         navigation_cases::run(&app, &mut report).await;
         webmcp_cases::run(&app, &mut report).await;

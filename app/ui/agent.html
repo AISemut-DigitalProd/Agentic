@@ -100,6 +100,16 @@
     <div id="thumb" class="thumbstrip"></div>
   </div>
  </div>
+ <div id="cxOutputResizer" hidden title="Seret untuk mengubah lebar"></div>
+ <section id="cxOutputPane" hidden>
+  <div id="cxOutHead">
+    <span class="cx-out-badge" id="cxOutBadge">HTML</span>
+    <span class="cx-out-title" id="cxOutTitle"></span>
+    <button class="cx-out-btn" id="cxOutReload" title="Reload">⟳</button>
+    <button class="cx-out-btn" id="cxOutClose" title="Close">×</button>
+  </div>
+  <iframe id="cxOutputFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads"></iframe>
+ </section>
 </div>
     <script src="js/ipc.js"></script>
     <script src="js/markdown.js"></script>
@@ -116,6 +126,7 @@
     <script src="js/memory.js"></script>
     <script src="js/output_card.js"></script>
     <script src="js/output_pane.js"></script>
+    <script src="js/output_view.js"></script>
     <script src="js/milestones.js"></script>
     <script src="js/hydrate.js"></script>
     <script src="js/models.js"></script>

@@ -47,6 +47,8 @@ pub trait AgentUi {
     fn log(&self, line: &str);
     fn status(&self, text: &str);
     fn stream_notice(&self, _text: &str) {}
+    fn output(&self, _item: &Value) {}
+    fn output_removed(&self, _id: &str) {}
 }
 
 pub trait BrowserPort: Send + Sync {

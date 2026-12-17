@@ -28,6 +28,10 @@ pub fn agent_op(app: AppHandle, payload: Value) {
         "agentAlways" => with_runtime(&app, |rt| rt.allow_pending(true, Instant::now())),
         "agentDeny" => with_runtime(&app, |rt| rt.deny_pending(Instant::now())),
         "agentPauseToggle" => with_runtime(&app, |rt| rt.toggle_pause(Instant::now())),
+        "agentDeleteOutput" => {
+            let id = payload["id"].as_str().unwrap_or_default().to_string();
+            with_runtime(&app, |rt| rt.delete_output(&id));
+        }
         "agentLayout" => set_layout(&app, payload["mode"].as_str().unwrap_or_default()),
         _ => {}
     }

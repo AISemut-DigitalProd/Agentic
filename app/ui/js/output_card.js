@@ -1,7 +1,7 @@
 const OUTPUT_KIND_LABELS = { html: 'HTML', openui: 'OpenUI', '3d': '3D', diagram: 'Diagram', image: 'Image' };
 const OUTPUT_DEFAULT_LABEL = 'File';
 const FIRST_REVISION = 1;
-const LOOPBACK_URL = /^http:\/\/127\.0\.0\.1:\d+(\/|$)/;
+const LOOPBACK_URL = /^(http:\/\/127\.0\.0\.1:\d+|agentic-artifact:\/\/localhost)(\/|$)/;
 
 function describeOutput(item) {
   const kind = String(item.kind || 'file').toLowerCase();

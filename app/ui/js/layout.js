@@ -8,8 +8,16 @@ function renderLayoutButton(button) {
   button.textContent = LAYOUT_BUTTON_LABELS[panelLayout];
 }
 
-document.getElementById('agentLayout').onclick = function () {
-  panelLayout = panelLayout === LAYOUT_SIDE ? LAYOUT_FULL : LAYOUT_SIDE;
+window.setPanelLayout = function (mode) {
+  if (panelLayout === mode) return;
+  panelLayout = mode;
   send({ op: 'agentLayout', mode: panelLayout });
-  renderLayoutButton(this);
+  renderLayoutButton(document.getElementById('agentLayout'));
+  if (panelLayout === LAYOUT_SIDE && window.agentCloseOutputPane) window.agentCloseOutputPane();
+};
+
+window.isFullLayout = () => panelLayout === LAYOUT_FULL;
+
+document.getElementById('agentLayout').onclick = function () {
+  window.setPanelLayout(panelLayout === LAYOUT_SIDE ? LAYOUT_FULL : LAYOUT_SIDE);
 };

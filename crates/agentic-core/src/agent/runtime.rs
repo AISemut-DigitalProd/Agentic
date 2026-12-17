@@ -15,6 +15,7 @@ use crate::checkpoint::RunStore;
 use crate::files::FileTools;
 use crate::mcp::McpConfig;
 use crate::memory::MemoryStore;
+use crate::output::AgentOutput;
 use crate::settings::UNLIMITED_CYCLES;
 use crate::skills::SkillLibrary;
 
@@ -42,6 +43,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) mcp: Option<McpRunner>,
     pub(super) files: Option<FileTools>,
     pub(super) code: Option<CodeRunner>,
+    pub(super) outputs: Vec<AgentOutput>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -79,6 +81,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             mcp: None,
             files: None,
             code: None,
+            outputs: Vec::new(),
         }
     }
 

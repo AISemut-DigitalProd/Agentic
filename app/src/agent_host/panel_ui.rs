@@ -9,6 +9,8 @@ const LOG_EVENT: &str = "agentLog";
 const STATUS_EVENT: &str = "agentStatus";
 const STREAM_EVENT: &str = "agentStream";
 const HYDRATE_EVENT: &str = "agentHydrate";
+const OUTPUT_EVENT: &str = "agentOutput";
+const OUTPUT_REMOVE_EVENT: &str = "agentOutputRemove";
 
 #[derive(Clone)]
 pub struct PanelUi {
@@ -32,6 +34,14 @@ impl AgentUi for PanelUi {
 
     fn stream_notice(&self, text: &str) {
         emit_stream(&self.app, text, "");
+    }
+
+    fn output(&self, item: &Value) {
+        emit(&self.app, OUTPUT_EVENT, item.clone());
+    }
+
+    fn output_removed(&self, id: &str) {
+        emit(&self.app, OUTPUT_REMOVE_EVENT, id);
     }
 }
 

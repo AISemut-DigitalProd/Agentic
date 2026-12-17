@@ -1,0 +1,126 @@
+use std::time::Duration;
+
+use serde_json::Value;
+
+use super::completion::ActionOutcome;
+use super::ports::{ActionExecutor, AgentUi, LlmPort};
+use super::render_outputs::OutputDraft;
+use super::runtime::AgentRuntime;
+use crate::openui::render_openui_html;
+use crate::output::{merge_append_html, normalize_output_slug};
+
+const RENDER_SETTLE: Duration = Duration::from_millis(1400);
+const DEFAULT_NAME: &str = "artifact";
+const APPEND_MODE: &str = "append";
+const HTML_SUMMARY: &str = "HTML preview ready — click to open the output pane.";
+const OPENUI_SUMMARY: &str = "Interactive OpenUI report ready — click to preview.";
+const OPENUI_PREFIX: &str = "openui-";
+
+impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
+    pub(super) fn render_html(&mut self, action: &Value) -> ActionOutcome {
+        let Some(html) = action["html"].as_str() else {
+            self.ui.log("render_html without html");
+            return continue_with("render_html failed: missing html".into());
+        };
+        let name = action["name"].as_str().unwrap_or(DEFAULT_NAME);
+        let slug = normalize_output_slug(name);
+        let append = action["mode"].as_str() == Some(APPEND_MODE)
+            || action["append"].as_bool() == Some(true);
+        let file = match self.artifact_file(&slug) {
+            Ok(file) => file,
+            Err(error) => return continue_with(format!("render_html failed: {error}")),
+        };
+        let existing = std::fs::read_to_string(&file).unwrap_or_default();
+        let final_html = if append && !existing.trim().is_empty() {
+            match merge_append_html(&existing, html) {
+                Ok(merged) => merged,
+                Err(error) => {
+                    self.ui
+                        .log(&format!("render_html append rejected: {error}"));
+                    return continue_with(format!(
+                        "render_html append failed: {error}. Send a smaller slide chunk and reuse the same name so the deck stays in one card."
+                    ));
+                }
+            }
+        } else {
+            html.to_string()
+        };
+        if let Err(error) = self.write_artifact(&file, &final_html) {
+            self.ui.log(&format!("render_html failed: {error}"));
+            return continue_with(format!("render_html failed: {error}"));
+        }
+        let summary = summary_or(action, HTML_SUMMARY);
+        let draft = OutputDraft {
+            slug: &slug,
+            title: name,
+            kind: "html",
+            summary: &summary,
+            path: &file,
+        };
+        let revision = self.publish_output(draft);
+        self.state.verified = true;
+        self.ui.log(&format!("▣ render_html {}", file.display()));
+        settle(format!(
+            "render_html OK: card '{name}' is revision v{revision} ({}). The output card is displayed inline in Mochi Agent (no new browser tab was opened); reusing the same name updates this same card in place.",
+            file.display()
+        ))
+    }
+
+    pub(super) fn render_openui(&mut self, action: &Value) -> ActionOutcome {
+        let (title, html) = match render_openui_html(action) {
+            Ok(rendered) => rendered,
+            Err(error) => {
+                self.ui.log(&format!("render_openui failed: {error}"));
+                return continue_with(format!(
+                    "render_openui failed: {error}\nFix the OpenUI JSON spec (a JSON object with a non-empty `components` array) and retry."
+                ));
+            }
+        };
+        let slug = format!("{OPENUI_PREFIX}{}", normalize_output_slug(&title));
+        let written = self
+            .artifact_file(&slug)
+            .and_then(|file| self.write_artifact(&file, &html).map(|()| file));
+        let file = match written {
+            Ok(file) => file,
+            Err(error) => {
+                self.ui.log(&format!("render_openui failed: {error}"));
+                return continue_with(format!(
+                    "render_openui failed to write the artifact: {error}. Fix the OpenUI JSON spec and retry."
+                ));
+            }
+        };
+        let summary = summary_or(action, OPENUI_SUMMARY);
+        let draft = OutputDraft {
+            slug: &slug,
+            title: &title,
+            kind: "openui",
+            summary: &summary,
+            path: &file,
+        };
+        let revision = self.publish_output(draft);
+        self.state.verified = true;
+        self.ui.log(&format!("🧩 render_openui {title}"));
+        settle(format!(
+            "render_openui OK: '{title}' is displayed as an interactive OpenUI card (revision v{revision}) in Mochi Agent main view (no new browser tab was opened). Revising with the same title updates this same card in place."
+        ))
+    }
+}
+
+fn summary_or(action: &Value, fallback: &str) -> String {
+    action["summary"]
+        .as_str()
+        .filter(|summary| !summary.trim().is_empty())
+        .unwrap_or(fallback)
+        .to_string()
+}
+
+fn continue_with(observation: String) -> ActionOutcome {
+    ActionOutcome::Continue { observation }
+}
+
+fn settle(observation: String) -> ActionOutcome {
+    ActionOutcome::Wait {
+        observation,
+        delay: RENDER_SETTLE,
+    }
+}
