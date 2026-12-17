@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Interactions</title>
+    <link rel="stylesheet" href="live.css" />
+  </head>
+  <body>
+    <h1>Interactions</h1>
+    <section id="c03">
+      <button id="greet">Say hello</button>
+      <p id="greetResult" class="result"></p>
+    </section>
+    <section id="c04">
+      <input id="search" placeholder="Search fixtures" />
+      <p id="searchResult" class="result"></p>
+    </section>
+    <section id="c05">
+      <div class="menu" id="menu">
+        Products menu
+        <div class="menu-items"><a href="#c05">Pro plan</a></div>
+      </div>
+      <p id="hoverResult" class="result"></p>
+    </section>
+    <section id="c06">
+      <div id="card" draggable="true">Draggable card</div>
+      <div id="dropZone" class="drop-zone">Drop zone</div>
+      <p id="dropResult" class="result"></p>
+    </section>
+    <section id="c08">
+      <select id="size">
+        <option value="">Choose size</option>
+        <option value="small">Small</option>
+        <option value="large">Large</option>
+      </select>
+      <label><input id="agree" type="checkbox" /> I agree</label>
+      <p id="controlResult" class="result"></p>
+    </section>
+    <section id="c09">
+      <input id="command" placeholder="Type then press Enter or Escape" />
+      <p id="keyResult" class="result"></p>
+    </section>
+    <div class="spacer"></div>
+    <section id="footerSection">
+      <h2>Footer section</h2>
+      <p>Scroll target for C07.</p>
+    </section>
+    <script src="interact.js"></script>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+body {
+  font-family: sans-serif;
+  margin: 24px;
+  background: #f7f7f4;
+  color: #1d1d1b;
+}
+
+section {
+  margin: 16px 0;
+  padding: 12px;
+  border: 1px solid #c9c9c2;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.result {
+  font-weight: bold;
+  color: #0b6e4f;
+}
+
+.menu-items {
+  display: none;
+}
+
+.menu:hover .menu-items {
+  display: block;
+}
+
+.drop-zone {
+  min-height: 60px;
+  border: 2px dashed #8a8a82;
+}
+
+.spacer {
+  height: 1600px;
+}

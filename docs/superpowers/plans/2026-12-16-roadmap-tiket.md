@@ -156,7 +156,7 @@ Tujuan: semua 31 kasus lolos secara live di aplikasi sungguhan.
 
 | | ID | Tiket | Cakupan | Bukti selesai | Butuh |
 |---|---|---|---|---|---|
-| [ ] | P10-T1 | Salin matriks | `docs/test-matrix.md` dengan adaptasi Linux, halaman fixture lokal | dokumen ada | P09 |
+| [x] | P10-T1 | Salin matriks | `docs/test-matrix.md` dengan adaptasi Linux, halaman fixture lokal | dokumen ada | P09 |
 | [ ] | P10-T2 | Prasyarat | model vision (C26), skill pihak ketiga dipasang lewat `install_skill` (C21, C25, C28, C29, C30), key FIBO (C22), padanan "in IDE" untuk C28 | daftar prasyarat tercentang | T1 |
 | [ ] | P10-T3 | Live C01–C20 | jalankan di app dengan Qwen, simpan bukti (log run, screenshot) | 20 kasus lolos | T1 |
 | [ ] | P10-T4 | Live C21–C31 | jalankan dengan prasyarat | 11 kasus lolos | T2 |

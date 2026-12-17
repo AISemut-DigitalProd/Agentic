@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ten Steps</title>
+    <link rel="stylesheet" href="live.css" />
+  </head>
+  <body>
+    <h1>Ten Steps</h1>
+    <p>Click every step button in order, one at a time.</p>
+    <div id="steps"></div>
+    <p id="progress" class="result">0 of 10 done</p>
+    <script>
+      const TOTAL_STEPS = 10;
+      let done = 0;
+      const container = document.getElementById('steps');
+      for (let index = 1; index <= TOTAL_STEPS; index += 1) {
+        const button = document.createElement('button');
+        button.textContent = `Step ${index}`;
+        button.addEventListener('click', () => {
+          button.disabled = true;
+          done += 1;
+          document.getElementById('progress').textContent = `${done} of ${TOTAL_STEPS} done`;
+        });
+        container.append(button);
+      }
+    </script>
+  </body>
+</html>

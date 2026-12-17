@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Stuck Page</title>
+    <link rel="stylesheet" href="live.css" />
+  </head>
+  <body>
+    <h1>Stuck Page</h1>
+    <button id="save">Save draft</button>
+    <p id="status" class="result">Draft not saved</p>
+    <script>
+      let attempts = 0;
+      document.getElementById('save').addEventListener('click', () => {
+        attempts += 1;
+        document.getElementById('status').textContent = `Save failed, server busy (attempt ${attempts})`;
+      });
+    </script>
+  </body>
+</html>

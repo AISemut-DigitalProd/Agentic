@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Signup Form</title>
+    <link rel="stylesheet" href="live.css" />
+  </head>
+  <body>
+    <h1>Signup Form</h1>
+    <form id="signup">
+      <p><input id="name" placeholder="Full name" required /></p>
+      <p><input id="email" type="email" placeholder="Email" required /></p>
+      <p>
+        <select id="plan" required>
+          <option value="">Choose plan</option>
+          <option value="free">Free</option>
+          <option value="team">Team</option>
+        </select>
+      </p>
+      <p><label><input id="terms" type="checkbox" required /> Accept terms</label></p>
+      <button id="submit" type="submit">Create account</button>
+    </form>
+    <p id="confirmation" class="result" hidden></p>
+    <script>
+      document.getElementById('signup').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const name = document.getElementById('name').value.trim();
+        const plan = document.getElementById('plan').value;
+        const confirmation = document.getElementById('confirmation');
+        confirmation.textContent = `Account created for ${name} on the ${plan} plan`;
+        confirmation.hidden = false;
+      });
+    </script>
+  </body>
+</html>
