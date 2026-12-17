@@ -2,7 +2,7 @@ use std::path::Path;
 
 use tokio::sync::{MappedMutexGuard, Mutex, MutexGuard};
 
-use super::session::{RemoteSession, open_session};
+use super::session::{RemoteSession, ScreenArea, open_session};
 use super::token::RestoreTokenStore;
 
 pub struct DesktopControl {
@@ -30,6 +30,16 @@ impl DesktopControl {
         Ok(MutexGuard::map(live, |slot| {
             slot.as_mut().expect("desktop session was just opened")
         }))
+    }
+
+    pub fn live_view(&self) -> (Option<ScreenArea>, Option<(f64, f64)>) {
+        match self.live.try_lock() {
+            Ok(live) => live
+                .as_ref()
+                .map(|remote| (Some(remote.area), remote.cursor))
+                .unwrap_or_default(),
+            Err(_) => (None, None),
+        }
     }
 
     pub async fn reset(&self) {

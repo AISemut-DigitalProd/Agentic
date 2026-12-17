@@ -40,6 +40,12 @@ byId('counter-btn').addEventListener('dblclick', () => {
   window.dblCount += 1;
 });
 byId('menu').addEventListener('mouseover', () => byId('menu').classList.add('open'));
+const padContext = byId('pad').getContext('2d');
+padContext.fillStyle = '#000';
+padContext.font = 'bold 34px sans-serif';
+padContext.textAlign = 'center';
+padContext.textBaseline = 'middle';
+padContext.fillText('TAP', 50, 50);
 byId('pad').addEventListener('click', (event) => window.canvasClicks.push([event.offsetX, event.offsetY]));
 document.addEventListener('pointerdown', (event) => (window.dragLog.down = event.target.id));
 document.addEventListener('pointerup', (event) => (window.dragLog.up = event.target.id));

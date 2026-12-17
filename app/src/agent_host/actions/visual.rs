@@ -2,8 +2,8 @@ use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use agentic_core::agent::{
-    ActionOutcome, NO_ACTIVE_TAB, NO_VISION_MESSAGE, Observation, SCREENSHOT_FAILED, VISUAL_FAILED,
-    screenshot_observation, visual_observation,
+    ActionOutcome, NO_ACTIVE_TAB, Observation, SCREENSHOT_FAILED, VISUAL_FAILED,
+    screenshot_observation, screenshot_ocr_observation, visual_observation,
 };
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
@@ -12,6 +12,7 @@ use tauri::Manager;
 
 use super::active_page;
 use super::completion::send_when_ready;
+use super::visual_ocr::{inspect_visual_ocr, ocr_text};
 use crate::agent_host::PageExecutor;
 use crate::agent_host::panel_ui::emit_log;
 use crate::bridge::{snapshot_jpeg, snapshot_png};
@@ -35,8 +36,9 @@ pub fn screenshot(executor: &PageExecutor) -> ActionOutcome {
                 screenshot_observation(&path, Some(STANDARD.encode(bytes)))
             }
             Ok(_) => {
-                emit_log(&app, &format!("📸 Bukti: {path}"));
-                screenshot_observation(&path, None)
+                emit_log(&app, &format!("📸 Bukti + OCR: {path}"));
+                let text = ocr_text(&webview, path.clone().into()).await;
+                screenshot_ocr_observation(&path, text)
             }
             Err(_) => {
                 emit_log(&app, "⚠ Screenshot failed.");
@@ -48,12 +50,6 @@ pub fn screenshot(executor: &PageExecutor) -> ActionOutcome {
 }
 
 pub fn inspect_visual(executor: &PageExecutor, action: &Value) -> ActionOutcome {
-    if !executor.has_vision {
-        executor.log("⚠ No vision model configured.");
-        return ActionOutcome::Continue {
-            observation: NO_VISION_MESSAGE.into(),
-        };
-    }
     let Some(webview) = active_page(executor) else {
         return no_active_tab();
     };
@@ -63,6 +59,9 @@ pub fn inspect_visual(executor: &PageExecutor, action: &Value) -> ActionOutcome 
         .unwrap_or_default()
         .trim()
         .to_string();
+    if !executor.has_vision {
+        return inspect_visual_ocr(executor, webview, question);
+    }
     let path = evidence_file(executor, "visual", "jpg");
     let app = executor.app.clone();
     send_when_ready(executor.completions.clone(), async move {
@@ -84,7 +83,7 @@ pub fn inspect_visual(executor: &PageExecutor, action: &Value) -> ActionOutcome 
     ActionOutcome::Async
 }
 
-fn evidence_file(executor: &PageExecutor, prefix: &str, extension: &str) -> PathBuf {
+pub(super) fn evidence_file(executor: &PageExecutor, prefix: &str, extension: &str) -> PathBuf {
     let stamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|elapsed| elapsed.as_millis())
@@ -93,7 +92,7 @@ fn evidence_file(executor: &PageExecutor, prefix: &str, extension: &str) -> Path
     dir.join(format!("{prefix}-{stamp}.{extension}"))
 }
 
-fn save(path: &Path, bytes: Vec<u8>) -> Result<Vec<u8>, String> {
+pub(super) fn save(path: &Path, bytes: Vec<u8>) -> Result<Vec<u8>, String> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     }
@@ -101,7 +100,7 @@ fn save(path: &Path, bytes: Vec<u8>) -> Result<Vec<u8>, String> {
     Ok(bytes)
 }
 
-fn no_active_tab() -> ActionOutcome {
+pub(super) fn no_active_tab() -> ActionOutcome {
     ActionOutcome::Stop {
         reason: NO_ACTIVE_TAB.into(),
     }

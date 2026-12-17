@@ -35,6 +35,7 @@ mod model_error;
 mod observation;
 mod observation_event;
 mod observation_store;
+mod ocr_fallback;
 mod page_context;
 mod page_guards;
 mod page_llm;
@@ -86,6 +87,9 @@ pub use model_error::{MAX_MODEL_RETRIES, retry_model_error};
 pub use observation::push_observation;
 pub use observation_event::{Failure, Observation};
 pub use observation_store::ObservationStore;
+pub use ocr_fallback::{
+    OCR_EMPTY, OCR_FALLBACK_HEADER, ocr_section, screenshot_ocr_observation, visual_ocr_observation,
+};
 pub use page_context::{page_context_message, page_fingerprint};
 pub use page_guards::{GUARD_TTL, MAX_GUARD_EVENTS, PageGuards, upload_page_allowed};
 pub use page_llm::{InjectionAlert, PageAwareLlm};

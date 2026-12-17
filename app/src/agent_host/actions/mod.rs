@@ -6,10 +6,12 @@ mod inspect;
 mod navigation;
 mod page;
 mod page_guard_actions;
+mod screen;
 mod skills;
 mod tabs;
 mod upload_prompt;
 mod visual;
+mod visual_ocr;
 mod wait;
 mod web;
 mod webmcp;
@@ -58,6 +60,7 @@ pub fn route(executor: &PageExecutor, action: &Value) -> ActionOutcome {
         "desktop_type" => desktop::desktop_type(executor, action),
         "desktop_key" => desktop::desktop_key(executor, action),
         "desktop_scroll" => desktop::desktop_scroll(executor, action),
+        "screen_text" => screen::screen_text(executor),
         "desktop_focus" => apps::desktop_focus(executor, action),
         "open_app" => apps::open_app(executor, action),
         "open_path" => apps::open_path(executor, action),

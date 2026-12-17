@@ -1,10 +1,14 @@
 mod control;
 mod input;
 mod keys;
+mod screen_report;
+mod screenshot;
 mod session;
 mod token;
 
 pub use control::DesktopControl;
 pub use keys::{UNKNOWN_KEY_HINT, char_keysym, key_keysym, modifier_keysyms};
+pub use screen_report::{EMPTY_SCREEN_TEXT, SCREEN_TEXT_CHARS, ScreenView, screen_report};
+pub use screenshot::{SCREENSHOT_DECLINED, capture_screen};
 pub use session::{NO_SCREEN_STREAM, PERMISSION_DECLINED, RemoteSession, ScreenArea, open_session};
 pub use token::{RESTORE_TOKEN_FILE, RestoreTokenStore};

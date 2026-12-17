@@ -1,6 +1,7 @@
 use agentic_core::agent::{
-    NO_VISION_MESSAGE, ObservationStore, RECALL_CHARS, recall_observation, screenshot_observation,
-    visual_observation,
+    NO_VISION_MESSAGE, OCR_EMPTY, OCR_FALLBACK_HEADER, ObservationStore, RECALL_CHARS,
+    recall_observation, screenshot_observation, screenshot_ocr_observation, visual_observation,
+    visual_ocr_observation,
 };
 
 const PATH: &str = "/data/agent-evidence/step-1.png";
@@ -66,4 +67,35 @@ fn recall_truncates_to_6000() {
     assert_eq!(recalled.len(), "[obs#1] ".len() + RECALL_CHARS);
     store.clear();
     assert!(store.get("obs#1").is_none());
+}
+
+#[test]
+fn screenshot_ocr_fallback_carries_text_with_coordinates() {
+    let observation = screenshot_ocr_observation(PATH, Ok("(80,21) Hello".into()));
+    assert!(observation.attachments.is_empty());
+    assert!(observation.verified);
+    assert!(observation.text.contains("text read by OCR instead"));
+    assert!(
+        observation
+            .text
+            .ends_with(&format!("{OCR_FALLBACK_HEADER}\n(80,21) Hello"))
+    );
+}
+
+#[test]
+fn visual_ocr_fallback_keeps_the_question_and_reports_failures() {
+    let asked = visual_ocr_observation(PATH, " where is Submit? ", Ok(" ".into()));
+    assert!(
+        asked
+            .text
+            .contains("Pertanyaan validasi: where is Submit?.")
+    );
+    assert!(asked.text.ends_with(OCR_EMPTY));
+    let failed = visual_ocr_observation(PATH, "", Err("tesseract missing".into()));
+    assert!(
+        failed
+            .text
+            .ends_with("OCR fallback failed: tesseract missing")
+    );
+    assert!(!failed.text.contains("Pertanyaan"));
 }
