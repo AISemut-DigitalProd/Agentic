@@ -157,10 +157,12 @@ Tujuan: semua 31 kasus lolos secara live di aplikasi sungguhan.
 | | ID | Tiket | Cakupan | Bukti selesai | Butuh |
 |---|---|---|---|---|---|
 | [x] | P10-T1 | Salin matriks | `docs/test-matrix.md` dengan adaptasi Linux, halaman fixture lokal | dokumen ada | P09 |
-| [ ] | P10-T2 | Prasyarat | model vision (C26), skill pihak ketiga dipasang lewat `install_skill` (C21, C25, C28, C29, C30), key FIBO (C22), padanan "in IDE" untuk C28 | daftar prasyarat tercentang | T1 |
-| [ ] | P10-T3 | Live C01–C20 | jalankan di app dengan Qwen, simpan bukti (log run, screenshot) | 20 kasus lolos | T1 |
-| [ ] | P10-T4 | Live C21–C31 | jalankan dengan prasyarat | 11 kasus lolos | T2 |
-| [ ] | P10-T5 | Perbaikan dan review akhir | perbaiki yang gagal, review seluruh branch | 31/31 lolos, review bersih | T3, T4 |
+| [x] | P10-T2 | Skill bawaan Mochi | port 32 `DEFAULT_SKILLS` (`agent.rs:1108`) verbatim ke aset `.md`, "Slancar" → "AISemut_Agentic"; ditulis ke folder skill aplikasi saat start bila belum ada (`ensure_default_skills`). Menggantikan rencana `install_skill` untuk C21, C25, C28, C29, C30 | tes: 32 skill tertulis, file yang sudah ada tidak ditimpa, nama di system prompt semua ada | T1 |
+| [ ] | P10-T3 | Bantu vision untuk model teks | analisis gambar di Rust: region warna dan bentuk dengan titik tengah koordinat `click_xy`, teks OCR ditempel ke region, peta grid warna kasar; otomatis menyertai `inspect_visual`/`screenshot` tanpa vision, plus tool `describe_image`. Fitur baru di luar Mochi, disetujui user 2026-12-17 | tes: lingkaran merah berisi "GO" terdeteksi dengan titik tengah benar | T1 |
+| [ ] | P10-T4 | Prasyarat | key FIBO (C22, boleh jalur tanpa key), padanan "in IDE" untuk C28; C26 diuji di jalur fallback P10-T3 bila tidak ada model vision | daftar prasyarat tercentang | T2, T3 |
+| [ ] | P10-T5 | Live C01–C20 | jalankan di app dengan Qwen, simpan bukti (log run, screenshot) | 20 kasus lolos | T3 |
+| [ ] | P10-T6 | Live C21–C31 | jalankan dengan prasyarat | 11 kasus lolos | T4 |
+| [ ] | P10-T7 | Perbaikan dan review akhir | perbaiki yang gagal, review seluruh branch | 31/31 lolos, review bersih | T5, T6 |
 
 ---
 
@@ -177,15 +179,15 @@ Tujuan: semua 31 kasus lolos secara live di aplikasi sungguhan.
 | C13 | P02-T5 |
 | C14 | P04-T3 |
 | C15, C16 | P04-T7 |
-| C17 | P03-T6, P08-T4 |
+| C17 | P03-T6, P08-T4, P10-T3 |
 | C18 | P06-T5 |
 | C19 | P05-T5, P04-T8 |
 | C20 | P05-T1 |
-| C21, C25, C28, C29, C30 | P05-T7, P10-T2 |
+| C21, C25, C28, C29, C30 | P10-T2, P10-T4 |
 | C22 | P09-T6 |
 | C23 | P09-T5 |
 | C24 | P07-T3 |
-| C26 | P03-T6, P08-T4 |
+| C26 | P03-T6, P08-T4, P10-T3 |
 | C27 | P07-T2, P08-T3 |
 | C31 | P04-T2 |
 

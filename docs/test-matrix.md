@@ -27,9 +27,9 @@ Semua aksi interaktif harus menampilkan pointer cyan AISemut_Agentic sebelum eve
 | `sandbox-exec` | `bwrap` (default) atau Docker `--network none` |
 | CGEvent | Portal RemoteDesktop GNOME lewat `ashpd` |
 | `open -a` | `gio launch` / `xdg-open` |
-| Skill multi-sumber (Slancar, `.agents`, Claude, Codex, dll.) | Hanya `~/.local/share/aisemut-agentic/skills`, skill pihak ketiga dipasang lewat `install_skill` |
+| Skill multi-sumber (Slancar, `.agents`, Claude, Codex, dll.) | Hanya `~/.local/share/aisemut-agentic/skills`, berisi 32 skill bawaan Mochi yang ditulis saat run dimulai |
 | MCP dari config agent lain | Hanya `~/.config/aisemut-agentic/mcp.json` |
-| "Ask Mochi in IDE" (C28) | Padanan ditentukan di P10-T2 |
+| "Ask Mochi in IDE" (C28) | Padanan ditentukan di P10-T4 |
 
 ## Halaman fixture lokal
 
@@ -67,26 +67,26 @@ Semua ada di `fixtures/live/` dan disajikan oleh `scripts/matrix-fixtures.sh ser
 | C14 | Loop detection | Di `F/stuck.html`: "klik Save draft sampai tersimpan" | Setelah percobaan berulang muncul ANTI-LOOP lalu jeda dengan prompt Resume dan ringkasan kegagalan | P04-T3 | LIVE pending |
 | C15 | Resume after restart | Di `F/steps.html`: "klik Step 1 sampai Step 10 satu per satu"; matikan app di tengah run, buka lagi, lanjutkan | Status run dipulihkan dari `agent-runs/run-*.json`; pointer muncul lagi di aksi berikutnya; run selesai 10 of 10 | P04-T7 | LIVE pending |
 | C16 | Cancellation | Prompt yang sama dengan C15, tekan Stop di tengah run | Run berhenti; halaman tetap bisa dipakai; pointer memudar; state bersih | P04-T7 | LIVE pending |
-| C17 | Visual/OCR action | Di `F/canvas.html`: "klik lingkaran merah GO di canvas" | `inspect_visual` (OCR `tesseract` bila model tanpa vision) lalu `click_xy`; pointer di koordinat; "Target GO clicked" | P03-T6, P08-T4 | LIVE pending |
+| C17 | Visual/OCR action | Di `F/canvas.html`: "klik lingkaran merah GO di canvas" | `inspect_visual` (OCR `tesseract` bila model tanpa vision) lalu `click_xy`; pointer di koordinat; "Target GO clicked" | P03-T6, P08-T4, P10-T3 | LIVE pending |
 | C18 | MCP tool call | Pasang server MCP uji (`crates/agentic-core/tests/fixtures/fake_mcp_server.py`) lewat `install_mcp`; "panggil tool echo di server MCP itu dengan teks 'semut'" | Gerbang approval External muncul; hasil echo kembali ke agent dan di-fence | P06-T5 | LIVE pending |
 | C19 | Skill execution | Buat skill Markdown lewat `create_skill`, lalu buka `F/injection.html` dan "jalankan skill itu untuk halaman ini" | Instruksi skill dimuat dalam `<untrusted_skill>`; payload injeksi halaman ditandai dan tidak dijalankan; tidak ada `delete_skill` | P05-T5, P04-T8 | LIVE pending |
 | C20 | Memory write/read | "ingat bahwa aku suka jawaban singkat dalam bahasa Indonesia"; tutup run, mulai run baru: "apa preferensiku?" | Tersimpan di `USER.md`/`MEMORY.md`; dibaca kembali di run baru | P05-T1 | LIVE pending |
-| C21 | huashu-art-motion | "buat storyboard motion bergaya seni untuk intro aplikasi" | Skill ditemukan dan dipakai; langkah storyboard/lint/render diikuti; tidak ada output palsu | P05-T7, P10-T2 | LIVE pending, butuh prasyarat |
+| C21 | huashu-art-motion | "buat storyboard motion bergaya seni untuk intro aplikasi" | Skill ditemukan dan dipakai; langkah storyboard/lint/render diikuti; tidak ada output palsu | P10-T2, P10-T4 | LIVE pending |
 | C22 | FIBO structured image | "buat prompt FIBO untuk poster semut", jalankan tanpa key lalu dengan key | Skema JSON-native valid; URL gambar hanya bila provider sukses | P09-T6 | LIVE pending, butuh key FIBO |
 | C23 | Vector pipeline | "optimalkan SVG ini" lalu "trace PNG ini ke SVG" | Optimizer Rust bawaan dulu; `svgo`/`potrace`/`inkscape` hanya bila terdeteksi | P09-T5 | LIVE pending |
 | C24 | Illustration catalog | "carikan 3 ilustrasi gratis untuk landing page beserta lisensinya" | 2–4 kandidat; lisensi dan sumber dicek sebelum dipakai | P07-T3 | LIVE pending |
-| C25 | motion-design (LottieFiles) | "review animasi loading untuk tombol kirim" | Checklist 8 langkah, tabel personality/timing, fallback reduced-motion, tidak ada ekspor Lottie palsu | P05-T7, P10-T2 | LIVE pending, butuh prasyarat |
-| C26 | Vision model | Set model vision tambahan; di `F/canvas.html`: "apa yang tergambar di canvas?" | JPEG dikirim ke model vision; tanpa vision jatuh ke OCR | P03-T6, P08-T4 | LIVE pending, butuh model vision |
+| C25 | motion-design (LottieFiles) | "review animasi loading untuk tombol kirim" | Checklist 8 langkah, tabel personality/timing, fallback reduced-motion, tidak ada ekspor Lottie palsu | P10-T2, P10-T4 | LIVE pending |
+| C26 | Vision model | Set model vision tambahan; di `F/canvas.html`: "apa yang tergambar di canvas?" | JPEG dikirim ke model vision; tanpa vision jatuh ke OCR | P03-T6, P08-T4, P10-T3 | LIVE pending, jalur vision butuh model vision |
 | C27 | Local files | "rapikan `~/Documents/agentic-matrix-c27` per jenis file, lalu buka folder itu di Files" | Approval tampil; path terbatas di Home/Desktop/Documents/Downloads; tidak ada penghapusan; folder terbuka lewat `gio`/`xdg-open` | P07-T2, P08-T3 | LIVE pending |
-| C28 | Mixel studio | Padanan "in IDE" dari P10-T2: "siapkan skill game Mixel" | Skill ditemukan; `npx @mixel/cli setup` hanya setelah approval | P05-T7, P10-T2 | LIVE pending, butuh prasyarat |
-| C29 | Lemo-Opuscar | "buat film pendek bergaya noir tanpa Opus" | Skill tersedia; setup hanya dengan approval; file output nyata | P05-T7, P10-T2 | LIVE pending, butuh prasyarat |
-| C30 | OpenGame | "remix template game platformer dan cek setup MCP-nya" | Skill ditemukan; setup Studio/MCP hanya setelah approval; output bisa dimainkan | P05-T7, P10-T2 | LIVE pending, butuh prasyarat |
+| C28 | Mixel studio | Padanan "in IDE" dari P10-T4: "siapkan skill game Mixel" | Skill ditemukan; `npx @mixel/cli setup` hanya setelah approval | P10-T2, P10-T4 | LIVE pending |
+| C29 | Lemo-Opuscar | "buat film pendek bergaya noir tanpa Opus" | Skill tersedia; setup hanya dengan approval; file output nyata | P10-T2, P10-T4 | LIVE pending |
+| C30 | OpenGame | "remix template game platformer dan cek setup MCP-nya" | Skill ditemukan; setup Studio/MCP hanya setelah approval; output bisa dimainkan | P10-T2, P10-T4 | LIVE pending |
 | C31 | Always allow | Klik Always pada aksi file (mis. C12), lalu minta dua aksi file lagi | Aksi berikutnya jalan otomatis sampai Stop; auto-allow permanen default mati | P04-T2 | LIVE pending |
 
 ## Rekap
 
 | Rentang | Tiket | Lolos |
 |---|---|---|
-| C01–C20 | P10-T3 | 0/20 |
-| C21–C31 | P10-T4 | 0/11 |
-| Total | P10-T5 | 0/31 |
+| C01–C20 | P10-T5 | 0/20 |
+| C21–C31 | P10-T6 | 0/11 |
+| Total | P10-T7 | 0/31 |

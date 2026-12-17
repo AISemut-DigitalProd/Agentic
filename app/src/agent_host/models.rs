@@ -95,6 +95,7 @@ fn build_runtime(
             paths.skills_dir(),
             paths.skill_ledger_file(),
         ))
+        .with_default_skills()
         .with_mcp_config(McpConfig::new(paths.mcp_file()))
         .with_mcp(mcp)
         .with_files(FileTools::new(paths, &home_dir()))

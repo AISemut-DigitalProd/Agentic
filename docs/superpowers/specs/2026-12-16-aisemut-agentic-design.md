@@ -249,8 +249,8 @@ ticker 100 ms → flush delta stream ke UI (agentStream)
 - **Server LLM palsu**: HTTP lokal yang memutar ulang respons tool call rekaman.
 - **Integrasi**: terhadap Qwen kroombox, dijalankan manual dengan flag fitur.
 - **Matrix**: C01–C31 dari `docs/mochi-agent-test-matrix.md` disalin ke `docs/test-matrix.md`. Keputusan user: clone dinyatakan selesai hanya bila **semua 31 kasus lolos secara live** di aplikasi sungguhan, bukan hanya fixture. Prasyarat yang harus disiapkan sebelum fase matrix:
-  - model dengan vision untuk C26 (Qwen kroombox text-only)
-  - skill pihak ketiga untuk C21, C25, C28, C29, C30 (huashu, Mixel, Lemo-Opuscar, OpenGame, motion-design)
+  - model dengan vision untuk C26 (Qwen kroombox text-only); bila tidak ada, C26 diuji di jalur fallback alat bantu vision P10-T3
+  - skill untuk C21, C25, C28, C29, C30 (huashu, Mixel, Lemo-Opuscar, OpenGame, motion-design) adalah bagian dari 32 skill bawaan Mochi (`DEFAULT_SKILLS`), diport di P10-T2, bukan dipasang lewat `install_skill`
   - API key FIBO untuk C22
   - padanan "in IDE" untuk C28 ditentukan saat fase matrix
 
@@ -271,7 +271,7 @@ ticker 100 ms → flush delta stream ke UI (agentStream)
 
 ## 15. Keputusan tambahan
 
-- **Data:** mulai kosong. AISemut_Agentic tidak membaca data Slancar maupun data agent lain. Semua memory, skill, ledger, MCP, hot bookmark, settings, dan run tersimpan di path XDG milik sendiri. Skill pihak ketiga untuk matrix dipasang ke folder skill aplikasi lewat `install_skill`.
+- **Data:** mulai kosong. AISemut_Agentic tidak membaca data Slancar maupun data agent lain. Semua memory, skill, ledger, MCP, hot bookmark, settings, dan run tersimpan di path XDG milik sendiri. 32 skill bawaan Mochi (`DEFAULT_SKILLS`) ikut dibundel dan ditulis ke folder skill aplikasi saat run dimulai bila belum ada, sama seperti `ensure_default_skills` Mochi.
 - **Sumber perilaku:** `src/agent.rs` (macOS) yang menang. Loop agent sederhana di `linux/src/main.rs` (`agent_step`, `agent_exec`) hanya dipakai sebagai contoh pola tab dan webview Tauri, bukan perilaku.
 - **Pointer Mochi:** ikut di-clone. Overlay pointer cyan bergerak ke elemen sebelum click, type, hover, dan drag, dengan setting `off`, `on_action`, `always` seperti template pointer di `agent.rs`. Aset JS overlay disuntik ke halaman.
 - **Layout Full-Tab:** ikut di-clone. Panel agent bisa tampil di samping atau penuh satu tab, kartu output dipratinjau di panel kanan saat Full-Tab.

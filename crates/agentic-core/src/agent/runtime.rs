@@ -44,6 +44,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) runs: Option<RunStore>,
     pub(super) memory: Option<MemoryStore>,
     pub(super) skills: Option<SkillLibrary>,
+    pub(super) seed_default_skills: bool,
     pub(super) embedder: Option<MemoryEmbedder>,
     pub(super) mcp_config: Option<McpConfig>,
     pub(super) mcp: Option<McpRunner>,
@@ -90,6 +91,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             runs: None,
             memory: None,
             skills: None,
+            seed_default_skills: false,
             embedder: None,
             mcp_config: None,
             mcp: None,
@@ -127,6 +129,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self
     }
 
+    pub fn with_default_skills(mut self) -> Self {
+        self.seed_default_skills = true;
+        self
+    }
+
     pub fn with_base_prompt(mut self, base_prompt: String) -> Self {
         self.base_prompt = base_prompt;
         self
@@ -152,6 +159,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
 
     pub fn start(&mut self, extra_context: &str, task: &str, now: Instant) {
         self.run_serial = self.run_serial.wrapping_add(1);
+        if self.seed_default_skills
+            && let Some(skills) = &self.skills
+        {
+            skills.ensure_default_skills();
+        }
         self.state = AgentState {
             max_steps: self.state.max_steps,
             messages: vec![json!({"role": "user", "content": task})],

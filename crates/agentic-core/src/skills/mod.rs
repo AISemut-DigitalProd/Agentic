@@ -1,3 +1,4 @@
+mod defaults;
 mod evolve;
 mod fence;
 mod files;
@@ -11,6 +12,7 @@ mod score;
 mod stats;
 mod stats_report;
 
+pub use defaults::DEFAULT_SKILLS;
 pub use evolve::{evolve_skill_file, patch_skill_file};
 pub use fence::{SKILL_EXCERPT_CHARS, SKILL_LABEL, fence_skill};
 pub use header::{HEADER_BYTES, SkillHeader, parse_header, read_skill_header};

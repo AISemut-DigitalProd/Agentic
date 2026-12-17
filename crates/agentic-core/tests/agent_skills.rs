@@ -17,6 +17,7 @@ use replies::{reply_with_call, text_reply};
 use serde_json::json;
 use skill_support::{TICKS, library, run, use_call, write_skill};
 use stub_ports::tool_contents;
+use stub_runtime::run_configured;
 use stub_runtime::run_task;
 
 #[test]
@@ -148,4 +149,22 @@ fn start_prompt_lists_guide_and_relevant_skills() {
         "{SKILLS_GUIDE}\nRelevant installed skills:\ncheckout [aisemut-agentic] Pay safely\n\nSYS"
     );
     assert!(system.contains(&expected), "{system}");
+}
+
+#[test]
+fn run_start_seeds_mochi_default_skills_only_when_enabled() {
+    let (_seeded_dir, seeded) = library();
+    let lib = seeded.clone();
+    run_configured(vec![text_reply("ok")], TICKS, |rt| {
+        rt.with_skills(lib).with_default_skills()
+    });
+    assert_eq!(
+        seeded.entries().len(),
+        agentic_core::skills::DEFAULT_SKILLS.len()
+    );
+
+    let (_plain_dir, plain) = library();
+    let lib = plain.clone();
+    run_configured(vec![text_reply("ok")], TICKS, |rt| rt.with_skills(lib));
+    assert!(plain.entries().is_empty());
 }
