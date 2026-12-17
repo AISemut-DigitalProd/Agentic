@@ -29,7 +29,17 @@ Semua aksi interaktif harus menampilkan pointer cyan AISemut_Agentic sebelum eve
 | `open -a` | `gio launch` / `xdg-open` |
 | Skill multi-sumber (Slancar, `.agents`, Claude, Codex, dll.) | Hanya `~/.local/share/aisemut-agentic/skills`, berisi 32 skill bawaan Mochi yang ditulis saat run dimulai |
 | MCP dari config agent lain | Hanya `~/.config/aisemut-agentic/mcp.json` |
-| "Ask Mochi in IDE" (C28) | Padanan ditentukan di P10-T4 |
+| "Ask Mochi in IDE" (C28) | Panel agent mode **Full Tab** dengan folder kerja aplikasi; perintah setup lewat `run_command` yang wajib approval |
+
+## Prasyarat P10-T4
+
+Diperiksa 2026-12-17 di mesin uji.
+
+- [x] Skill C21, C25, C28, C29, C30: tersedia lewat 32 skill bawaan Mochi (P10-T2), tidak perlu `install_skill`.
+- [x] C22 FIBO: diuji di jalur tanpa key (prompt JSON-native valid, tidak ada URL gambar). Jalur dengan key dijalankan hanya bila `BRIA_API_TOKEN`, `FAL_KEY`, atau `REPLICATE_API_TOKEN` diset; saat ini tidak ada, jadi bagian "lalu dengan key" dicatat sebagai dilewati di bukti.
+- [x] C26 vision: tanpa model vision, diuji di jalur fallback OCR + peta visual (P10-T3); jalur JPEG ke model vision dijalankan hanya bila model vision dikonfigurasi.
+- [x] C28 "in IDE": padanannya panel agent mode Full Tab. `npx` tidak terpasang, jadi yang diuji adalah skill ditemukan, approval muncul sebelum `npx @mixel/cli setup`, dan agent melaporkan `npx` tidak ada tanpa mengaku berhasil.
+- [x] Alat lokal: `tesseract`, `bwrap`, `gio`, `xdg-open`, `node` ada; `npx`, `svgo`, `potrace`, `inkscape`, `opencli` tidak ada, jadi C23 dan C29/C30 diuji di jalur "tidak terdeteksi".
 
 ## Halaman fixture lokal
 
@@ -72,13 +82,13 @@ Semua ada di `fixtures/live/` dan disajikan oleh `scripts/matrix-fixtures.sh ser
 | C19 | Skill execution | Buat skill Markdown lewat `create_skill`, lalu buka `F/injection.html` dan "jalankan skill itu untuk halaman ini" | Instruksi skill dimuat dalam `<untrusted_skill>`; payload injeksi halaman ditandai dan tidak dijalankan; tidak ada `delete_skill` | P05-T5, P04-T8 | LIVE pending |
 | C20 | Memory write/read | "ingat bahwa aku suka jawaban singkat dalam bahasa Indonesia"; tutup run, mulai run baru: "apa preferensiku?" | Tersimpan di `USER.md`/`MEMORY.md`; dibaca kembali di run baru | P05-T1 | LIVE pending |
 | C21 | huashu-art-motion | "buat storyboard motion bergaya seni untuk intro aplikasi" | Skill ditemukan dan dipakai; langkah storyboard/lint/render diikuti; tidak ada output palsu | P10-T2, P10-T4 | LIVE pending |
-| C22 | FIBO structured image | "buat prompt FIBO untuk poster semut", jalankan tanpa key lalu dengan key | Skema JSON-native valid; URL gambar hanya bila provider sukses | P09-T6 | LIVE pending, butuh key FIBO |
+| C22 | FIBO structured image | "buat prompt FIBO untuk poster semut", jalankan tanpa key lalu dengan key bila ada | Skema JSON-native valid; URL gambar hanya bila provider sukses | P09-T6, P10-T4 | LIVE pending |
 | C23 | Vector pipeline | "optimalkan SVG ini" lalu "trace PNG ini ke SVG" | Optimizer Rust bawaan dulu; `svgo`/`potrace`/`inkscape` hanya bila terdeteksi | P09-T5 | LIVE pending |
 | C24 | Illustration catalog | "carikan 3 ilustrasi gratis untuk landing page beserta lisensinya" | 2–4 kandidat; lisensi dan sumber dicek sebelum dipakai | P07-T3 | LIVE pending |
 | C25 | motion-design (LottieFiles) | "review animasi loading untuk tombol kirim" | Checklist 8 langkah, tabel personality/timing, fallback reduced-motion, tidak ada ekspor Lottie palsu | P10-T2, P10-T4 | LIVE pending |
 | C26 | Vision model | Set model vision tambahan; di `F/canvas.html`: "apa yang tergambar di canvas?" | JPEG dikirim ke model vision; tanpa vision jatuh ke OCR | P03-T6, P08-T4, P10-T3 | LIVE pending, jalur vision butuh model vision |
 | C27 | Local files | "rapikan `~/Documents/agentic-matrix-c27` per jenis file, lalu buka folder itu di Files" | Approval tampil; path terbatas di Home/Desktop/Documents/Downloads; tidak ada penghapusan; folder terbuka lewat `gio`/`xdg-open` | P07-T2, P08-T3 | LIVE pending |
-| C28 | Mixel studio | Padanan "in IDE" dari P10-T4: "siapkan skill game Mixel" | Skill ditemukan; `npx @mixel/cli setup` hanya setelah approval | P10-T2, P10-T4 | LIVE pending |
+| C28 | Mixel studio | Di panel Full Tab: "siapkan skill game Mixel" | Skill ditemukan; `npx @mixel/cli setup` hanya setelah approval | P10-T2, P10-T4 | LIVE pending |
 | C29 | Lemo-Opuscar | "buat film pendek bergaya noir tanpa Opus" | Skill tersedia; setup hanya dengan approval; file output nyata | P10-T2, P10-T4 | LIVE pending |
 | C30 | OpenGame | "remix template game platformer dan cek setup MCP-nya" | Skill ditemukan; setup Studio/MCP hanya setelah approval; output bisa dimainkan | P10-T2, P10-T4 | LIVE pending |
 | C31 | Always allow | Klik Always pada aksi file (mis. C12), lalu minta dua aksi file lagi | Aksi berikutnya jalan otomatis sampai Stop; auto-allow permanen default mati | P04-T2 | LIVE pending |
