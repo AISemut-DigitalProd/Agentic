@@ -2,6 +2,7 @@ mod apps;
 mod assert;
 mod completion;
 mod desktop;
+mod export;
 mod inspect;
 mod navigation;
 mod page;
@@ -60,6 +61,8 @@ pub fn route(executor: &PageExecutor, action: &Value) -> ActionOutcome {
         "desktop_type" => desktop::desktop_type(executor, action),
         "desktop_key" => desktop::desktop_key(executor, action),
         "desktop_scroll" => desktop::desktop_scroll(executor, action),
+        "export_pdf" => export::export_pdf(executor, action),
+        "export_image" => export::export_image(executor, action),
         "screen_text" => screen::screen_text(executor),
         "desktop_focus" => apps::desktop_focus(executor, action),
         "open_app" => apps::open_app(executor, action),

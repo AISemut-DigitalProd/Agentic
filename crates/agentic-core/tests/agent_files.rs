@@ -118,3 +118,21 @@ fn organize_files_waits_for_approval_then_moves_without_deleting() {
     assert!(sandbox.home().join("Documents/invoice.pdf").exists());
     assert!(ui.lines().contains(&"🗂 organize_files: move".to_string()));
 }
+
+#[test]
+fn export_download_copies_a_workspace_file_into_home_downloads() {
+    let sandbox = FileSandbox::new();
+    sandbox.tools.write_file("report.md", "# hasil").unwrap();
+    let call = reply_with_call("export_download", json!({"path": "report.md"}));
+    let (rt, ui) = run_with_files(&sandbox, vec![call]);
+    let saved = sandbox.home().join("Downloads/report.md");
+    assert_eq!(
+        tool_contents(&rt)[0],
+        format!("Exported to Downloads: {}", saved.display())
+    );
+    assert_eq!(fs::read_to_string(saved).unwrap(), "# hasil");
+    assert!(
+        ui.lines()
+            .contains(&"⬇ export_download: report.md".to_string())
+    );
+}

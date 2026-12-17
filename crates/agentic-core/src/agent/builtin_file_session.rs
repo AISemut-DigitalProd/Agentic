@@ -4,10 +4,12 @@ use super::builtin_files::text;
 use super::completion::ActionOutcome;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
+use crate::files::{DOWNLOADS_FOLDER, export_download};
 
 pub const ADHOC_SESSION: &str = "adhoc";
 pub const DEFAULT_PREVIEW_LINES: u64 = 20;
 const EMPTY_LIST: &str = "[]";
+pub const EXPORT_UNAVAILABLE: &str = "export_download is unavailable: no workspace is configured.";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub fn session_id(&self) -> String {
@@ -47,5 +49,19 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self.mark_verified_unless_error(&out);
         self.ui.log(&format!("👁 read_file_preview: {filename}"));
         ActionOutcome::Continue { observation: out }
+    }
+
+    pub(super) fn export_download(&mut self, action: &Value) -> ActionOutcome {
+        let path = text(action, "path");
+        let name = text(action, "name");
+        let observation = match self.files.as_ref() {
+            Some(files) => {
+                let home = files.roots.first().cloned().unwrap_or_default();
+                export_download(&files.workspace, &home.join(DOWNLOADS_FOLDER), path, name)
+            }
+            None => EXPORT_UNAVAILABLE.to_string(),
+        };
+        self.ui.log(&format!("⬇ export_download: {path}"));
+        ActionOutcome::Continue { observation }
     }
 }

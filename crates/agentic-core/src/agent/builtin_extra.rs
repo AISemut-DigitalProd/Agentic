@@ -17,6 +17,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "organize_files" => self.organize_files(action),
             "list_workspace_files" => self.list_workspace_files(),
             "read_file_preview" => self.read_file_preview(action),
+            "export_download" => self.export_download(action),
             "run_code" => self.run_code(action),
             "execute_python" => self.execute_python(action),
             "execute_rust" => self.execute_rust(action),

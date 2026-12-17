@@ -3,6 +3,7 @@ mod action_specs;
 mod dialog_cases;
 mod eval_cases;
 mod executor_driver;
+mod export_cases;
 mod form_cases;
 mod http_fixture;
 mod interaction_cases;
@@ -60,6 +61,7 @@ pub fn spawn(app: AppHandle) {
         interaction_cases::run(&app, &mut report).await;
         dialog_cases::run(&app, &mut report).await;
         visual_cases::run(&app, &mut report).await;
+        export_cases::run(&app, &mut report).await;
         form_cases::run(&app, &mut report).await;
         navigation_cases::run(&app, &mut report).await;
         webmcp_cases::run(&app, &mut report).await;

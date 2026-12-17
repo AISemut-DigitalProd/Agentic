@@ -133,7 +133,7 @@ Tujuan: semua fitur khusus macOS punya padanan Linux di GNOME Wayland.
 | [x] | P08-T2 | Input desktop | `desktop_move`, `desktop_click`, `desktop_type`, `desktop_key`, `desktop_scroll` | CGEvent | uji live: kursor bergerak, teks terketik di gedit | T1 |
 | [x] | P08-T3 | Fokus dan buka app | `desktop_focus` (error jelas bila GNOME menolak), `open_app` `gio launch`, `open_path` `xdg-open` | `agent.rs` | fixture C27 bagian buka app | T1 |
 | [x] | P08-T4 | Screenshot dan OCR | portal Screenshot, `screen_text` lewat `tesseract`; fallback OCR untuk model tanpa vision | Apple Vision | uji: teks layar terbaca; C17 lengkap, C26 jalur fallback | T1 |
-| [ ] | P08-T5 | Export | `export_pdf` print operation WebKitGTK, `export_image` snapshot, alias `export_download` | `agent.rs` | file PDF dan PNG terbentuk | P03 |
+| [x] | P08-T5 | Export | `export_pdf` print operation WebKitGTK, `export_image` snapshot, alias `export_download` | `agent.rs` | file PDF dan PNG terbentuk | P03 |
 | [ ] | P08-T6 | Render dan panel output | `render_html`, `render_openui`; kartu output di panel kanan saat Full-Tab | `agent.rs`, `ui_agent.html` | render tampil di panel | P02-T7 |
 
 ## Plan 09 — Harness, scheduler, delegate, integrasi
