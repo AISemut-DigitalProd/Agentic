@@ -1,3 +1,4 @@
+mod apps;
 mod assert;
 mod completion;
 mod desktop;
@@ -57,6 +58,9 @@ pub fn route(executor: &PageExecutor, action: &Value) -> ActionOutcome {
         "desktop_type" => desktop::desktop_type(executor, action),
         "desktop_key" => desktop::desktop_key(executor, action),
         "desktop_scroll" => desktop::desktop_scroll(executor, action),
+        "desktop_focus" => apps::desktop_focus(executor, action),
+        "open_app" => apps::open_app(executor, action),
+        "open_path" => apps::open_path(executor, action),
         "web_search" => web::web_search(executor, action),
         "web_extract" | "background_browse" => web::web_extract(executor, action),
         other => unknown(executor, other),
