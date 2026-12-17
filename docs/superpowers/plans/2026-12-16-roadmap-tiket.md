@@ -129,7 +129,7 @@ Tujuan: semua fitur khusus macOS punya padanan Linux di GNOME Wayland.
 
 | | ID | Tiket | Cakupan | Sumber Mochi | Bukti selesai | Butuh |
 |---|---|---|---|---|---|---|
-| [ ] | P08-T1 | Sesi RemoteDesktop | portal RemoteDesktop + ScreenCast lewat `ashpd`, token restore disimpan | CGEvent | izin GNOME diminta sekali, tetap setelah restart | P04 |
+| [x] | P08-T1 | Sesi RemoteDesktop | portal RemoteDesktop + ScreenCast lewat `ashpd`, token restore disimpan | CGEvent | izin GNOME diminta sekali, tetap setelah restart | P04 |
 | [ ] | P08-T2 | Input desktop | `desktop_move`, `desktop_click`, `desktop_type`, `desktop_key`, `desktop_scroll` | CGEvent | uji live: kursor bergerak, teks terketik di gedit | T1 |
 | [ ] | P08-T3 | Fokus dan buka app | `desktop_focus` (error jelas bila GNOME menolak), `open_app` `gio launch`, `open_path` `xdg-open` | `agent.rs` | fixture C27 bagian buka app | T1 |
 | [ ] | P08-T4 | Screenshot dan OCR | portal Screenshot, `screen_text` lewat `tesseract`; fallback OCR untuk model tanpa vision | Apple Vision | uji: teks layar terbaca; C17 lengkap, C26 jalur fallback | T1 |
