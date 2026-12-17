@@ -25,6 +25,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "execute_rust" => self.execute_rust(action),
             "schedule" => self.schedule(action),
             "delegate_task" => self.delegate_task(action),
+            "hot_bookmark_add" => self.hot_bookmark_add(action),
+            "hot_bookmark_categories" => self.hot_bookmark_categories(),
             _ => return None,
         };
         Some(outcome)

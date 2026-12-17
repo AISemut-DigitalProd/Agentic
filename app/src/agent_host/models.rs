@@ -8,6 +8,7 @@ use agentic_core::agent::{
 use agentic_core::approval::Approvals;
 use agentic_core::checkpoint::RunStore;
 use agentic_core::files::FileTools;
+use agentic_core::hot_bookmarks::HotBookmarks;
 use agentic_core::llm::{LlmClient, NO_MODELS_ERROR, resolve_models};
 use agentic_core::mcp::oauth::TokenStore;
 use agentic_core::mcp::{LlmSampler, McpConfig, McpHub, SamplingHandler, StdioPool};
@@ -97,6 +98,7 @@ fn build_runtime(
         .with_code_runner(code)
         .with_harness(harness_setup(paths, settings))
         .with_delegate(delegate)
+        .with_hot_bookmarks(HotBookmarks::at(paths.hot_bookmarks_file()))
         .with_scheduler(Scheduler::new(paths.schedules_file(), Arc::new(LocalClock)))
         .with_continuation(Continuation {
             auto_continue: settings.agent_auto_continue,

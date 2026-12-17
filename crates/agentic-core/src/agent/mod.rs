@@ -1,6 +1,7 @@
 mod advance;
 mod approval_pending;
 mod builtin;
+mod builtin_bookmarks;
 mod builtin_code;
 mod builtin_delegate;
 mod builtin_extra;
@@ -61,6 +62,7 @@ mod web_observation;
 
 pub use approval_pending::PendingApproval;
 pub use builtin::builtin_name;
+pub use builtin_bookmarks::BOOKMARKS_UNAVAILABLE;
 pub use builtin_code::{CODE_UNAVAILABLE, RUST_STARTED_LOG};
 pub use builtin_delegate::{DELEGATE_UNAVAILABLE, SUBAGENT_DONE_LOG};
 pub use builtin_file_session::{ADHOC_SESSION, DEFAULT_PREVIEW_LINES};

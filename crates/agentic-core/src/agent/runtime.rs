@@ -15,6 +15,7 @@ use crate::approval::Approvals;
 use crate::checkpoint::RunStore;
 use crate::delegate::DelegateRunner;
 use crate::files::FileTools;
+use crate::hot_bookmarks::HotBookmarks;
 use crate::mcp::McpConfig;
 use crate::memory::MemoryStore;
 use crate::output::AgentOutput;
@@ -52,6 +53,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) last_schedule_check: u64,
     pub(super) delegate: Option<DelegateRunner>,
     pub(super) run_serial: u64,
+    pub(super) hot_bookmarks: Option<HotBookmarks>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -95,6 +97,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             last_schedule_check: 0,
             delegate: None,
             run_serial: 0,
+            hot_bookmarks: None,
         }
     }
 

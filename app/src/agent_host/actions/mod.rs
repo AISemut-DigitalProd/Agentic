@@ -1,3 +1,4 @@
+mod ai_tab;
 mod apps;
 mod assert;
 mod completion;
@@ -69,6 +70,7 @@ pub fn route(executor: &PageExecutor, action: &Value) -> ActionOutcome {
         "open_path" => apps::open_path(executor, action),
         "web_search" => web::web_search(executor, action),
         "web_extract" | "background_browse" => web::web_extract(executor, action),
+        "read_ai_tab" => ai_tab::read_ai_tab(executor),
         other => unknown(executor, other),
     }
 }

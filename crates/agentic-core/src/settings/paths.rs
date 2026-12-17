@@ -25,6 +25,7 @@ const ARTIFACTS_DIR: &str = "artifacts";
 const SESSION_WORKSPACES_DIR: &str = "workspaces";
 const HARNESS_LIBRARY_FILE: &str = "harness/library.json";
 const SCHEDULES_FILE: &str = "agent_schedules.json";
+const HOT_BOOKMARKS_FILE: &str = "hotbookmarks.json";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppPaths {
@@ -113,6 +114,10 @@ impl AppPaths {
 
     pub fn schedules_file(&self) -> PathBuf {
         self.data_dir.join(SCHEDULES_FILE)
+    }
+
+    pub fn hot_bookmarks_file(&self) -> PathBuf {
+        self.data_dir.join(HOT_BOOKMARKS_FILE)
     }
 }
 

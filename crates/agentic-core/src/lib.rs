@@ -1,4 +1,5 @@
 pub mod agent;
+pub mod ai_tab;
 pub mod approval;
 pub mod checkpoint;
 pub mod code;
@@ -8,6 +9,7 @@ pub mod files;
 pub mod guard;
 pub mod handoff;
 pub mod harness;
+pub mod hot_bookmarks;
 pub mod llm;
 pub mod mcp;
 pub mod memory;
