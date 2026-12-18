@@ -5,8 +5,8 @@ use super::runtime::AgentRuntime;
 use super::state::FIRST_CYCLE;
 use super::status::set_status;
 use crate::context::hygiene::{
-    COMPRESS_ABOVE_MESSAGES, KEEP_PAGE_CONTEXTS, KEEP_TAIL_MESSAGES, MAX_SCREENSHOTS,
-    compact_page_observations, compress_history, compress_messages, prune_visual_context,
+    KEEP_PAGE_CONTEXTS, KEEP_TAIL_MESSAGES, MAX_SCREENSHOTS, compact_page_observations,
+    compact_tool_results, prune_visual_context,
 };
 use crate::llm::ModelHints;
 
@@ -56,9 +56,6 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self.clean_context();
         self.refresh_system_prompt();
         let mut messages = self.state.messages.clone();
-        if self.context_compress {
-            messages = compress_messages(messages);
-        }
         messages.push(self.runtime_note_message());
         self.state.llm_in_flight = true;
         self.llm.set_model_hints(ModelHints {
@@ -77,9 +74,14 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             &mut state.obs_store,
             KEEP_PAGE_CONTEXTS,
         );
-        if state.messages.len() > COMPRESS_ABOVE_MESSAGES {
-            compress_history(&mut state.messages, KEEP_TAIL_MESSAGES, None);
+        if self.context_compress {
+            compact_tool_results(
+                &mut state.messages,
+                &mut state.obs_store,
+                KEEP_TAIL_MESSAGES,
+            );
         }
+        self.compress_history_layer();
     }
 
     fn stop_unready(&mut self, reason: &str) {

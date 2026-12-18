@@ -29,6 +29,7 @@ pub fn apply_model_error(
         return retry_model_error(state, error, now, ui);
     }
     if compress_history(&mut state.messages, CONTEXT_KEEP_TAIL, None) {
+        state.pending_summary = None;
         ui.log(COMPRESSED_LOG);
         state.pending_at = Some(now + COMPRESSED_RETRY);
         return ReplyEffect::Scheduled;

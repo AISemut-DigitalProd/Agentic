@@ -189,6 +189,7 @@ ATM artinya Amati, Tiru, Modifikasi. Setiap butir mencatat apa yang dilakukan He
 - Tiru: lapis pertama mengganti hasil tool lama dengan ringkasan satu baris. Lapis kedua meringkas pakai LLM saat konteks melewati ambang di `context/hygiene/budget.rs`.
 - Modifikasi: ringkasan dikerjakan model lokal atau model murah (F7). Snapshot halaman lama diganti ID rujukan yang bisa dibuka ulang, jadi tidak ada data yang benar-benar hilang.
 - Modul: `context/hygiene/history.rs`, `context/hygiene/page.rs`.
+- Status: [x] selesai. Lapis 1: hasil tool di atas 400 karakter di luar 10 pesan terakhir dipadatkan per blok minimal 4 jadi stub `[obs#N]` plus baris pertama, isi lengkap tetap bisa dibuka lewat `recall_observation`. Lapis 2: saat riwayat lewat 30 pesan atau 40 ribu karakter, bagian tengah diringkas di latar oleh model ringkas (`auxiliary_label` didahulukan), lalu diterapkan sekali di putaran berikutnya. Kalau model gagal atau kosong, pakai ringkasan deterministik. Ringkasan lama dibawa utuh. Pemangkasan per langkah yang lama dibuang, jadi pesan lama tetap stabil untuk cache. Belum: model lokal khusus untuk ringkasan.
 
 ### H3. Tool Search
 

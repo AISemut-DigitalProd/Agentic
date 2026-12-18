@@ -65,6 +65,22 @@ impl LlmBridge {
         request.priority_count = priority_count;
     }
 
+    fn summary_request(&self, messages: Vec<Value>) -> ChatRequest {
+        let mut request = ChatRequest {
+            messages,
+            tools: Vec::new(),
+            ..self.request_template.clone()
+        };
+        let cheap = request.auxiliary_label.trim().to_string();
+        if !cheap.is_empty() {
+            let (models, priority_count) =
+                priority_first(std::mem::take(&mut request.models), &[cheap]);
+            request.models = models;
+            request.priority_count = priority_count;
+        }
+        request
+    }
+
     pub fn run(&self, messages: Vec<Value>, sink: ReplySlot) -> impl Future<Output = ()> + use<> {
         let client = Arc::clone(&self.client);
         let stream = self.stream_sink();
@@ -110,6 +126,15 @@ impl LlmPort for LlmBridge {
 
     fn set_model_hints(&self, hints: ModelHints) {
         *self.hints.lock().unwrap_or_else(PoisonError::into_inner) = hints;
+    }
+
+    fn summarize(&self, messages: Vec<Value>, sink: ReplySlot) -> bool {
+        let client = Arc::clone(&self.client);
+        let request = self.summary_request(messages);
+        self.runtime.spawn(async move {
+            fill_slot(&sink, client.chat(request).await);
+        });
+        true
     }
 
     fn set_loaded_tools(&self, names: HashSet<String>) {

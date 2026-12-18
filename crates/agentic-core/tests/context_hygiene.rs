@@ -1,7 +1,7 @@
 use agentic_core::agent::ObservationStore;
 use agentic_core::context::hygiene::{
-    NEAR_TOKEN_LIMIT_CHARS, compact_page_observations, compress_history, compress_messages,
-    deterministic_summary, estimate_messages_chars, near_token_limit, prune_visual_context,
+    NEAR_TOKEN_LIMIT_CHARS, compact_page_observations, compress_history, deterministic_summary,
+    estimate_messages_chars, near_token_limit, prune_visual_context,
 };
 use serde_json::{Value, json};
 
@@ -128,26 +128,4 @@ fn near_token_limit_triggers_above_26000_chars() {
     let image =
         vec![json!({"role": "user", "content": [{"type": "text", "text": "x".repeat(50_000)}]})];
     assert_eq!(estimate_messages_chars(&image), 12_000);
-}
-
-#[test]
-fn compress_messages_trims_only_older_turns() {
-    let mut messages = vec![text("system", &"s".repeat(2000))];
-    messages.push(text("user", &"o".repeat(1500)));
-    messages.push(text("user", "see data:image/png;base64,AAA"));
-    messages.push(image_message("old shot"));
-    for i in 0..14 {
-        messages.push(text("tool", &format!("{i}{}", "r".repeat(1500))));
-    }
-    let out = compress_messages(messages);
-    assert_eq!(out[0]["content"].as_str().unwrap().len(), 2000);
-    assert!(
-        out[1]["content"]
-            .as_str()
-            .unwrap()
-            .ends_with("… [older context trimmed]")
-    );
-    assert_eq!(out[2]["content"], "[older image omitted to save tokens]");
-    assert_eq!(out[3]["content"].as_array().unwrap().len(), 1);
-    assert_eq!(out[4]["content"].as_str().unwrap().len(), 1501);
 }

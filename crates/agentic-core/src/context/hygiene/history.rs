@@ -2,9 +2,11 @@ use serde_json::{Value, json};
 
 const LINE_CHARS: usize = 120;
 const MAX_SUMMARY_LINES: usize = 18;
-const PINNED_HEAD: usize = 2;
+pub const PINNED_HEAD: usize = 2;
+pub const SUMMARY_HEADER: &str = "[Ringkasan progres sebelumnya]";
 const SUMMARY_SLACK: usize = 2;
 const MIN_SPLIT: usize = 3;
+const TOOL_ROLE: &str = "tool";
 const EMPTY_SUMMARY: &str = "Langkah-langkah sebelumnya telah dijalankan.";
 const SKIPPED_USER_PREFIXES: [&str; 3] = ["[obs#", "Page context:", "<untrusted_page>"];
 
@@ -45,12 +47,40 @@ fn summary_lines(message: &Value) -> Vec<String> {
             .into_iter()
             .collect(),
         "user" => content
-            .filter(|c| !SKIPPED_USER_PREFIXES.iter().any(|p| c.starts_with(p)))
-            .map(|c| format!("- Hasil/Info: {}", short(c)))
-            .into_iter()
-            .collect(),
+            .and_then(|c| c.strip_prefix(SUMMARY_HEADER))
+            .map(|c| vec![c.trim().to_string()])
+            .unwrap_or_else(|| user_lines(content, short)),
         _ => Vec::new(),
     }
+}
+
+fn user_lines(content: Option<&str>, short: impl Fn(&str) -> String) -> Vec<String> {
+    content
+        .filter(|c| !SKIPPED_USER_PREFIXES.iter().any(|p| c.starts_with(p)))
+        .map(|c| format!("- Hasil/Info: {}", short(c)))
+        .into_iter()
+        .collect()
+}
+
+pub fn history_split(messages: &[Value], keep_tail: usize) -> Option<usize> {
+    if messages.len() <= PINNED_HEAD + keep_tail + SUMMARY_SLACK {
+        return None;
+    }
+    let mut split = messages.len().saturating_sub(keep_tail);
+    while split > PINNED_HEAD && messages[split]["role"] == TOOL_ROLE {
+        split -= 1;
+    }
+    (split > MIN_SPLIT).then_some(split)
+}
+
+pub fn collapse_history(messages: &mut Vec<Value>, split: usize, summary: &str) {
+    let tail = messages.split_off(split);
+    messages.truncate(PINNED_HEAD);
+    messages.push(json!({
+        "role": "user",
+        "content": format!("{SUMMARY_HEADER}\n{summary}")
+    }));
+    messages.extend(tail);
 }
 
 pub fn compress_history(
@@ -58,25 +88,12 @@ pub fn compress_history(
     keep_tail: usize,
     custom_summary: Option<&str>,
 ) -> bool {
-    if messages.len() <= PINNED_HEAD + keep_tail + SUMMARY_SLACK {
+    let Some(split) = history_split(messages, keep_tail) else {
         return false;
-    }
-    let mut split = messages.len().saturating_sub(keep_tail);
-    while split > PINNED_HEAD && messages[split]["role"] == "tool" {
-        split -= 1;
-    }
-    if split <= MIN_SPLIT {
-        return false;
-    }
+    };
     let summary = custom_summary
         .map(str::to_string)
         .unwrap_or_else(|| deterministic_summary(&messages[PINNED_HEAD..split]));
-    let tail = messages.split_off(split);
-    messages.truncate(PINNED_HEAD);
-    messages.push(json!({
-        "role": "user",
-        "content": format!("[Ringkasan progres sebelumnya]\n{summary}")
-    }));
-    messages.extend(tail);
+    collapse_history(messages, split, &summary);
     true
 }

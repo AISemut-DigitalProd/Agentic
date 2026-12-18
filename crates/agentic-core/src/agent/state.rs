@@ -5,6 +5,7 @@ use std::time::Instant;
 use serde_json::Value;
 
 use super::approval_pending::PendingApproval;
+use super::history_summary::PendingSummary;
 use super::milestones::Milestone;
 use super::observation_store::ObservationStore;
 use super::question::Question;
@@ -69,6 +70,7 @@ pub struct AgentState {
     pub delegates_pending: u32,
     pub checkpoint_warned: bool,
     pub loaded_tools: HashSet<String>,
+    pub pending_summary: Option<PendingSummary>,
 }
 
 impl Default for AgentState {
@@ -124,6 +126,7 @@ impl Default for AgentState {
             delegates_pending: 0,
             checkpoint_warned: false,
             loaded_tools: HashSet::new(),
+            pending_summary: None,
         }
     }
 }

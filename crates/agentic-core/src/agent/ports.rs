@@ -44,6 +44,10 @@ pub trait LlmPort {
 
     fn set_loaded_tools(&self, _names: HashSet<String>) {}
 
+    fn summarize(&self, _messages: Vec<Value>, _sink: ReplySlot) -> bool {
+        false
+    }
+
     fn page_fingerprint(&self) -> String {
         String::new()
     }
