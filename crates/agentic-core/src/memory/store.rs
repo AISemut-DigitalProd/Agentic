@@ -87,6 +87,20 @@ impl MemoryStore {
         ))
     }
 
+    pub fn remove_at(&self, target: MemoryTarget, index: usize) -> Result<String, String> {
+        let mut entries = self.list(target);
+        if index >= entries.len() {
+            return Err(format!("No memory entry at position {index}."));
+        }
+        let removed = entries.remove(index);
+        self.write(target, &entries)?;
+        Ok(removed)
+    }
+
+    pub fn clear(&self, target: MemoryTarget) -> Result<(), String> {
+        self.write(target, &[])
+    }
+
     pub fn prompt_block(&self) -> String {
         let user = self.list(MemoryTarget::User);
         let memory = self.list(MemoryTarget::Memory);

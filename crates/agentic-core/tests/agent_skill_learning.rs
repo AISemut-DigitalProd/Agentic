@@ -138,21 +138,23 @@ fn stop_outcome_records_failure_lesson() {
 }
 
 #[test]
-fn long_successful_run_drafts_a_skill_to_commit() {
+fn long_successful_run_writes_a_learned_skill_file() {
     let (_dir, lib) = library();
     let mut replies: Vec<_> = (0..SELF_LEARN_STEPS)
         .map(|n| text_reply(&format!("{{\"action\":\"probe\",\"n\":{n}}}")))
         .collect();
     replies.push(done_reply());
     let skills = lib.clone();
-    let (rt, ui, _) = run_task("Rapikan laporan", replies, LONG_TICKS, |rt| {
+    let (_, ui, _) = run_task("Rapikan laporan", replies, LONG_TICKS, |rt| {
         rt.with_skills(skills)
     });
-    let (slug, preview) = rt.state.skill_draft.clone().unwrap();
-    assert_eq!(slug, "rapikan-laporan");
-    assert!(preview.contains("Reusable procedure from a completed run: Rapikan laporan"));
-    let log = "💡 Self-learning: skill draft 'rapikan-laporan' is ready — call commit_skill or learn_skill to crystallize it.";
+    let path = lib.dir().join("rapikan-laporan.md");
+    let saved = fs::read_to_string(&path).unwrap();
+    assert!(saved.contains("Reusable procedure from a completed run: Rapikan laporan"));
+    let log = "💡 Self-learning: skill draft 'rapikan-laporan' is ready — save it from Skills or call learn_skill to crystallize it.";
     assert!(ui.lines().contains(&log.to_string()));
+    let created = format!("Skill dibuat: {}", path.display());
+    assert!(ui.lines().contains(&created));
 }
 
 #[test]

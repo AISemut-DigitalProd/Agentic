@@ -86,6 +86,42 @@ function buildStepRow(rawLine, elapsedSec) {
   return row;
 }
 
+const STEP_TOGGLE_LABELS = { open: 'Hide', closed: 'Show' };
+const STEP_TOGGLE_TITLES = { open: 'Hide steps', closed: 'Show steps' };
+const USER_TOGGLED_FLAG = '1';
+const SCROLL_STEP_BODY_TO_END = 99999;
+
+function setStepOpen(wrap, open, fromUser) {
+  if (!wrap) return;
+  const state = open ? 'open' : 'closed';
+  wrap.classList.toggle('open', open);
+  if (fromUser) wrap.dataset.userToggled = USER_TOGGLED_FLAG;
+  const head = wrap.querySelector('.stephead');
+  if (head) head.setAttribute('aria-expanded', String(open));
+  const btn = wrap.querySelector('.step-toggle');
+  if (!btn) return;
+  btn.textContent = STEP_TOGGLE_LABELS[state];
+  btn.title = STEP_TOGGLE_TITLES[state];
+}
+
+function stepUserToggled(wrap) {
+  return wrap.dataset.userToggled === USER_TOGGLED_FLAG;
+}
+
+function collapseStepUnlessUserToggled(wrap) {
+  if (wrap && !stepUserToggled(wrap)) setStepOpen(wrap, false, false);
+}
+
+function collapseFinishedStep(wrap, label) {
+  if (!wrap) return;
+  const live = wrap.querySelector('.sline.live');
+  if (live) live.remove();
+  if (label) wrap.querySelector('.stxt').textContent = label;
+  wrap.classList.add('done');
+  wrap.querySelector('.stepbody').scrollTop = SCROLL_STEP_BODY_TO_END;
+  collapseStepUnlessUserToggled(wrap);
+}
+
 function beginStepGroup() {
   hideWelcome();
   const chat = document.getElementById('chat');
@@ -93,9 +129,15 @@ function beginStepGroup() {
   wrap.className = 'step open';
   wrap.dataset.lastTs = String(Date.now());
   wrap.innerHTML =
-    '<div class="stephead"><span class="caret">▸</span><span class="stxt">Working…</span>' +
-    '<span class="scount">0 steps</span></div><div class="stepbody"></div>';
-  wrap.querySelector('.stephead').onclick = () => wrap.classList.toggle('open');
+    '<div class="stephead" role="button" aria-expanded="true"><span class="caret">▸</span><span class="stxt">Working…</span>' +
+    '<span class="scount">0 steps</span><button type="button" class="step-toggle"></button></div><div class="stepbody"></div>';
+  const toggle = e => {
+    e.stopPropagation();
+    setStepOpen(wrap, !wrap.classList.contains('open'), true);
+  };
+  wrap.querySelector('.stephead').onclick = toggle;
+  wrap.querySelector('.step-toggle').onclick = toggle;
+  setStepOpen(wrap, true, false);
   chat.appendChild(wrap);
   chat.scrollTop = chat.scrollHeight;
   return wrap;

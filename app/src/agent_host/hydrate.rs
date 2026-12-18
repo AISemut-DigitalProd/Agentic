@@ -3,24 +3,51 @@ use tauri::{AppHandle, Manager};
 
 use super::AgentHost;
 use super::panel_ui::emit_hydrate;
+use super::thread_ops::{recent_prompts, thread_summaries};
 
 const IDLE_STATUS: &str = "Idle";
 const FIRST_CYCLE: u32 = 1;
 
-pub fn current_payload(app: &AppHandle) -> Value {
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Lists {
+    Include,
+    Skip,
+}
+
+fn current_payload(app: &AppHandle, lists: Lists) -> Value {
     let host = app.state::<AgentHost>();
-    let payload = host.runtime().as_ref().map(|rt| rt.hydrate_payload());
-    payload.unwrap_or_else(idle_payload)
+    let runtime_payload = host.runtime().as_ref().map(|rt| rt.hydrate_payload());
+    let mut payload = runtime_payload.unwrap_or_else(idle_payload);
+    merge_session_fields(app, &mut payload, lists);
+    payload
+}
+
+fn merge_session_fields(app: &AppHandle, payload: &mut Value, lists: Lists) {
+    let host = app.state::<AgentHost>();
+    let (logs, active_thread, force_reset) = {
+        let mut session = host.session();
+        (session.logs(), session.active_thread(), session.take_force_reset())
+    };
+    let Some(fields) = payload.as_object_mut() else {
+        return;
+    };
+    fields.insert("logs".into(), json!(logs));
+    fields.insert("activeThreadId".into(), json!(active_thread));
+    fields.insert("forceReset".into(), json!(force_reset));
+    if lists == Lists::Include {
+        fields.insert("recentPrompts".into(), json!(recent_prompts(app)));
+        fields.insert("threads".into(), json!(thread_summaries(app)));
+    }
 }
 
 pub fn send_hydrate(app: &AppHandle) {
-    let payload = current_payload(app);
+    let payload = current_payload(app, Lists::Include);
     remember(app, &payload);
     emit_hydrate(app, &payload);
 }
 
 pub fn send_hydrate_if_changed(app: &AppHandle) {
-    let payload = current_payload(app);
+    let payload = current_payload(app, Lists::Skip);
     if remember(app, &payload) {
         emit_hydrate(app, &payload);
     }

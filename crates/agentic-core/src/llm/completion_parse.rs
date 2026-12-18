@@ -6,6 +6,7 @@ use super::tool_call_parse::parse_message_tool_calls;
 
 const ERROR_BODY_PREVIEW_CHARS: usize = 160;
 const FIRST_ERROR_STATUS: u16 = 400;
+const UNKNOWN_FINISH: &str = "unknown";
 
 pub fn http_error(status: u16, body: &str) -> LlmError {
     let parsed = serde_json::from_str::<Value>(body).ok();
@@ -32,10 +33,7 @@ pub fn parse_completion(status: u16, body: &str, label: &str) -> Result<ChatRepl
     let tool_calls = parse_message_tool_calls(message);
     let content = message["content"].as_str().unwrap_or_default().to_string();
     if tool_calls.is_empty() && content.is_empty() {
-        return Err(LlmError::new(
-            format!("response without content: {}", preview(body)),
-            ErrorKind::Transient,
-        ));
+        return Err(empty_completion_error(&value, body));
     }
     let usage = &value["usage"];
     Ok(ChatReply {
@@ -54,6 +52,24 @@ pub fn parse_completion(status: u16, body: &str, label: &str) -> Result<ChatRepl
             .unwrap_or(0)
             .max(usage["cache_read_input_tokens"].as_u64().unwrap_or(0)),
     })
+}
+
+fn empty_completion_error(value: &Value, body: &str) -> LlmError {
+    let choice = &value["choices"][0];
+    let usage = &value["usage"];
+    let message = format!(
+        "response without content [finish_reason={}, reasoning_chars={}, completion_tokens={}, reasoning_tokens={}]: {}",
+        choice["finish_reason"].as_str().unwrap_or(UNKNOWN_FINISH),
+        choice["message"]["reasoning_content"]
+            .as_str()
+            .map_or(0, |text| text.chars().count()),
+        usage["completion_tokens"].as_u64().unwrap_or(0),
+        usage["completion_tokens_details"]["reasoning_tokens"]
+            .as_u64()
+            .unwrap_or(0),
+        preview(body)
+    );
+    LlmError::new(message, ErrorKind::Transient)
 }
 
 fn larger_count(usage: &Value, openai_key: &str, alternate_key: &str) -> u64 {

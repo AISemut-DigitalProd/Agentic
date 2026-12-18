@@ -4,6 +4,7 @@ use serde_json::Value;
 
 use super::completion::ActionOutcome;
 use super::milestones::MilestoneStatus;
+use super::observation::push_observation;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::question::Question;
 use super::runtime::AgentRuntime;
@@ -13,6 +14,7 @@ pub const EMPTY_QUESTION: &str = "Supply a nonempty question to ask_user.";
 pub const AUTO_CONTINUE_OFF_LOG: &str =
     "⏸ Auto-Continuation is disabled in Settings — click Resume to continue.";
 pub const AUTO_CONTINUE_OFF_STATUS: &str = "Paused (auto-continue off)";
+const CYCLE_LIMIT_OBSERVATION: &str = "ok: need_continuation — paused at the cycle limit";
 const DEFAULT_SUMMARY: &str = "selesai";
 const MODEL_CHECKPOINT: &str = "model checkpoint";
 const WAIT_FOR_DEFAULT_MS: u64 = 1200;
@@ -42,16 +44,27 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             }
         }
         self.state.paused = false;
-        ActionOutcome::Done {
-            summary: action["summary"]
-                .as_str()
-                .unwrap_or(DEFAULT_SUMMARY)
-                .to_string(),
+        let summary = action["summary"].as_str().unwrap_or(DEFAULT_SUMMARY).to_string();
+        self.record_done_episode(&summary);
+        ActionOutcome::Done { summary }
+    }
+
+    fn record_done_episode(&self, summary: &str) {
+        let task = self.state.task.trim();
+        if task.is_empty() {
+            return;
+        }
+        if let Some(memory) = &self.memory {
+            let _ = memory.record_episode(&format!("{task} → {}", summary.trim()));
         }
     }
 
     pub(super) fn need_continuation(&mut self, action: &Value, now: Instant) -> ActionOutcome {
-        if self.trigger_handoff(Some(action), MODEL_CHECKPOINT, now) || self.state.paused {
+        if self.trigger_handoff(Some(action), MODEL_CHECKPOINT, now) {
+            return ActionOutcome::Handled;
+        }
+        if self.state.paused {
+            push_observation(&mut self.state, CYCLE_LIMIT_OBSERVATION);
             return ActionOutcome::Handled;
         }
         self.ui.log(AUTO_CONTINUE_OFF_LOG);

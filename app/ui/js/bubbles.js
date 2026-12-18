@@ -1,12 +1,14 @@
-const WELCOME_HTML =
-  '<div class="ag-welcome" id="agentWelcome">' +
+function welcomeHtml() {
+  return '<div class="ag-welcome" id="agentWelcome">' +
     '<div class="ag-hero"><h3>AISemut_Agentic</h3>' +
     '<p>Give a task — the agent plans milestones and works directly in the active tab.</p></div>' +
+    suggestionChipsHtml() +
     '<div class="ag-recents" id="recentChats" hidden>' +
       '<div class="ag-rec-title">Last 5 chats</div>' +
       '<div id="recentChatsList" style="display:flex;flex-direction:column;gap:5px"></div>' +
     '</div>' +
   '</div>';
+}
 
 let attached = null;
 let outgoingImage = null;
@@ -51,7 +53,7 @@ function bubble(kind, text, img) {
 
 function resetWelcomeView() {
   const chat = document.getElementById('chat');
-  if (chat) chat.innerHTML = WELCOME_HTML;
+  if (chat) chat.innerHTML = welcomeHtml();
 }
 
 function removeLiveLine() {
@@ -61,3 +63,4 @@ function removeLiveLine() {
 }
 
 window.agentPin = function (line) { bubble('sys', line); };
+resetWelcomeView();

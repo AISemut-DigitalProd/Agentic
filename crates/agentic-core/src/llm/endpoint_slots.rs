@@ -3,7 +3,8 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 
-pub const DEFAULT_ENDPOINT_SLOTS: usize = 1;
+pub const DEFAULT_ENDPOINT_SLOTS: usize = Semaphore::MAX_PERMITS;
+const MIN_ENDPOINT_SLOTS: usize = 1;
 
 #[derive(Debug, Default)]
 pub struct EndpointSlots {
@@ -16,7 +17,7 @@ impl EndpointSlots {
     }
 
     pub fn set_capacity(&self, base_url: &str, slots: usize) {
-        let semaphore = Arc::new(Semaphore::new(slots.max(DEFAULT_ENDPOINT_SLOTS)));
+        let semaphore = Arc::new(Semaphore::new(slots.max(MIN_ENDPOINT_SLOTS)));
         self.lock().insert(endpoint_key(base_url), semaphore);
     }
 

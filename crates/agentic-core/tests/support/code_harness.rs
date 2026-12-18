@@ -4,7 +4,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use agentic_core::agent::{AgentRuntime, CodeRunner};
-use agentic_core::code::{CodeJob, CodeSandbox};
+use agentic_core::code::{CancelFlag, CodeJob, CodeSandbox};
 use agentic_core::llm::ChatReply;
 use serde_json::Value;
 
@@ -22,7 +22,7 @@ pub struct FakeSandbox {
 }
 
 impl CodeSandbox for FakeSandbox {
-    fn run(&self, job: &CodeJob) -> Value {
+    fn run(&self, job: &CodeJob, _cancel: &CancelFlag) -> Value {
         self.jobs.lock().unwrap().push(job.clone());
         self.results.lock().unwrap().remove(0)
     }
@@ -43,10 +43,7 @@ pub fn start(replies: Vec<ChatReply>, results: Vec<Value>) -> CodeRun {
     let fake = FakeSandbox::default();
     fake.results.lock().unwrap().extend(results);
     let files = FileSandbox::new();
-    let runner = CodeRunner {
-        sandbox: Arc::new(fake.clone()),
-        completions: sender,
-    };
+    let runner = CodeRunner::new(Arc::new(fake.clone()), sender);
     let mut rt = AgentRuntime::new(PageStub, llm, ui.clone(), receiver)
         .with_files(files.tools.clone())
         .with_code_runner(runner);

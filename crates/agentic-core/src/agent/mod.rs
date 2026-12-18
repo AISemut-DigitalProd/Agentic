@@ -54,13 +54,16 @@ mod render_outputs;
 mod reply_handler;
 mod reply_slot;
 mod run_file;
+mod run_settings;
 mod runtime;
+mod session_skill;
 mod skill_settle;
 mod state;
 mod status;
 mod stream_buffer;
 mod system_prompt;
 mod text_reply;
+mod thread;
 mod tick;
 mod web_observation;
 
@@ -68,7 +71,7 @@ pub use approval_pending::PendingApproval;
 pub use builtin::builtin_name;
 pub use builtin_bookmarks::BOOKMARKS_UNAVAILABLE;
 pub use builtin_code::{CODE_UNAVAILABLE, RUST_STARTED_LOG};
-pub use builtin_delegate::{DELEGATE_UNAVAILABLE, SUBAGENT_DONE_LOG};
+pub use builtin_delegate::{DELEGATE_UNAVAILABLE, SUBAGENT_DONE_LOG, SUBAGENT_LIMIT_REACHED};
 pub use builtin_external::{EXTERNAL_UNAVAILABLE, OPENCLI_NEEDS_ARGS};
 pub use builtin_fibo::FIBO_UNAVAILABLE;
 pub use builtin_file_session::{ADHOC_SESSION, DEFAULT_PREVIEW_LINES};
@@ -109,6 +112,7 @@ pub use ocr_fallback::{
 };
 pub use page_context::{page_context_message, page_fingerprint};
 pub use page_guards::{GUARD_TTL, MAX_GUARD_EVENTS, PageGuards, upload_page_allowed};
+pub use session_skill::NO_SESSION_FOR_SKILL;
 pub use page_llm::{InjectionAlert, PageAwareLlm};
 pub use ports::{
     ActionExecutor, AgentUi, BrowserPort, EvalFuture, LlmPort, NO_ACTIVE_TAB, PageView,

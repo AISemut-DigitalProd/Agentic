@@ -12,11 +12,12 @@ pub const RESUMED_LOG: &str = "▶ Melanjutkan eksekusi agent…";
 pub const STOPPED_LOG: &str = "■ Stopped.";
 const PAUSED_STATUS: &str = "Paused";
 const STOPPED_STATUS: &str = "Stopped";
+const CONFIRM_WORDS: [&str; 6] = ["ya", "yes", "lanjut", "ok", "oke", "boleh"];
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub fn chat(&mut self, extra_context: &str, text: &str, now: Instant) {
         let text = text.trim();
-        if text.is_empty() {
+        if text.is_empty() && !self.has_attached_image() {
             return;
         }
         if self.state.question.take().is_some() {
@@ -29,8 +30,22 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             set_status(&mut self.state, &self.ui, RUNNING_STATUS);
             return;
         }
+        if self.state.pending_approval.is_some() {
+            if CONFIRM_WORDS.contains(&text.to_ascii_lowercase().as_str()) {
+                self.allow_pending(false, now);
+            }
+            return;
+        }
         self.ui.log(&format!("▶ {text}"));
         self.start(extra_context, text, now);
+    }
+
+    pub fn accepts_question_id(&self, question_id: Option<u64>) -> bool {
+        question_id == self.state.question.as_ref().map(|_| self.state.question_id)
+    }
+
+    pub fn awaits_reply(&self) -> bool {
+        self.state.question.is_some() || self.state.pending_approval.is_some()
     }
 
     pub fn pause(&mut self) {
@@ -42,6 +57,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self.state.pending_at = None;
         self.ui.log(PAUSED_LOG);
         set_status(&mut self.state, &self.ui, PAUSED_STATUS);
+        self.save_run(false);
     }
 
     pub fn resume(&mut self, now: Instant) {
@@ -52,6 +68,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         }
         self.state.paused = false;
         self.state.running = true;
+        self.state.stagnation.reset();
+        self.state.retry_budget.reset();
+        self.state.handoff_notice = None;
         self.ui.log(RESUMED_LOG);
         set_status(&mut self.state, &self.ui, RUNNING_STATUS);
         self.state.pending_at = Some(now);
@@ -72,8 +91,12 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             || self.state.paused
             || self.state.question.is_some()
             || self.state.pending_approval.is_some();
+        if let Some(code) = &self.code {
+            code.cancel_active();
+        }
         if active {
             self.save_run(false);
+            self.thread_history = self.thread_messages();
             self.run_serial = self.run_serial.wrapping_add(1);
             self.state = AgentState {
                 max_steps: self.state.max_steps,

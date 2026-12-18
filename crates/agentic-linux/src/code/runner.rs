@@ -1,6 +1,6 @@
 use std::sync::OnceLock;
 
-use agentic_core::code::{CodeJob, CodeSandbox, code_failure};
+use agentic_core::code::{CancelFlag, CodeJob, CodeSandbox, code_failure};
 use serde_json::Value;
 
 use super::python::execute_python;
@@ -26,7 +26,7 @@ impl LinuxCodeSandbox {
 }
 
 impl CodeSandbox for LinuxCodeSandbox {
-    fn run(&self, job: &CodeJob) -> Value {
+    fn run(&self, job: &CodeJob, cancel: &CancelFlag) -> Value {
         let mode = match self.mode() {
             Ok(mode) => mode,
             Err(error) => return code_failure(&error),
@@ -37,12 +37,12 @@ impl CodeSandbox for LinuxCodeSandbox {
                 shared_dir,
                 code,
                 timeout_secs,
-            } => execute_python(mode, work_dir, shared_dir, code, *timeout_secs),
+            } => execute_python(mode, work_dir, shared_dir, code, *timeout_secs, cancel),
             CodeJob::Rust {
                 code,
                 input,
                 timeout_secs,
-            } => execute_rust(mode, code, input, *timeout_secs),
+            } => execute_rust(mode, code, input, *timeout_secs, cancel),
         }
     }
 }

@@ -20,6 +20,7 @@ const STOPPED_STATUS: &str = "Stopped";
 const SKIPPED_FOR_QUESTION: &str =
     "Skipped while awaiting the user's answer. Reconsider after the reply.";
 const EXPECT_CHARS: usize = 240;
+const WHY_CHARS: usize = 140;
 const EXPECT_KEEPERS: [&str; 2] = ["note", "milestone_update"];
 const UNSUMMARIZED_ACTIONS: [&str; 6] = [
     "plan",
@@ -81,6 +82,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             self.state.last_expect = Some(expect.chars().take(EXPECT_CHARS).collect());
         } else if !EXPECT_KEEPERS.contains(&name) {
             self.state.last_expect = None;
+        }
+        let why = action["why"].as_str().map(str::trim).unwrap_or_default();
+        if !why.is_empty() {
+            let short_why: String = why.chars().take(WHY_CHARS).collect();
+            self.ui.log(&format!("💭 {short_why}"));
         }
     }
 

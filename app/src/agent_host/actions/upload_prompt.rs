@@ -8,7 +8,7 @@ use gtk::{ButtonsType, DialogFlags, MessageDialog, MessageType, ResponseType};
 use tauri::{AppHandle, Manager, Url};
 
 use crate::state::AppState;
-use crate::tabs::active_webview;
+use crate::tabs::agent_webview;
 use crate::window::MAIN_WINDOW;
 
 const UPLOAD_PROMPT: &str = "Allow Mochi to select this file?";
@@ -57,7 +57,7 @@ pub fn ask_upload(request: UploadRequest) {
 }
 
 fn stage(request: &UploadRequest) -> bool {
-    let current = active_webview(&request.app).and_then(|webview| webview.url().ok());
+    let current = agent_webview(&request.app).and_then(|webview| webview.url().ok());
     if current.as_ref().map(Url::as_str) != Some(request.url.as_str()) {
         return false;
     }

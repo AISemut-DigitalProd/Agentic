@@ -1,7 +1,7 @@
 use std::sync::mpsc::Receiver;
 use std::time::{Duration, Instant};
 
-use serde_json::json;
+use serde_json::Value;
 
 use super::code_runner::CodeRunner;
 use super::completion::CompletionEvent;
@@ -59,6 +59,8 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) hot_bookmarks: Option<HotBookmarks>,
     pub(super) fibo: Option<FiboRunner>,
     pub(super) external: Option<ExternalRunner>,
+    pub(super) thread_history: Vec<Value>,
+    pub(super) attached_image: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -106,6 +108,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             hot_bookmarks: None,
             fibo: None,
             external: None,
+            thread_history: Vec::new(),
+            attached_image: None,
         }
     }
 
@@ -159,14 +163,19 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
 
     pub fn start(&mut self, extra_context: &str, task: &str, now: Instant) {
         self.run_serial = self.run_serial.wrapping_add(1);
+        if let Some(code) = &self.code {
+            code.cancel_active();
+        }
         if self.seed_default_skills
             && let Some(skills) = &self.skills
         {
             skills.ensure_default_skills();
         }
+        let mut messages = self.carry_thread(task);
+        messages.push(self.task_message(task));
         self.state = AgentState {
             max_steps: self.state.max_steps,
-            messages: vec![json!({"role": "user", "content": task})],
+            messages,
             extra_system_context: self.knowledge_context(extra_context, task),
             task: task.to_string(),
             running: true,
@@ -174,6 +183,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             ..AgentState::default()
         };
         self.new_run_file();
+        self.log_orchestration();
         self.refresh_system_prompt();
         set_status(&mut self.state, &self.ui, RUNNING_STATUS);
     }

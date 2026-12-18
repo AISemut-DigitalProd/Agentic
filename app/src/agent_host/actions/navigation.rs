@@ -7,7 +7,7 @@ use webkit2gtk::WebViewExt;
 
 use super::{active_page, ok_summary};
 use crate::agent_host::{PageExecutor, is_web_url};
-use crate::tabs::{active_webview, open_tab};
+use crate::tabs::{agent_webview, open_tab, pin_agent_tab};
 
 pub const NAVIGATE_SETTLE: Duration = Duration::from_millis(2500);
 const BACK_SETTLE: Duration = Duration::from_millis(2000);
@@ -55,8 +55,8 @@ fn reject(executor: &PageExecutor, reason: &str) -> ActionOutcome {
 }
 
 fn open_or_navigate(app: &AppHandle, url: &str) -> tauri::Result<()> {
-    let Some(webview) = active_webview(app) else {
-        return open_tab(app, url).map(|_| ());
+    let Some(webview) = agent_webview(app) else {
+        return open_tab(app, url).map(|id| pin_agent_tab(app, id));
     };
     let parsed = Url::parse(url.trim()).map_err(tauri::Error::InvalidUrl)?;
     webview.navigate(parsed)

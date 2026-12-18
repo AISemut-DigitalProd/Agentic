@@ -6,7 +6,7 @@ mod risk;
 mod store;
 mod url_host;
 
-pub use audit::{AUDIT_MAX_BYTES, AuditEntry, AuditLog};
+pub use audit::{AUDIT_MAX_BYTES, AUDIT_TAIL_BYTES, AuditEntry, AuditLog};
 pub use consent_spec::{ConsentSpec, HostSource, consent_spec};
 pub use gate::{Approvals, ConsentRequest, GateDecision, Grants};
 pub use hosts::{cacheable, can_remember, is_sensitive_host, valid_host};

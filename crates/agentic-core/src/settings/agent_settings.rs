@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use super::orchestration::SINGLE_MODE;
 use crate::agent::DEFAULT_MAX_STEPS;
 use crate::llm::ModelSpec;
+use crate::memory::RETENTION_DISABLED;
 
 pub const DEFAULT_MODEL_LABEL: &str = "Qwen kroombox";
 pub const DEFAULT_BASE_URL: &str = "http://100.90.80.90:8090/v1";
@@ -32,6 +33,7 @@ pub struct AgentSettings {
     pub python_mode: String,
     pub agent_orchestration_mode: String,
     pub agent_orchestrator_model: String,
+    pub memory_retention_days: u32,
 }
 
 impl Default for AgentSettings {
@@ -54,6 +56,7 @@ impl Default for AgentSettings {
             python_mode: DEFAULT_PYTHON_MODE.into(),
             agent_orchestration_mode: SINGLE_MODE.into(),
             agent_orchestrator_model: String::new(),
+            memory_retention_days: RETENTION_DISABLED,
         }
     }
 }

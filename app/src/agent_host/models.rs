@@ -9,9 +9,11 @@ use agentic_core::approval::Approvals;
 use agentic_core::checkpoint::RunStore;
 use agentic_core::files::FileTools;
 use agentic_core::hot_bookmarks::HotBookmarks;
-use agentic_core::llm::{LlmClient, NO_MODELS_ERROR, resolve_models};
+use agentic_core::llm::{CONNECT_TIMEOUT, LlmClient, NO_MODELS_ERROR, resolve_models};
 use agentic_core::mcp::oauth::TokenStore;
-use agentic_core::mcp::{LlmSampler, McpConfig, McpHub, SamplingHandler, StdioPool};
+use agentic_core::mcp::{
+    LlmSampler, McpConfig, McpHub, SamplingHandler, StdioPool, ensure_default_servers,
+};
 use agentic_core::memory::{EmbeddingConfig, MemoryStore};
 use agentic_core::prompt::base_prompt;
 use agentic_core::scheduler::Scheduler;
@@ -32,11 +34,15 @@ use super::panel_ui::emit_log;
 use super::{AgentHost, HostRuntime, PageExecutor, PanelUi};
 use crate::bridge::{CONTEXT_JS, WebviewBrowser};
 use crate::state::AppState;
+use crate::tabs::install_topic_labeler;
 
 pub fn spawn_setup(app: AppHandle) {
     tauri::async_runtime::spawn(async move {
         let settings = load_settings(&app.state::<AppState>().paths);
-        let http = reqwest::Client::new();
+        let http = reqwest::Client::builder()
+            .connect_timeout(CONNECT_TIMEOUT)
+            .build()
+            .unwrap_or_default();
         let models = resolve_models(&http, settings.models.clone()).await;
         let host = app.state::<AgentHost>();
         if models.is_empty() {
@@ -65,12 +71,13 @@ fn build_runtime(
     let stats = TokenStats::at(app.state::<AppState>().paths.token_stats_file());
     let client = Arc::new(LlmClient::new(http).with_token_stats(stats));
     let sampler = LlmSampler::new(client.clone(), template.clone());
+    install_topic_labeler(app, Arc::new(LlmSampler::new(client.clone(), template.clone())));
     let mcp = mcp_runner(app, &completions, sampler);
     let delegate = delegate_runner(settings, client.clone(), &template, &completions);
-    let code = CodeRunner {
-        sandbox: Arc::new(LinuxCodeSandbox::new(&settings.python_mode)),
-        completions: completions.clone(),
-    };
+    let code = CodeRunner::new(
+        Arc::new(LinuxCodeSandbox::new(&settings.python_mode)),
+        completions.clone(),
+    );
     let handle = tauri::async_runtime::handle().inner().clone();
     let bridge = LlmBridge::new(client, handle, template);
     let browser = Arc::new(WebviewBrowser::new(app.clone()));
@@ -139,6 +146,9 @@ fn mcp_runner(
     sampler: LlmSampler,
 ) -> McpRunner {
     let paths = app.state::<AppState>().paths.clone();
+    if let Err(error) = ensure_default_servers(&paths) {
+        emit_log(app, &format!("⚠ {error}"));
+    }
     let stdio = StdioPool::new(Arc::new(SamplingHandler::new(Arc::new(sampler))));
     let hub =
         McpHub::new(McpConfig::new(paths.mcp_file()), TokenStore::new(paths)).with_stdio(stdio);

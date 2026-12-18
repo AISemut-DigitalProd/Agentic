@@ -49,7 +49,7 @@ pub(super) fn navigation_tools() -> Vec<Value> {
         ),
         tool(
             "switch_tab",
-            "Switch active tab by zero-based index (only needed when several tabs already exist).",
+            "Switch active tab by the 1-based index shown by list_tabs as [tN] (only needed when several tabs already exist).",
             json!({
                 "index": { "type": "integer" }
             }),
@@ -57,7 +57,7 @@ pub(super) fn navigation_tools() -> Vec<Value> {
         ),
         tool(
             "close_tab",
-            "Close a tab by zero-based index.",
+            "Close a tab by the 1-based index shown by list_tabs as [tN].",
             json!({
                 "index": { "type": "integer" }
             }),

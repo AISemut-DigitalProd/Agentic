@@ -1,4 +1,5 @@
 use super::risk::Risk;
+use crate::mcp::webmcp::REGISTER_TOOL;
 
 const SENSITIVE_TOKENS: [&str; 23] = [
     "bank",
@@ -51,7 +52,8 @@ pub fn valid_host(host: &str) -> bool {
 }
 
 pub fn cacheable(tool: &str, host: &str) -> bool {
-    valid_host(host) && !is_sensitive_host(host) && CACHEABLE_TOOLS.contains(&tool)
+    let page_tool = !is_sensitive_host(host) && CACHEABLE_TOOLS.contains(&tool);
+    valid_host(host) && (page_tool || tool == REGISTER_TOOL)
 }
 
 pub fn can_remember(risk: Risk, tool: &str, host: &str) -> bool {

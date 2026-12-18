@@ -22,6 +22,10 @@ impl RunStore {
         Self { dir }
     }
 
+    pub fn dir(&self) -> &Path {
+        &self.dir
+    }
+
     pub fn new_run_file(&self) -> PathBuf {
         self.dir
             .join(format!("{RUN_PREFIX}{}.{RUN_EXTENSION}", unique_millis()))
@@ -83,7 +87,7 @@ fn unique_millis() -> u64 {
     }
 }
 
-fn is_run_file(path: &Path) -> bool {
+pub(super) fn is_run_file(path: &Path) -> bool {
     let name = path
         .file_name()
         .and_then(|n| n.to_str())

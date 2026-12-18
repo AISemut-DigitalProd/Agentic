@@ -12,7 +12,9 @@ use std::sync::mpsc::{Sender, channel};
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
-use agentic_core::agent::{AgentRuntime, CompletionEvent, DELEGATE_UNAVAILABLE, SUBAGENT_DONE_LOG};
+use agentic_core::agent::{
+    AgentRuntime, CompletionEvent, DELEGATE_UNAVAILABLE, SUBAGENT_DONE_LOG, SUBAGENT_LIMIT_REACHED,
+};
 use agentic_core::approval::Approvals;
 use agentic_core::delegate::{DelegateRunner, GOAL_REQUIRED, MAX_ACTIVE_WORKERS};
 use agentic_core::llm::{ChatReply, ModelSpec, ToolCall};
@@ -83,7 +85,7 @@ fn wait_until(mut ready: impl FnMut() -> bool) {
 }
 
 #[test]
-fn a_third_worker_waits_until_one_of_two_active_workers_finishes() {
+fn a_third_worker_is_rejected_while_two_are_active() {
     let tokio = tokio::runtime::Runtime::new().unwrap();
     let workers = FakeWorkers::default();
     let (mut rt, llm, ui) = runtime(&tokio, &workers);
@@ -95,17 +97,9 @@ fn a_third_worker_waits_until_one_of_two_active_workers_finishes() {
     rt.start("SYS", "riset paralel", start);
     rt.tick(start);
     rt.tick(start + STEP);
-    assert_eq!(rt.state.delegates_pending, 3);
+    assert_eq!(rt.state.delegates_pending as usize, MAX_ACTIVE_WORKERS);
     wait_until(|| workers.started_count() == MAX_ACTIVE_WORKERS);
-    sleep(POLL * 5);
-    assert_eq!(
-        workers.started_count(),
-        MAX_ACTIVE_WORKERS,
-        "third worker must wait"
-    );
-    workers.release.add_permits(1);
-    wait_until(|| workers.started_count() == 3);
-    workers.release.add_permits(2);
+    workers.release.add_permits(MAX_ACTIVE_WORKERS);
     let mut at = start + STEP * 2;
     wait_until(|| {
         rt.tick(at);
@@ -114,14 +108,15 @@ fn a_third_worker_waits_until_one_of_two_active_workers_finishes() {
     });
     let contents = tool_contents(&rt);
     assert_eq!(contents.len(), 4);
-    assert!(
-        contents[..3]
-            .iter()
-            .all(|c| c == "[Worker: w | Role: researcher]\nworker answer")
-    );
+    let reports = contents
+        .iter()
+        .filter(|c| *c == "[Worker: w | Role: researcher]\nworker answer")
+        .count();
+    assert_eq!(reports, MAX_ACTIVE_WORKERS);
+    assert!(contents.contains(&SUBAGENT_LIMIT_REACHED.to_string()));
     assert_eq!(contents[3], "ok: done ok");
+    assert_eq!(workers.started_count(), MAX_ACTIVE_WORKERS);
     let logs = ui.lines();
-    assert_eq!(logs.iter().filter(|l| *l == SUBAGENT_DONE_LOG).count(), 3);
     assert!(logs.contains(&"🤝 Worker [w] (researcher): a".to_string()));
 }
 

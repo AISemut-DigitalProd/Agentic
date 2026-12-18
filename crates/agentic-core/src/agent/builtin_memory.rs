@@ -19,6 +19,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             return ActionOutcome::Continue { observation };
         };
         self.ui.log(&format!("🧠 diingat: {text}"));
+        let _ = memory.record_episode(text);
         let reply = observation.clone();
         let deferred = self.add_memory_async(MemoryTarget::Memory, text, move |result| {
             remember_reply(reply, result)

@@ -2,6 +2,8 @@ use std::path::PathBuf;
 
 use serde_json::Value;
 
+use super::cancel::CancelFlag;
+
 pub const MAX_SOURCE_BYTES: usize = 64 * 1024;
 pub const PYTHON_DEFAULT_TIMEOUT: u64 = 30;
 pub const RUN_CODE_DEFAULT_TIMEOUT: u64 = 10;
@@ -38,5 +40,5 @@ pub struct CodeOutcome {
 }
 
 pub trait CodeSandbox: Send + Sync {
-    fn run(&self, job: &CodeJob) -> Value;
+    fn run(&self, job: &CodeJob, cancel: &CancelFlag) -> Value;
 }

@@ -2,7 +2,7 @@ use std::time::{Duration, Instant};
 
 use agentic_core::agent::{ActionOutcome, NO_ACTIVE_TAB, Observation};
 use agentic_core::mcp::webmcp::{
-    NO_TOOL, SiteTool, call_tool_js, invalid_arguments, list_tools_js, missing_tool,
+    NO_TOOL, SITE_TOOLS_BLOCKED, SiteTool, call_tool_js, invalid_arguments, list_tools_js, missing_tool,
     parse_site_tools, site_result, validate_webmcp_args,
 };
 use serde_json::{Value, json};
@@ -12,6 +12,7 @@ use super::active_page;
 use super::completion::send_when_ready;
 use crate::agent_host::PageExecutor;
 use crate::agent_host::panel_ui::emit_log;
+use crate::bridge::webmcp_consent::site_tools_allowed;
 use crate::bridge::{eval, eval_async};
 
 const SITE_TOOL_TIMEOUT: Duration = Duration::from_secs(30);
@@ -39,6 +40,10 @@ async fn run_site_tool(
     tool: &str,
     arguments: &Value,
 ) -> String {
+    let url = webview.url().map(|url| url.to_string()).unwrap_or_default();
+    if !site_tools_allowed(app, &url) {
+        return site_result(tool, SITE_TOOLS_BLOCKED);
+    }
     let listed = eval(webview, &list_tools_js()).await.unwrap_or(Value::Null);
     let tools = parse_site_tools(&listed);
     let Some(found) = tools.iter().find(|candidate| candidate.name == tool) else {

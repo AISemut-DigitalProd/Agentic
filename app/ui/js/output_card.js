@@ -20,23 +20,6 @@ function describeOutput(item) {
   };
 }
 
-function buildMiniPreview(item, freshUrl) {
-  const wrap = document.createElement('div');
-  wrap.className = 'ag-out-mini';
-  wrap.title = 'Klik untuk melihat versi penuh di panel kanan';
-  const iframe = document.createElement('iframe');
-  iframe.className = 'ag-out-iframe';
-  iframe.loading = 'lazy';
-  iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin');
-  iframe.title = String(item.title || 'Preview');
-  iframe.src = freshUrl;
-  const mask = document.createElement('div');
-  mask.className = 'ag-out-mini-mask';
-  wrap.appendChild(iframe);
-  wrap.appendChild(mask);
-  return wrap;
-}
-
 function fullButtonLabel() {
   return window.openAgentOutput ? 'Lihat Penuh →' : 'Lihat Penuh (Full Tab) →';
 }
@@ -130,8 +113,9 @@ function createOutputCard(item, info) {
     summary.textContent = summaryText;
     card.appendChild(summary);
   }
-  if (info.isLoopback) card.appendChild(buildMiniPreview(item, info.freshUrl));
+  const open = outputOpener(card, item, info);
+  if (info.isLoopback) card.appendChild(buildMiniPreview(item, info, open));
   card.appendChild(outputCardFoot());
-  bindOutputCard(card, outputOpener(card, item, info));
+  bindOutputCard(card, open);
   return card;
 }

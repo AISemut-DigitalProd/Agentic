@@ -7,10 +7,14 @@ const UNTITLED = 'New Tab';
 function tabButton(tab, activeId) {
   const el = document.createElement('div');
   el.className = tab.id === activeId ? 'tab active' : 'tab';
-  el.title = tab.url;
+  el.title = [tab.title, tab.group, tab.url].filter(Boolean).join('\n');
+  if (tab.color) {
+    el.classList.add('grouped');
+    el.style.setProperty('--group-color', tab.color);
+  }
   const title = document.createElement('span');
   title.className = 'title';
-  title.textContent = tab.title || tab.url || UNTITLED;
+  title.textContent = tab.tidyTitle || tab.title || tab.url || UNTITLED;
   const close = document.createElement('button');
   close.className = 'close';
   close.type = 'button';
@@ -21,6 +25,10 @@ function tabButton(tab, activeId) {
   });
   el.append(title, close);
   el.addEventListener('click', () => invoke('tab_select', { id: tab.id }));
+  el.addEventListener('contextmenu', (event) => {
+    event.preventDefault();
+    invoke('tab_menu', { id: tab.id });
+  });
   return el;
 }
 

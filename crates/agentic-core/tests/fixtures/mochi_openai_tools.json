@@ -489,7 +489,7 @@
   },
   {
     "function": {
-      "description": "Switch active tab by zero-based index (only needed when several tabs already exist).",
+      "description": "Switch active tab by the 1-based index shown by list_tabs as [tN] (only needed when several tabs already exist).",
       "name": "switch_tab",
       "parameters": {
         "additionalProperties": true,
@@ -508,7 +508,7 @@
   },
   {
     "function": {
-      "description": "Close a tab by zero-based index.",
+      "description": "Close a tab by the 1-based index shown by list_tabs as [tN].",
       "name": "close_tab",
       "parameters": {
         "additionalProperties": true,

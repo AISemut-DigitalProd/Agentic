@@ -26,6 +26,9 @@ const SESSION_WORKSPACES_DIR: &str = "workspaces";
 const HARNESS_LIBRARY_FILE: &str = "harness/library.json";
 const SCHEDULES_FILE: &str = "agent_schedules.json";
 const HOT_BOOKMARKS_FILE: &str = "hotbookmarks.json";
+const THREADS_DIR: &str = "agent-threads";
+const PROMPT_HISTORY_FILE: &str = "agent-history.jsonl";
+const CHAT_LOG_FILE: &str = "agent-chat.jsonl";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppPaths {
@@ -118,6 +121,18 @@ impl AppPaths {
 
     pub fn hot_bookmarks_file(&self) -> PathBuf {
         self.data_dir.join(HOT_BOOKMARKS_FILE)
+    }
+
+    pub fn threads_dir(&self) -> PathBuf {
+        self.data_dir.join(THREADS_DIR)
+    }
+
+    pub fn prompt_history_file(&self) -> PathBuf {
+        self.data_dir.join(PROMPT_HISTORY_FILE)
+    }
+
+    pub fn chat_log_file(&self) -> PathBuf {
+        self.data_dir.join(CHAT_LOG_FILE)
     }
 }
 

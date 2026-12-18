@@ -34,6 +34,14 @@ function replayLogs(chat, logs, outputs) {
   chat.scrollTop = chat.scrollHeight;
 }
 
+function collapseIdleSteps(chat, state) {
+  if (state.running || state.paused) return;
+  chat.querySelectorAll('.step').forEach(wrap => {
+    if (stepUserToggled(wrap)) return;
+    collapseFinishedStep(wrap, wrap.classList.contains('done') ? null : 'Finished');
+  });
+}
+
 function hydrateTranscript(state) {
   const chat = document.getElementById('chat');
   if (!chat) return;
@@ -44,6 +52,7 @@ function hydrateTranscript(state) {
   if (mustReset) resetChatState(chat);
   if (state.logs.length === 0) renderEmptyThread(chat, state, outputs);
   else replayLogs(chat, state.logs, outputs);
+  collapseIdleSteps(chat, state);
 }
 
 window.agentHydrate = function (state) {

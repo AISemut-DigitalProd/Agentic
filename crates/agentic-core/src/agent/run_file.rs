@@ -1,3 +1,4 @@
+use std::path::Path;
 use std::time::Instant;
 
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
@@ -34,11 +35,18 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     pub fn resume_latest_run(&mut self, now: Instant) -> bool {
-        let Some(path) = self.runs.as_ref().and_then(RunStore::latest_unfinished) else {
-            self.ui.log(NOTHING_TO_RESUME_LOG);
-            return false;
-        };
-        let Some(checkpoint) = RunStore::load(&path) else {
+        match self.runs.as_ref().and_then(RunStore::latest_unfinished) {
+            Some(path) => self.resume_run_file(&path, now),
+            None => {
+                self.ui.log(NOTHING_TO_RESUME_LOG);
+                false
+            }
+        }
+    }
+
+    pub fn resume_run_file(&mut self, path: &Path, now: Instant) -> bool {
+        let owned = self.runs.as_ref().is_some_and(|store| store.owns(path));
+        let Some(checkpoint) = owned.then(|| RunStore::load(path)).flatten() else {
             self.ui.log(NOTHING_TO_RESUME_LOG);
             return false;
         };
@@ -49,7 +57,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             messages,
             task: checkpoint.task,
             step: checkpoint.step,
-            run_file: Some(path),
+            run_file: Some(path.to_path_buf()),
             running: true,
             pending_at: Some(now),
             ..AgentState::default()

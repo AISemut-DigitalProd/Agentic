@@ -42,6 +42,14 @@ function reloadOutputFrame() {
   if (url) frame.src = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'r=' + Date.now();
 }
 
+function openOutputInNewTab() {
+  const card = window.__cxOutputId ? findOutputCard(document, window.__cxOutputId) : null;
+  const item = card && card.__item ? card.__item : {};
+  const url = window.__cxOutputUrl || '';
+  if (!url) return;
+  send({ op: 'agentOpenOutput', id: window.__cxOutputId || '', title: String(item.title || ''), kind: String(item.kind || ''), url });
+}
+
 function bindOutputResizer() {
   const app = document.querySelector('.app');
   const pane = document.getElementById('cxOutputPane');
@@ -58,5 +66,6 @@ function bindOutputResizer() {
 }
 
 document.getElementById('cxOutReload').onclick = reloadOutputFrame;
+document.getElementById('cxOutOpen').onclick = openOutputInNewTab;
 document.getElementById('cxOutClose').onclick = window.agentCloseOutputPane;
 bindOutputResizer();

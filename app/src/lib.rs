@@ -6,13 +6,14 @@ pub mod state;
 pub mod tabs;
 pub mod window;
 
-use agentic_core::settings::AppPaths;
+use agentic_core::diagnostics::{install_crash_hook, set_log_dir};
+use agentic_core::settings::{AppPaths, harden_private_dir};
 use tauri::{Manager, WindowEvent};
 
 use agent_host::AgentHost;
 use agent_host::ops::agent_op;
 use state::AppState;
-use tabs::commands::{tab_close, tab_list, tab_new, tab_select};
+use tabs::commands::{tab_close, tab_list, tab_menu, tab_new, tab_select};
 use window::{MAIN_WINDOW, apply_layout, build_main_window};
 
 pub fn run() {
@@ -22,12 +23,13 @@ pub fn run() {
     } else {
         AppPaths::from_env()
     };
+    prepare_private_dirs(&paths);
     tauri::Builder::default()
         .manage(AppState::load(paths))
         .manage(AgentHost::default())
         .register_uri_scheme_protocol(artifacts::ARTIFACT_SCHEME, artifacts::serve_artifact)
         .invoke_handler(tauri::generate_handler![
-            tab_new, tab_select, tab_close, tab_list, agent_op
+            tab_new, tab_select, tab_close, tab_list, tab_menu, agent_op
         ])
         .setup(move |app| {
             build_main_window(app.handle())?;
@@ -47,4 +49,11 @@ pub fn run() {
         })
         .run(tauri::generate_context!())
         .unwrap_or_else(|error| panic!("failed to run AISemut_Agentic: {error}"));
+}
+
+fn prepare_private_dirs(paths: &AppPaths) {
+    harden_private_dir(&paths.data_dir);
+    harden_private_dir(&paths.config_dir);
+    set_log_dir(&paths.data_dir);
+    install_crash_hook();
 }

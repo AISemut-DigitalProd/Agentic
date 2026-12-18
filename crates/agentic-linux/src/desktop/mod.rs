@@ -1,3 +1,4 @@
+mod clipboard;
 mod control;
 mod input;
 mod keys;

@@ -150,6 +150,7 @@ async fn single_slot_endpoint_serializes_requests() {
         .await;
     let llm = client();
     let models = vec![model_on("A", &server)];
+    llm.slots().set_capacity(&models[0].base_url, 1);
     let started = Instant::now();
     let (left, right) = tokio::join!(
         llm.chat(request_for(models.clone(), false)),
@@ -157,6 +158,24 @@ async fn single_slot_endpoint_serializes_requests() {
     );
     assert!(left.is_ok() && right.is_ok());
     assert!(started.elapsed() >= SLOW_REPLY * 2);
+}
+
+#[tokio::test]
+async fn endpoints_run_parallel_requests_by_default() {
+    let server = MockServer::start().await;
+    any_chat()
+        .respond_with(text_completion("ok").set_delay(SLOW_REPLY))
+        .mount(&server)
+        .await;
+    let llm = client();
+    let models = vec![model_on("A", &server)];
+    let started = Instant::now();
+    let (left, right) = tokio::join!(
+        llm.chat(request_for(models.clone(), false)),
+        llm.chat(request_for(models, false))
+    );
+    assert!(left.is_ok() && right.is_ok());
+    assert!(started.elapsed() < SLOW_REPLY * 2);
 }
 
 #[tokio::test]

@@ -80,7 +80,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         ActionOutcome::Continue { observation }
     }
 
-    fn save_skill(&self, name: &str, body: &str) -> Result<String, String> {
+    pub(super) fn save_skill(&self, name: &str, body: &str) -> Result<String, String> {
         let skills = self.skills.as_ref().ok_or(SKILLS_UNAVAILABLE)?;
         let path = skills.create(name, body)?;
         Ok(path.to_string_lossy().into_owned())

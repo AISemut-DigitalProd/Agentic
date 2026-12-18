@@ -32,7 +32,7 @@ pub use wait::{action_wait, is_failed_snippet};
 
 use super::PageExecutor;
 use crate::bridge::JS_ACTIONS;
-use crate::tabs::active_webview;
+use crate::tabs::agent_webview;
 
 pub(super) const WAIT_SELECTOR: &str = "wait_selector";
 const UNKNOWN_WAIT: Duration = Duration::from_millis(600);
@@ -92,5 +92,5 @@ fn ok_summary(action: &Value) -> String {
 }
 
 fn active_page(executor: &PageExecutor) -> Option<Webview> {
-    active_webview(&executor.app)
+    agent_webview(&executor.app)
 }

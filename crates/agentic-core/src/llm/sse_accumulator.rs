@@ -5,12 +5,15 @@ use serde_json::Value;
 use super::chat_reply::{ChatReply, ToolCall};
 use super::chunk::Chunk;
 use super::error_kind::{ErrorKind, LlmError};
+use super::stream_diagnostics::StreamDiagnostics;
 use super::tool_call_parse::{default_call_id, parse_arguments_text};
 
 const DATA_PREFIX: &str = "data:";
 const DONE_MARKER: &str = "[DONE]";
-const EMPTY_STREAM: &str = "empty stream";
-const FAILED_STREAM: &str = "stream failed";
+const EMPTY_STREAM: &str = "empty stream (no content/tool_calls)";
+const FAILED_STREAM: &str = "stream failed (transport error or connection dropped)";
+const REASONING_ONLY: &str = "reasoning only (no content/tool_calls)";
+const RUNAWAY_REASONING: &str = "reasoning budget exceeded (aborted to lower effort)";
 const STREAM_ERROR_STATUS: u16 = 0;
 
 #[derive(Debug, Default)]
@@ -24,6 +27,8 @@ struct PartialToolCall {
 pub struct SseAccumulator {
     reply: ChatReply,
     partial_calls: BTreeMap<usize, PartialToolCall>,
+    diagnostics: StreamDiagnostics,
+    runaway: bool,
 }
 
 impl SseAccumulator {
@@ -33,28 +38,53 @@ impl SseAccumulator {
                 model: model_label,
                 ..Default::default()
             },
-            partial_calls: BTreeMap::new(),
+            ..Default::default()
         }
     }
 
     pub fn feed_line(&mut self, line: &str) -> Result<Vec<Chunk>, LlmError> {
         let Some(data) = line.trim().strip_prefix(DATA_PREFIX).map(str::trim) else {
+            self.diagnostics.push_raw(line);
             return Ok(Vec::new());
         };
         if data.is_empty() || data == DONE_MARKER {
             return Ok(Vec::new());
         }
         let Ok(event) = serde_json::from_str::<Value>(data) else {
+            self.diagnostics.push_raw(data);
             return Ok(Vec::new());
         };
         if let Some(message) = event["error"]["message"].as_str() {
             return Err(LlmError::classified(STREAM_ERROR_STATUS, message));
         }
         self.record_usage(&event["usage"]);
+        if let Some(finish) = non_empty_str(&event["choices"][0]["finish_reason"]) {
+            self.diagnostics.finish_reason = finish.to_string();
+        }
         Ok(self.apply_delta(&event["choices"][0]["delta"]))
     }
 
+    pub fn diagnostics_mut(&mut self) -> &mut StreamDiagnostics {
+        &mut self.diagnostics
+    }
+
+    pub fn reasoning_without_answer(&self) -> bool {
+        self.diagnostics.reasoning_chars > 0
+            && self.reply.content.trim().is_empty()
+            && self.partial_calls.is_empty()
+    }
+
+    pub fn exceeds_reasoning_limit(&self, limit: Option<usize>) -> bool {
+        limit.is_some_and(|limit| self.diagnostics.reasoning_chars >= limit)
+            && self.reasoning_without_answer()
+    }
+
+    pub fn mark_runaway(&mut self) {
+        self.runaway = true;
+    }
+
     pub fn finish(self, transport_ok: bool) -> Result<ChatReply, LlmError> {
+        let reason = self.failure_reason(transport_ok);
         let tool_calls: Vec<ToolCall> = self
             .partial_calls
             .into_values()
@@ -66,17 +96,26 @@ impl SseAccumulator {
             })
             .collect();
         if self.reply.content.trim().is_empty() && tool_calls.is_empty() {
-            let message = if transport_ok {
-                EMPTY_STREAM
-            } else {
-                FAILED_STREAM
-            };
+            let message = self.diagnostics.describe(reason);
             return Err(LlmError::new(message, ErrorKind::Transient));
         }
         Ok(ChatReply {
             tool_calls,
             ..self.reply
         })
+    }
+
+    fn failure_reason(&self, transport_ok: bool) -> &'static str {
+        if self.runaway {
+            return RUNAWAY_REASONING;
+        }
+        if !transport_ok {
+            return FAILED_STREAM;
+        }
+        if self.diagnostics.reasoning_chars > 0 {
+            return REASONING_ONLY;
+        }
+        EMPTY_STREAM
     }
 
     fn record_usage(&mut self, usage: &Value) {
@@ -98,10 +137,12 @@ impl SseAccumulator {
         let mut chunks = Vec::new();
         if let Some(text) = non_empty_str(&delta["reasoning_content"]) {
             self.reply.reasoning.push_str(text);
+            self.diagnostics.reasoning_chars += text.chars().count();
             chunks.push(Chunk::Reasoning(text.to_string()));
         }
         if let Some(text) = non_empty_str(&delta["content"]) {
             self.reply.content.push_str(text);
+            self.diagnostics.content_chars += text.chars().count();
             chunks.push(Chunk::Content(text.to_string()));
         }
         for call in delta["tool_calls"].as_array().into_iter().flatten() {

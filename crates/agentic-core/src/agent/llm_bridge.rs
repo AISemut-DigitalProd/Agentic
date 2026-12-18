@@ -1,5 +1,5 @@
 use std::future::Future;
-use std::sync::{Arc, PoisonError};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use serde_json::Value;
 use tokio::runtime::Handle;
@@ -7,7 +7,8 @@ use tokio::runtime::Handle;
 use super::ports::LlmPort;
 use super::reply_slot::{ReplySlot, fill_slot};
 use super::stream_buffer::StreamSink;
-use crate::llm::{ChatRequest, LlmClient};
+use crate::llm::{ChatRequest, LlmClient, ModelHints, apply_model_hints};
+use crate::settings::priority_first;
 
 #[derive(Clone)]
 pub struct LlmBridge {
@@ -15,6 +16,8 @@ pub struct LlmBridge {
     runtime: Handle,
     request_template: ChatRequest,
     stream_sink: StreamSink,
+    hints: Arc<Mutex<ModelHints>>,
+    preferred: Arc<Mutex<Vec<String>>>,
 }
 
 impl LlmBridge {
@@ -24,6 +27,8 @@ impl LlmBridge {
             runtime,
             request_template,
             stream_sink: StreamSink::default(),
+            hints: Arc::default(),
+            preferred: Arc::default(),
         }
     }
 
@@ -35,13 +40,31 @@ impl LlmBridge {
         &self.runtime
     }
 
+    pub fn set_preferred_models(&self, labels: Vec<String>) {
+        *self.preferred.lock().unwrap_or_else(PoisonError::into_inner) = labels;
+    }
+
+    fn prefer_models(&self, request: &mut ChatRequest) {
+        let preferred = self.preferred.lock().unwrap_or_else(PoisonError::into_inner);
+        if preferred.is_empty() {
+            return;
+        }
+        let (models, priority_count) = priority_first(std::mem::take(&mut request.models), &preferred);
+        request.models = models;
+        request.priority_count = priority_count;
+    }
+
     pub fn run(&self, messages: Vec<Value>, sink: ReplySlot) -> impl Future<Output = ()> + use<> {
         let client = Arc::clone(&self.client);
         let stream = self.stream_sink();
-        let request = ChatRequest {
+        let mut request = ChatRequest {
             messages,
             ..self.request_template.clone()
         };
+        self.prefer_models(&mut request);
+        let hints = self.hints.lock().unwrap_or_else(PoisonError::into_inner);
+        apply_model_hints(&mut request, &hints);
+        drop(hints);
         async move {
             let result = client
                 .chat_stream(request, |chunk| {
@@ -66,5 +89,9 @@ impl LlmPort for LlmBridge {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .clear();
+    }
+
+    fn set_model_hints(&self, hints: ModelHints) {
+        *self.hints.lock().unwrap_or_else(PoisonError::into_inner) = hints;
     }
 }

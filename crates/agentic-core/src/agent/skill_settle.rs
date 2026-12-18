@@ -14,7 +14,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let Some(skills) = self.skills.clone() else {
             return;
         };
-        let recovered = !self.state.failed_actions.is_empty();
+        let recovered = !self.state.failed_actions.is_empty() || self.state.python_retries > 0;
         let step = self.state.step;
         for name in &names {
             skills.record_outcome(name, ok);
@@ -55,9 +55,12 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             ..LearnedSkill::default()
         };
         let preview = skill_markdown(&slug, &draft);
-        self.state.skill_draft = Some((slug.clone(), preview));
         self.ui.log(&format!(
-            "💡 Self-learning: skill draft '{slug}' is ready — call commit_skill or learn_skill to crystallize it."
+            "💡 Self-learning: skill draft '{slug}' is ready — save it from Skills or call learn_skill to crystallize it."
         ));
+        match self.save_skill(&slug, &preview) {
+            Ok(path) => self.ui.log(&format!("Skill dibuat: {path}")),
+            Err(error) => self.ui.log(&format!("Failed to create skill: {error}")),
+        }
     }
 }

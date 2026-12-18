@@ -6,6 +6,7 @@ use super::llm_bridge::LlmBridge;
 use super::page_context::{page_context_message, page_fingerprint};
 use super::ports::{BrowserPort, LlmPort, NO_ACTIVE_TAB};
 use super::reply_slot::ReplySlot;
+use crate::llm::ModelHints;
 use crate::safety::injection_log;
 
 pub type InjectionAlert = Arc<dyn Fn(&str) + Send + Sync>;
@@ -74,6 +75,10 @@ impl LlmPort for PageAwareLlm {
 
     fn begin_step(&self, step: u32) {
         self.inner.begin_step(step);
+    }
+
+    fn set_model_hints(&self, hints: ModelHints) {
+        self.inner.set_model_hints(hints);
     }
 
     fn page_fingerprint(&self) -> String {

@@ -1,6 +1,8 @@
 mod catalog;
 mod config;
+mod defaults;
 mod endpoint;
+mod health;
 mod http_body;
 mod http_pool;
 mod http_session;
@@ -22,12 +24,16 @@ pub use catalog::{
     tool_catalog,
 };
 pub use config::McpConfig;
+pub use defaults::{
+    DEFAULT_SERVER_NAMES, MCP_MEMORY_FILE, MEMORY_FILE_ENV, default_servers, ensure_default_servers,
+};
 pub use endpoint::{
     ENDPOINT_POLICY_ERROR, INVALID_NAME_ERROR, sanitize_name, transport_url, valid_header,
 };
 pub use http_body::{BODY_TOO_LARGE, MAX_HTTP_BODY, parse_rpc_text};
 pub use http_pool::HttpPool;
 pub use http_session::{HTTP_TIMEOUT, HttpSession, OAUTH_REQUIRED_PREFIX, SESSION_HEADER};
+pub use health::{McpStatus, status_summary};
 pub use hub::McpHub;
 pub use install::InstallRequest;
 pub use path_env::enriched_path;

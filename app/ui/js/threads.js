@@ -43,6 +43,7 @@ window.agentThreadsRender = function (threads, activeId) {
     list.slice(0, RECENT_ITEMS_LIMIT).forEach(function (t) { recentsList.appendChild(threadButton(t, activeId)); });
   }
   if (recents) recents.hidden = !list.length;
+  renderSidebarThreads(list, activeId);
 };
 
 window.agentHistoryRender = function (list) {

@@ -1,21 +1,16 @@
 const MS_PER_SECOND = 1000;
-const SCROLL_TO_BOTTOM = 99999;
 
 window.__agentRenderedCount = 0;
 
 function finishStepGroup(label) {
-  stepGroup.querySelector('.stxt').textContent = label;
-  stepGroup.classList.add('done');
-  stepGroup.querySelector('.stepbody').scrollTop = SCROLL_TO_BOTTOM;
+  collapseFinishedStep(stepGroup, label);
   stepGroup = null;
 }
 
 function logConversationLine(message) {
   const final = message.startsWith('✅ ');
-  if (stepGroup) {
-    stepGroup.querySelector('.stxt').textContent = final ? 'Completed' : 'Activity';
-    if (final) stepGroup.classList.add('done');
-  }
+  if (stepGroup && final) collapseFinishedStep(stepGroup, 'Completed');
+  else if (stepGroup) stepGroup.querySelector('.stxt').textContent = 'Activity';
   stepGroup = null;
   const question = message.startsWith('❓ ');
   const item = bubble(question ? 'question' : final ? 'bot' : 'user', message.slice(2), question || final ? null : outgoingImage);

@@ -30,12 +30,6 @@ function updateSummary(card, summaryText) {
   summary.textContent = summaryText;
 }
 
-function updateMiniPreview(card, item, freshUrl) {
-  const miniFrame = card.querySelector('.ag-out-iframe');
-  if (miniFrame) miniFrame.src = freshUrl;
-  else card.insertBefore(buildMiniPreview(item, freshUrl), card.querySelector('.ag-out-foot'));
-}
-
 function refreshOpenOutputFrame(id, freshUrl) {
   if (window.__cxOutputId !== id) return;
   const frame = document.getElementById('cxOutputFrame');
@@ -51,8 +45,9 @@ function updateOutputCard(card, item, info) {
   if (title) title.textContent = String(item.title || 'Output');
   updateRevisionBadge(card, info.revision);
   updateSummary(card, String(item.summary || ''));
-  if (info.isLoopback) updateMiniPreview(card, item, info.freshUrl);
-  bindOutputCard(card, outputOpener(card, item, info));
+  const open = outputOpener(card, item, info);
+  if (info.isLoopback) syncMiniPreview(card, item, info, open);
+  bindOutputCard(card, open);
   refreshOpenOutputFrame(info.id, info.freshUrl);
 }
 
@@ -62,6 +57,7 @@ window.agentOutput = function (item) {
   if (!chat) return;
   const info = describeOutput(item);
   hideWelcome();
+  collapseStepUnlessUserToggled(stepGroup);
   const existing = findOutputCard(chat, info.id);
   if (existing) {
     updateOutputCard(existing, item, info);

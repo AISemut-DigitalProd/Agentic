@@ -5,6 +5,7 @@ use serde_json::Value;
 
 use super::completion::ActionOutcome;
 use super::reply_slot::ReplySlot;
+use crate::llm::ModelHints;
 
 pub const NO_ACTIVE_TAB: &str = "No active tab.";
 
@@ -37,6 +38,8 @@ pub trait LlmPort {
     }
 
     fn begin_step(&self, _step: u32) {}
+
+    fn set_model_hints(&self, _hints: ModelHints) {}
 
     fn page_fingerprint(&self) -> String {
         String::new()

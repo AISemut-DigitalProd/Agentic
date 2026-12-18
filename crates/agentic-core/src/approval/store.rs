@@ -75,6 +75,19 @@ impl ApprovalStore {
         self.update(tool, host, None)
     }
 
+    pub fn forget_all(&self) -> io::Result<()> {
+        let Some(path) = &self.path else {
+            return Err(io::ErrorKind::Unsupported.into());
+        };
+        let _guard = RULE_UPDATE
+            .lock()
+            .map_err(|_| io::Error::other("Permission store lock poisoned"))?;
+        match std::fs::remove_file(path) {
+            Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error),
+            _ => Ok(()),
+        }
+    }
+
     fn update(&self, tool: &str, host: &str, allow: Option<bool>) -> io::Result<()> {
         let Some(path) = &self.path else {
             return Err(io::ErrorKind::Unsupported.into());

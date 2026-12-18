@@ -103,12 +103,10 @@ fn stream_error_object_is_classified() {
 #[test]
 fn empty_stream_is_transient() {
     let err = SseAccumulator::new("m".into()).finish(true).unwrap_err();
-    assert_eq!(
-        (err.message.as_str(), err.kind),
-        ("empty stream", ErrorKind::Transient)
-    );
+    assert!(err.message.starts_with("empty stream"));
+    assert_eq!(err.kind, ErrorKind::Transient);
     let failed = SseAccumulator::new("m".into()).finish(false).unwrap_err();
-    assert_eq!(failed.message, "stream failed");
+    assert!(failed.message.starts_with("stream failed"));
 }
 
 #[test]

@@ -2,6 +2,7 @@ use std::time::Duration;
 
 use ashpd::desktop::remote_desktop::{Axis, KeyState};
 
+use super::clipboard::{read_clipboard, write_clipboard};
 use super::control::DesktopControl;
 use super::keys::{char_keysym, modifier_keysyms};
 use super::session::portal_error;
@@ -10,6 +11,9 @@ const LEFT_BUTTON: i32 = 0x110;
 const PRESS_GAP: Duration = Duration::from_millis(40);
 const DOUBLE_CLICK_GAP: Duration = Duration::from_millis(60);
 const KEY_GAP: Duration = Duration::from_millis(18);
+const PASTE_SETTLE: Duration = Duration::from_millis(180);
+const PASTE_KEY: char = 'v';
+const PASTE_MODIFIER: &str = "ctrl";
 const SESSION_ENDED: &str =
     "The GNOME remote desktop session ended; the next desktop action will reconnect.";
 
@@ -33,6 +37,21 @@ impl DesktopControl {
             }
         }
         self.settle(result).await
+    }
+
+    pub async fn paste_text(&self, text: &str, restore: bool) -> Result<bool, String> {
+        let previous = if restore { read_clipboard() } else { None };
+        if write_clipboard(text).is_err() {
+            self.type_text(text).await?;
+            return Ok(false);
+        }
+        let modifiers = modifier_keysyms(&[PASTE_MODIFIER.to_string()]);
+        let result = self.tap(char_keysym(PASTE_KEY), &modifiers).await;
+        tokio::time::sleep(PASTE_SETTLE).await;
+        if restore {
+            write_clipboard(previous.as_deref().unwrap_or_default()).ok();
+        }
+        self.settle(result).await.map(|()| true)
     }
 
     pub async fn key(&self, keysym: i32, mods: &[String]) -> Result<(), String> {

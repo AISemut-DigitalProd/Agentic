@@ -3,7 +3,8 @@ use tauri::{
     AppHandle, Manager, PhysicalPosition, PhysicalSize, Url, Webview, WebviewBuilder, WebviewUrl,
 };
 
-use crate::bridge::{WEBMCP_JS, dialog, upload};
+use super::visits::note_visit;
+use crate::bridge::{DIAGNOSTICS_JS, WEBMCP_JS, dialog, upload, webmcp_consent};
 use crate::state::AppState;
 use crate::window::layout::PanelMode;
 use crate::window::{MAIN_WINDOW, TAB_LABEL_PREFIX, current_layout};
@@ -23,6 +24,7 @@ pub fn create_tab_webview(app: &AppHandle, id: u64, url: &str) -> tauri::Result<
     let parsed = Url::parse(url).map_err(tauri::Error::InvalidUrl)?;
     let builder = WebviewBuilder::new(tab_label(id), WebviewUrl::External(parsed))
         .initialization_script(WEBMCP_JS)
+        .initialization_script(DIAGNOSTICS_JS)
         .on_page_load(|webview, payload| {
             if payload.event() == PageLoadEvent::Finished {
                 record_page(&webview, Some(payload.url().as_str()), None);
@@ -38,6 +40,7 @@ pub fn create_tab_webview(app: &AppHandle, id: u64, url: &str) -> tauri::Result<
     )?;
     dialog::attach(&webview, app.clone(), id);
     upload::attach(&webview, app.clone(), id);
+    webmcp_consent::attach(&webview, app.clone());
     Ok(webview)
 }
 
@@ -70,4 +73,35 @@ fn record_page(webview: &Webview, url: Option<&str>, title: Option<&str>) {
     let app = webview.app_handle();
     app.state::<AppState>().registry().update(id, url, title);
     let _ = super::tabs_changed(app);
+    note_tab_visit(webview, id, url.is_some());
+    if title.is_some() {
+        label_topic(app, id);
+    }
+}
+
+fn label_topic(app: &AppHandle, id: u64) {
+    let tab = app
+        .state::<AppState>()
+        .registry()
+        .tabs()
+        .iter()
+        .find(|tab| tab.id == id)
+        .cloned();
+    if let Some(tab) = tab {
+        super::request_topic(app, &tab.url, &tab.title);
+    }
+}
+
+fn note_tab_visit(webview: &Webview, id: u64, loaded: bool) {
+    let tab = webview
+        .app_handle()
+        .state::<AppState>()
+        .registry()
+        .tabs()
+        .iter()
+        .find(|tab| tab.id == id)
+        .cloned();
+    if let Some(tab) = tab {
+        note_visit(webview, &tab.url, &tab.title, loaded);
+    }
 }

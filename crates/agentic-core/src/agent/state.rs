@@ -67,6 +67,7 @@ pub struct AgentState {
     pub failed_tool_traces: Vec<(String, String)>,
     pub succeeded_tool_names: Vec<String>,
     pub delegates_pending: u32,
+    pub checkpoint_warned: bool,
 }
 
 impl Default for AgentState {
@@ -120,6 +121,7 @@ impl Default for AgentState {
             failed_tool_traces: Vec::new(),
             succeeded_tool_names: Vec::new(),
             delegates_pending: 0,
+            checkpoint_warned: false,
         }
     }
 }

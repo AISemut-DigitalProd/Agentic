@@ -10,9 +10,21 @@
     <link rel="stylesheet" href="css/composer.css" />
     <link rel="stylesheet" href="css/output.css" />
     <link rel="stylesheet" href="css/memory.css" />
+    <link rel="stylesheet" href="css/hot_bookmarks.css" />
+    <link rel="stylesheet" href="css/pages.css" />
+    <link rel="stylesheet" href="css/full.css" />
   </head>
   <body>
 <div class="app">
+ <aside id="cxSidebar">
+  <div class="cx-brand"><span class="cx-dot"></span><b>AISemut_Agentic</b></div>
+  <button type="button" class="cx-new" id="cxNewThread">+ New thread</button>
+  <div class="cx-sec">Recent Threads</div>
+  <div class="cx-threads" id="cxThreads"></div>
+  <div class="cx-foot">
+    <button type="button" class="cx-nav" id="cxMemory">Memory &amp; History</button>
+  </div>
+ </aside>
  <div class="pane" id="pane-memory" hidden>
   <div class="subp-head">
     <div class="subp-l">
@@ -40,6 +52,9 @@
       <button class="ag-ico" id="agentNew" title="New chat">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       </button>
+      <button class="ag-ico" id="agentSaveSkill" title="Save session as skill">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z"/></svg>
+      </button>
       <button class="ag-ico" id="agentMem" title="Memory &amp; History">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
       </button>
@@ -57,18 +72,7 @@
     <div id="milestoneHead" style="font-size:10.5px;color:var(--dim);font-weight:600;margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px">Milestones</div>
     <div id="milestoneList" style="display:flex;flex-direction:column;gap:3px"></div>
   </div>
-  <div class="chat" id="chat">
-    <div class="ag-welcome" id="agentWelcome">
-      <div class="ag-hero">
-        <h3>AISemut_Agentic</h3>
-        <p>Give a task — the agent plans milestones and works directly in the active tab.</p>
-      </div>
-      <div class="ag-recents" id="recentChats" hidden>
-        <div class="ag-rec-title">Last 5 chats</div>
-        <div id="recentChatsList" style="display:flex;flex-direction:column;gap:5px"></div>
-      </div>
-    </div>
-  </div>
+  <div class="chat" id="chat"></div>
   <div class="histpanel" id="histPanel" style="display:none"></div>
   <div id="agentQuestion" hidden aria-live="polite" style="padding:9px 11px;border:1px solid var(--line);border-radius:10px">
     <div id="agentReplyHint" style="color:var(--dim);font-size:11px"></div>
@@ -106,6 +110,7 @@
     <span class="cx-out-badge" id="cxOutBadge">HTML</span>
     <span class="cx-out-title" id="cxOutTitle"></span>
     <button class="cx-out-btn" id="cxOutReload" title="Reload">⟳</button>
+    <button class="cx-out-btn" id="cxOutOpen" title="Open in new tab">↗</button>
     <button class="cx-out-btn" id="cxOutClose" title="Close">×</button>
   </div>
   <iframe id="cxOutputFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads"></iframe>
@@ -113,6 +118,7 @@
 </div>
     <script src="js/ipc.js"></script>
     <script src="js/markdown.js"></script>
+    <script src="js/suggestions.js"></script>
     <script src="js/bubbles.js"></script>
     <script src="js/step_parse.js"></script>
     <script src="js/steps.js"></script>
@@ -122,9 +128,18 @@
     <script src="js/controls.js"></script>
     <script src="js/approval.js"></script>
     <script src="js/question.js"></script>
+    <script src="js/sidebar.js"></script>
     <script src="js/threads.js"></script>
     <script src="js/memory.js"></script>
+    <script src="js/hot_bookmarks.js"></script>
+    <script src="js/pages_core.js"></script>
+    <script src="js/pages_runs.js"></script>
+    <script src="js/pages_memory.js"></script>
+    <script src="js/pages_history.js"></script>
+    <script src="js/pages_usage.js"></script>
+    <script src="js/pages_approvals.js"></script>
     <script src="js/output_card.js"></script>
+    <script src="js/output_canvas.js"></script>
     <script src="js/output_pane.js"></script>
     <script src="js/output_view.js"></script>
     <script src="js/milestones.js"></script>

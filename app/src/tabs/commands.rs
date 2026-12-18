@@ -1,7 +1,7 @@
 use serde_json::Value;
 use tauri::AppHandle;
 
-use super::{BLANK_URL, close_tab, open_tab, select_tab, tab_snapshot};
+use super::{BLANK_URL, close_tab, open_tab, select_tab, show_tab_menu, tab_snapshot};
 
 #[tauri::command]
 pub async fn tab_new(app: AppHandle, url: Option<String>) -> Result<u64, String> {
@@ -22,4 +22,9 @@ pub async fn tab_close(app: AppHandle, id: u64) -> Result<(), String> {
 #[tauri::command]
 pub fn tab_list(app: AppHandle) -> Value {
     tab_snapshot(&app)
+}
+
+#[tauri::command]
+pub fn tab_menu(app: AppHandle, id: u64) -> Result<(), String> {
+    show_tab_menu(&app, id).map_err(|e| e.to_string())
 }

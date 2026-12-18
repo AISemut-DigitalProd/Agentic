@@ -1,7 +1,8 @@
 use std::sync::mpsc::Sender;
 use std::time::Instant;
 
-use agentic_core::agent::CompletionEvent;
+use agentic_core::agent::{CompletionEvent, NO_SESSION_FOR_SKILL};
+use agentic_core::settings::{load_settings, preferred_model_labels};
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
@@ -9,20 +10,23 @@ use tauri::{AppHandle, Manager};
 use super::hydrate::send_hydrate;
 use super::mentions::{collect_live_context, plan_mentions};
 use super::panel_ui::emit_log;
-use super::{AgentHost, HostRuntime};
+use super::thread_ops::{chat_journal, prompt_journal};
+use super::{AgentHost, HostRuntime, ops_bookmarks, ops_mcp, ops_memory, ops_pages, ops_panel};
 use crate::state::AppState;
-use crate::tabs::show_only_active;
+use crate::tabs::{pin_agent_to_active, show_only_active};
 use crate::window::layout::PanelMode;
 use crate::window::{MAIN_WINDOW, apply_layout};
 
 const MODELS_LOADING: &str = "AI models are still loading — try again in a moment.";
 const FULL_MODE: &str = "full";
 const NO_EXTRA_CONTEXT: &str = "";
+const SINGLE_MODEL_HINT: &str = "ℹ Hanya 1 model AI terdaftar — tambahkan model cadangan di Settings → AI Models agar otomatis fallback saat 502/timeout.";
 
 #[tauri::command]
 pub fn agent_op(app: AppHandle, payload: Value) {
     match payload["op"].as_str().unwrap_or_default() {
-        "agentChat" => chat(&app, payload["text"].as_str().unwrap_or_default()),
+        "agentChat" => chat(&app, &payload),
+        "agentSaveSessionSkill" => save_session_skill(&app),
         "agentStop" => with_runtime(&app, HostRuntime::stop),
         "agentAllow" => with_runtime(&app, |rt| rt.allow_pending(false, Instant::now())),
         "agentAlways" => with_runtime(&app, |rt| rt.allow_pending(true, Instant::now())),
@@ -33,21 +37,34 @@ pub fn agent_op(app: AppHandle, payload: Value) {
             with_runtime(&app, |rt| rt.delete_output(&id));
         }
         "agentLayout" => set_layout(&app, payload["mode"].as_str().unwrap_or_default()),
-        _ => {}
+        op => {
+            let _ = ops_panel::handle(&app, op, &payload)
+                || ops_memory::handle(&app, op, &payload)
+                || ops_pages::handle(&app, op, &payload)
+                || ops_bookmarks::handle(&app, op, &payload)
+                || ops_mcp::handle(&app, op, &payload);
+        }
     }
     sync_running(&app);
     send_hydrate(&app);
 }
 
-fn chat(app: &AppHandle, text: &str) {
+fn chat(app: &AppHandle, payload: &Value) {
+    let text = payload["text"].as_str().unwrap_or_default();
+    record_prompt(app, text);
     let host = app.state::<AgentHost>();
     let mut guard = host.runtime();
     if let Some(runtime) = guard.as_mut() {
-        if runtime.state.question.is_some() {
+        if !runtime.accepts_question_id(payload["questionId"].as_u64()) {
+            return;
+        }
+        if runtime.awaits_reply() {
             runtime.chat(NO_EXTRA_CONTEXT, text, Instant::now());
             return;
         }
         app.state::<AppState>().guards().clear();
+        prepare_run(app, runtime, payload);
+        pin_agent_to_active(app);
         start_with_mentions(app, runtime, host.completions(), text);
         return;
     }
@@ -56,6 +73,47 @@ fn chat(app: &AppHandle, text: &str) {
         .setup_error()
         .unwrap_or_else(|| MODELS_LOADING.to_string());
     emit_log(app, &message);
+}
+
+fn save_session_skill(app: &AppHandle) {
+    let host = app.state::<AgentHost>();
+    let mut guard = host.runtime();
+    let Some(runtime) = guard.as_mut().filter(|rt| !rt.state.running) else {
+        return;
+    };
+    let Some(task) = runtime.session_skill_task() else {
+        emit_log(app, NO_SESSION_FOR_SKILL);
+        return;
+    };
+    app.state::<AppState>().guards().clear();
+    prepare_run(app, runtime, &Value::Null);
+    pin_agent_to_active(app);
+    runtime.chat(NO_EXTRA_CONTEXT, &task, Instant::now());
+}
+
+fn prepare_run(app: &AppHandle, runtime: &mut HostRuntime, payload: &Value) {
+    let settings = load_settings(&app.state::<AppState>().paths);
+    runtime.apply_settings(&settings);
+    if settings.models.len() == 1 {
+        emit_log(app, SINGLE_MODEL_HINT);
+    }
+    let chosen = payload["model"].as_str().unwrap_or_default();
+    let preferred = if chosen.is_empty() {
+        preferred_model_labels(&settings)
+    } else {
+        vec![chosen.to_string()]
+    };
+    runtime.llm().bridge().set_preferred_models(preferred);
+    runtime.attach_image(payload["image"].as_str().unwrap_or_default());
+}
+
+fn record_prompt(app: &AppHandle, text: &str) {
+    let text = text.trim();
+    if text.is_empty() {
+        return;
+    }
+    prompt_journal(app).append_text(text);
+    chat_journal(app).append_text(text);
 }
 
 fn start_with_mentions(

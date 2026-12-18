@@ -18,6 +18,7 @@ const TYPE_SETTLE: Duration = Duration::from_millis(500);
 const KEY_SETTLE: Duration = Duration::from_millis(400);
 const SCROLL_SETTLE: Duration = Duration::from_millis(350);
 const TYPE_WITHOUT_TEXT: &str = "desktop_type without text";
+const CLIPBOARD_REJECTED_LOG: &str = "◉ desktop_type (clipboard rejected, typed key by key)";
 
 pub fn desktop_move(executor: &PageExecutor, action: &Value) -> ActionOutcome {
     let (x, y) = point(action);
@@ -46,10 +47,16 @@ pub fn desktop_type(executor: &PageExecutor, action: &Value) -> ActionOutcome {
             observation: TYPE_WITHOUT_TEXT.into(),
         };
     }
+    let restore = action["restore_clipboard"].as_bool().unwrap_or(true);
     let desktop = control(executor);
+    let app = executor.app.clone();
     let summary = format!("desktop_type {} chars", text.chars().count());
     run(executor, summary, TYPE_SETTLE, async move {
-        desktop.type_text(&text).await
+        let pasted = desktop.paste_text(&text, restore).await?;
+        if !pasted {
+            emit_log(&app, CLIPBOARD_REJECTED_LOG);
+        }
+        Ok(())
     })
 }
 

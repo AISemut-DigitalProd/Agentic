@@ -10,7 +10,7 @@ use crate::agent_host::PageExecutor;
 use crate::agent_host::panel_ui::emit_log;
 use crate::bridge::{CONTEXT_JS, eval};
 
-const DIAGNOSTICS_JS: &str = "JSON.stringify({url:location.href,title:document.title,diag:(window.__agenticDiag||{console:[],errors:[],network:[]})})";
+const READ_DIAGNOSTICS_JS: &str = "JSON.stringify({url:location.href,title:document.title,diag:(window.__agenticDiag||{console:[],errors:[],network:[]})})";
 const NO_CONTEXT: &str = "{\"error\":\"no context\"}";
 const INSPECT_FAILED: &str = "{\"error\":\"inspect failed\"}";
 const NO_DIAGNOSTICS: &str = "null";
@@ -34,7 +34,7 @@ pub fn browser_diagnostics(executor: &PageExecutor) -> ActionOutcome {
     };
     let app = executor.app.clone();
     send_when_ready(executor.completions.clone(), async move {
-        let result = eval(&webview, DIAGNOSTICS_JS).await;
+        let result = eval(&webview, READ_DIAGNOSTICS_JS).await;
         let text = text_or(result, NO_DIAGNOSTICS, DIAGNOSTICS_FAILED);
         emit_log(&app, "🩺 browser_get_diagnostics");
         Observation::new(text, Instant::now())

@@ -5,9 +5,10 @@ use agentic_core::agent::{STREAM_FLUSH_INTERVAL, TICK_INTERVAL};
 use tauri::{AppHandle, Manager};
 
 use super::AgentHost;
-use super::hydrate::send_hydrate_if_changed;
+use super::hydrate::{send_hydrate, send_hydrate_if_changed};
 use super::page_events::deliver_page_events;
 use super::panel_ui::emit_stream;
+use super::thread_ops::persist_when_stopped;
 
 pub fn spawn(app: AppHandle) {
     let tick_app = app.clone();
@@ -32,7 +33,11 @@ fn tick(app: &AppHandle) {
         runtime.tick(Instant::now());
         deliver_page_events(app, runtime);
     }
-    send_hydrate_if_changed(app);
+    if persist_when_stopped(app) {
+        send_hydrate(app);
+    } else {
+        send_hydrate_if_changed(app);
+    }
 }
 
 fn flush(app: &AppHandle) {

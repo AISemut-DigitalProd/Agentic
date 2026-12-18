@@ -12,7 +12,20 @@ const AGENT_EVENT_HANDLERS = {
   agentStream: payload => window.agentStream(payload?.think, payload?.content),
   agentHydrate: payload => window.agentHydrate(payload),
   agentOutput: payload => window.agentOutput(payload),
-  agentOutputRemove: payload => window.agentOutputRemove(payload)
+  agentOutputRemove: payload => window.agentOutputRemove(payload),
+  agentModels: payload => window.agentModels(payload),
+  memRender: payload => window.memRender(payload),
+  agentTabsRender: payload => window.agentTabsRender(payload),
+  agentHistoryRender: payload => window.agentHistoryRender(payload),
+  mcpStatus: payload => window.agentLog(payload?.summary ?? ''),
+  agentRunsRender: payload => window.agentRunsRender(payload),
+  memSearchRender: payload => window.memSearchRender(payload),
+  memOpenRender: payload => window.memOpenRender(payload),
+  memPurgeRender: payload => window.memPurgeRender(payload),
+  histRender: payload => window.histRender(payload),
+  histFillPrompt: payload => window.histFillPrompt(payload),
+  usageRender: payload => window.usageRender(payload),
+  apprRender: payload => window.apprRender(payload)
 };
 
 function listenToAgentEvents() {

@@ -1,6 +1,8 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
+use agentic_core::code::CancelFlag;
+
 pub const WORK_MOUNT: &str = "/workspace";
 pub const MEMORY_LIMIT_MB: u64 = 512;
 pub const CPU_LIMIT: u32 = 1;
@@ -22,6 +24,7 @@ pub struct SandboxSpec {
     pub stdin: Option<String>,
     pub docker_image: String,
     pub timeout: Duration,
+    pub cancel: CancelFlag,
 }
 
 impl SandboxSpec {
@@ -34,6 +37,7 @@ impl SandboxSpec {
             stdin: None,
             docker_image: String::new(),
             timeout: clamp_timeout(timeout_secs),
+            cancel: CancelFlag::default(),
         }
     }
 
@@ -52,6 +56,11 @@ impl SandboxSpec {
 
     pub fn with_stdin(mut self, input: &str) -> Self {
         self.stdin = Some(input.to_string());
+        self
+    }
+
+    pub fn with_cancel(mut self, cancel: &CancelFlag) -> Self {
+        self.cancel = cancel.clone();
         self
     }
 

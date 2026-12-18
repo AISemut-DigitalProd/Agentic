@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use super::calendar::civil_date;
 use crate::checkpoint::unix_seconds;
+use crate::settings::write_private;
 
 const CHARS_PER_TOKEN: u64 = 4;
 
@@ -86,7 +87,7 @@ impl TokenStats {
             let _ = fs::create_dir_all(parent);
         }
         if let Ok(text) = serde_json::to_string_pretty(&stats) {
-            let _ = fs::write(path, text);
+            let _ = write_private(path, &text);
         }
     }
 }

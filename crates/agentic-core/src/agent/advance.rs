@@ -8,6 +8,7 @@ use crate::context::hygiene::{
     COMPRESS_ABOVE_MESSAGES, KEEP_PAGE_CONTEXTS, KEEP_TAIL_MESSAGES, MAX_SCREENSHOTS,
     compact_page_observations, compress_history, compress_messages, prune_visual_context,
 };
+use crate::llm::ModelHints;
 
 const STEP_LIMIT_STATUS: &str = "Paused (step limit)";
 const STEP_LIMIT_LOG: &str = "⏸ Step soft limit reached — click Resume to continue.";
@@ -59,6 +60,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             messages = compress_messages(messages);
         }
         self.state.llm_in_flight = true;
+        self.llm.set_model_hints(ModelHints {
+            skip: self.state.bad_models.clone(),
+            preferred: self.state.preferred_model.clone(),
+        });
         self.llm.start(messages, self.state.reply.clone());
     }
 
@@ -79,6 +84,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self.state.running = false;
         self.state.pending_at = None;
         self.ui.log(reason);
+        self.settle_skills(false);
         set_status(&mut self.state, &self.ui, STOPPED_STATUS);
     }
 

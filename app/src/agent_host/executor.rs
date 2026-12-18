@@ -6,7 +6,7 @@ use tauri::AppHandle;
 
 use super::actions::{nth_tab_host, route};
 use super::panel_ui::emit_log;
-use crate::tabs::{active_webview, tab_id_of};
+use crate::tabs::{agent_webview, tab_id_of};
 
 pub struct PageExecutor {
     pub(super) app: AppHandle,
@@ -41,7 +41,7 @@ impl ActionExecutor for PageExecutor {
     }
 
     fn page_view(&self) -> Option<PageView> {
-        let webview = active_webview(&self.app)?;
+        let webview = agent_webview(&self.app)?;
         let url = webview.url().ok()?;
         let host = match url.scheme() {
             "http" | "https" => url.host_str().unwrap_or_default().to_string(),

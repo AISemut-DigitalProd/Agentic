@@ -6,11 +6,14 @@ use super::attempt_order::build_attempt_order;
 use super::chat_reply::ChatReply;
 use super::chunk::Chunk;
 use super::client::{ChatRequest, LlmClient, NO_MODELS_ERROR};
+use super::effort_stream::stream_with_ladder;
 use super::error_kind::{ErrorKind, LlmError};
+use super::failure_log::report_failure;
 use super::model_spec::ModelSpec;
 use super::payload::build_payload;
 use super::route::route_models;
-use super::transport::{ChunkSink, send_once, send_stream};
+use super::stream_reader::ChunkSink;
+use super::transport::send_once;
 
 const ALL_FAILED_PREFIX: &str = "All models failed — ";
 const FAILURE_SEPARATOR: &str = " | ";
@@ -32,6 +35,7 @@ pub(super) async fn run(
         &client.cursor,
         Instant::now(),
     );
+    let streaming = sink.is_some();
     let mut failures = Vec::new();
     for index in order {
         let spec = &routed[index];
@@ -49,14 +53,12 @@ pub(super) async fn run(
             .record_failure(&spec.key(), error.kind, Instant::now());
         let line = format!("{}: {}", spec.label, error.message);
         if error.kind == ErrorKind::BadRequest {
-            return Err(line);
+            return Err(report_failure(request, streaming, &line));
         }
         failures.push(line);
     }
-    Err(format!(
-        "{ALL_FAILED_PREFIX}{}",
-        failures.join(FAILURE_SEPARATOR)
-    ))
+    let summary = format!("{ALL_FAILED_PREFIX}{}", failures.join(FAILURE_SEPARATOR));
+    Err(report_failure(request, streaming, &summary))
 }
 
 async fn try_model(
@@ -98,18 +100,12 @@ async fn attempt(
     sink: Option<&mut ChunkSink<'_>>,
 ) -> Result<ChatReply, LlmError> {
     let tools: &[Value] = if with_tools { &request.tools } else { &[] };
-    let payload = build_payload(
-        spec,
-        &request.messages,
-        tools,
-        sink.is_some(),
-        request.global_effort,
-    );
-    let _permit = client.slots.acquire(&spec.base_url).await;
-    match sink {
-        Some(sink) => send_stream(&client.http, spec, &payload, sink).await,
-        None => send_once(&client.http, spec, &payload).await,
+    if let Some(sink) = sink {
+        return stream_with_ladder(client, request, spec, tools, sink).await;
     }
+    let payload = build_payload(spec, &request.messages, tools, false, request.global_effort);
+    let _permit = client.slots.acquire(&spec.base_url).await;
+    send_once(&client.http, spec, &payload).await
 }
 
 fn with_native_flag(reply: ChatReply, sent_tools: bool) -> ChatReply {

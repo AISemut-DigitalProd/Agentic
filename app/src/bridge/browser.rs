@@ -2,7 +2,7 @@ use agentic_core::agent::{BrowserPort, EvalFuture, NO_ACTIVE_TAB};
 use tauri::AppHandle;
 
 use super::eval::eval;
-use crate::tabs::active_webview;
+use crate::tabs::agent_webview;
 
 pub struct WebviewBrowser {
     app: AppHandle,
@@ -16,14 +16,14 @@ impl WebviewBrowser {
 
 impl BrowserPort for WebviewBrowser {
     fn has_active_page(&self) -> bool {
-        active_webview(&self.app).is_some()
+        agent_webview(&self.app).is_some()
     }
 
     fn eval(&self, js: &str) -> EvalFuture {
         let app = self.app.clone();
         let script = js.to_string();
         Box::pin(async move {
-            let webview = active_webview(&app).ok_or_else(|| NO_ACTIVE_TAB.to_string())?;
+            let webview = agent_webview(&app).ok_or_else(|| NO_ACTIVE_TAB.to_string())?;
             eval(&webview, &script).await
         })
     }

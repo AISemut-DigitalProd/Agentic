@@ -3,7 +3,7 @@ use std::path::Path;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-use agentic_core::code::{MAX_SOURCE_BYTES, RUST_MAX_TIMEOUT, helper_failure};
+use agentic_core::code::{CancelFlag, MAX_SOURCE_BYTES, RUST_MAX_TIMEOUT, helper_failure};
 use serde_json::{Value, json};
 
 use super::scratch::Scratch;
@@ -20,14 +20,20 @@ const SIZE_ERROR: &str = "Provide a program and at most 64 KiB each of source an
 const TIMED_OUT: &str = "Helper timed out.";
 static SINGLE_HELPER: Mutex<()> = Mutex::new(());
 
-pub fn execute_rust(mode: SandboxMode, code: &str, input: &str, timeout_secs: u64) -> Value {
+pub fn execute_rust(
+    mode: SandboxMode,
+    code: &str,
+    input: &str,
+    timeout_secs: u64,
+    cancel: &CancelFlag,
+) -> Value {
     let Ok(_guard) = SINGLE_HELPER.try_lock() else {
         return helper_failure("setup", BUSY);
     };
     if code.trim().is_empty() || code.len() > MAX_SOURCE_BYTES || input.len() > MAX_SOURCE_BYTES {
         return helper_failure("setup", SIZE_ERROR);
     }
-    compile_and_run(mode, code, input, timeout_secs)
+    compile_and_run(mode, code, input, timeout_secs, cancel)
         .unwrap_or_else(|error| helper_failure("setup", &error))
 }
 
@@ -36,6 +42,7 @@ fn compile_and_run(
     code: &str,
     input: &str,
     timeout_secs: u64,
+    cancel: &CancelFlag,
 ) -> Result<Value, String> {
     let toolchain = match mode {
         SandboxMode::Bwrap => Some(find_toolchain()?),
@@ -44,16 +51,18 @@ fn compile_and_run(
     let scratch = Scratch::new()?;
     write_project(&scratch.0, code)?;
     let deadline = Instant::now() + Duration::from_secs(timeout_secs.clamp(1, RUST_MAX_TIMEOUT));
-    let build = stage_spec(&scratch.0, build_argv(toolchain.as_ref()), deadline)?;
+    let build = stage_spec(&scratch.0, build_argv(toolchain.as_ref()), deadline)?.with_cancel(cancel);
     let compiled = stage_result(
         "compile",
         &run_sandboxed(mode, &with_toolchain(build, toolchain.as_ref())),
     );
-    if compiled["status"] != "success" {
+    if compiled["status"] != "success" || cancel.is_cancelled() {
         return Ok(compiled);
     }
     let binary = format!("{WORK_MOUNT}/target/debug/helper");
-    let run = stage_spec(&scratch.0, vec![binary], deadline)?.with_stdin(input);
+    let run = stage_spec(&scratch.0, vec![binary], deadline)?
+        .with_stdin(input)
+        .with_cancel(cancel);
     Ok(stage_result("run", &run_sandboxed(mode, &run)))
 }
 

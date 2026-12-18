@@ -1,13 +1,22 @@
+mod agent_view;
 pub mod commands;
+mod menu;
+mod topics;
 mod views;
+mod visits;
 
+use agentic_core::tabs::decorate_session;
 use serde_json::Value;
 use tauri::{AppHandle, Emitter, Manager};
 
+pub use agent_view::{agent_webview, pin_agent_tab, pin_agent_to_active, unpin_closed_tab};
+pub use menu::show_tab_menu;
+pub use topics::{install_topic_labeler, request_topic};
 pub use views::{active_webview, show_only_active, tab_id_of, tab_label};
 
 use crate::state::AppState;
 use crate::window::TAB_STRIP_LABEL;
+use topics::topic_labels;
 use views::create_tab_webview;
 
 pub const BLANK_URL: &str = "about:blank";
@@ -56,7 +65,8 @@ pub fn restore_tabs(app: &AppHandle) -> tauri::Result<()> {
 }
 
 pub fn tab_snapshot(app: &AppHandle) -> Value {
-    app.state::<AppState>().registry().to_session()
+    let session = app.state::<AppState>().registry().to_session();
+    decorate_session(session, &topic_labels(app))
 }
 
 pub(crate) fn tabs_changed(app: &AppHandle) -> tauri::Result<()> {

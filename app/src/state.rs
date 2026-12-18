@@ -3,7 +3,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use agentic_core::agent::PageGuards;
-use agentic_core::settings::AppPaths;
+use agentic_core::settings::{AppPaths, write_private};
 use agentic_core::tabs::TabRegistry;
 use agentic_linux::desktop::DesktopControl;
 use serde_json::Value;
@@ -17,6 +17,7 @@ pub struct AppState {
     pub page_guards: Mutex<PageGuards>,
     pub desktop: Arc<DesktopControl>,
     agent_running: AtomicBool,
+    agent_tab: Mutex<Option<u64>>,
 }
 
 impl AppState {
@@ -32,6 +33,7 @@ impl AppState {
             paths,
             page_guards: Mutex::default(),
             agent_running: AtomicBool::new(false),
+            agent_tab: Mutex::default(),
         }
     }
 
@@ -53,6 +55,14 @@ impl AppState {
         self.agent_running.store(running, Ordering::SeqCst);
     }
 
+    pub fn agent_tab(&self) -> Option<u64> {
+        *self.agent_tab.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    pub fn pin_agent_tab(&self, id: Option<u64>) {
+        *self.agent_tab.lock().unwrap_or_else(PoisonError::into_inner) = id;
+    }
+
     pub fn panel_mode(&self) -> PanelMode {
         *self
             .panel_mode
@@ -70,6 +80,6 @@ impl AppState {
     pub fn persist_session(&self) -> std::io::Result<()> {
         let session = self.registry().to_session();
         fs::create_dir_all(&self.paths.data_dir)?;
-        fs::write(self.paths.session_file(), session.to_string())
+        write_private(&self.paths.session_file(), &session.to_string())
     }
 }

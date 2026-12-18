@@ -4,6 +4,8 @@ use std::process::{Child, Command, Stdio};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
+use agentic_core::code::CancelFlag;
+
 use super::spec::SandboxOutput;
 
 pub const MAX_CAPTURE: usize = 24_000;
@@ -14,6 +16,7 @@ pub fn run_with_timeout(
     mut command: Command,
     stdin: Option<String>,
     timeout: Duration,
+    cancel: &CancelFlag,
 ) -> Result<SandboxOutput, String> {
     let mut child = command
         .stdin(if stdin.is_some() {
@@ -29,7 +32,7 @@ pub fn run_with_timeout(
     let writer = feed_stdin(&mut child, stdin);
     let stdout = child.stdout.take().map(spawn_reader);
     let stderr = child.stderr.take().map(spawn_reader);
-    let (exit_code, timed_out) = wait_or_kill(&mut child, timeout);
+    let (exit_code, timed_out) = wait_or_kill(&mut child, timeout, cancel);
     if let Some(writer) = writer {
         let _ = writer.join();
     }
@@ -49,11 +52,15 @@ fn feed_stdin(child: &mut Child, stdin: Option<String>) -> Option<JoinHandle<()>
     }))
 }
 
-fn wait_or_kill(child: &mut Child, timeout: Duration) -> (Option<i32>, bool) {
+fn wait_or_kill(child: &mut Child, timeout: Duration, cancel: &CancelFlag) -> (Option<i32>, bool) {
     let start = Instant::now();
     loop {
         match child.try_wait() {
             Ok(Some(status)) => return (status.code(), false),
+            Ok(None) if cancel.is_cancelled() => {
+                kill_group(child);
+                return (None, false);
+            }
             Ok(None) if start.elapsed() < timeout => thread::sleep(POLL_INTERVAL),
             result => {
                 kill_group(child);

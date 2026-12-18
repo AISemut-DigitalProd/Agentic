@@ -1,8 +1,10 @@
 use agentic_core::agent::AgentUi;
+use agentic_core::diagnostics::log_error;
 use serde::Serialize;
 use serde_json::{Value, json};
-use tauri::{AppHandle, Emitter};
+use tauri::{AppHandle, Emitter, Manager};
 
+use super::AgentHost;
 use crate::window::AGENT_LABEL;
 
 const LOG_EVENT: &str = "agentLog";
@@ -11,6 +13,8 @@ const STREAM_EVENT: &str = "agentStream";
 const HYDRATE_EVENT: &str = "agentHydrate";
 const OUTPUT_EVENT: &str = "agentOutput";
 const OUTPUT_REMOVE_EVENT: &str = "agentOutputRemove";
+const WARNING_MARK: &str = "⚠";
+const AGENT_LOG_SOURCE: &str = "agent";
 
 #[derive(Clone)]
 pub struct PanelUi {
@@ -46,6 +50,12 @@ impl AgentUi for PanelUi {
 }
 
 pub fn emit_log(app: &AppHandle, line: &str) {
+    if line.starts_with(WARNING_MARK) {
+        log_error(AGENT_LOG_SOURCE, line);
+    }
+    if let Some(host) = app.try_state::<AgentHost>() {
+        host.session().record_log(line);
+    }
     emit(app, LOG_EVENT, line);
 }
 
@@ -61,6 +71,6 @@ pub fn emit_hydrate(app: &AppHandle, payload: &Value) {
     emit(app, HYDRATE_EVENT, payload);
 }
 
-fn emit<P: Serialize + Clone>(app: &AppHandle, event: &str, payload: P) {
+pub fn emit<P: Serialize + Clone>(app: &AppHandle, event: &str, payload: P) {
     let _ = app.emit_to(AGENT_LABEL, event, payload);
 }

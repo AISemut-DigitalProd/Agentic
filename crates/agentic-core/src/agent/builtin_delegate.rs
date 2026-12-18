@@ -5,11 +5,14 @@ use serde_json::{Value, json};
 use super::completion::ActionOutcome;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
-use crate::delegate::{DelegateBrief, DelegateOutcome, DelegateRunner};
+use crate::delegate::{DelegateBrief, DelegateOutcome, DelegateRunner, MAX_ACTIVE_WORKERS};
 
 pub const DELEGATE_UNAVAILABLE: &str = "Sub-agent workers are not configured.";
 pub const SUBAGENT_DONE_LOG: &str = "🤝 Sub-agent selesai";
+pub const SUBAGENT_LIMIT_REACHED: &str =
+    "Batas sub-agent aktif (2) tercapai — selesaikan tugas ini langsung.";
 const DELEGATE_ACTION: &str = "delegate_task";
+const CUSTOM_LABEL_PREFIXES: [&str; 2] = ["Custom…:", "Custom:"];
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub fn with_delegate(mut self, runner: DelegateRunner) -> Self {
@@ -27,6 +30,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 observation: DELEGATE_UNAVAILABLE.into(),
             };
         };
+        if self.state.delegates_pending as usize >= MAX_ACTIVE_WORKERS {
+            return ActionOutcome::Continue {
+                observation: SUBAGENT_LIMIT_REACHED.into(),
+            };
+        }
         let models = runner.pool_for(&brief);
         let primary = models
             .first()
@@ -40,6 +48,29 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         runner.spawn(self.run_serial, call_id, brief, models);
         self.state.delegates_pending = self.state.delegates_pending.saturating_add(1);
         ActionOutcome::Async
+    }
+
+    pub(super) fn log_orchestration(&self) {
+        let Some(settings) = self
+            .delegate
+            .as_ref()
+            .map(|runner| &runner.settings)
+            .filter(|settings| settings.orchestration_enabled())
+        else {
+            return;
+        };
+        let lead = settings.orchestrator_label();
+        let workers = settings
+            .worker_models(None, 0)
+            .iter()
+            .filter(|model| model.label != lead)
+            .count();
+        let short = short_label(&lead);
+        self.ui.log(&match workers {
+            0 => format!("🧠 Orkestrasi · {short} (1 model)"),
+            1 => format!("🧠 Orkestrasi · {short} + 1 worker"),
+            n => format!("🧠 Orkestrasi · {short} + {n} workers"),
+        });
     }
 
     pub(super) fn launch_queued_delegate(&mut self, now: Instant) {
@@ -74,4 +105,12 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             self.state.pending_at = Some(now);
         }
     }
+}
+
+fn short_label(label: &str) -> &str {
+    let trimmed = CUSTOM_LABEL_PREFIXES
+        .iter()
+        .fold(label, |rest, prefix| rest.trim_start_matches(prefix))
+        .trim();
+    trimmed.rsplit('/').next().unwrap_or(trimmed).trim()
 }

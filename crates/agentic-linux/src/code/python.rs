@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use agentic_core::code::{MAX_SOURCE_BYTES, code_failure};
+use agentic_core::code::{CancelFlag, MAX_SOURCE_BYTES, code_failure};
 use agentic_core::files::{generated_since, snapshot};
 use serde_json::{Value, json};
 
@@ -24,6 +24,7 @@ pub fn execute_python(
     shared_dir: &Path,
     code: &str,
     timeout_secs: u64,
+    cancel: &CancelFlag,
 ) -> Value {
     if code.trim().is_empty() || code.len() > MAX_SOURCE_BYTES {
         return code_failure(SOURCE_SIZE_ERROR);
@@ -37,7 +38,8 @@ pub fn execute_python(
     ];
     let spec = SandboxSpec::new(argv, work_dir.to_path_buf(), timeout_secs)
         .with_mount(shared_dir.to_path_buf(), SHARED_MOUNT)
-        .with_docker_image(DEFAULT_DOCKER_IMAGE);
+        .with_docker_image(DEFAULT_DOCKER_IMAGE)
+        .with_cancel(cancel);
     let before = snapshot(work_dir);
     let output = run_sandboxed(mode, &spec);
     python_result(&output, generated_since(&before, work_dir), work_dir)

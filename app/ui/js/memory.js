@@ -50,5 +50,6 @@ document.getElementById('agentMem').onclick = () => {
   window.plPane('memory');
   send({ op: 'memList' });
 };
+document.getElementById('agentSaveSkill').onclick = () => send({ op: 'agentSaveSessionSkill' });
 document.getElementById('memBack').onclick = () => window.plPane('agent');
 document.getElementById('memClear').onclick = () => send({ op: 'memClear' });

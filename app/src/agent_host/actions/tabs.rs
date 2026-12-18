@@ -9,7 +9,7 @@ use tauri::Manager;
 use super::ok_summary;
 use crate::agent_host::{PageExecutor, is_web_url};
 use crate::state::AppState;
-use crate::tabs::{close_tab, open_tab, select_tab};
+use crate::tabs::{close_tab, open_tab, pin_agent_tab, select_tab, unpin_closed_tab};
 
 const OPEN_TAB_SETTLE: Duration = Duration::from_millis(1800);
 const SWITCH_TAB_SETTLE: Duration = Duration::from_millis(800);
@@ -25,8 +25,9 @@ pub fn open_new_tab(executor: &PageExecutor, action: &Value) -> ActionOutcome {
         return logged(executor, URL_REJECTED);
     }
     executor.log(&format!("↗ open_tab {url}"));
-    if let Err(error) = open_tab(&executor.app, url.trim()) {
-        return logged(executor, &format!("open_tab failed: {error}"));
+    match open_tab(&executor.app, url.trim()) {
+        Ok(id) => pin_agent_tab(&executor.app, id),
+        Err(error) => return logged(executor, &format!("open_tab failed: {error}")),
     }
     settle(action, OPEN_TAB_SETTLE)
 }
@@ -39,6 +40,7 @@ pub fn switch_to_tab(executor: &PageExecutor, action: &Value) -> ActionOutcome {
     if let Err(error) = select_tab(&executor.app, tab.id) {
         return logged(executor, &format!("switch_tab failed: {error}"));
     }
+    pin_agent_tab(&executor.app, tab.id);
     executor.log(&format!("⇄ switch_tab {index}"));
     settle(action, SWITCH_TAB_SETTLE)
 }
@@ -51,6 +53,7 @@ pub fn close_nth_tab(executor: &PageExecutor, action: &Value) -> ActionOutcome {
     if let Err(error) = close_tab(&executor.app, tab.id) {
         return logged(executor, &format!("close_tab failed: {error}"));
     }
+    unpin_closed_tab(&executor.app, tab.id);
     executor.log(&format!("✕ close_tab {index}"));
     settle(action, CLOSE_TAB_SETTLE)
 }

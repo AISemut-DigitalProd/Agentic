@@ -10,7 +10,7 @@ use crate::agent_host::PageExecutor;
 use crate::agent_host::panel_ui::emit_log;
 use crate::bridge::eval;
 use crate::state::AppState;
-use crate::tabs::tab_label;
+use crate::tabs::{pin_agent_tab, tab_label};
 
 const READ_SETTLE: Duration = Duration::from_millis(300);
 
@@ -30,6 +30,7 @@ pub fn read_ai_tab(executor: &PageExecutor) -> ActionOutcome {
             observation: NO_AI_TAB.into(),
         };
     };
+    pin_agent_tab(&executor.app, id);
     let app = executor.app.clone();
     send_when_ready(executor.completions.clone(), async move {
         let transcript = eval(&webview, AI_TAB_TEXT_JS).await.unwrap_or_default();

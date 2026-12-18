@@ -62,7 +62,7 @@ impl McpHub {
         self.request_on(&server, method, params).await
     }
 
-    async fn request_on(
+    pub(super) async fn request_on(
         &self,
         server: &McpServer,
         method: &str,

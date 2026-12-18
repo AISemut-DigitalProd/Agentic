@@ -1,15 +1,16 @@
 use std::fs::{self, File, OpenOptions, Permissions};
-use std::io::{self, Write};
+use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use serde_json::json;
+use serde_json::{Value, json};
 
 use super::risk::Risk;
 
 pub const AUDIT_MAX_BYTES: u64 = 1024 * 1024;
+pub const AUDIT_TAIL_BYTES: u64 = 128 * 1024;
 const AUDIT_MODE: u32 = 0o600;
 const GROUP_OTHER_BITS: u32 = 0o077;
 
@@ -45,6 +46,30 @@ impl AuditLog {
             let _ = writeln!(file, "{}", line(entry));
         }
     }
+
+    pub fn tail(&self, limit: usize) -> Vec<Value> {
+        let Some(text) = self.path.as_ref().and_then(|path| read_tail(path).ok()) else {
+            return Vec::new();
+        };
+        text.lines()
+            .rev()
+            .filter_map(|row| serde_json::from_str::<Value>(row).ok())
+            .take(limit)
+            .collect()
+    }
+}
+
+fn read_tail(path: &PathBuf) -> io::Result<String> {
+    let mut file = File::open(path)?;
+    let start = file.metadata()?.len().saturating_sub(AUDIT_TAIL_BYTES);
+    file.seek(SeekFrom::Start(start))?;
+    let mut bytes = Vec::new();
+    file.read_to_end(&mut bytes)?;
+    let text = String::from_utf8_lossy(&bytes).into_owned();
+    if start == 0 {
+        return Ok(text);
+    }
+    Ok(text.split_once('\n').map(|(_, rest)| rest.to_string()).unwrap_or_default())
 }
 
 fn open_private(path: &PathBuf) -> io::Result<File> {

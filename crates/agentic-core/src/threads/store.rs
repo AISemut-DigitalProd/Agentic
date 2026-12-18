@@ -1,0 +1,85 @@
+use std::fs;
+use std::path::PathBuf;
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+use crate::output::AgentOutput;
+use crate::settings::{create_private_dir, write_private};
+
+const THREAD_EXTENSION: &str = "json";
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AgentThread {
+    pub id: String,
+    pub title: String,
+    pub created_at: u64,
+    pub updated_at: u64,
+    pub logs: Vec<String>,
+    pub outputs: Vec<AgentOutput>,
+    pub messages: Vec<Value>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ThreadSummary {
+    pub id: String,
+    pub title: String,
+    pub updated_at: u64,
+    pub output_count: usize,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ThreadStore {
+    dir: PathBuf,
+}
+
+impl ThreadStore {
+    pub fn at(dir: PathBuf) -> Self {
+        Self { dir }
+    }
+
+    pub fn save(&self, thread: &AgentThread) -> Result<(), String> {
+        if !is_safe_id(&thread.id) {
+            return Err(format!("Invalid thread id: {}", thread.id));
+        }
+        create_private_dir(&self.dir).map_err(|error| error.to_string())?;
+        let body = serde_json::to_string(thread).map_err(|error| error.to_string())?;
+        write_private(&self.file(&thread.id), &body).map_err(|error| error.to_string())
+    }
+
+    pub fn load(&self, id: &str) -> Option<AgentThread> {
+        if !is_safe_id(id) {
+            return None;
+        }
+        let body = fs::read_to_string(self.file(id)).ok()?;
+        serde_json::from_str(&body).ok()
+    }
+
+    pub fn summaries(&self) -> Vec<ThreadSummary> {
+        let mut summaries: Vec<ThreadSummary> = fs::read_dir(&self.dir)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter_map(|entry| fs::read_to_string(entry.path()).ok())
+            .filter_map(|body| serde_json::from_str::<AgentThread>(&body).ok())
+            .map(|thread| ThreadSummary {
+                output_count: thread.outputs.len(),
+                id: thread.id,
+                title: thread.title,
+                updated_at: thread.updated_at,
+            })
+            .collect();
+        summaries.sort_by(|a, b| b.updated_at.cmp(&a.updated_at));
+        summaries
+    }
+
+    fn file(&self, id: &str) -> PathBuf {
+        self.dir.join(format!("{id}.{THREAD_EXTENSION}"))
+    }
+}
+
+fn is_safe_id(id: &str) -> bool {
+    !id.is_empty() && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+}
