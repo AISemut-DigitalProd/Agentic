@@ -1,5 +1,6 @@
 use serde_json::{Value, json};
 
+use super::cache_marks::{wants_cache_marks, with_cache_marks};
 use super::model_spec::ModelSpec;
 use super::reasoning::reasoning_effort;
 
@@ -24,6 +25,11 @@ pub fn build_payload_with_effort(
     stream: bool,
     effort: Option<&str>,
 ) -> Value {
+    let messages = if wants_cache_marks(spec) {
+        with_cache_marks(messages)
+    } else {
+        messages.to_vec()
+    };
     let mut payload = json!({
         "model": spec.model,
         "messages": messages,

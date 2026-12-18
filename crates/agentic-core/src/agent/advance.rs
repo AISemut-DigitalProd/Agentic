@@ -59,6 +59,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if self.context_compress {
             messages = compress_messages(messages);
         }
+        messages.push(self.runtime_note_message());
         self.state.llm_in_flight = true;
         self.llm.set_model_hints(ModelHints {
             skip: self.state.bad_models.clone(),

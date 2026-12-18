@@ -38,6 +38,17 @@ function usageChart(days) {
   return [chart, legend];
 }
 
+function usageCacheHit(counter) {
+  const input = Number(counter?.input) || 0;
+  const cache = Number(counter?.cache) || 0;
+  if (!input) return '–';
+  return Math.round(Math.min(cache / input, 1) * PERCENT) + '%';
+}
+
+function usageCells(label, counter) {
+  return [label, usageNumber(counter?.input), usageNumber(counter?.output), usageNumber(counter?.cache), usageCacheHit(counter), usageNumber(counter?.calls)];
+}
+
 function usageRow(cells, tag) {
   const row = pgEl('tr');
   cells.forEach((cell) => row.append(pgEl(tag, '', cell)));
@@ -46,9 +57,9 @@ function usageRow(cells, tag) {
 
 function usageTable(models, total) {
   const table = pgEl('table', 'pg-table');
-  table.append(usageRow(['Model', 'Input', 'Output', 'Cache', 'Calls'], 'th'));
-  models.forEach((m) => table.append(usageRow([m.model, usageNumber(m.input), usageNumber(m.output), usageNumber(m.cache), usageNumber(m.calls)], 'td')));
-  table.append(usageRow(['Total', usageNumber(total?.input), usageNumber(total?.output), usageNumber(total?.cache), usageNumber(total?.calls)], 'th'));
+  table.append(usageRow(['Model', 'Input', 'Output', 'Cache', 'Cache hit', 'Calls'], 'th'));
+  models.forEach((m) => table.append(usageRow(usageCells(m.model, m), 'td')));
+  table.append(usageRow(usageCells('Total', total), 'th'));
   return table;
 }
 

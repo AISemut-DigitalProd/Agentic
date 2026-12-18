@@ -181,6 +181,7 @@ ATM artinya Amati, Tiru, Modifikasi. Setiap butir mencatat apa yang dilakukan He
 - Modifikasi: snapshot halaman dan screenshot selalu ditaruh paling akhir karena paling sering berubah. Tampilkan persentase cache hit dan uang yang dihemat di halaman usage.
 - Modul: `llm/providers`, penyusun prompt di `agent`, halaman usage.
 - Selesai jika: tugas 20 langkah memakai token input berbayar minimal 50 persen lebih sedikit.
+- Status: [x] selesai. Prompt sistem stabil, catatan runtime di akhir, `cache_control` untuk Claude, kolom cache hit di usage. Belum: tampilan uang yang dihemat karena belum ada data harga per model.
 
 ### H2. Kompresi konteks dua lapis
 

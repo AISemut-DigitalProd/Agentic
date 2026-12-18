@@ -5,6 +5,7 @@ const NO_STEP_LIMIT: u32 = 0;
 const UNLIMITED: &str = "∞";
 const EMPTY_URL: &str = "(kosong)";
 const NO_MILESTONES: &str = "\n- Persistent Milestones: (not created yet — for complex/multi-step tasks, call the \"plan\" action before the first click)";
+const RUNTIME_NOTE_HEADER: &str = "=== CATATAN RUNTIME (BUKAN PESAN PENGGUNA) ===";
 const NEAR_LIMIT_BLOCK: &str = "\n\n=== PERINGATAN BATAS SIKLUS (isNearLimit = TRUE) ===\nSiklus langkah atau kapasitas konteks hampir penuh! Jika tugas BELUM selesai:\n1. JANGAN berhenti dan JANGAN panggil done.\n2. Segera kembalikan JSON dengan status \"NEED_CONTINUATION\":\n{\"action\":\"need_continuation\",\"status\":\"NEED_CONTINUATION\",\"current_url\":\"<URL saat ini>\",\"completed_milestones\":[...],\"current_state_summary\":\"<kondisi detail layar/slide saat ini>\",\"next_exact_action\":\"<aksi spesifik berikutnya>\",\"remaining_milestones\":[...]}\nOrchestrator akan otomatis membuka job lanjutan dengan konteks bersih.";
 
 pub struct PromptContext<'a> {
@@ -21,11 +22,33 @@ pub struct PromptContext<'a> {
 
 pub fn build_agent_system_prompt(ctx: &PromptContext<'_>) -> String {
     let mut out = String::from(ctx.base_prompt);
-    if !ctx.extra_context.trim().is_empty() {
+    push_extra(&mut out, ctx.extra_context);
+    out.push_str(&volatile_state(ctx));
+    out
+}
+
+pub fn build_stable_system_prompt(base_prompt: &str, stable_extra: &str) -> String {
+    let mut out = String::from(base_prompt);
+    push_extra(&mut out, stable_extra);
+    out
+}
+
+pub fn build_runtime_note(ctx: &PromptContext<'_>) -> String {
+    let mut out = String::from(RUNTIME_NOTE_HEADER);
+    push_extra(&mut out, ctx.extra_context);
+    out.push_str(&volatile_state(ctx));
+    out
+}
+
+fn push_extra(out: &mut String, extra: &str) {
+    if !extra.trim().is_empty() {
         out.push_str("\n\n");
-        out.push_str(ctx.extra_context.trim());
+        out.push_str(extra.trim());
     }
-    out.push_str(&runtime_state(ctx));
+}
+
+fn volatile_state(ctx: &PromptContext<'_>) -> String {
+    let mut out = runtime_state(ctx);
     out.push_str(&milestone_lines(ctx.milestones));
     out.push_str(ctx.handoff_block);
     if is_near_limit(ctx) {

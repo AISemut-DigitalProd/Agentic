@@ -1,5 +1,6 @@
 mod attempt_order;
 mod breaker;
+mod cache_marks;
 mod capabilities;
 mod chat_reply;
 mod chunk;
@@ -29,6 +30,7 @@ pub use attempt_order::build_attempt_order;
 pub use breaker::{
     CircuitBreaker, PERMANENT_COOLDOWN, TRANSIENT_COOLDOWN, TRANSIENT_FAILURE_THRESHOLD,
 };
+pub use cache_marks::{wants_cache_marks, with_cache_marks};
 pub use capabilities::{EndpointCapabilities, apply_capabilities, probe_capabilities};
 pub use chat_reply::{ChatReply, ToolCall};
 pub use chunk::Chunk;
