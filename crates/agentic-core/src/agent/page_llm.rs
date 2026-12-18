@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use serde_json::Value;
@@ -79,6 +80,10 @@ impl LlmPort for PageAwareLlm {
 
     fn set_model_hints(&self, hints: ModelHints) {
         self.inner.set_model_hints(hints);
+    }
+
+    fn set_loaded_tools(&self, names: HashSet<String>) {
+        self.inner.set_loaded_tools(names);
     }
 
     fn page_fingerprint(&self) -> String {

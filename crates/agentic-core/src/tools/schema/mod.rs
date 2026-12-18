@@ -13,6 +13,7 @@ mod planning;
 mod render;
 mod run_control;
 mod skills;
+mod tool_search;
 mod visual;
 mod web;
 
@@ -20,6 +21,11 @@ use std::collections::HashSet;
 use std::sync::OnceLock;
 
 use serde_json::Value;
+
+pub use tool_search::{
+    CORE_TOOLS, MAX_SEARCH_MATCHES, SELECT_PREFIX, TOOL_SEARCH, find_tools, is_core_tool,
+    tool_name, visible_tools,
+};
 
 pub const TOOL_COUNT: usize = 91;
 pub const EXTENSION_TOOL_COUNT: usize = 1;

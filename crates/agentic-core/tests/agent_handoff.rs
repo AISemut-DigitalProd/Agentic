@@ -45,9 +45,9 @@ fn soft_step_limit_starts_a_clean_next_job() {
         &ui.lines(),
         "↻ Auto-Continuing… Job #2 (soft step limit)"
     ));
-    let system = rt.state.messages[0]["content"].as_str().unwrap();
+    let note = rt.runtime_note(false);
     assert!(
-        system.contains(
+        note.contains(
             "=== KONTEKS HANDOFF DARI JOB SEBELUMNYA ===\n- Tujuan utama: scroll the page"
         )
     );

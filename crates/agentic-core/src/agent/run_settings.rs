@@ -29,7 +29,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let Some(image) = self.attached_image.take() else {
             return json!({"role": "user", "content": task});
         };
-        let text = if task.is_empty() { IMAGE_ONLY_TASK } else { task };
+        let text = if task.is_empty() {
+            IMAGE_ONLY_TASK
+        } else {
+            task
+        };
         json!({"role": "user", "content": [
             {"type": "text", "text": text},
             {"type": "image_url", "image_url": {"url": image}},

@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::future::Future;
 use std::pin::Pin;
 
@@ -40,6 +41,8 @@ pub trait LlmPort {
     fn begin_step(&self, _step: u32) {}
 
     fn set_model_hints(&self, _hints: ModelHints) {}
+
+    fn set_loaded_tools(&self, _names: HashSet<String>) {}
 
     fn page_fingerprint(&self) -> String {
         String::new()

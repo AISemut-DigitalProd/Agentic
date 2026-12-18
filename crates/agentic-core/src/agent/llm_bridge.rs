@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::future::Future;
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -9,6 +10,7 @@ use super::reply_slot::{ReplySlot, fill_slot};
 use super::stream_buffer::StreamSink;
 use crate::llm::{ChatRequest, LlmClient, ModelHints, apply_model_hints};
 use crate::settings::priority_first;
+use crate::tools::visible_tools;
 
 #[derive(Clone)]
 pub struct LlmBridge {
@@ -18,6 +20,7 @@ pub struct LlmBridge {
     stream_sink: StreamSink,
     hints: Arc<Mutex<ModelHints>>,
     preferred: Arc<Mutex<Vec<String>>>,
+    loaded_tools: Arc<Mutex<HashSet<String>>>,
 }
 
 impl LlmBridge {
@@ -29,6 +32,7 @@ impl LlmBridge {
             stream_sink: StreamSink::default(),
             hints: Arc::default(),
             preferred: Arc::default(),
+            loaded_tools: Arc::default(),
         }
     }
 
@@ -41,15 +45,22 @@ impl LlmBridge {
     }
 
     pub fn set_preferred_models(&self, labels: Vec<String>) {
-        *self.preferred.lock().unwrap_or_else(PoisonError::into_inner) = labels;
+        *self
+            .preferred
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = labels;
     }
 
     fn prefer_models(&self, request: &mut ChatRequest) {
-        let preferred = self.preferred.lock().unwrap_or_else(PoisonError::into_inner);
+        let preferred = self
+            .preferred
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
         if preferred.is_empty() {
             return;
         }
-        let (models, priority_count) = priority_first(std::mem::take(&mut request.models), &preferred);
+        let (models, priority_count) =
+            priority_first(std::mem::take(&mut request.models), &preferred);
         request.models = models;
         request.priority_count = priority_count;
     }
@@ -62,6 +73,12 @@ impl LlmBridge {
             ..self.request_template.clone()
         };
         self.prefer_models(&mut request);
+        let loaded = self
+            .loaded_tools
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        request.tools = visible_tools(&request.tools, &loaded);
+        drop(loaded);
         let hints = self.hints.lock().unwrap_or_else(PoisonError::into_inner);
         apply_model_hints(&mut request, &hints);
         drop(hints);
@@ -93,5 +110,12 @@ impl LlmPort for LlmBridge {
 
     fn set_model_hints(&self, hints: ModelHints) {
         *self.hints.lock().unwrap_or_else(PoisonError::into_inner) = hints;
+    }
+
+    fn set_loaded_tools(&self, names: HashSet<String>) {
+        *self
+            .loaded_tools
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = names;
     }
 }

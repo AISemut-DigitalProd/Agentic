@@ -1,4 +1,4 @@
-use std::collections::VecDeque;
+use std::collections::{HashSet, VecDeque};
 use std::path::PathBuf;
 use std::time::Instant;
 
@@ -68,6 +68,7 @@ pub struct AgentState {
     pub succeeded_tool_names: Vec<String>,
     pub delegates_pending: u32,
     pub checkpoint_warned: bool,
+    pub loaded_tools: HashSet<String>,
 }
 
 impl Default for AgentState {
@@ -122,6 +123,7 @@ impl Default for AgentState {
             succeeded_tool_names: Vec::new(),
             delegates_pending: 0,
             checkpoint_warned: false,
+            loaded_tools: HashSet::new(),
         }
     }
 }

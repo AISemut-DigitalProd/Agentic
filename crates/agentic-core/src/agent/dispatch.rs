@@ -38,6 +38,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             return;
         };
         let action = tool_call_to_action(&call.name, &call.arguments);
+        self.state.loaded_tools.insert(call.name);
         self.state.active_tool_call_id = Some(call.id);
         self.execute_action(&action, now);
     }

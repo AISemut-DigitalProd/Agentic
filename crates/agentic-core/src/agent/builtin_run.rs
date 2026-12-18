@@ -44,7 +44,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             }
         }
         self.state.paused = false;
-        let summary = action["summary"].as_str().unwrap_or(DEFAULT_SUMMARY).to_string();
+        let summary = action["summary"]
+            .as_str()
+            .unwrap_or(DEFAULT_SUMMARY)
+            .to_string();
         self.record_done_episode(&summary);
         ActionOutcome::Done { summary }
     }

@@ -65,6 +65,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             skip: self.state.bad_models.clone(),
             preferred: self.state.preferred_model.clone(),
         });
+        self.llm.set_loaded_tools(self.state.loaded_tools.clone());
         self.llm.start(messages, self.state.reply.clone());
     }
 

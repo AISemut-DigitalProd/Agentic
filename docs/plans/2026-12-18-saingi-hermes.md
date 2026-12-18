@@ -197,6 +197,7 @@ ATM artinya Amati, Tiru, Modifikasi. Setiap butir mencatat apa yang dilakukan He
 - Modifikasi: tool dimuat otomatis sesuai situs yang sedang dibuka dan skill yang aktif, misalnya tool spreadsheet hanya muncul di Google Sheets.
 - Modul: `agentic-core/src/mcp`, daftar tool di `agent_host`.
 - Selesai jika: ukuran skema per panggilan turun minimal 60 persen saat lebih dari 3 server MCP aktif.
+- Status: [x] selesai. 26 tool inti selalu dikirim, sisanya masuk katalog `tool_search` (nama dan ringkasan 50 karakter), dimuat otomatis saat dipanggil langsung atau ditemukan lewat `select:` maupun kata kunci. Skema turun 60 persen (31540 ke di bawah 12616 byte, dijaga tes). Sekalian memperbaiki 3 tes lama yang rusak sejak H1. Belum: pemuatan otomatis per situs dan per skill.
 
 ### H4. Kunci API bergilir
 

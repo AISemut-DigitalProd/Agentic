@@ -6,7 +6,7 @@ use super::completion::ActionOutcome;
 use super::evidence::recall_observation;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
-use crate::tools::ACTION_KEY;
+use crate::tools::{ACTION_KEY, TOOL_SEARCH};
 
 const NEED_CONTINUATION: &str = "need_continuation";
 const STATUS_KEY: &str = "status";
@@ -56,6 +56,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "mcp" => self.mcp_call(action),
             "mcp_resource" => self.mcp_resource(action),
             "mcp_prompt" => self.mcp_prompt(action),
+            TOOL_SEARCH => self.tool_search(action),
             _ => return self.try_extra_builtin(action),
         };
         Some(outcome)

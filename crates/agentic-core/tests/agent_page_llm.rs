@@ -26,6 +26,7 @@ use wiremock::{MockServer, ResponseTemplate};
 const CONTEXT_JS: &str = "snapshot()";
 const POLL_INTERVAL: Duration = Duration::from_millis(20);
 const POLL_ATTEMPTS: usize = 250;
+const LLM_ONLY_MESSAGES: usize = 2;
 
 #[derive(Clone, Default)]
 struct DoneExecutor {
@@ -126,7 +127,7 @@ async fn snapshot_goes_to_llm_copy_not_state_messages() {
     rt.tick(Instant::now());
     let messages = first_request_messages(&server).await;
     assert_eq!(rt.state.messages.len(), before);
-    assert_eq!(messages.len(), before + 1);
+    assert_eq!(messages.len(), before + LLM_ONLY_MESSAGES);
     assert_eq!(rt.llm().page_fingerprint(), "u|1|2|input|hi");
 }
 

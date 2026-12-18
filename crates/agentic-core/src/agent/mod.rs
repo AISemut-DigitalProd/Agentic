@@ -20,6 +20,7 @@ mod builtin_schedule;
 mod builtin_skill_files;
 mod builtin_skill_learning;
 mod builtin_skills;
+mod builtin_tool_search;
 mod builtin_vector;
 mod code_events;
 mod code_runner;
@@ -112,7 +113,6 @@ pub use ocr_fallback::{
 };
 pub use page_context::{page_context_message, page_fingerprint};
 pub use page_guards::{GUARD_TTL, MAX_GUARD_EVENTS, PageGuards, upload_page_allowed};
-pub use session_skill::NO_SESSION_FOR_SKILL;
 pub use page_llm::{InjectionAlert, PageAwareLlm};
 pub use ports::{
     ActionExecutor, AgentUi, BrowserPort, EvalFuture, LlmPort, NO_ACTIVE_TAB, PageView,
@@ -124,6 +124,7 @@ pub use run_file::{NOTHING_TO_RESUME_LOG, RESUMING_LOG};
 pub use runtime::{
     AgentRuntime, Continuation, STALL_TICK_LIMIT, STREAM_FLUSH_INTERVAL, TICK_INTERVAL,
 };
+pub use session_skill::NO_SESSION_FOR_SKILL;
 pub use state::{AgentState, DEFAULT_MAX_STEPS};
 pub use stream_buffer::{STREAM_CHANNEL_KEEP, STREAM_CHANNEL_MAX, StreamBuffer, StreamSink};
 pub use text_reply::{MAX_JSON_RETRIES, NOT_JSON_NUDGE};

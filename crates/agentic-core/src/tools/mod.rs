@@ -12,6 +12,8 @@ pub use describe::describe_action;
 pub use key_alias::key_alias_action;
 pub use read_only::is_read_only;
 pub use schema::{
-    EXTENSION_TOOL_COUNT, PRODUCT_NAME, TOOL_COUNT, agent_tools, is_schema_tool, openai_tools,
+    CORE_TOOLS, EXTENSION_TOOL_COUNT, MAX_SEARCH_MATCHES, PRODUCT_NAME, SELECT_PREFIX, TOOL_COUNT,
+    TOOL_SEARCH, agent_tools, find_tools, is_core_tool, is_schema_tool, openai_tools, tool_name,
+    visible_tools,
 };
 pub use state_change::changes_page_state;

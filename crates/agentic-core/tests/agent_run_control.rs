@@ -120,10 +120,12 @@ fn done_closes_in_progress_milestones_and_recall_is_builtin() {
 }
 
 #[test]
-fn system_prompt_is_rebuilt_with_runtime_state_each_step() {
+fn runtime_state_lives_in_the_note_not_the_system_prompt() {
     let (rt, _, _) = run(vec![plan_call()], TICKS);
     let system = rt.state.messages[0]["content"].as_str().unwrap();
-    assert!(system.starts_with("\n\nSYS\n\n=== RUNTIME STATE ===\n- Job/Siklus aktif: #1"));
-    assert!(system.contains("- Progres langkah siklus ini: 2/40"));
-    assert!(system.contains("  0. [●] Buka (in_progress)\n  1. [○] Isi form (pending)"));
+    assert!(!system.contains("=== RUNTIME STATE ==="));
+    let note = rt.runtime_note(false);
+    assert!(note.contains("=== RUNTIME STATE ===\n- Job/Siklus aktif: #1"));
+    assert!(note.contains("- Progres langkah siklus ini: 2/40"));
+    assert!(note.contains("  0. [●] Buka (in_progress)\n  1. [○] Isi form (pending)"));
 }
