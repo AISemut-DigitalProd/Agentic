@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use super::roots::resolve_in_roots;
 use super::workspace::FileTools;
 
+pub const MIN_FIND_LIMIT: usize = 1;
 pub const MAX_FIND_LIMIT: usize = 100;
 const MAX_VISITED: usize = 50_000;
 const EMPTY_QUERY: &str = "Search query is empty.";
@@ -27,7 +28,7 @@ impl FileTools {
         if needle.is_empty() {
             return Err(EMPTY_QUERY.into());
         }
-        let limit = limit.clamp(1, MAX_FIND_LIMIT);
+        let limit = limit.clamp(MIN_FIND_LIMIT, MAX_FIND_LIMIT);
         let mut walk = Walk {
             needle,
             limit,

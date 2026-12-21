@@ -98,6 +98,7 @@ Sekitar 30 tempat mencampur Indonesia dan Inggris, misalnya `code/report.rs:21`,
 Belum ada tes untuk checkpoint, threads, tools/schema (urutan skor `tool_search`), tabs, ai_tab, dan code/report. Prioritas: checkpoint round-trip dan resume, urutan thread store, dan peringkat `tool_search`.
 
 ### A11. Batas tidak diduplikasi
+- Status: [x] selesai. Batas skema opencli, execute_rust dan find_files diambil dari konstanta; tes per skema.
 Batas timeout opencli di `external/opencli.rs:12-13` diulang sebagai angka di `tools/schema/integrations.rs:12`, begitu juga `schema/code.rs:31` dan `schema/files.rs:64`. Bangun skemanya dari konstanta lewat `json!`.
 
 ### A12. Clippy dan file yang hampir 200 baris

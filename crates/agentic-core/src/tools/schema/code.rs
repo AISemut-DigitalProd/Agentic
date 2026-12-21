@@ -1,6 +1,7 @@
 use serde_json::{Value, json};
 
 use super::builder::tool;
+use crate::code::{RUST_MAX_TIMEOUT, RUST_MIN_TIMEOUT};
 
 pub(super) fn code_tools() -> Vec<Value> {
     vec![
@@ -28,7 +29,7 @@ pub(super) fn code_tools() -> Vec<Value> {
             json!({
                 "code": { "type": "string" },
                 "input": { "type": "string" },
-                "timeout_secs": { "type": "integer", "minimum": 1, "maximum": 30 }
+                "timeout_secs": { "type": "integer", "minimum": RUST_MIN_TIMEOUT, "maximum": RUST_MAX_TIMEOUT }
             }),
             &["code"],
         ),
@@ -48,4 +49,21 @@ pub(super) fn code_tools() -> Vec<Value> {
             &["filename"],
         ),
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn execute_rust_schema_matches_constants() {
+        let tools = code_tools();
+        let timeout = tools
+            .iter()
+            .find(|tool| tool["function"]["name"] == "execute_rust")
+            .map(|tool| tool["function"]["parameters"]["properties"]["timeout_secs"].clone())
+            .expect("tool present");
+        assert_eq!(timeout["minimum"], RUST_MIN_TIMEOUT);
+        assert_eq!(timeout["maximum"], RUST_MAX_TIMEOUT);
+    }
 }

@@ -1,6 +1,7 @@
 use serde_json::{Value, json};
 
 use super::builder::tool;
+use crate::files::{MAX_FIND_LIMIT, MIN_FIND_LIMIT};
 
 pub(super) fn file_tools() -> Vec<Value> {
     vec![
@@ -61,7 +62,7 @@ pub(super) fn file_desktop_tools() -> Vec<Value> {
             json!({
                 "query": { "type": "string" },
                 "path": { "type": "string", "description": "Folder inside an allowed root; defaults to Home" },
-                "limit": { "type": "integer", "minimum": 1, "maximum": 100 }
+                "limit": { "type": "integer", "minimum": MIN_FIND_LIMIT, "maximum": MAX_FIND_LIMIT }
             }),
             &["query"],
         ),
@@ -93,4 +94,21 @@ pub(super) fn file_desktop_tools() -> Vec<Value> {
             &["path"],
         ),
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn find_files_schema_matches_constants() {
+        let tools = file_desktop_tools();
+        let limit = tools
+            .iter()
+            .find(|tool| tool["function"]["name"] == "find_files")
+            .map(|tool| tool["function"]["parameters"]["properties"]["limit"].clone())
+            .expect("tool present");
+        assert_eq!(limit["minimum"], MIN_FIND_LIMIT);
+        assert_eq!(limit["maximum"], MAX_FIND_LIMIT);
+    }
 }

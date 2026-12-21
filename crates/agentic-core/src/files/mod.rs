@@ -16,7 +16,7 @@ pub use export::{
     DOWNLOADS_FOLDER, EXPORT_PATH_RELATIVE, artifact_stem, export_download, safe_download_name,
     unique_download_path,
 };
-pub use find::{FileHit, MAX_FIND_LIMIT, format_hits};
+pub use find::{FileHit, MAX_FIND_LIMIT, MIN_FIND_LIMIT, format_hits};
 pub use generated::generated_since;
 pub use image_access::ImageTarget;
 pub use jail::resolve_under;

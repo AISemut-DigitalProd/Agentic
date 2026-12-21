@@ -8,6 +8,9 @@ mod runner;
 
 pub use capture::{MAX_CAPTURE, cap_output};
 pub use gallery::{MAX_IMAGE_BYTES, wrap_png_gallery_html};
+pub(crate) use opencli::{
+    MAX_TIMEOUT_SECS as OPENCLI_MAX_TIMEOUT_SECS, MIN_TIMEOUT_SECS as OPENCLI_MIN_TIMEOUT_SECS,
+};
 pub use opencli::{
     OPENCLI_INSTALL_HINT, find_opencli_binary, opencli_observation, run_opencli_with_bin,
 };

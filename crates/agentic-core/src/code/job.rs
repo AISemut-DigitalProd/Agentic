@@ -9,6 +9,7 @@ pub const PYTHON_DEFAULT_TIMEOUT: u64 = 30;
 pub const RUN_CODE_DEFAULT_TIMEOUT: u64 = 10;
 pub const RUN_CODE_MAX_TIMEOUT: u64 = 20;
 pub const RUST_DEFAULT_TIMEOUT: u64 = 15;
+pub const RUST_MIN_TIMEOUT: u64 = 1;
 pub const RUST_MAX_TIMEOUT: u64 = 30;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

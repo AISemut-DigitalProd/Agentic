@@ -9,8 +9,8 @@ use crate::safety::fence_untrusted_content;
 
 pub const OPENCLI_INSTALL_HINT: &str = "opencli is not installed on this machine. Install it with: npm install -g @jackwener/opencli (then run 'opencli doctor').";
 const BINARY: &str = "opencli";
-const MIN_TIMEOUT_SECS: u64 = 3;
-const MAX_TIMEOUT_SECS: u64 = 30;
+pub(crate) const MIN_TIMEOUT_SECS: u64 = 3;
+pub(crate) const MAX_TIMEOUT_SECS: u64 = 30;
 const POLL: Duration = Duration::from_millis(20);
 const NOT_INSTALLED: &str = "not installed";
 const NO_OUTPUT: &str = "opencli finished with no output.";

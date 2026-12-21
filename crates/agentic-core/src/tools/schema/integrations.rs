@@ -1,6 +1,7 @@
 use serde_json::{Value, json};
 
 use super::builder::tool;
+use crate::external::{OPENCLI_MAX_TIMEOUT_SECS, OPENCLI_MIN_TIMEOUT_SECS};
 
 pub(super) fn integration_tools() -> Vec<Value> {
     vec![
@@ -9,7 +10,11 @@ pub(super) fn integration_tools() -> Vec<Value> {
             "Run an OpenCLI website/app adapter command without a shell (e.g. args [\"hn\", \"top\", \"--limit\", \"10\"]). Read-only subcommands run directly; mutating verbs require explicit approval.",
             json!({
                 "args": { "type": "array", "items": { "type": "string" } },
-                "timeout_secs": { "type": "integer", "minimum": 3, "maximum": 30 }
+                "timeout_secs": {
+                    "type": "integer",
+                    "minimum": OPENCLI_MIN_TIMEOUT_SECS,
+                    "maximum": OPENCLI_MAX_TIMEOUT_SECS
+                }
             }),
             &["args"],
         ),
@@ -53,4 +58,21 @@ pub(super) fn integration_tools() -> Vec<Value> {
             &["op"],
         ),
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn opencli_schema_matches_constants() {
+        let tools = integration_tools();
+        let timeout = tools
+            .iter()
+            .find(|tool| tool["function"]["name"] == "opencli")
+            .map(|tool| tool["function"]["parameters"]["properties"]["timeout_secs"].clone())
+            .expect("tool present");
+        assert_eq!(timeout["minimum"], OPENCLI_MIN_TIMEOUT_SECS);
+        assert_eq!(timeout["maximum"], OPENCLI_MAX_TIMEOUT_SECS);
+    }
 }
