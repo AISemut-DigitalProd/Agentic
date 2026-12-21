@@ -25,7 +25,9 @@ const AGENT_EVENT_HANDLERS = {
   histRender: payload => window.histRender(payload),
   histFillPrompt: payload => window.histFillPrompt(payload),
   usageRender: payload => window.usageRender(payload),
-  apprRender: payload => window.apprRender(payload)
+  apprRender: payload => window.apprRender(payload),
+  settingsRender: payload => window.settingsRender(payload),
+  settingsStatus: payload => window.settingsStatus(payload)
 };
 
 function listenToAgentEvents() {

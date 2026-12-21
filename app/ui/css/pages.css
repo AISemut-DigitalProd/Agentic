@@ -31,3 +31,7 @@
 .pg-table{width:100%;border-collapse:collapse;font-size:11.5px}
 .pg-table th,.pg-table td{padding:5px 6px;text-align:right;border-bottom:1px solid #22252c}
 .pg-table th:first-child,.pg-table td:first-child{text-align:left;overflow-wrap:anywhere}
+.pg-form{display:flex;flex-direction:column;gap:8px;padding:4px}
+.pg-field{display:flex;flex-direction:column;gap:4px}
+.pg-status[hidden]{display:none}
+.pg-status.pg-error{color:#ff8a8a}

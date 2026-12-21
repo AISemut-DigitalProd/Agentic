@@ -8,8 +8,6 @@ mod local_clock;
 pub mod mentions;
 mod models;
 pub mod ops;
-mod page_events;
-pub(crate) mod panel_ui;
 pub(crate) mod ops_bookmarks;
 mod ops_mcp;
 mod ops_memory;
@@ -18,14 +16,19 @@ mod ops_pages_approvals;
 mod ops_pages_history;
 mod ops_pages_memory;
 mod ops_pages_runs;
+mod ops_pages_settings;
 mod ops_pages_usage;
 mod ops_panel;
+mod page_events;
+pub(crate) mod panel_ui;
 mod session;
+mod setup;
 mod thread_ops;
 mod ticker;
 
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::Sender;
-use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use agentic_core::agent::{AgentRuntime, CompletionEvent, PageAwareLlm, StreamSink};
 use serde_json::Value;
@@ -43,48 +46,89 @@ pub type HostRuntime = AgentRuntime<PageExecutor, PageAwareLlm, PanelUi>;
 pub struct AgentHost {
     runtime: Mutex<Option<HostRuntime>>,
     setup_error: Mutex<Option<String>>,
-    stream: OnceLock<StreamSink>,
-    completions: OnceLock<Sender<CompletionEvent>>,
+    stream: Mutex<Option<StreamSink>>,
+    completions: Mutex<Option<Sender<CompletionEvent>>>,
+    setup_generation: AtomicU64,
     last_hydrate: Mutex<Value>,
     session: Mutex<PanelSession>,
 }
 
 impl AgentHost {
     pub fn runtime(&self) -> MutexGuard<'_, Option<HostRuntime>> {
-        self.runtime.lock().unwrap_or_else(PoisonError::into_inner)
+        lock(&self.runtime)
     }
 
     pub fn setup_error(&self) -> Option<String> {
-        self.setup_error
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clone()
+        lock(&self.setup_error).clone()
     }
 
     pub fn session(&self) -> MutexGuard<'_, PanelSession> {
-        self.session.lock().unwrap_or_else(PoisonError::into_inner)
+        lock(&self.session)
     }
 
     pub fn completions(&self) -> Option<Sender<CompletionEvent>> {
-        self.completions.get().cloned()
+        lock(&self.completions).clone()
     }
 
-    fn install(&self, runtime: HostRuntime, completions: Sender<CompletionEvent>) {
-        let _ = self.stream.set(runtime.llm().bridge().stream_sink());
-        let _ = self.completions.set(completions);
-        *self.runtime() = Some(runtime);
+    fn stream_sink(&self) -> Option<StreamSink> {
+        lock(&self.stream).clone()
     }
 
-    fn fail_setup(&self, error: String) {
-        *self
-            .setup_error
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner) = Some(error);
+    fn begin_setup(&self) -> u64 {
+        *lock(&self.setup_error) = None;
+        self.setup_generation.fetch_add(1, Ordering::SeqCst) + 1
+    }
+
+    fn is_current_setup(&self, generation: u64) -> bool {
+        self.setup_generation.load(Ordering::SeqCst) == generation
+    }
+
+    fn install(&self, generation: u64, prepared: PreparedRuntime) -> InstallOutcome {
+        if !self.is_current_setup(generation) {
+            return InstallOutcome::Superseded;
+        }
+        let mut guard = self.runtime();
+        if guard.as_ref().is_some_and(|old| old.state.running) {
+            return InstallOutcome::Busy(Box::new(prepared));
+        }
+        let PreparedRuntime {
+            mut runtime,
+            completions,
+        } = prepared;
+        if let Some(old) = guard.take() {
+            runtime.restore_conversation(old.thread_messages(), old.outputs().to_vec());
+        }
+        *lock(&self.stream) = Some(runtime.llm().bridge().stream_sink());
+        *lock(&self.completions) = Some(completions);
+        *lock(&self.setup_error) = None;
+        *guard = Some(runtime);
+        InstallOutcome::Installed
+    }
+
+    fn fail_setup(&self, generation: u64, error: String) {
+        if self.is_current_setup(generation) {
+            *lock(&self.setup_error) = Some(error);
+        }
     }
 }
 
+struct PreparedRuntime {
+    runtime: HostRuntime,
+    completions: Sender<CompletionEvent>,
+}
+
+enum InstallOutcome {
+    Installed,
+    Busy(Box<PreparedRuntime>),
+    Superseded,
+}
+
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
 pub fn start(app: &AppHandle) {
-    models::spawn_setup(app.clone());
+    setup::spawn_setup(app.clone());
     ticker::spawn(app.clone());
     ops_pages::purge_on_start(app);
 }

@@ -41,8 +41,7 @@ fn tick(app: &AppHandle) {
 }
 
 fn flush(app: &AppHandle) {
-    let host = app.state::<AgentHost>();
-    let Some(sink) = host.stream.get() else {
+    let Some(sink) = app.state::<AgentHost>().stream_sink() else {
         return;
     };
     let update = sink

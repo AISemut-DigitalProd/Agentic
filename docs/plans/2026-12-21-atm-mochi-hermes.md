@@ -30,6 +30,7 @@ Kode item: `A` perbaikan Agentic, `R` tiruan Hermes, `M` tiruan Mochi, `L` sisa 
 `settings/agent_settings.rs:8-9` memakai `http://100.90.80.90:8090/v1` (Tailscale) sebagai URL bawaan, dan `tests/settings_store.rs:50` menguncinya. Instalasi baru langsung menunjuk host yang tidak bisa dijangkau orang lain. Ganti bawaan jadi kosong. Saat model belum diatur, tampilkan ajakan "atur model dulu" alih-alih galat koneksi.
 
 ### A2. Halaman Settings
+- Status: [x] selesai. Halaman Pengaturan (`pages_settings.js`, `ops_pages_settings.rs`, `settings/form.rs`) dengan tes koneksi, kunci tetap di `secrets.json`, setup diulang setelah simpan lewat `agent_host/setup.rs`. Belum dicoba klik di UI.
 Belum ada UI untuk model, kunci API, mode sandbox, auto-allow, dan embeddings. Pengguna harus menyunting `settings.json` dan `secrets.json` sendiri, padahal pesan di `sandbox/mode.rs:8,49` dan `agent/builtin_run.rs:15` menyuruh "buka Settings". Buat halaman Settings dengan tombol "tes koneksi". Kunci API disimpan lewat M7 bila sudah ada, sementara itu tetap di `secrets.json`.
 
 ### A3. `open_app` hanya dari folder aplikasi

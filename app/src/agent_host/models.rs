@@ -1,5 +1,5 @@
 use std::sync::Arc;
-use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::mpsc::{Receiver, Sender};
 
 use agentic_core::agent::{
     AgentRuntime, CodeRunner, CompletionEvent, Continuation, LlmBridge, McpRunner, MemoryEmbedder,
@@ -9,9 +9,7 @@ use agentic_core::approval::Approvals;
 use agentic_core::checkpoint::RunStore;
 use agentic_core::files::FileTools;
 use agentic_core::hot_bookmarks::HotBookmarks;
-use agentic_core::llm::{
-    CONNECT_TIMEOUT, LlmClient, NO_MODELS_ERROR, configured_models, resolve_models,
-};
+use agentic_core::llm::LlmClient;
 use agentic_core::mcp::oauth::TokenStore;
 use agentic_core::mcp::{
     LlmSampler, McpConfig, McpHub, SamplingHandler, StdioPool, ensure_default_servers,
@@ -19,9 +17,7 @@ use agentic_core::mcp::{
 use agentic_core::memory::{EmbeddingConfig, MemoryStore};
 use agentic_core::prompt::base_prompt;
 use agentic_core::scheduler::Scheduler;
-use agentic_core::settings::{
-    AgentSettings, chat_request_template, home_dir, load_secrets, load_settings,
-};
+use agentic_core::settings::{AgentSettings, chat_request_template, home_dir, load_secrets};
 use agentic_core::skills::SkillLibrary;
 use agentic_core::tools::agent_tools;
 use agentic_core::usage::TokenStats;
@@ -33,38 +29,12 @@ use super::harness_setup::harness_setup;
 use super::integrations_setup::{external_runner, fibo_runner};
 use super::local_clock::LocalClock;
 use super::panel_ui::emit_log;
-use super::{AgentHost, HostRuntime, PageExecutor, PanelUi};
+use super::{HostRuntime, PageExecutor, PanelUi};
 use crate::bridge::{CONTEXT_JS, WebviewBrowser};
 use crate::state::AppState;
 use crate::tabs::install_topic_labeler;
 
-pub fn spawn_setup(app: AppHandle) {
-    tauri::async_runtime::spawn(async move {
-        let settings = load_settings(&app.state::<AppState>().paths);
-        let host = app.state::<AgentHost>();
-        let configured = match configured_models(settings.models.clone()) {
-            Ok(configured) => configured,
-            Err(error) => {
-                host.fail_setup(error.to_string());
-                return;
-            }
-        };
-        let http = reqwest::Client::builder()
-            .connect_timeout(CONNECT_TIMEOUT)
-            .build()
-            .unwrap_or_default();
-        let models = resolve_models(&http, configured).await;
-        if models.is_empty() {
-            host.fail_setup(NO_MODELS_ERROR.to_string());
-            return;
-        }
-        let (completions, receiver) = channel();
-        let runtime = build_runtime(&app, &settings, http, models, completions.clone(), receiver);
-        host.install(runtime, completions);
-    });
-}
-
-fn build_runtime(
+pub(super) fn build_runtime(
     app: &AppHandle,
     settings: &AgentSettings,
     http: reqwest::Client,
@@ -80,7 +50,10 @@ fn build_runtime(
     let stats = TokenStats::at(app.state::<AppState>().paths.token_stats_file());
     let client = Arc::new(LlmClient::new(http).with_token_stats(stats));
     let sampler = LlmSampler::new(client.clone(), template.clone());
-    install_topic_labeler(app, Arc::new(LlmSampler::new(client.clone(), template.clone())));
+    install_topic_labeler(
+        app,
+        Arc::new(LlmSampler::new(client.clone(), template.clone())),
+    );
     let mcp = mcp_runner(app, &completions, sampler);
     let delegate = delegate_runner(settings, client.clone(), &template, &completions);
     let code = CodeRunner::new(
