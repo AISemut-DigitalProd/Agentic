@@ -26,6 +26,7 @@ Kode item: `A` perbaikan Agentic, `R` tiruan Hermes, `M` tiruan Mochi, `L` sisa 
 ## Fase 0. Perbaikan yang rusak atau berisiko
 
 ### A1. Model bawaan bukan IP pribadi
+- Status: [x] selesai. URL bawaan kosong, `configured_models` di `llm/resolve.rs` menghentikan setup dengan pesan "Model belum diatur", ditambah tes di `settings_request.rs`. Setup masih hanya jalan saat app dibuka, jadi A2 perlu memicu setup ulang setelah simpan.
 `settings/agent_settings.rs:8-9` memakai `http://100.90.80.90:8090/v1` (Tailscale) sebagai URL bawaan, dan `tests/settings_store.rs:50` menguncinya. Instalasi baru langsung menunjuk host yang tidak bisa dijangkau orang lain. Ganti bawaan jadi kosong. Saat model belum diatur, tampilkan ajakan "atur model dulu" alih-alih galat koneksi.
 
 ### A2. Halaman Settings

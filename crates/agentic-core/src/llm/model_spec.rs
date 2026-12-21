@@ -105,6 +105,10 @@ impl ModelSpec {
         !label.is_empty() && self.display_label() == label
     }
 
+    pub fn is_configured(&self) -> bool {
+        !self.base_url.trim().is_empty()
+    }
+
     pub fn key(&self) -> String {
         format!("{}|{}", self.base_url.trim_end_matches('/'), self.model)
     }

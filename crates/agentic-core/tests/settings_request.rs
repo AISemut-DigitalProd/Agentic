@@ -1,4 +1,6 @@
-use agentic_core::llm::{ModelSpec, SwitchMode, resolve_models};
+use agentic_core::llm::{
+    MODEL_NOT_CONFIGURED_ERROR, ModelSpec, SwitchMode, configured_models, resolve_models,
+};
 use agentic_core::settings::{AgentSettings, chat_request_template};
 use serde_json::json;
 use wiremock::matchers::{method, path};
@@ -50,4 +52,22 @@ async fn resolve_fills_empty_model_id_and_drops_unreachable() {
     let resolved = resolve_models(&reqwest::Client::new(), vec![reachable, unreachable]).await;
     assert_eq!(resolved.len(), 1);
     assert_eq!(resolved[0].model, "qwen3");
+}
+
+#[test]
+fn default_settings_report_model_not_configured() {
+    let outcome = configured_models(AgentSettings::default().models);
+    assert_eq!(outcome, Err(MODEL_NOT_CONFIGURED_ERROR));
+}
+
+#[test]
+fn unconfigured_entries_are_dropped_next_to_configured_ones() {
+    let ready = ModelSpec {
+        label: "Ready".into(),
+        base_url: "http://127.0.0.1:9/v1".into(),
+        ..Default::default()
+    };
+    let kept = configured_models(vec![named("Empty"), ready]).unwrap();
+    assert_eq!(kept.len(), 1);
+    assert_eq!(kept[0].label, "Ready");
 }

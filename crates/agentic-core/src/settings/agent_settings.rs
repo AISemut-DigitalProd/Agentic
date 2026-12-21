@@ -5,8 +5,8 @@ use crate::agent::DEFAULT_MAX_STEPS;
 use crate::llm::ModelSpec;
 use crate::memory::RETENTION_DISABLED;
 
-pub const DEFAULT_MODEL_LABEL: &str = "Qwen kroombox";
-pub const DEFAULT_BASE_URL: &str = "http://100.90.80.90:8090/v1";
+pub const DEFAULT_MODEL_LABEL: &str = "Model utama";
+pub const DEFAULT_BASE_URL: &str = "";
 pub const DEFAULT_SWITCH_MODE: &str = "priority_round_robin";
 pub const DEFAULT_POINTER_MODE: &str = "on_action";
 pub const DEFAULT_PANEL_MODE: &str = "side";

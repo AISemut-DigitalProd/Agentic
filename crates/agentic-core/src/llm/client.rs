@@ -12,6 +12,8 @@ use super::switch_mode::{RoundRobinCursor, SwitchMode};
 use crate::usage::{TokenStats, estimate_tokens};
 
 pub const NO_MODELS_ERROR: &str = "No AI models configured. Open Settings → AI models.";
+pub const MODEL_NOT_CONFIGURED_ERROR: &str =
+    "Model belum diatur. Atur URL model dan nama model di Settings.";
 
 #[derive(Debug, Clone, Default)]
 pub struct ChatRequest {

@@ -1,5 +1,17 @@
 use super::capabilities::{apply_capabilities, probe_capabilities};
+use super::client::MODEL_NOT_CONFIGURED_ERROR;
 use super::model_spec::ModelSpec;
+
+pub fn configured_models(models: Vec<ModelSpec>) -> Result<Vec<ModelSpec>, &'static str> {
+    let configured: Vec<ModelSpec> = models
+        .into_iter()
+        .filter(ModelSpec::is_configured)
+        .collect();
+    if configured.is_empty() {
+        return Err(MODEL_NOT_CONFIGURED_ERROR);
+    }
+    Ok(configured)
+}
 
 pub async fn resolve_models(http: &reqwest::Client, models: Vec<ModelSpec>) -> Vec<ModelSpec> {
     let mut resolved = Vec::with_capacity(models.len());

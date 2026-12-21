@@ -7,7 +7,7 @@ use agentic_core::settings::{
 };
 
 const SECRET: &str = "kb-q4-secret";
-const MODEL_KEY: &str = "model:Qwen kroombox";
+const MODEL_KEY: &str = "model:Model utama";
 
 fn set_mode(path: &Path, mode: u32) {
     std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode)).unwrap();
@@ -47,7 +47,8 @@ fn corrupt_files_fall_back_to_defaults() {
     std::fs::write(paths.settings_file(), "{not json").unwrap();
     std::fs::write(paths.secrets_file(), "[]").unwrap();
     let s = load_settings(&paths);
-    assert_eq!(s.models[0].base_url, "http://100.90.80.90:8090/v1");
+    assert!(s.models[0].base_url.is_empty());
+    assert!(s.models[0].model.is_empty());
     assert_eq!(s.agent_max_steps, 40);
     assert_eq!(s.agent_pointer_mode, "on_action");
 }

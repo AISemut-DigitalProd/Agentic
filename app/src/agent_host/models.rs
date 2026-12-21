@@ -9,7 +9,9 @@ use agentic_core::approval::Approvals;
 use agentic_core::checkpoint::RunStore;
 use agentic_core::files::FileTools;
 use agentic_core::hot_bookmarks::HotBookmarks;
-use agentic_core::llm::{CONNECT_TIMEOUT, LlmClient, NO_MODELS_ERROR, resolve_models};
+use agentic_core::llm::{
+    CONNECT_TIMEOUT, LlmClient, NO_MODELS_ERROR, configured_models, resolve_models,
+};
 use agentic_core::mcp::oauth::TokenStore;
 use agentic_core::mcp::{
     LlmSampler, McpConfig, McpHub, SamplingHandler, StdioPool, ensure_default_servers,
@@ -39,12 +41,19 @@ use crate::tabs::install_topic_labeler;
 pub fn spawn_setup(app: AppHandle) {
     tauri::async_runtime::spawn(async move {
         let settings = load_settings(&app.state::<AppState>().paths);
+        let host = app.state::<AgentHost>();
+        let configured = match configured_models(settings.models.clone()) {
+            Ok(configured) => configured,
+            Err(error) => {
+                host.fail_setup(error.to_string());
+                return;
+            }
+        };
         let http = reqwest::Client::builder()
             .connect_timeout(CONNECT_TIMEOUT)
             .build()
             .unwrap_or_default();
-        let models = resolve_models(&http, settings.models.clone()).await;
-        let host = app.state::<AgentHost>();
+        let models = resolve_models(&http, configured).await;
         if models.is_empty() {
             host.fail_setup(NO_MODELS_ERROR.to_string());
             return;
