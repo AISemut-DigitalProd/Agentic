@@ -103,6 +103,7 @@ Batas timeout opencli di `external/opencli.rs:12-13` diulang sebagai angka di `t
 Bereskan 3 peringatan clippy: `memory/retention.rs:57` (`&PathBuf` jadi `&Path`), dan `threads/store.rs:74` serta `tools/schema/tool_search.rs:110` (`sort_by_key(Reverse(..))`). Pecah dulu `selftest/interaction_cases.rs` (197 baris) dan `tests/agent_completion.rs` (196 baris) sebelum disentuh lagi.
 
 ### A13. Gagal start tanpa panik
+- Status: [x] selesai. Bila tauri gagal start, modul baru `app/src/startup_failure.rs` mencatat error lewat `log_ai_error` dan stderr, menampilkan dialog error GTK (tanpa dependensi baru, dilewati bila tidak ada display), lalu keluar dengan kode 1. Dialog belum dicoba langsung di app.
 `app/src/lib.rs:51` panik saat gagal jalan. Ganti dengan dialog galat lalu keluar dengan rapi.
 
 ### A14. Jam lokal untuk jadwal

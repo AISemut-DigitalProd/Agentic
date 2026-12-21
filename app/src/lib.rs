@@ -2,6 +2,7 @@ pub mod agent_host;
 pub mod artifacts;
 pub mod bridge;
 pub mod selftest;
+pub mod startup_failure;
 pub mod state;
 pub mod tabs;
 pub mod window;
@@ -48,7 +49,7 @@ pub fn run() {
             }
         })
         .run(tauri::generate_context!())
-        .unwrap_or_else(|error| panic!("failed to run AISemut_Agentic: {error}"));
+        .unwrap_or_else(|error| startup_failure::report_and_exit(&error));
 }
 
 fn prepare_private_dirs(paths: &AppPaths) {
