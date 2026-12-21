@@ -1,4 +1,4 @@
-use agentic_core::pet::{Action, Mood, PetPrefs, SizeMode, Stage, today_ymd};
+use agentic_core::pet::{Action, CareNeed, Mood, PetPrefs, SizeMode, Stage, care_need, today_ymd};
 use serde::Serialize;
 
 use super::clock::now_secs;
@@ -31,6 +31,7 @@ pub struct PetView {
     daily_ready: bool,
     prefs: PetPrefs,
     mode: SizeMode,
+    care_need: Option<CareNeed>,
 }
 
 pub fn view_of(runtime: &PetRuntime) -> PetView {
@@ -62,5 +63,6 @@ pub fn view_of(runtime: &PetRuntime) -> PetView {
         daily_ready,
         prefs: runtime.prefs,
         mode: runtime.mode,
+        care_need: care_need(state),
     }
 }

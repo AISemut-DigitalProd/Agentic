@@ -141,6 +141,7 @@ Jendela mengambang yang bisa diseret, dengan 20 ekspresi Lottie dan suara dari `
 `focus_start` memasang `focus_until` 25 menit. Satu fungsi `should_interrupt()` menjawab apakah tab tersembunyi, peliharaan tidur, mode fokus aktif, atau agent sedang coding. Semua notifikasi, toast, dan sapaan memeriksa fungsi ini.
 
 ### M5. Pengingat perawatan
+- Status: [x] selesai. `care_need` di core (lapar ≤ 30, main ≤ 35), dikirim ke JS sebagai `careNeed`.
 Tiruan `careNeed` dan `maybeRequestCare` (`mochi.rs:826-844`). Minta perawatan secara berkala, tetapi tidak saat pengguna sedang menyeret, panel atau gelembung terbuka, tab tersembunyi, atau `should_interrupt()` bilang jangan.
 
 ### M6. Tanya cepat dari peliharaan

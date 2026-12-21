@@ -6,19 +6,12 @@ const CARE_CALLS = {
 const CARE_FIRST_DELAY_MS = 60000;
 const CARE_INTERVAL_MS = 8 * 60000;
 const CARE_CHECK_MS = 15000;
-const HUNGRY_SATIETY_MAX = 30;
-const BORED_HAPPINESS_MAX = 35;
 
 let nextCareCallAt = Date.now() + CARE_FIRST_DELAY_MS;
 
-const careNeed = state => {
-  if (state.satiety <= HUNGRY_SATIETY_MAX) return 'hungry';
-  if (state.happiness <= BORED_HAPPINESS_MAX) return 'play';
-  return null;
-};
-
 const makeCareCall = name => {
   const call = CARE_CALLS[name];
+  if (call.care) nextCareCallAt = Date.now() + CARE_INTERVAL_MS;
   showBubble(call.text, call.expression, call.care);
   if (petUi.state.prefs.sound) playMeow(name);
 };
@@ -28,9 +21,8 @@ const maybeRequestCare = async () => {
   if (!state || !state.prefs.reminders || state.prefs.mini) return;
   if (petUi.panelOpen || petUi.bubbleOpen || petUi.dragging) return;
   if (Date.now() < nextCareCallAt) return;
-  const need = careNeed(state);
+  const need = state.careNeed;
   if (!need || !(await canInterrupt())) return;
-  nextCareCallAt = Date.now() + CARE_INTERVAL_MS;
   makeCareCall(need);
 };
 

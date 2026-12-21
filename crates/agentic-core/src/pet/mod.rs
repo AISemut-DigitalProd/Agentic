@@ -1,6 +1,7 @@
 mod action;
 mod actions;
 mod bubble;
+mod care;
 mod catch_up;
 mod daily;
 mod interrupt;
@@ -19,6 +20,7 @@ mod tests;
 
 pub use action::{Action, ActionOutcome};
 pub use bubble::{Bubble, Expression, format_agent_bubble};
+pub use care::{CareNeed, care_need};
 pub use catch_up::{CatchUp, catch_up};
 pub use daily::today_ymd;
 pub use interrupt::{InterruptContext, should_interrupt};
