@@ -108,6 +108,7 @@ Bereskan 3 peringatan clippy: `memory/retention.rs:57` (`&PathBuf` jadi `&Path`)
 `app/src/lib.rs:51` panik saat gagal jalan. Ganti dengan dialog galat lalu keluar dengan rapi.
 
 ### A14. Jam lokal untuk jadwal
+- Status: [x] selesai. Jam lokal (local_clock) dipasang di app untuk scheduler; FixedOffsetClock untuk tes; tes jadwal harian +7 jam.
 `scheduler/clock.rs:6-8` memakai offset UTC 0 sebagai bawaan. Pastikan app selalu memasang `local_clock`, dan tambahkan tes supaya jadwal harian tidak jalan di jam UTC.
 
 ## Fase 3. Mochi, yang terlihat pengguna

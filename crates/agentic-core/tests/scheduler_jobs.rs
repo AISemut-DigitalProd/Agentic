@@ -4,7 +4,8 @@ mod fake_clock;
 use std::sync::Arc;
 
 use agentic_core::scheduler::{
-    EMPTY_PROMPT_ERROR, SCHEDULE_FORMAT_ERROR, Schedule, Scheduler, parse_schedule,
+    ClockPort, EMPTY_PROMPT_ERROR, FixedOffsetClock, SCHEDULE_FORMAT_ERROR, Schedule, Scheduler,
+    UtcClock, parse_schedule,
 };
 use fake_clock::FakeClock;
 use tempfile::TempDir;
@@ -101,4 +102,24 @@ fn job_ids_stay_unique_after_removal() {
     assert_eq!(third.id, "job-3");
     let ids: Vec<String> = jobs.list().into_iter().map(|job| job.id).collect();
     assert_eq!(ids, ["job-2", "job-3"]);
+}
+
+#[test]
+fn daily_schedule_is_due_at_local_hour_and_not_at_utc_hour() {
+    let dir = TempDir::new().unwrap();
+    let utc_nine = LOCAL_MIDNIGHT + 9 * HOUR;
+    let clock = FakeClock::at(local(8), JAKARTA_OFFSET);
+    let jobs = scheduler(&dir, &clock);
+    jobs.add("daily:09:00", "Morning brief").unwrap();
+    clock.set(utc_nine - JAKARTA_OFFSET as u64 - 1);
+    assert!(jobs.pop_due().is_none());
+    clock.set(local(9));
+    assert!(jobs.pop_due().is_some());
+}
+
+#[test]
+fn fixed_offset_clock_reports_its_offset() {
+    let clock = FixedOffsetClock::new(JAKARTA_OFFSET);
+    assert_eq!(clock.utc_offset_secs(), JAKARTA_OFFSET);
+    assert_eq!(UtcClock.utc_offset_secs(), 0);
 }

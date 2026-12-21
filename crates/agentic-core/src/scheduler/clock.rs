@@ -19,3 +19,24 @@ impl ClockPort for UtcClock {
             .unwrap_or_default()
     }
 }
+
+#[derive(Debug, Clone, Copy)]
+pub struct FixedOffsetClock {
+    offset_secs: i64,
+}
+
+impl FixedOffsetClock {
+    pub fn new(offset_secs: i64) -> Self {
+        Self { offset_secs }
+    }
+}
+
+impl ClockPort for FixedOffsetClock {
+    fn now_unix(&self) -> u64 {
+        UtcClock.now_unix()
+    }
+
+    fn utc_offset_secs(&self) -> i64 {
+        self.offset_secs
+    }
+}

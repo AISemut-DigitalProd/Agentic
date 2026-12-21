@@ -27,7 +27,7 @@ use tauri::{AppHandle, Manager};
 use super::delegate_setup::delegate_runner;
 use super::harness_setup::harness_setup;
 use super::integrations_setup::{external_runner, fibo_runner};
-use super::local_clock::LocalClock;
+use super::local_clock::local_clock;
 use super::panel_ui::emit_log;
 use super::{HostRuntime, PageExecutor, PanelUi};
 use crate::bridge::{CONTEXT_JS, WebviewBrowser};
@@ -94,7 +94,7 @@ pub(super) fn build_runtime(
         .with_fibo(fibo)
         .with_external(external)
         .with_hot_bookmarks(HotBookmarks::at(paths.hot_bookmarks_file()))
-        .with_scheduler(Scheduler::new(paths.schedules_file(), Arc::new(LocalClock)))
+        .with_scheduler(Scheduler::new(paths.schedules_file(), local_clock()))
         .with_continuation(Continuation {
             auto_continue: settings.agent_auto_continue,
             max_cycles: settings.agent_max_cycles,
