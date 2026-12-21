@@ -18,7 +18,7 @@ const ARTIFACT_HTML: &str = "<!doctype html><html><body><h1 id=\"t\">Render OK</
 const CARD_ID: &str = "out-selftest-card";
 const SETTLE: Duration = Duration::from_millis(800);
 const CARD_JS: &str = "(() => { const c = [...document.querySelectorAll('.ag-out-card')].find(c => c.dataset.outId === 'out-selftest-card'); if (!c) return 'no card'; const f = document.getElementById('cxOutputFrame'); window.__outLoaded = false; f.onload = () => { window.__outLoaded = true; }; c.querySelector('.ag-out-fullbtn').click(); return Boolean(c.querySelector('.ag-out-iframe')); })()";
-const PANE_JS: &str = "JSON.stringify([!document.getElementById('cxOutputPane').hidden, document.querySelector('.app').classList.contains('with-output'), document.getElementById('cxOutputFrame').dataset.url, window.__outLoaded, document.getElementById('agentLayout').textContent])";
+const PANE_JS: &str = "JSON.stringify([!document.getElementById('cxOutputPane').hidden, document.querySelector('.app').classList.contains('with-output'), document.getElementById('cxOutputFrame').dataset.url, window.__outLoaded, document.getElementById('cxOutputFrame').contentDocument === null, document.getElementById('agentLayout').textContent])";
 const RESTORE_JS: &str = "agentCloseOutputPane(); setPanelLayout('side'); true";
 const RENDERED_TEXT_JS: &str = "document.getElementById('t').textContent";
 
@@ -52,7 +52,7 @@ async fn card_in_pane(app: &AppHandle) -> Result<(), String> {
     tokio::time::sleep(SETTLE).await;
     let pane = parse(eval(&panel, PANE_JS).await?)?;
     eval(&panel, RESTORE_JS).await?;
-    let expected = json!([true, true, ARTIFACT_URL, true, "Side"]);
+    let expected = json!([true, true, ARTIFACT_URL, true, true, "Side"]);
     check(pane == expected, &format!("pane state {pane}"))
 }
 

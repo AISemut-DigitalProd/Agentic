@@ -21,7 +21,7 @@ function buildMiniFrame(item, freshUrl) {
   const iframe = document.createElement('iframe');
   iframe.className = 'ag-out-iframe';
   iframe.loading = 'lazy';
-  iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+  iframe.setAttribute('sandbox', 'allow-scripts');
   iframe.title = String(item.title || 'Preview');
   iframe.src = freshUrl;
   return iframe;

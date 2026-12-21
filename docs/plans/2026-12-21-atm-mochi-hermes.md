@@ -37,6 +37,7 @@ Belum ada UI untuk model, kunci API, mode sandbox, auto-allow, dan embeddings. P
 `apps/index.rs:34-37` dan `apps/open.rs:8` menerima path `.desktop` absolut mana saja. File yang ditulis agent sendiri bisa menjalankan baris Exec apa pun, dan `agent_auto_allow` melewati izin (`approval/gate.rs:51`). Batasi ke file di dalam `application_dirs()`.
 
 ### A4. Artefak HTML disandbox ketat
+- Status: [x] selesai. Kedua iframe tanpa `allow-same-origin`, `agentic-artifact://` mengirim `ARTIFACT_CSP` dengan `connect-src 'none'`, dan `tauri.conf.json` punya CSP nyata. `'unsafe-eval'` masih perlu untuk `eval_js`. Artefak yang memakai localStorage atau fetch same-origin kini gagal, belum dicoba manual di UI.
 `app/ui/js/output_canvas.js:24` dan `app/ui/agent.html:116` memberi iframe `allow-scripts allow-same-origin`, dan `tauri.conf.json:13` memasang `csp: null`. HTML buatan model bisa mengirim data ke URL mana pun. Buang `allow-same-origin` dan sajikan artefak dengan CSP `connect-src 'none'` dari `app/src/artifacts.rs`.
 
 ### A5. `view_image` butuh izin
