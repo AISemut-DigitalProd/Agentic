@@ -42,6 +42,10 @@ pub trait LlmPort {
 
     fn set_model_hints(&self, _hints: ModelHints) {}
 
+    fn has_fallback(&self, _skip: &[String]) -> bool {
+        false
+    }
+
     fn set_loaded_tools(&self, _names: HashSet<String>) {}
 
     fn summarize(&self, _messages: Vec<Value>, _sink: ReplySlot) -> bool {

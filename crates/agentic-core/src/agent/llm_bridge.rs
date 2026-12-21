@@ -128,6 +128,13 @@ impl LlmPort for LlmBridge {
         *self.hints.lock().unwrap_or_else(PoisonError::into_inner) = hints;
     }
 
+    fn has_fallback(&self, skip: &[String]) -> bool {
+        self.request_template
+            .models
+            .iter()
+            .any(|model| !skip.contains(&model.label))
+    }
+
     fn summarize(&self, messages: Vec<Value>, sink: ReplySlot) -> bool {
         let client = Arc::clone(&self.client);
         let request = self.summary_request(messages);

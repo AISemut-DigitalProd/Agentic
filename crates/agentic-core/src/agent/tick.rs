@@ -125,6 +125,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 }
                 pause_for_model_error(&mut self.state, &error, &self.ui);
             }
+            ReplyEffect::EmptyReplyFallback(models) => self.switch_after_empty_reply(models, now),
         }
     }
 

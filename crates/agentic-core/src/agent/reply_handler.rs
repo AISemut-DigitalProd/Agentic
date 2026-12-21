@@ -2,14 +2,18 @@ use std::time::Instant;
 
 use serde_json::{Value, json};
 
+use super::empty_reply::apply_empty_reply;
 use super::model_error::apply_model_error;
 use super::ports::AgentUi;
 use super::reply_slot::ReplyResult;
 use super::state::AgentState;
 use super::text_reply::apply_text_reply;
+use crate::guard::{is_empty_reply, trim_repetition};
 use crate::llm::{ChatReply, ToolCall};
 
 const ASK_USER_TOOL: &str = "ask_user";
+pub const REPETITION_TRIMMED_LOG: &str =
+    "✂ Balasan model berulang — pengulangan dipotong sebelum disimpan.";
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum ReplyEffect {
@@ -19,6 +23,7 @@ pub enum ReplyEffect {
     Stopped,
     ContextLimit(String),
     ModelGaveUp(String),
+    EmptyReplyFallback(Vec<String>),
 }
 
 pub fn apply_reply(
@@ -36,13 +41,21 @@ pub fn apply_reply(
 
 fn apply_success(
     state: &mut AgentState,
-    reply: ChatReply,
+    mut reply: ChatReply,
     now: Instant,
     ui: &dyn AgentUi,
 ) -> ReplyEffect {
     state.run_input_tokens += reply.input_tokens;
     state.run_output_tokens += reply.output_tokens;
+    if is_empty_reply(&reply.content, !reply.tool_calls.is_empty()) {
+        return apply_empty_reply(state, vec![reply.model], reply.input_tokens, now, ui);
+    }
+    state.empty_replies.reset();
     state.model_retries = 0;
+    if let Some(trimmed) = trim_repetition(&reply.content) {
+        ui.log(REPETITION_TRIMMED_LOG);
+        reply.content = trimmed;
+    }
     state.preferred_model = Some(reply.model.clone());
     if reply.tool_calls.is_empty() {
         ui.log(&format!("🤖 {}: {}", reply.model, reply.content));

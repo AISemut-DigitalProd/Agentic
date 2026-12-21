@@ -30,6 +30,7 @@ mod consent;
 mod consent_reply;
 mod control;
 mod dispatch;
+mod empty_reply;
 mod evidence;
 mod extract_json;
 mod guard_hooks;
@@ -95,6 +96,9 @@ pub use code_runner::CodeRunner;
 pub use completion::{ActionOutcome, CompletionEvent};
 pub use consent_reply::{APPROVAL_EXPIRED_LOG, DENIED_LOG};
 pub use control::{PAUSED_LOG, RESUMED_LOG, STOPPED_LOG};
+pub use empty_reply::{
+    EMPTY_BUDGET_STOP_STATUS, EMPTY_FALLBACK_DELAY, EMPTY_FALLBACK_LOG, EMPTY_NO_FALLBACK_STATUS,
+};
 pub use evidence::{
     NO_VISION_MESSAGE, RECALL_CHARS, SCREENSHOT_FAILED, VISUAL_FAILED, recall_observation,
     screenshot_observation, visual_observation,
@@ -123,7 +127,7 @@ pub use ports::{
     ActionExecutor, AgentUi, BrowserPort, EvalFuture, LlmPort, NO_ACTIVE_TAB, PageView,
 };
 pub use question::{MAX_CHOICE_CHARS, MAX_CHOICES, Question};
-pub use reply_handler::{ReplyEffect, apply_reply};
+pub use reply_handler::{REPETITION_TRIMMED_LOG, ReplyEffect, apply_reply};
 pub use reply_slot::{ReplyResult, ReplySlot, fill_slot, take_slot};
 pub use run_file::{NOTHING_TO_RESUME_LOG, RESUMING_LOG};
 pub use run_origin::RunOrigin;

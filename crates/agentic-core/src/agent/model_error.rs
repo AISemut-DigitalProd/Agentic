@@ -1,10 +1,12 @@
 use std::time::{Duration, Instant};
 
+use super::empty_reply::apply_empty_reply;
 use super::ports::AgentUi;
 use super::reply_handler::ReplyEffect;
 use super::state::AgentState;
 use super::status::set_status;
 use crate::context::hygiene::compress_history;
+use crate::guard::is_empty_failure;
 use crate::llm::is_context_or_limit_error;
 
 pub const MAX_MODEL_RETRIES: u32 = 3;
@@ -14,6 +16,7 @@ const FAILURE_SEPARATOR: &str = " | ";
 const LABEL_SEPARATOR: &str = ": ";
 const BAD_MODEL_MARKERS: [&str; 3] = ["401", "404", "invalid"];
 const PAUSED_STATUS: &str = "Paused (model error)";
+const UNKNOWN_INPUT_TOKENS: u64 = 0;
 
 const CONTEXT_KEEP_TAIL: usize = 6;
 const COMPRESSED_RETRY: Duration = Duration::from_secs(1);
@@ -25,6 +28,10 @@ pub fn apply_model_error(
     now: Instant,
     ui: &dyn AgentUi,
 ) -> ReplyEffect {
+    if failure_segments(error).all(is_empty_failure) {
+        let models = failed_labels(error).map(str::to_string).collect();
+        return apply_empty_reply(state, models, UNKNOWN_INPUT_TOKENS, now, ui);
+    }
     if !is_context_or_limit_error(error) {
         return retry_model_error(state, error, now, ui);
     }
@@ -83,10 +90,15 @@ fn record_bad_models(state: &mut AgentState, error: &str) {
     }
 }
 
-fn failed_labels(error: &str) -> impl Iterator<Item = &str> {
-    let failures = error.strip_prefix(ALL_FAILED_PREFIX).unwrap_or(error);
-    failures
+fn failure_segments(error: &str) -> impl Iterator<Item = &str> {
+    error
+        .strip_prefix(ALL_FAILED_PREFIX)
+        .unwrap_or(error)
         .split(FAILURE_SEPARATOR)
+}
+
+fn failed_labels(error: &str) -> impl Iterator<Item = &str> {
+    failure_segments(error)
         .filter_map(|failure| failure.split_once(LABEL_SEPARATOR))
         .map(|(label, _)| label.trim())
         .filter(|label| !label.is_empty())

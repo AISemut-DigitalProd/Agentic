@@ -64,6 +64,7 @@ Tiruan `tools/tool_result_storage.py` dan `tools/tool_output_truncate.py`. Hasil
 `context/hygiene/visual.rs` (`prune_visual_context`) menyimpan N gambar terbaru, jadi jendelanya bergeser setiap putaran dan cache prompt meleset. Tiru `agent/image_eviction_policy.py`: gambar baru dibuang hanya saat permintaan akan lewat 20 gambar atau 24 MB, dibuang per batch 8, dan minimal 3 gambar disisakan.
 
 ### R4. Penjaga balasan kosong dan berulang
+- Status: [x] selesai. `guard/empty_reply.rs` mencoba ulang model yang sama sekali, lalu pindah ke model cadangan pada balasan kosong kedua (langsung di balasan pertama bila input di atas 32 ribu token), dihitung lewat `RetryBudget`; berhenti jelas bila cadangan atau anggaran habis. `guard/repetition.rs` (port repetition_guard Hermes) memotong pengulangan jendela 60 karakter sebelum balasan disimpan. Belum diuji dengan LLM sungguhan.
 Tiruan `agent/empty_response_guard.py` dan `agent/repetition_guard.py`. Dua balasan kosong berturut-turut langsung pindah ke model cadangan, dengan anggaran retry yang memperhatikan biaya. Pengulangan 60 karakter atau lebih dipotong sebelum lanjutan karena batas panjang.
 
 ### R5. Tinjauan latar untuk memori dan skill

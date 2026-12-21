@@ -12,7 +12,7 @@ use super::question::Question;
 use super::reply_slot::ReplySlot;
 use super::run_origin::RunOrigin;
 use crate::approval::Grants;
-use crate::guard::{RetryBudget, ToolLoopGuard};
+use crate::guard::{EmptyReplyGuard, RetryBudget, ToolLoopGuard};
 use crate::handoff::HandoffState;
 use crate::llm::ToolCall;
 
@@ -73,6 +73,7 @@ pub struct AgentState {
     pub checkpoint_warned: bool,
     pub loaded_tools: HashSet<String>,
     pub pending_summary: Option<PendingSummary>,
+    pub empty_replies: EmptyReplyGuard,
 }
 
 impl Default for AgentState {
@@ -130,6 +131,7 @@ impl Default for AgentState {
             checkpoint_warned: false,
             loaded_tools: HashSet::new(),
             pending_summary: None,
+            empty_replies: EmptyReplyGuard::default(),
         }
     }
 }

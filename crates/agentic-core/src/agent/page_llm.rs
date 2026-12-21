@@ -82,6 +82,10 @@ impl LlmPort for PageAwareLlm {
         self.inner.set_model_hints(hints);
     }
 
+    fn has_fallback(&self, skip: &[String]) -> bool {
+        self.inner.has_fallback(skip)
+    }
+
     fn set_loaded_tools(&self, names: HashSet<String>) {
         self.inner.set_loaded_tools(names);
     }

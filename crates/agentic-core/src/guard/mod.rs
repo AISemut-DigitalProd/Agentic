@@ -1,9 +1,18 @@
+mod empty_reply;
 mod failure;
+mod repetition;
 mod retry;
 mod tool_loop;
 mod verify;
 
+pub use empty_reply::{
+    COSTLY_EMPTY_INPUT_TOKENS, COSTLY_EMPTY_SWITCH_AFTER, EMPTY_REPLY_ACTION, EMPTY_REPLY_DETAIL,
+    EMPTY_REPLY_SWITCH_AFTER, EmptyReplyGuard, EmptyVerdict, is_empty_failure, is_empty_reply,
+};
 pub use failure::{FailureKind, classify_failure, summarize_failure_human};
+pub use repetition::{
+    DOMINANCE_DIVISOR, MIN_REPEAT_COUNT, MIN_REPETITION_CHARS, REPEAT_WINDOW_CHARS, trim_repetition,
+};
 pub use retry::{RetryBudget, RetryDecision, RetryPolicy};
 pub use tool_loop::{
     CallOutcome, EXACT_FAILURE_BLOCK_AFTER, EXACT_FAILURE_WARN_AFTER, LoopSignal,
