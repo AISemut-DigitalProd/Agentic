@@ -72,6 +72,7 @@ Tiruan `agent/empty_response_guard.py` dan `agent/repetition_guard.py`. Dua bala
 Tiruan `agent/background_review.py`. Setiap 10 putaran, agent di-fork di latar memakai prefix cache yang sama, hanya dengan tool memori dan skill, lalu ditanya apakah ada yang perlu disimpan. Ini yang membuat `skills/learn.rs` dan `skills/evolve.rs` akhirnya terpicu otomatis. Dijalankan memakai model ringkas.
 
 ### R6. Batch tool paralel
+- Status: [x] selesai. `tools/batch_plan.rs` membagi antrean jadi segmen paralel/berurutan seperti Hermes (alat baca saja dengan path jelas dan tidak tumpang tindih), lalu `agent/parallel_reads.rs` menjalankan `read_file`/`list_dir`/`search_files` bersamaan dengan `thread::scope` (maks 8) dan menerapkan hasil sesuai urutan asli lewat guard yang sama. Alat lain tetap berurutan karena executor butuh `&mut self`. Percepatan nyata belum diukur.
 Tiruan `_should_parallelize_tool_batch` di `agent/tool_dispatch_helpers.py`. Batch dijalankan paralel hanya kalau semuanya tool baca saja, path-nya sudah dinormalkan dan tidak bertumpuk. Tool dengan cakupan tidak jelas menjadi pembatas. `tool_queue` sekarang selalu berurutan, padahal `read_only.rs` sudah tahu tool mana yang aman.
 
 ### R7. Pencarian sesi yang jujur dan cepat

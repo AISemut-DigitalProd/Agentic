@@ -51,6 +51,10 @@ impl ToolLoopGuard {
         }
     }
 
+    pub fn halt_pending(&self) -> bool {
+        self.halt.is_some()
+    }
+
     pub fn take_halt(&mut self) -> Option<ToolLoopNotice> {
         self.halt.take()
     }

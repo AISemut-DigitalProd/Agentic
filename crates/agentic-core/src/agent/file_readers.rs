@@ -1,0 +1,67 @@
+use serde_json::Value;
+
+use super::builtin_files::{ERROR_PREFIX, FILES_UNAVAILABLE, text};
+use super::completion::ActionOutcome;
+use super::ports::{ActionExecutor, AgentUi, LlmPort};
+use super::runtime::AgentRuntime;
+use crate::files::FileTools;
+use crate::tools::{LIST_DIR, READ_FILE, SEARCH_FILES};
+
+const CURRENT_DIR: &str = ".";
+const PATH_KEY: &str = "path";
+const QUERY_KEY: &str = "query";
+const START_LINE_KEY: &str = "start_line";
+const END_LINE_KEY: &str = "end_line";
+const UNKNOWN_READER: &str = "unknown file reader";
+
+impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
+    pub(super) fn run_reader(&mut self, name: &str, action: &Value) -> ActionOutcome {
+        let out = match self.files.as_ref() {
+            Some(files) => reader_output(files, name, action),
+            None => format!("{ERROR_PREFIX} {FILES_UNAVAILABLE}"),
+        };
+        self.settle_reader(name, action, out)
+    }
+
+    pub(super) fn settle_reader(
+        &mut self,
+        name: &str,
+        action: &Value,
+        out: String,
+    ) -> ActionOutcome {
+        match name {
+            READ_FILE => {
+                self.mark_verified_unless_error(&out);
+                self.ui
+                    .log(&format!("📖 read_file: {}", text(action, PATH_KEY)));
+            }
+            LIST_DIR => self.ui.log(&format!("📁 list_dir: {}", scope(action))),
+            _ => self
+                .ui
+                .log(&format!("🔍 search_files: {}", text(action, QUERY_KEY))),
+        }
+        ActionOutcome::Continue { observation: out }
+    }
+}
+
+pub(super) fn reader_output(files: &FileTools, name: &str, action: &Value) -> String {
+    let result = match name {
+        READ_FILE => files.read_file(
+            text(action, PATH_KEY),
+            line_number(action, START_LINE_KEY),
+            line_number(action, END_LINE_KEY),
+        ),
+        LIST_DIR => files.list_dir(scope(action)),
+        SEARCH_FILES => files.search_files(text(action, QUERY_KEY), scope(action)),
+        _ => Err(UNKNOWN_READER.to_string()),
+    };
+    result.unwrap_or_else(|error| format!("{ERROR_PREFIX} {error}"))
+}
+
+fn scope(action: &Value) -> &str {
+    action[PATH_KEY].as_str().unwrap_or(CURRENT_DIR)
+}
+
+fn line_number(action: &Value, key: &str) -> Option<usize> {
+    action[key].as_u64().map(|number| number as usize)
+}

@@ -4,15 +4,17 @@ use super::builtin::builtin_name;
 use super::completion::ActionOutcome;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
+use crate::tools::PATH_SCOPED_READERS;
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn try_extra_builtin(&mut self, action: &Value) -> Option<ActionOutcome> {
-        let outcome = match builtin_name(action) {
-            "read_file" => self.read_file(action),
+        let name = builtin_name(action);
+        if PATH_SCOPED_READERS.contains(&name) {
+            return Some(self.run_reader(name, action));
+        }
+        let outcome = match name {
             "write_file" => self.write_file(action),
             "patch_file" => self.patch_file(action),
-            "list_dir" => self.list_dir(action),
-            "search_files" => self.search_files(action),
             "find_files" => self.find_files(action),
             "organize_files" => self.organize_files(action),
             "list_workspace_files" => self.list_workspace_files(),

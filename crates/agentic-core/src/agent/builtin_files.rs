@@ -7,8 +7,7 @@ use crate::files::{FileTools, format_hits};
 
 pub const FILES_UNAVAILABLE: &str = "File tools are not configured.";
 pub const DEFAULT_FIND_LIMIT: u64 = 50;
-const ERROR_PREFIX: &str = "Error:";
-const CURRENT_DIR: &str = ".";
+pub(super) const ERROR_PREFIX: &str = "Error:";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub fn with_files(mut self, files: FileTools) -> Self {
@@ -25,31 +24,6 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             None => Err(FILES_UNAVAILABLE.to_string()),
         };
         result.unwrap_or_else(|error| format!("{ERROR_PREFIX} {error}"))
-    }
-
-    pub(super) fn read_file(&mut self, action: &Value) -> ActionOutcome {
-        let path = text(action, "path");
-        let start = line_number(action, "start_line");
-        let end = line_number(action, "end_line");
-        let out = self.file_output(|files| files.read_file(path, start, end));
-        self.mark_verified_unless_error(&out);
-        self.ui.log(&format!("📖 read_file: {path}"));
-        ActionOutcome::Continue { observation: out }
-    }
-
-    pub(super) fn list_dir(&mut self, action: &Value) -> ActionOutcome {
-        let path = action["path"].as_str().unwrap_or(CURRENT_DIR);
-        let out = self.file_output(|files| files.list_dir(path));
-        self.ui.log(&format!("📁 list_dir: {path}"));
-        ActionOutcome::Continue { observation: out }
-    }
-
-    pub(super) fn search_files(&mut self, action: &Value) -> ActionOutcome {
-        let query = text(action, "query");
-        let path = action["path"].as_str().unwrap_or(CURRENT_DIR);
-        let out = self.file_output(|files| files.search_files(query, path));
-        self.ui.log(&format!("🔍 search_files: {query}"));
-        ActionOutcome::Continue { observation: out }
     }
 
     pub(super) fn find_files(&mut self, action: &Value) -> ActionOutcome {
@@ -103,8 +77,4 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
 
 pub(super) fn text<'a>(action: &'a Value, key: &str) -> &'a str {
     action[key].as_str().unwrap_or_default()
-}
-
-fn line_number(action: &Value, key: &str) -> Option<usize> {
-    action[key].as_u64().map(|number| number as usize)
 }

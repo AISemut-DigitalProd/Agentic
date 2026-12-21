@@ -32,37 +32,27 @@ const UNSUMMARIZED_ACTIONS: [&str; 6] = [
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn dispatch_next(&mut self, now: Instant) {
-        let Some(call) = self.state.tool_queue.pop_front() else {
+        if self.dispatch_parallel_reads(now) {
+            return;
+        }
+        let Some(action) = self.take_next_call() else {
             self.advance(now);
             return;
         };
+        self.execute_action(&action, now);
+    }
+
+    pub(super) fn take_next_call(&mut self) -> Option<Value> {
+        let call = self.state.tool_queue.pop_front()?;
         let action = tool_call_to_action(&call.name, &call.arguments);
         self.state.loaded_tools.insert(call.name);
         self.state.active_tool_call_id = Some(call.id);
-        self.execute_action(&action, now);
+        Some(action)
     }
 
     pub(super) fn execute_action(&mut self, action: &Value, now: Instant) {
         let name = builtin_name(action).to_string();
-        self.state.tool_loop.clear_pending();
-        let guarded = self.state.grants.allow_once.is_none()
-            && !UNSUMMARIZED_ACTIONS.contains(&name.as_str());
-        if guarded {
-            self.state.last_summary = format!("{name} {}", describe_action(action));
-            if !self.tool_loop_allows(&name, action, now) {
-                return;
-            }
-        }
-        self.remember_expectation(&name, action);
-        if changes_page_state(&name) {
-            self.state.state_changed = true;
-        }
-        if name == MCP_ACTION && invalid_mcp_call(action) {
-            let observation = INVALID_MCP_CALL.to_string();
-            self.apply_outcome(ActionOutcome::Continue { observation }, now);
-            return;
-        }
-        if self.held_for_consent(&name, action) {
+        if !self.admit_action(&name, action, now) {
             return;
         }
         let outcome = match self.try_builtin(action, now) {
@@ -70,6 +60,28 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             None => self.executor.execute(action),
         };
         self.apply_outcome(outcome, now);
+    }
+
+    pub(super) fn admit_action(&mut self, name: &str, action: &Value, now: Instant) -> bool {
+        self.state.tool_loop.clear_pending();
+        let guarded =
+            self.state.grants.allow_once.is_none() && !UNSUMMARIZED_ACTIONS.contains(&name);
+        if guarded {
+            self.state.last_summary = format!("{name} {}", describe_action(action));
+            if !self.tool_loop_allows(name, action, now) {
+                return false;
+            }
+        }
+        self.remember_expectation(name, action);
+        if changes_page_state(name) {
+            self.state.state_changed = true;
+        }
+        if name == MCP_ACTION && invalid_mcp_call(action) {
+            let observation = INVALID_MCP_CALL.to_string();
+            self.apply_outcome(ActionOutcome::Continue { observation }, now);
+            return false;
+        }
+        !self.held_for_consent(name, action)
     }
 
     fn remember_expectation(&mut self, name: &str, action: &Value) {
