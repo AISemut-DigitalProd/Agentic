@@ -40,6 +40,7 @@ Belum ada UI untuk model, kunci API, mode sandbox, auto-allow, dan embeddings. P
 `app/ui/js/output_canvas.js:24` dan `app/ui/agent.html:116` memberi iframe `allow-scripts allow-same-origin`, dan `tauri.conf.json:13` memasang `csp: null`. HTML buatan model bisa mengirim data ke URL mana pun. Buang `allow-same-origin` dan sajikan artefak dengan CSP `connect-src 'none'` dari `app/src/artifacts.rs`.
 
 ### A5. `view_image` butuh izin
+- Status: [x] selesai. `FileTools::resolve_image` meng-canonicalize path, gambar di workspace, artefak, dan Pictures (`XDG_PICTURES_DIR`) langsung jalan, lokasi lain lewat izin `files.view_image` di `agent/image_consent.rs`. Ditambah 6 tes di `tests/files_image_access.rs`.
 `agent_host/actions/image.rs:18` membaca gambar apa pun di `$HOME` tanpa izin, lalu mengirimnya ke model. Batasi ke workspace dan Pictures, dan minta izin untuk lokasi lain.
 
 ### A6. Mode parental yang dijanjikan belum ada

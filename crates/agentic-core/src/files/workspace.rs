@@ -2,6 +2,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use super::jail::resolve_under;
+use super::pictures::pictures_dir;
 use super::roots::{allowed_roots_from, resolve_in_roots};
 use crate::settings::AppPaths;
 
@@ -16,6 +17,7 @@ pub struct FileTools {
     pub artifacts: PathBuf,
     pub sessions: PathBuf,
     pub roots: Vec<PathBuf>,
+    pub pictures: PathBuf,
 }
 
 impl FileTools {
@@ -25,6 +27,7 @@ impl FileTools {
             artifacts: paths.artifacts_dir(),
             sessions: paths.workspaces_dir(),
             roots: allowed_roots_from(home),
+            pictures: pictures_dir(home),
         }
     }
 

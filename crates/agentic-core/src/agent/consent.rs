@@ -1,6 +1,7 @@
 use serde_json::Value;
 
 use super::approval_pending::{PendingApproval, is_view_bound};
+use super::image_consent::image_consent_spec;
 use super::ports::{ActionExecutor, AgentUi, LlmPort, PageView};
 use super::runtime::AgentRuntime;
 use super::status::set_status;
@@ -15,7 +16,8 @@ const INDEX_KEY: &str = "index";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn held_for_consent(&mut self, name: &str, action: &Value) -> bool {
-        let Some(spec) = consent_spec(name, action) else {
+        let image_spec = || image_consent_spec(self.files.as_ref(), name, action);
+        let Some(spec) = consent_spec(name, action).or_else(image_spec) else {
             return false;
         };
         let view = self.executor.page_view();

@@ -15,8 +15,8 @@ pub fn describe_image(executor: &PageExecutor, action: &Value) -> ActionOutcome 
     let raw = action["path"].as_str().unwrap_or_default();
     let question = action["question"].as_str().unwrap_or_default().to_string();
     let files = FileTools::new(&executor.app.state::<AppState>().paths, &home_dir());
-    let path = match files.resolve_allowed(raw) {
-        Ok(path) => path,
+    let path = match files.resolve_image(raw) {
+        Ok(target) => target.path,
         Err(error) => {
             return ActionOutcome::Continue {
                 observation: format!("Error: {error}"),

@@ -35,6 +35,7 @@ mod guard_hooks;
 mod handoff_trigger;
 mod harness_hooks;
 mod history_summary;
+mod image_consent;
 mod knowledge;
 mod llm_bridge;
 mod mcp_events;
