@@ -7,6 +7,7 @@ mod export_cases;
 mod form_cases;
 mod http_fixture;
 mod interaction_cases;
+mod interaction_effects;
 mod ipc_cases;
 mod navigation_cases;
 mod output_cases;
