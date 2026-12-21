@@ -56,6 +56,7 @@ Kata parental, screen time, blocklist, dan safe search tidak ditemukan di kode. 
 Tiruan `agent/tool_guardrails.py`. Panggilan sama yang gagal: peringatan di kali ke-2, blokir di kali ke-5. Tool sama yang gagal: peringatan di kali ke-3, berhenti di kali ke-8. Tanpa kemajuan: peringatan di kali ke-2, blokir di kali ke-5. Yang dikembalikan hasil tool sintetis berisi saran pemulihan, bukan galat. Blokir keras hanya saat jalan tanpa pengguna (jadwal atau gateway). Saat interaktif cukup peringatan. Menggantikan `guard/stagnation.rs` yang hanya mengecek aksi persis sama.
 
 ### R2. Spillover hasil tool besar
+- Status: [x] selesai. `context/spillover.rs` menyimpan hasil tool di atas 16 ribu karakter (atau lewat anggaran 48 ribu per putaran) ke `<runs_dir>/spillover/{hash}.txt`, masuk `ObservationStore`, dan model hanya menerima cuplikan 4 ribu karakter (40 persen awal, 60 persen akhir) plus path dan id obs. Nama file dari hash isi, jadi byte-stabil. Belum: pembersihan file lama, recall penuh di atas 6000 karakter, uji di aplikasi.
 Tiruan `tools/tool_result_storage.py` dan `tools/tool_output_truncate.py`. Hasil di atas ambang disimpan ke `cache/spillover/{id}.txt`, lalu yang dikirim ke model hanya cuplikan plus path, dalam batas anggaran per putaran. Potongan menyimpan 40 persen awal dan 60 persen akhir dengan satu penanda di tengah. Dipadukan dengan `ObservationStore` dari H2 supaya tetap bisa di-recall.
 
 ### R3. Pembuangan gambar yang ramah cache
