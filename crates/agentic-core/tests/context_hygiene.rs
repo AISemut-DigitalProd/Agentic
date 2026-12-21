@@ -1,49 +1,12 @@
 use agentic_core::agent::ObservationStore;
 use agentic_core::context::hygiene::{
     NEAR_TOKEN_LIMIT_CHARS, compact_page_observations, compress_history, deterministic_summary,
-    estimate_messages_chars, near_token_limit, prune_visual_context,
+    estimate_messages_chars, near_token_limit,
 };
 use serde_json::{Value, json};
 
-fn image_message(hint: &str) -> Value {
-    json!({"role": "user", "content": [
-        {"type": "text", "text": hint},
-        {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,AAAA"}}
-    ]})
-}
-
 fn text(role: &str, content: &str) -> Value {
     json!({"role": role, "content": content})
-}
-
-#[test]
-fn prune_keeps_four_newest_screenshots() {
-    let mut messages: Vec<Value> = (0..6)
-        .map(|i| image_message(&format!("shot {i}")))
-        .collect();
-    messages.push(json!({"role": "user", "content": [{"type": "image_url", "image_url": {}}]}));
-    prune_visual_context(&mut messages, 4);
-    assert_eq!(
-        messages[0]["content"],
-        "[Visual snapshot lama dikompres untuk hemat token] shot 0"
-    );
-    assert_eq!(
-        messages[2]["content"],
-        "[Visual snapshot lama dikompres untuk hemat token] shot 2"
-    );
-    assert!(messages[3]["content"].is_array());
-    assert!(messages[6]["content"].is_array());
-}
-
-#[test]
-fn prune_without_text_uses_generic_stub() {
-    let bare = json!({"role": "user", "content": [{"type": "image_url", "image_url": {}}]});
-    let mut messages = vec![bare.clone(), bare];
-    prune_visual_context(&mut messages, 1);
-    assert_eq!(
-        messages[0]["content"],
-        "[Old visual snapshot compressed to save tokens — use the latest DOM and screenshot]"
-    );
 }
 
 #[test]

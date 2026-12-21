@@ -5,8 +5,8 @@ use super::runtime::AgentRuntime;
 use super::state::FIRST_CYCLE;
 use super::status::set_status;
 use crate::context::hygiene::{
-    KEEP_PAGE_CONTEXTS, KEEP_TAIL_MESSAGES, MAX_SCREENSHOTS, compact_page_observations,
-    compact_tool_results, prune_visual_context,
+    KEEP_PAGE_CONTEXTS, KEEP_TAIL_MESSAGES, compact_page_observations, compact_tool_results,
+    prune_visual_context,
 };
 use crate::llm::ModelHints;
 
@@ -68,7 +68,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
 
     fn clean_context(&mut self) {
         let state = &mut self.state;
-        prune_visual_context(&mut state.messages, MAX_SCREENSHOTS);
+        prune_visual_context(&mut state.messages);
         compact_page_observations(
             &mut state.messages,
             &mut state.obs_store,

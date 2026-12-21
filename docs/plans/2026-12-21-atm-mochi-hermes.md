@@ -58,6 +58,7 @@ Tiruan `agent/tool_guardrails.py`. Panggilan sama yang gagal: peringatan di kali
 Tiruan `tools/tool_result_storage.py` dan `tools/tool_output_truncate.py`. Hasil di atas ambang disimpan ke `cache/spillover/{id}.txt`, lalu yang dikirim ke model hanya cuplikan plus path, dalam batas anggaran per putaran. Potongan menyimpan 40 persen awal dan 60 persen akhir dengan satu penanda di tengah. Dipadukan dengan `ObservationStore` dari H2 supaya tetap bisa di-recall.
 
 ### R3. Pembuangan gambar yang ramah cache
+- Status: [x] selesai. `context/hygiene/image_eviction.rs` membuang gambar terlama per batch 8 hanya saat lewat 20 gambar atau 24 MB, minimal 3 disisakan, stub tetap byte-stabil. Belum dicoba di run sungguhan.
 `context/hygiene/visual.rs` (`prune_visual_context`) menyimpan N gambar terbaru, jadi jendelanya bergeser setiap putaran dan cache prompt meleset. Tiru `agent/image_eviction_policy.py`: gambar baru dibuang hanya saat permintaan akan lewat 20 gambar atau 24 MB, dibuang per batch 8, dan minimal 3 gambar disisakan.
 
 ### R4. Penjaga balasan kosong dan berulang
