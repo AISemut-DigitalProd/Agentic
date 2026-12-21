@@ -1,32 +1,4 @@
-use agentic_core::guard::{
-    FailureKind, RetryBudget, RetryDecision, StagnationGuard, StagnationVerdict, classify_failure,
-};
-
-#[test]
-fn stagnation_switches_then_pauses_on_unchanged_dom() {
-    let mut guard = StagnationGuard::default();
-    assert_eq!(guard.observe("click:e5", "fp1"), StagnationVerdict::Ok);
-    assert_eq!(
-        guard.observe("click:e5", "fp1"),
-        StagnationVerdict::SwitchStrategy
-    );
-    assert_eq!(
-        guard.observe("click:e5", "fp1"),
-        StagnationVerdict::PauseForUser
-    );
-    assert_eq!(guard.observe("click:e5", "fp2"), StagnationVerdict::Ok);
-    assert_eq!(guard.observe("type:e6", "fp2"), StagnationVerdict::Ok);
-}
-
-#[test]
-fn empty_fingerprint_counts_as_unchanged() {
-    let mut guard = StagnationGuard::default();
-    guard.observe("click:e1", "");
-    assert_eq!(
-        guard.observe("click:e1", ""),
-        StagnationVerdict::SwitchStrategy
-    );
-}
+use agentic_core::guard::{FailureKind, RetryBudget, RetryDecision, classify_failure};
 
 #[test]
 fn failures_are_classified_like_mochi() {

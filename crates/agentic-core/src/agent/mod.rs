@@ -57,6 +57,7 @@ mod render_outputs;
 mod reply_handler;
 mod reply_slot;
 mod run_file;
+mod run_origin;
 mod run_settings;
 mod runtime;
 mod session_skill;
@@ -68,6 +69,7 @@ mod system_prompt;
 mod text_reply;
 mod thread;
 mod tick;
+mod tool_loop_hooks;
 mod web_observation;
 
 pub use approval_pending::PendingApproval;
@@ -96,7 +98,6 @@ pub use evidence::{
     screenshot_observation, visual_observation,
 };
 pub use extract_json::extract_json;
-pub use guard_hooks::{ANTI_LOOP_WARNING, MAX_FAILED_ACTIONS};
 pub use handoff_trigger::HANDOFF_DELAY;
 pub use harness_hooks::{FAILURE_TRACE_CHARS, HarnessSetup, ToolTrace};
 pub use knowledge::{MCP_GUIDE, RELEVANT_SKILL_LIMIT, SKILLS_GUIDE};
@@ -123,6 +124,7 @@ pub use question::{MAX_CHOICE_CHARS, MAX_CHOICES, Question};
 pub use reply_handler::{ReplyEffect, apply_reply};
 pub use reply_slot::{ReplyResult, ReplySlot, fill_slot, take_slot};
 pub use run_file::{NOTHING_TO_RESUME_LOG, RESUMING_LOG};
+pub use run_origin::RunOrigin;
 pub use runtime::{
     AgentRuntime, Continuation, STALL_TICK_LIMIT, STREAM_FLUSH_INTERVAL, TICK_INTERVAL,
 };
@@ -130,4 +132,5 @@ pub use session_skill::NO_SESSION_FOR_SKILL;
 pub use state::{AgentState, DEFAULT_MAX_STEPS};
 pub use stream_buffer::{STREAM_CHANNEL_KEEP, STREAM_CHANNEL_MAX, StreamBuffer, StreamSink};
 pub use text_reply::{MAX_JSON_RETRIES, NOT_JSON_NUDGE};
+pub use tool_loop_hooks::{MAX_FAILED_ACTIONS, TOOL_LOOP_HALT_STATUS};
 pub use web_observation::web_observation;

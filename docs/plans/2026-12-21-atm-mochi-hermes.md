@@ -52,6 +52,7 @@ Kata parental, screen time, blocklist, dan safe search tidak ditemukan di kode. 
 ## Fase 1. Hermes, murah dan bernilai tinggi
 
 ### R1. Pagar loop tool
+- Status: [x] selesai. `guard/tool_loop/` menggantikan `stagnation.rs`: panggilan sama gagal warn 2 / blok 5, tool sama gagal warn 3 / stop 8, tanpa kemajuan warn 2 / blok 5, dengan hasil sintetis berisi saran. Blok dan stop hanya untuk run tanpa pengawasan (`RunOrigin::Scheduled`), run interaktif hanya diberi peringatan. Belum dicoba di aplikasi.
 Tiruan `agent/tool_guardrails.py`. Panggilan sama yang gagal: peringatan di kali ke-2, blokir di kali ke-5. Tool sama yang gagal: peringatan di kali ke-3, berhenti di kali ke-8. Tanpa kemajuan: peringatan di kali ke-2, blokir di kali ke-5. Yang dikembalikan hasil tool sintetis berisi saran pemulihan, bukan galat. Blokir keras hanya saat jalan tanpa pengguna (jadwal atau gateway). Saat interaktif cukup peringatan. Menggantikan `guard/stagnation.rs` yang hanya mengecek aksi persis sama.
 
 ### R2. Spillover hasil tool besar

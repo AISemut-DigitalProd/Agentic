@@ -10,8 +10,9 @@ use super::milestones::Milestone;
 use super::observation_store::ObservationStore;
 use super::question::Question;
 use super::reply_slot::ReplySlot;
+use super::run_origin::RunOrigin;
 use crate::approval::Grants;
-use crate::guard::{RetryBudget, StagnationGuard};
+use crate::guard::{RetryBudget, ToolLoopGuard};
 use crate::handoff::HandoffState;
 use crate::llm::ToolCall;
 
@@ -52,7 +53,8 @@ pub struct AgentState {
     pub obs_store: ObservationStore,
     pub grants: Grants,
     pub pending_approval: Option<PendingApproval>,
-    pub stagnation: StagnationGuard,
+    pub tool_loop: ToolLoopGuard,
+    pub origin: RunOrigin,
     pub retry_budget: RetryBudget,
     pub failed_actions: Vec<String>,
     pub extra_system_context: String,
@@ -108,7 +110,8 @@ impl Default for AgentState {
             obs_store: ObservationStore::default(),
             grants: Grants::default(),
             pending_approval: None,
-            stagnation: StagnationGuard::default(),
+            tool_loop: ToolLoopGuard::default(),
+            origin: RunOrigin::default(),
             retry_budget: RetryBudget::default(),
             failed_actions: Vec::new(),
             extra_system_context: String::new(),

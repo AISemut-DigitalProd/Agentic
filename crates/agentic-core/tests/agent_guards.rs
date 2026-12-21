@@ -6,8 +6,8 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use agentic_core::agent::{
-    ANTI_LOOP_WARNING, ActionExecutor, ActionOutcome, AgentRuntime, CompletionEvent, Failure,
-    LlmPort, Observation, ReplySlot, fill_slot,
+    ActionExecutor, ActionOutcome, AgentRuntime, CompletionEvent, Failure, LlmPort, Observation,
+    ReplySlot, RunOrigin, TOOL_LOOP_HALT_STATUS, fill_slot,
 };
 use agentic_core::approval::Approvals;
 use agentic_core::llm::{ChatReply, ToolCall};
@@ -93,23 +93,34 @@ fn drive(rt: &mut TestRuntime, from: Instant, ticks: u32) -> Instant {
     now
 }
 
+const NO_PROGRESS_WARNING: &str = "[Tool loop warning: no_progress_warning; count=2;";
+const TOOL_LOOP_ADVICE_KEY: &str = "tool_loop_advice";
+const NO_PROGRESS_BLOCK_LIMIT: usize = 5;
+
 #[test]
-fn repeated_identical_action_warns_then_pauses_c14() {
+fn repeated_identical_action_only_warns_in_interactive_runs_c14() {
     let (mut rt, probe, _sender) = runtime(false);
     let start = Instant::now();
     rt.start("SYS", "task", start);
     drive(&mut rt, start, 12);
-    assert_eq!(probe.executed_actions(), ["click", "click"]);
+    assert!(probe.executed_actions().len() > NO_PROGRESS_BLOCK_LIMIT);
     let texts = contents(&rt);
-    assert!(texts.iter().any(|t| t == ANTI_LOOP_WARNING));
-    assert!(
-        texts
-            .iter()
-            .any(|t| t.starts_with("RECOVERY HINT after a failed stagnation:click(e5)"))
-    );
+    assert!(texts.iter().any(|t| t.contains(NO_PROGRESS_WARNING)));
+    assert!(!texts.iter().any(|t| t.contains(TOOL_LOOP_ADVICE_KEY)));
+    assert!(rt.state.failed_actions.is_empty());
+    assert_ne!(rt.state.status_text, TOOL_LOOP_HALT_STATUS);
+}
+
+#[test]
+fn repeated_identical_action_is_blocked_in_scheduled_runs_c14() {
+    let (mut rt, probe, _sender) = runtime(false);
+    let start = Instant::now();
+    rt.start_as(RunOrigin::Scheduled, "SYS", "task", start);
+    drive(&mut rt, start, 12);
+    assert_eq!(probe.executed_actions().len(), NO_PROGRESS_BLOCK_LIMIT);
+    let texts = contents(&rt);
+    assert!(texts.iter().any(|t| t.contains(TOOL_LOOP_ADVICE_KEY)));
     assert_eq!(rt.state.failed_actions, ["click(e5)"]);
-    assert!(rt.state.paused && !rt.state.running);
-    assert_eq!(rt.state.status_text, "Paused (anti-loop)");
 }
 
 fn failed_click(now: Instant) -> CompletionEvent {
@@ -156,7 +167,7 @@ fn exhausted_retry_budget_pauses_with_human_summary() {
     for _ in 0..3 {
         rt.tick(now);
         rt.tick(now);
-        rt.state.stagnation = Default::default();
+        rt.state.tool_loop.reset();
         sender.send(failed_click(now)).unwrap();
         rt.tick(now);
         now += Duration::from_secs(4);

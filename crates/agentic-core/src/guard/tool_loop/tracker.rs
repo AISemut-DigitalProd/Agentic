@@ -1,0 +1,57 @@
+use super::controller::{CallOutcome, ToolLoopGuard};
+use super::notice::{ToolLoopNotice, ToolLoopVerdict};
+use super::signature::{ToolCallSignature, looks_failed};
+
+const WARNING_LABEL: &str = "Tool loop warning";
+const HALT_LABEL: &str = "Tool loop hard stop";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PendingToolCall {
+    signature: ToolCallSignature,
+    page_marker: String,
+    failed: bool,
+}
+
+impl ToolLoopGuard {
+    pub fn begin_call(&mut self, signature: ToolCallSignature, page_marker: String) {
+        self.pending = Some(PendingToolCall {
+            signature,
+            page_marker,
+            failed: false,
+        });
+    }
+
+    pub fn clear_pending(&mut self) {
+        self.pending = None;
+    }
+
+    pub fn mark_failed(&mut self) {
+        if let Some(pending) = self.pending.as_mut() {
+            pending.failed = true;
+        }
+    }
+
+    pub fn settle(&mut self, result: String, hard_stop: bool) -> String {
+        let Some(pending) = self.pending.take() else {
+            return result;
+        };
+        let marker = format!("{}{result}", pending.page_marker);
+        let outcome = CallOutcome {
+            failed: pending.failed || looks_failed(&result),
+            progress_marker: &marker,
+        };
+        match self.after_call(&pending.signature, outcome, hard_stop) {
+            ToolLoopVerdict::Warn(notice) => notice.append_to(&result, WARNING_LABEL),
+            ToolLoopVerdict::Halt(notice) => {
+                let guided = notice.append_to(&result, HALT_LABEL);
+                self.halt = Some(notice);
+                guided
+            }
+            ToolLoopVerdict::Allow | ToolLoopVerdict::Block(_) => result,
+        }
+    }
+
+    pub fn take_halt(&mut self) -> Option<ToolLoopNotice> {
+        self.halt.take()
+    }
+}

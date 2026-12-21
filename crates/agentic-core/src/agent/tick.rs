@@ -130,6 +130,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
 
     fn run_due_step(&mut self, now: Instant) {
         self.state.stall = 0;
+        if self.enforce_tool_loop_halt() {
+            return;
+        }
         if self.state.tool_queue.is_empty() {
             self.advance(now);
             return;

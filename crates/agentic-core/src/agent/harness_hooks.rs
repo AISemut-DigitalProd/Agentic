@@ -43,6 +43,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     pub(super) fn note_tool_failure(&mut self, name: &str, error: &str) {
+        self.state.tool_loop.mark_failed();
         let summary: String = error.trim().chars().take(FAILURE_TRACE_CHARS).collect();
         self.state
             .failed_tool_traces

@@ -4,6 +4,7 @@ use serde_json::Value;
 
 use super::completion::ActionOutcome;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
+use super::run_origin::RunOrigin;
 use super::runtime::AgentRuntime;
 use crate::scheduler::Scheduler;
 
@@ -48,7 +49,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "⏰ Menjalankan jadwal [{}]: {}",
             job.id, job.prompt
         ));
-        self.start(NO_EXTRA_CONTEXT, &job.prompt, now);
+        self.start_as(RunOrigin::Scheduled, NO_EXTRA_CONTEXT, &job.prompt, now);
     }
 }
 

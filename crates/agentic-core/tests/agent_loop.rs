@@ -10,7 +10,9 @@ use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-use agentic_core::agent::{AgentRuntime, AgentState, CompletionEvent, Observation, TICK_INTERVAL};
+use agentic_core::agent::{
+    AgentRuntime, AgentState, CompletionEvent, Continuation, Observation, TICK_INTERVAL,
+};
 use agentic_core::approval::Approvals;
 use agentic_core::llm::ChatReply;
 use fakes::{FakeLlm, Probe, RecordingExecutor, Script};
@@ -150,7 +152,11 @@ fn async_action_waits_for_completion_event() {
 
 #[test]
 fn soft_step_limit_pauses_run() {
-    let (mut rt, probe, _sender) = build(Script::Repeat(reply_with_calls(&["click"])), &[]);
+    let (rt, probe, _sender) = build(Script::Repeat(reply_with_calls(&["click"])), &[]);
+    let mut rt = rt.with_continuation(Continuation {
+        auto_continue: false,
+        max_cycles: 0,
+    });
     rt.state.max_steps = 3;
     let mut now = Instant::now();
     rt.start("SYSTEM", "loop", now);
