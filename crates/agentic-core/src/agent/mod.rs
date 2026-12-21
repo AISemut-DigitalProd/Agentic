@@ -94,9 +94,11 @@ pub use builtin_file_session::{ADHOC_SESSION, DEFAULT_PREVIEW_LINES};
 pub use builtin_files::{DEFAULT_FIND_LIMIT, FILES_UNAVAILABLE};
 pub use builtin_mcp::{INVALID_MCP_CALL, MAX_MCP_ARGUMENT_BYTES, invalid_mcp_call};
 pub use builtin_mcp_config::MCP_UNAVAILABLE;
-pub use builtin_memory::MEMORY_UNAVAILABLE;
+pub use builtin_memory::{MEMORY_SAVE_STAGE, MEMORY_UNAVAILABLE};
 pub use builtin_plan::{MAX_SCRATCHPAD, NOTE_CHARS};
-pub use builtin_run::{AUTO_CONTINUE_OFF_LOG, AUTO_CONTINUE_OFF_STATUS, EMPTY_QUESTION};
+pub use builtin_run::{
+    AUTO_CONTINUE_OFF_LOG, AUTO_CONTINUE_OFF_STATUS, EMPTY_QUESTION, EPISODE_SAVE_STAGE,
+};
 pub use builtin_schedule::{NO_SCHEDULES, SCHEDULE_CHECK_SECS, SCHEDULER_UNAVAILABLE};
 pub use builtin_skills::{LIST_LIMIT, SEARCH_LIMIT, SKILLS_UNAVAILABLE};
 pub use code_events::{PYTHON_ERROR_LOG, PYTHON_LIMIT_STATUS, PYTHON_SUCCESS_LOG, RUN_CODE_LOG};
@@ -139,7 +141,7 @@ pub use question::{MAX_CHOICE_CHARS, MAX_CHOICES, Question};
 pub use reply_handler::{REPETITION_TRIMMED_LOG, ReplyEffect, apply_reply};
 pub use reply_slot::{ReplyResult, ReplySlot, fill_slot, take_slot};
 pub use review_apply::{REVIEW_INVALID_LOG, REVIEW_NOTHING_LOG, ReviewDecision, parse_review};
-pub use run_file::{NOTHING_TO_RESUME_LOG, RESUMING_LOG};
+pub use run_file::{NOTHING_TO_RESUME_LOG, RESUMING_LOG, RUN_SAVE_STAGE};
 pub use run_origin::RunOrigin;
 pub use runtime::{
     AgentRuntime, Continuation, STALL_TICK_LIMIT, STREAM_FLUSH_INTERVAL, TICK_INTERVAL,

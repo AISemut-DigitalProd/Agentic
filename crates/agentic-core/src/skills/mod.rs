@@ -18,7 +18,7 @@ pub use fence::{SKILL_EXCERPT_CHARS, SKILL_LABEL, fence_skill};
 pub use header::{HEADER_BYTES, SkillHeader, parse_header, read_skill_header};
 pub use install::{InstallReport, raw_skill_url};
 pub use learn::{LearnedSkill, skill_markdown, skill_slug};
-pub use ledger::{MAX_ERROR_CHARS, MAX_LEARNED_NOTES};
+pub use ledger::{LEDGER_SAVE_STAGE, MAX_ERROR_CHARS, MAX_LEARNED_NOTES};
 pub use library::{NESTED_SKILL_FILE, SKILL_SOURCE, SkillEntry, SkillLibrary, is_safe_name};
 pub use score::{
     EXACT_NAME, HIGH_SUCCESS_BONUS, NAME_CONTAINS, NEEDS_REVIEW_PENALTY, TERM_BODY,

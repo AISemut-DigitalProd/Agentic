@@ -8,9 +8,11 @@ use super::observation::push_observation;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::question::Question;
 use super::runtime::AgentRuntime;
+use crate::diagnostics::{log_ai_error, path_error};
 use crate::guard::verify_gate;
 
 pub const EMPTY_QUESTION: &str = "Supply a nonempty question to ask_user.";
+pub const EPISODE_SAVE_STAGE: &str = "agent.memory.episode";
 pub const AUTO_CONTINUE_OFF_LOG: &str =
     "⏸ Auto-Continuation is disabled in Settings — click Resume to continue.";
 pub const AUTO_CONTINUE_OFF_STATUS: &str = "Paused (auto-continue off)";
@@ -58,7 +60,13 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             return;
         }
         if let Some(memory) = &self.memory {
-            let _ = memory.record_episode(&format!("{task} → {}", summary.trim()));
+            let episode = format!("{task} → {}", summary.trim());
+            if let Err(error) = memory.record_episode(&episode) {
+                log_ai_error(
+                    EPISODE_SAVE_STAGE,
+                    &path_error(&memory.episode_log_path(), &error),
+                );
+            }
         }
     }
 

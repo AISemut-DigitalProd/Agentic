@@ -3,8 +3,10 @@ use serde_json::Value;
 use super::completion::ActionOutcome;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
+use crate::diagnostics::{log_ai_error, path_error};
 use crate::memory::{MemoryStore, MemoryTarget};
 
+pub const MEMORY_SAVE_STAGE: &str = "agent.memory";
 pub const MEMORY_UNAVAILABLE: &str = "Memory store is not configured.";
 const DEFAULT_TARGET: &str = "memory";
 const DEFAULT_OP: &str = "list";
@@ -19,7 +21,12 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             return ActionOutcome::Continue { observation };
         };
         self.ui.log(&format!("🧠 diingat: {text}"));
-        let _ = memory.record_episode(text);
+        if let Err(error) = memory.record_episode(text) {
+            log_ai_error(
+                MEMORY_SAVE_STAGE,
+                &path_error(&memory.episode_log_path(), &error),
+            );
+        }
         let reply = observation.clone();
         let deferred = self.add_memory_async(MemoryTarget::Memory, text, move |result| {
             remember_reply(reply, result)
@@ -27,7 +34,12 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if let Some(outcome) = deferred {
             return outcome;
         }
-        let _ = memory.add(MemoryTarget::Memory, text);
+        if let Err(error) = memory.add(MemoryTarget::Memory, text) {
+            log_ai_error(
+                MEMORY_SAVE_STAGE,
+                &path_error(&memory.path(MemoryTarget::Memory), &error),
+            );
+        }
         ActionOutcome::Continue { observation }
     }
 

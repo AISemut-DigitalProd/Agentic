@@ -82,6 +82,7 @@ Tiruan `_should_parallelize_tool_batch` di `agent/tool_dispatch_helpers.py`. Bat
 ## Fase 2. Kerapian dan ketahanan Agentic
 
 ### A7. Galat simpan tidak ditelan
+- Status: [x] selesai. Tujuh titik simpan (audit, checkpoint run, ledger skill, statistik pemakaian, pustaka harness, memori, episode) kini mencatat galat lewat `log_ai_error` dengan konstanta tahap bernama; `diagnostics::path_error` merapikan pesan. Tes `tests/save_failures.rs` memaksa ketujuhnya gagal dan memastikan semua tercatat di log AI.
 Ada 64 `let _ =`. Yang berbahaya: `approval/audit.rs:43-47` (audit gagal diam-diam), `agent/run_file.rs:34` (checkpoint, resume bisa gagal tanpa jejak), `skills/ledger.rs:104-107`, `usage/stats.rs:87-90`, `harness/library.rs:24-27`, `agent/builtin_memory.rs:22,30`, dan `builtin_run.rs:61`. Kembalikan `Result` atau catat lewat `diagnostics::log_ai_error`.
 
 ### A8. Panggilan blocking di jalur async

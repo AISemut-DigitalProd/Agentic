@@ -1,4 +1,5 @@
-use std::path::PathBuf;
+use std::fmt;
+use std::path::{Path, PathBuf};
 
 use super::error_log::{append_line, log_dir};
 
@@ -15,6 +16,10 @@ pub fn log_ai_error(stage: &str, detail: &str) {
     if let Some(path) = ai_log_path() {
         append_line(&path, stage, &clean_detail(detail));
     }
+}
+
+pub(crate) fn path_error(path: &Path, error: impl fmt::Display) -> String {
+    format!("{}: {error}", path.display())
 }
 
 pub fn with_ai_log_hint(message: &str) -> String {

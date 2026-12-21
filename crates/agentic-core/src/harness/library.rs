@@ -7,8 +7,10 @@ use super::lesson::{
     normalize_keywords, normalize_text, weakens_security,
 };
 use super::reflect::Reflection;
+use crate::diagnostics::{log_ai_error, path_error};
 use crate::settings::write_private;
 
+pub const LIBRARY_SAVE_STAGE: &str = "harness.library";
 pub const MAX_LESSONS: usize = 60;
 const GENERAL_SCOPE: &str = "general";
 
@@ -20,11 +22,20 @@ pub fn load_library_at(path: &Path) -> HarnessLibrary {
 }
 
 pub fn save_library_at(path: &Path, library: &HarnessLibrary) {
-    if let Some(parent) = path.parent() {
-        let _ = fs::create_dir_all(parent);
+    if let Some(parent) = path.parent()
+        && let Err(error) = fs::create_dir_all(parent)
+    {
+        log_ai_error(LIBRARY_SAVE_STAGE, &path_error(path, &error));
     }
-    if let Ok(json) = serde_json::to_string_pretty(library) {
-        let _ = write_private(path, &json);
+    let json = match serde_json::to_string_pretty(library) {
+        Ok(json) => json,
+        Err(error) => {
+            log_ai_error(LIBRARY_SAVE_STAGE, &path_error(path, &error));
+            return;
+        }
+    };
+    if let Err(error) = write_private(path, &json) {
+        log_ai_error(LIBRARY_SAVE_STAGE, &path_error(path, &error));
     }
 }
 

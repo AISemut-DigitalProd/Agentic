@@ -8,11 +8,14 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use serde_json::{Value, json};
 
 use super::risk::Risk;
+use crate::diagnostics::{log_ai_error, path_error};
 
+pub const AUDIT_LOG_STAGE: &str = "approval.audit";
 pub const AUDIT_MAX_BYTES: u64 = 1024 * 1024;
 pub const AUDIT_TAIL_BYTES: u64 = 128 * 1024;
 const AUDIT_MODE: u32 = 0o600;
 const GROUP_OTHER_BITS: u32 = 0o077;
+const AUDIT_LOCK_POISONED: &str = "audit lock poisoned";
 
 static AUDIT_WRITE: Mutex<()> = Mutex::new(());
 
@@ -40,10 +43,18 @@ impl AuditLog {
             return;
         };
         let Ok(_guard) = AUDIT_WRITE.lock() else {
+            log_ai_error(AUDIT_LOG_STAGE, AUDIT_LOCK_POISONED);
             return;
         };
-        if let Ok(mut file) = open_private(path) {
-            let _ = writeln!(file, "{}", line(entry));
+        let mut file = match open_private(path) {
+            Ok(file) => file,
+            Err(error) => {
+                log_ai_error(AUDIT_LOG_STAGE, &path_error(path, &error));
+                return;
+            }
+        };
+        if let Err(error) = writeln!(file, "{}", line(entry)) {
+            log_ai_error(AUDIT_LOG_STAGE, &path_error(path, &error));
         }
     }
 

@@ -6,9 +6,11 @@ use super::runtime::{AgentRuntime, RUNNING_STATUS};
 use super::state::AgentState;
 use super::status::set_status;
 use crate::checkpoint::{RunCheckpoint, RunStore, close_dangling_tool_calls, unix_seconds};
+use crate::diagnostics::{log_ai_error, path_error};
 
 pub const RESUMING_LOG: &str = "↻ Resuming agent run";
 pub const NOTHING_TO_RESUME_LOG: &str = "No agent task to resume.";
+pub const RUN_SAVE_STAGE: &str = "agent.run_checkpoint";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn new_run_file(&mut self) {
@@ -31,7 +33,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             done,
             at: unix_seconds(),
         };
-        let _ = store.save(path, &checkpoint);
+        if let Err(error) = store.save(path, &checkpoint) {
+            log_ai_error(RUN_SAVE_STAGE, &path_error(path, &error));
+        }
     }
 
     pub fn resume_latest_run(&mut self, now: Instant) -> bool {

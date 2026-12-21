@@ -4,8 +4,10 @@ use std::path::Path;
 use super::library::SkillLibrary;
 use super::stats::{Ledger, SkillStats, load_ledger, stats_for};
 use crate::checkpoint::unix_seconds;
+use crate::diagnostics::{log_ai_error, path_error};
 use crate::settings::write_private;
 
+pub const LEDGER_SAVE_STAGE: &str = "skills.ledger";
 pub const MAX_LEARNED_NOTES: usize = 10;
 pub const MAX_ERROR_CHARS: usize = 400;
 const MAX_PITFALLS: usize = 3;
@@ -100,10 +102,19 @@ fn push_note(stats: &mut SkillStats, note: &str) {
 }
 
 fn save_ledger(path: &Path, ledger: &Ledger) {
-    if let Some(parent) = path.parent() {
-        let _ = fs::create_dir_all(parent);
+    if let Some(parent) = path.parent()
+        && let Err(error) = fs::create_dir_all(parent)
+    {
+        log_ai_error(LEDGER_SAVE_STAGE, &path_error(path, &error));
     }
-    if let Ok(json) = serde_json::to_string_pretty(ledger) {
-        let _ = write_private(path, &json);
+    let json = match serde_json::to_string_pretty(ledger) {
+        Ok(json) => json,
+        Err(error) => {
+            log_ai_error(LEDGER_SAVE_STAGE, &path_error(path, &error));
+            return;
+        }
+    };
+    if let Err(error) = write_private(path, &json) {
+        log_ai_error(LEDGER_SAVE_STAGE, &path_error(path, &error));
     }
 }

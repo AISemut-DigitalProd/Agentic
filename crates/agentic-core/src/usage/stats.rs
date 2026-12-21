@@ -7,9 +7,11 @@ use serde::{Deserialize, Serialize};
 
 use super::calendar::civil_date;
 use crate::checkpoint::unix_seconds;
+use crate::diagnostics::{log_ai_error, path_error};
 use crate::settings::write_private;
 
 const CHARS_PER_TOKEN: u64 = 4;
+pub const STATS_SAVE_STAGE: &str = "usage.stats";
 
 static STATS_WRITE: Mutex<()> = Mutex::new(());
 
@@ -83,11 +85,20 @@ impl TokenStats {
             .entry(model.to_string())
             .or_default()
             .add(input, output, cache);
-        if let Some(parent) = path.parent() {
-            let _ = fs::create_dir_all(parent);
+        if let Some(parent) = path.parent()
+            && let Err(error) = fs::create_dir_all(parent)
+        {
+            log_ai_error(STATS_SAVE_STAGE, &path_error(path, &error));
         }
-        if let Ok(text) = serde_json::to_string_pretty(&stats) {
-            let _ = write_private(path, &text);
+        let text = match serde_json::to_string_pretty(&stats) {
+            Ok(text) => text,
+            Err(error) => {
+                log_ai_error(STATS_SAVE_STAGE, &path_error(path, &error));
+                return;
+            }
+        };
+        if let Err(error) = write_private(path, &text) {
+            log_ai_error(STATS_SAVE_STAGE, &path_error(path, &error));
         }
     }
 }
