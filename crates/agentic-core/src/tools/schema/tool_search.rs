@@ -107,7 +107,7 @@ pub fn find_tools(all: &[Value], query: &str) -> Vec<Value> {
         .map(|tool| (keyword_score(tool, &words), tool))
         .filter(|(score, _)| *score > 0)
         .collect();
-    scored.sort_by(|left, right| right.0.cmp(&left.0));
+    scored.sort_by_key(|scored_tool| std::cmp::Reverse(scored_tool.0));
     scored
         .into_iter()
         .take(MAX_SEARCH_MATCHES)

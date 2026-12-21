@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use super::store::MemoryStore;
 use super::target::MemoryTarget;
@@ -47,14 +47,14 @@ impl MemoryStore {
     }
 }
 
-fn read_stamps(path: &PathBuf) -> Stamps {
+fn read_stamps(path: &Path) -> Stamps {
     fs::read_to_string(path)
         .ok()
         .and_then(|text| serde_json::from_str(&text).ok())
         .unwrap_or_default()
 }
 
-fn write_stamps(path: &PathBuf, stamps: &Stamps) -> Result<(), String> {
+fn write_stamps(path: &Path, stamps: &Stamps) -> Result<(), String> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|error| error.to_string())?;
     }

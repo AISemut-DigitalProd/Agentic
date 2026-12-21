@@ -102,6 +102,7 @@ Belum ada tes untuk checkpoint, threads, tools/schema (urutan skor `tool_search`
 Batas timeout opencli di `external/opencli.rs:12-13` diulang sebagai angka di `tools/schema/integrations.rs:12`, begitu juga `schema/code.rs:31` dan `schema/files.rs:64`. Bangun skemanya dari konstanta lewat `json!`.
 
 ### A12. Clippy dan file yang hampir 200 baris
+- Status: [~] sebagian. Clippy core 28 jadi 23 peringatan; tests/agent_completion.rs dipecah. Split app/src/selftest/interaction_cases.rs (196 baris) belum, edit ditolak auto-mode.
 Bereskan 3 peringatan clippy: `memory/retention.rs:57` (`&PathBuf` jadi `&Path`), dan `threads/store.rs:74` serta `tools/schema/tool_search.rs:110` (`sort_by_key(Reverse(..))`). Pecah dulu `selftest/interaction_cases.rs` (197 baris) dan `tests/agent_completion.rs` (196 baris) sebelum disentuh lagi.
 
 ### A13. Gagal start tanpa panik
