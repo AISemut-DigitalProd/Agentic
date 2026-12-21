@@ -1,0 +1,229 @@
+# Plan ATM Mochi dan Hermes ke Agentic AISemut
+
+## Arah
+
+Plan ini menggantikan plan 2026-12-18. Isinya hasil riset tiga hal: Mochi di Slancar, kode Hermes Agent di `~/.hermes/hermes-agent`, dan audit Agentic sendiri. H1, H2, dan H3 dari plan lama sudah selesai (commit 8bccbc0, fe13f78, f6f0de6), jadi tidak diulang di sini.
+
+Cara kerja:
+- Satu item dikerjakan satu subagent, lalu diperiksa dan di-commit sebelum lanjut ke item berikutnya.
+- Item yang tidak menyentuh file yang sama boleh jalan paralel.
+- Setiap item yang selesai diberi baris `- Status: [x] selesai. ...` tepat di bawah judulnya.
+- Aturan proyek tetap berlaku: tanpa komentar, setiap file kode di bawah 200 baris, konstanta bernama, tes untuk jalur penting.
+
+Kode item: `A` perbaikan Agentic, `R` tiruan Hermes, `M` tiruan Mochi, `L` sisa plan lama.
+
+## Urutan
+
+| Fase | Isi | Alasan |
+|---|---|---|
+| 0 | A1 sampai A6 | Rusak atau berisiko, harus beres dulu |
+| 1 | R1 sampai R7 | Murah dan nilainya tinggi untuk mutu agent |
+| 2 | A7 sampai A14 | Kerapian dan ketahanan |
+| 3 | M1 sampai M6 | Fitur yang terlihat pengguna dari Mochi |
+| 4 | R8 sampai R24 | Tiruan Hermes lanjutan |
+| 5 | M7 sampai M10, L | Fitur besar dan sisa plan lama |
+
+## Fase 0. Perbaikan yang rusak atau berisiko
+
+### A1. Model bawaan bukan IP pribadi
+`settings/agent_settings.rs:8-9` memakai `http://100.90.80.90:8090/v1` (Tailscale) sebagai URL bawaan, dan `tests/settings_store.rs:50` menguncinya. Instalasi baru langsung menunjuk host yang tidak bisa dijangkau orang lain. Ganti bawaan jadi kosong. Saat model belum diatur, tampilkan ajakan "atur model dulu" alih-alih galat koneksi.
+
+### A2. Halaman Settings
+Belum ada UI untuk model, kunci API, mode sandbox, auto-allow, dan embeddings. Pengguna harus menyunting `settings.json` dan `secrets.json` sendiri, padahal pesan di `sandbox/mode.rs:8,49` dan `agent/builtin_run.rs:15` menyuruh "buka Settings". Buat halaman Settings dengan tombol "tes koneksi". Kunci API disimpan lewat M7 bila sudah ada, sementara itu tetap di `secrets.json`.
+
+### A3. `open_app` hanya dari folder aplikasi
+`apps/index.rs:34-37` dan `apps/open.rs:8` menerima path `.desktop` absolut mana saja. File yang ditulis agent sendiri bisa menjalankan baris Exec apa pun, dan `agent_auto_allow` melewati izin (`approval/gate.rs:51`). Batasi ke file di dalam `application_dirs()`.
+
+### A4. Artefak HTML disandbox ketat
+`app/ui/js/output_canvas.js:24` dan `app/ui/agent.html:116` memberi iframe `allow-scripts allow-same-origin`, dan `tauri.conf.json:13` memasang `csp: null`. HTML buatan model bisa mengirim data ke URL mana pun. Buang `allow-same-origin` dan sajikan artefak dengan CSP `connect-src 'none'` dari `app/src/artifacts.rs`.
+
+### A5. `view_image` butuh izin
+`agent_host/actions/image.rs:18` membaca gambar apa pun di `$HOME` tanpa izin, lalu mengirimnya ke model. Batasi ke workspace dan Pictures, dan minta izin untuk lokasi lain.
+
+### A6. Mode parental yang dijanjikan belum ada
+Kata parental, screen time, blocklist, dan safe search tidak ditemukan di kode. Ini fitur baru, bukan perbaikan. Untuk sekarang, pastikan tidak ada teks UI atau prompt yang mengaku fitur ini sudah ada. Pengerjaannya ada di L-F9.
+
+## Fase 1. Hermes, murah dan bernilai tinggi
+
+### R1. Pagar loop tool
+Tiruan `agent/tool_guardrails.py`. Panggilan sama yang gagal: peringatan di kali ke-2, blokir di kali ke-5. Tool sama yang gagal: peringatan di kali ke-3, berhenti di kali ke-8. Tanpa kemajuan: peringatan di kali ke-2, blokir di kali ke-5. Yang dikembalikan hasil tool sintetis berisi saran pemulihan, bukan galat. Blokir keras hanya saat jalan tanpa pengguna (jadwal atau gateway). Saat interaktif cukup peringatan. Menggantikan `guard/stagnation.rs` yang hanya mengecek aksi persis sama.
+
+### R2. Spillover hasil tool besar
+Tiruan `tools/tool_result_storage.py` dan `tools/tool_output_truncate.py`. Hasil di atas ambang disimpan ke `cache/spillover/{id}.txt`, lalu yang dikirim ke model hanya cuplikan plus path, dalam batas anggaran per putaran. Potongan menyimpan 40 persen awal dan 60 persen akhir dengan satu penanda di tengah. Dipadukan dengan `ObservationStore` dari H2 supaya tetap bisa di-recall.
+
+### R3. Pembuangan gambar yang ramah cache
+`context/hygiene/visual.rs` (`prune_visual_context`) menyimpan N gambar terbaru, jadi jendelanya bergeser setiap putaran dan cache prompt meleset. Tiru `agent/image_eviction_policy.py`: gambar baru dibuang hanya saat permintaan akan lewat 20 gambar atau 24 MB, dibuang per batch 8, dan minimal 3 gambar disisakan.
+
+### R4. Penjaga balasan kosong dan berulang
+Tiruan `agent/empty_response_guard.py` dan `agent/repetition_guard.py`. Dua balasan kosong berturut-turut langsung pindah ke model cadangan, dengan anggaran retry yang memperhatikan biaya. Pengulangan 60 karakter atau lebih dipotong sebelum lanjutan karena batas panjang.
+
+### R5. Tinjauan latar untuk memori dan skill
+Tiruan `agent/background_review.py`. Setiap 10 putaran, agent di-fork di latar memakai prefix cache yang sama, hanya dengan tool memori dan skill, lalu ditanya apakah ada yang perlu disimpan. Ini yang membuat `skills/learn.rs` dan `skills/evolve.rs` akhirnya terpicu otomatis. Dijalankan memakai model ringkas.
+
+### R6. Batch tool paralel
+Tiruan `_should_parallelize_tool_batch` di `agent/tool_dispatch_helpers.py`. Batch dijalankan paralel hanya kalau semuanya tool baca saja, path-nya sudah dinormalkan dan tidak bertumpuk. Tool dengan cakupan tidak jelas menjadi pembatas. `tool_queue` sekarang selalu berurutan, padahal `read_only.rs` sudah tahu tool mana yang aman.
+
+### R7. Pencarian sesi yang jujur dan cepat
+`checkpoint/search.rs` hanya memindai JSON run dengan contains-all, padahal skemanya mengaku "SQLite FTS5". Tiru `tools/session_search_tool.py`: indeks FTS5 dideduplikasi per garis keturunan sesi, dengan empat mode (cari, gulir sekitar pesan, baca, jelajah) dan tanpa panggilan LLM. Sebelum indeks siap, betulkan dulu teks skemanya.
+
+## Fase 2. Kerapian dan ketahanan Agentic
+
+### A7. Galat simpan tidak ditelan
+Ada 64 `let _ =`. Yang berbahaya: `approval/audit.rs:43-47` (audit gagal diam-diam), `agent/run_file.rs:34` (checkpoint, resume bisa gagal tanpa jejak), `skills/ledger.rs:104-107`, `usage/stats.rs:87-90`, `harness/library.rs:24-27`, `agent/builtin_memory.rs:22,30`, dan `builtin_run.rs:61`. Kembalikan `Result` atau catat lewat `diagnostics::log_ai_error`.
+
+### A8. Panggilan blocking di jalur async
+`desktop/input.rs:43,46,52` memanggil `xclip` sinkron di dalam `async fn paste_text`, dan `xclip -o` bisa macet. `ticker.rs:33` menjalankan `runtime.tick` (IO sinkron di bawah std Mutex) di runtime tokio. `external/runner.rs:45,64` membuat thread baru tanpa batas di setiap panggilan. Pakai `spawn_blocking` atau `tokio::process::Command` dengan timeout.
+
+### A9. Satu bahasa untuk teks
+Sekitar 30 tempat mencampur Indonesia dan Inggris, misalnya `code/report.rs:21`, `agent/code_events.rs:15`, `builtin_mcp.rs:89`, `builtin_skill_learning.rs:92`, `builtin_memory.rs:40`, `handoff_trigger.rs:14`, dan `builtin_skills.rs:23`. Teks untuk model dibuat Inggris, teks UI dikumpulkan di satu modul supaya siap untuk M10.
+
+### A10. Tes untuk modul inti
+Belum ada tes untuk checkpoint, threads, tools/schema (urutan skor `tool_search`), tabs, ai_tab, dan code/report. Prioritas: checkpoint round-trip dan resume, urutan thread store, dan peringkat `tool_search`.
+
+### A11. Batas tidak diduplikasi
+Batas timeout opencli di `external/opencli.rs:12-13` diulang sebagai angka di `tools/schema/integrations.rs:12`, begitu juga `schema/code.rs:31` dan `schema/files.rs:64`. Bangun skemanya dari konstanta lewat `json!`.
+
+### A12. Clippy dan file yang hampir 200 baris
+Bereskan 3 peringatan clippy: `memory/retention.rs:57` (`&PathBuf` jadi `&Path`), dan `threads/store.rs:74` serta `tools/schema/tool_search.rs:110` (`sort_by_key(Reverse(..))`). Pecah dulu `selftest/interaction_cases.rs` (197 baris) dan `tests/agent_completion.rs` (196 baris) sebelum disentuh lagi.
+
+### A13. Gagal start tanpa panik
+`app/src/lib.rs:51` panik saat gagal jalan. Ganti dengan dialog galat lalu keluar dengan rapi.
+
+### A14. Jam lokal untuk jadwal
+`scheduler/clock.rs:6-8` memakai offset UTC 0 sebagai bawaan. Pastikan app selalu memasang `local_clock`, dan tambahkan tes supaya jadwal harian tidak jalan di jam UTC.
+
+## Fase 3. Mochi, yang terlihat pengguna
+
+### M1. Mesin status peliharaan
+Port `slancar-core/src/pet.rs`, Rust murni:
+- Stat: kenyang, energi, senang, ikatan, serta XP dan level (100 XP per level).
+- Tick 600 detik. Kejar-ketinggalan saat offline dibatasi 8 jam, dan sisa detiknya dibawa ke tick berikutnya.
+- Tidur mengisi energi dan bangun sendiri di 100. Saat tidur hanya bangun, hadiah harian, dan fokus yang diterima.
+- Cooldown: beri makan 10 detik, main 30 detik, elus 5 detik, latih 60 detik.
+- Tahap evolusi Baby, Rookie, Champion, plus hadiah harian sekali sehari.
+- Mood dipilih dengan urutan tetap: tidur, lelah, marah, sedih, gugup, sayang, senyum, diam.
+- JSON yang rusak jatuh ke status aman.
+
+Pola kejar-ketinggalan yang dibatasi dijadikan utilitas umum supaya bisa dipakai scheduler dan rekap usage.
+
+### M2. Log agent jadi gelembung status
+Tiruan `format_agent_bubble` (`Slancar/src/mochi.rs:118`). Awalan log dipetakan ke ekspresi: ✓ lompat, ❓ kaget, ✕ gugup, ▶ kedip, 💬 senyum, ⏸ lelah, menjalankan helper menjadi coding, dan tanpa model menjadi sedih. Baris berisik dibuang, dan gelembung dipotong di 220 karakter. Berguna sebagai tampilan status tenang walaupun tanpa peliharaan.
+
+### M3. Jendela peliharaan
+Jendela mengambang yang bisa diseret, dengan 20 ekspresi Lottie dan suara dari `Slancar/assets/mochi`. HTML dan JS-nya diambil dari `mochi.rs:629-1160` sebagai satu sumber. Posisi rumah disimpan dalam koordinat ternormalisasi, ada mode ukuran, berkeliaran di dekat rumah, dan dipulihkan saat app dibuka. Animasi dan suara berhenti saat jendela tersembunyi (`visibilitychange`).
+
+### M4. Mode fokus dan satu predikat tenang
+`focus_start` memasang `focus_until` 25 menit. Satu fungsi `should_interrupt()` menjawab apakah tab tersembunyi, peliharaan tidur, mode fokus aktif, atau agent sedang coding. Semua notifikasi, toast, dan sapaan memeriksa fungsi ini.
+
+### M5. Pengingat perawatan
+Tiruan `careNeed` dan `maybeRequestCare` (`mochi.rs:826-844`). Minta perawatan secara berkala, tetapi tidak saat pengguna sedang menyeret, panel atau gelembung terbuka, tab tersembunyi, atau `should_interrupt()` bilang jangan.
+
+### M6. Tanya cepat dari peliharaan
+Kolom input dan chip di panel peliharaan untuk mengirim perintah tanpa membuka UI utama (`mochi.rs:~1130`).
+
+## Fase 4. Hermes lanjutan
+
+### R8. Penjaga status file antar-agent
+Tiruan `tools/file_state.py`. Cap baca per agent dan kunci per path, supaya subagent tidak menimpa tulisan yang lebih baru.
+
+### R9. Persetujuan pintar
+Tiruan `tools/approval_smart.py`. Model murah menilai risiko perintah. Komentar shell dibuang dulu, perintah dibungkus XML, dan instruksi di dalamnya diabaikan. Saat ragu, tetap minta izin pengguna.
+
+### R10. Cek malware OSV
+Tiruan `tools/osv_check.py`. Cek advisory MAL-* sebelum server MCP npx atau uvx dijalankan. Sekitar 300 ms, cache di disk, dan tetap lanjut kalau layanan tidak bisa dijangkau.
+
+### R11. Cache hasil web
+Tiruan `tools/web_result_cache.py`. TTL 20 menit, satu panggilan untuk pencarian identik yang sedang berjalan, batas dibulatkan ke 10, 20, 50, atau 100, dan cache ekstrak di disk. Cache hanya dipakai setelah cek keamanan lolos.
+
+### R12. Pertanyaan sampingan
+Tiruan `agent/side_question.py`. Dijawab lewat fork dengan cache yang sama dan tanpa tool, jadi riwayat utama tidak berubah.
+
+### R13. Petunjuk subfolder
+Tiruan `agent/subdirectory_hints.py`. Saat tool menyentuh folder yang punya `AGENTS.md`, isinya ditempel ke hasil tool, bukan ke prompt sistem, supaya cache tetap kena.
+
+### R14. Tool klarifikasi dan todo bernomor revisi
+Tiruan `tools/clarify_tool.py` dan `tools/todo_tool.py`. Pertanyaan pilihan ganda terstruktur untuk pengguna. Todo membawa nomor revisi dan disuntik ulang setelah kompresi H2.
+
+### R15. Delegasi yang lebih kuat
+Tambahan untuk delegate (sekarang `MAX_ACTIVE_WORKERS=2`):
+- Mode latar: langsung mengembalikan handle, dan hasilnya datang sebagai putaran baru, tidak di tengah putaran (`tools/async_delegation.py`).
+- Kontrak output: anak menerima skema, induk memvalidasi, dan retry hanya sekali sambil mengutip galatnya (`tools/delegation_output_schema.py`).
+- Anggaran iterasi: induk 500, anak 50, dengan pengembalian sisa (`agent/iteration_budget.py`).
+- Isolasi git worktree, yang hanya dihapus kalau terbukti bersih (`tools/subagent_worktree.py`).
+
+### R16. Judul otomatis dua tahap
+Tiruan `agent/title_generator.py`. Judul instan dari aturan, lalu ditingkatkan oleh model murah. Prioritasnya turunan, lalu LLM, lalu pengguna, jadi suntingan pengguna tidak pernah tertimpa.
+
+### R17. Penyaring tag think saat streaming
+Tiruan `agent/think_scrubber.py`. Tag `<think>` yang baru separuh ditahan dulu saat streaming.
+
+### R18. Tombol darurat
+Tiruan `agent/estop.py`. Satu file penanda menghentikan jadwal dan pekerjaan gateway yang baru.
+
+### R19. Izin tulis memori dan skill, plus asal-usul
+Tiruan `tools/write_approval.py` dan `tools/skill_provenance.py`. Tulisan lintas sesi ditahan untuk disetujui. Skill ditandai buatan agent atau permintaan pengguna.
+
+### R20. Pemindai pola ancaman dan redaksi rahasia
+Tiruan `tools/threat_patterns.py` dan `agent/redact.py`. Satu pustaka regex untuk promptware, eksfiltrasi, dan pembajakan peran, yang dipakai di konteks, memori, dan hasil tool. Token pendek disamarkan penuh, token panjang menyisakan 6 karakter awal dan 4 karakter akhir.
+
+### R21. Hook shell
+Tiruan `agent/shell_hooks.py`. Hook sebelum dan sesudah tool lewat JSON di stdin dan stdout. Exit code 2 berarti blokir, dan izin diminta saat pertama dipakai.
+
+### R22. Rujukan @
+Tiruan `agent/context_references.py`. `@file:`, `@folder:`, `@diff`, dan `@url:` dibentangkan di dalam prompt.
+
+### R23. Registri model dan reset rate limit
+Tiruan `agent/models_dev.py`, `agent/rate_limit_tracker.py`, dan `agent/fallback_cooldown.py`. Registri models.dev memakai stale-while-revalidate, ETag, dan backoff 5 menit. `llm/breaker.rs` memakai waktu reset dari header rate limit, bukan cooldown tetap, dan model yang ditolak karena hak akses ditandai per sesi.
+
+### R24. Kurator skill dan memori beku
+Tiruan `agent/curator.py` dan `tools/skill_usage.py`. Dipicu oleh masa diam, bukan cron. Skill diarsipkan, tidak dihapus. Yang dipin dilewati, dan hanya skill buatan agent yang disentuh (R19). Data pemakaian disimpan di sidecar `.usage.json`. Memori diambil sebagai snapshot beku di awal sesi supaya cache tetap stabil. Ini menggantikan L-H9.
+
+## Fase 5. Besar dan sisa plan lama
+
+### M7. Brankas kunci di keyring OS
+Tiruan keychain di slancar-core. Pakai Secret Service lewat crate `keyring`, dengan cadangan file 0600. `secrets.json` dipindahkan ke sini.
+
+### M8. Registri tool terpadu
+Tiruan toolbus di slancar-core. Satu registri bertipe untuk agent, MCP, dan browser, dengan validasi argumen, tingkat risiko per tool, dan audit di satu tempat. Sekarang `approval/risk.rs` dan `audit.rs` dipasang terpisah di setiap jalur.
+
+### M9. Impor skill dari agent lain
+Perintah opt-in yang hanya membaca, untuk mengimpor skill dari `~/.claude`, `~/.codex`, `~/.gemini`, `~/.hermes`, dan `~/.agents` (seperti `skill_search_dirs` Mochi). Aturan tes `never_reads_other_agent_skill_folders` tetap berlaku untuk pencarian otomatis.
+
+### M10. Lapisan i18n
+Tiruan i18n di slancar-core, dibangun di atas modul teks dari A9.
+
+### Cek kecil dari prompt Mochi
+Pastikan `system.md` memuat dua aturan Mochi: berhenti minta lanjut setelah dua kali lanjut tanpa kemajuan, dan jangan memasukkan `inspect_visual`, `wait_for`, atau `navigate` ke dalam batch. Tambahkan kalau belum ada.
+
+### L. Sisa plan lama yang belum dikerjakan
+Masing-masing baru diperinci saat akan dikerjakan:
+- L-F1. Model teks bisa melihat: penomoran elemen, laporan perubahan layar, membaca grafik dan tabel.
+- L-F2. Model teks bisa mendengar.
+- L-F3. Belajar dari contoh pengguna.
+- L-F4. Bekerja di akun yang sudah login.
+- L-F5. Mengendalikan aplikasi desktop Linux.
+- L-F6. Memantau halaman.
+- L-F7. Hemat untuk laptop biasa (memakai pola jeda saat tersembunyi dari M3).
+- L-F8. Putar ulang dan batalkan.
+- L-F9. Mode parental: profil, penyaring, izin orang tua, batas waktu, laporan, mode belajar, pengaman.
+- L-H4. Kunci API bergilir.
+- L-H5. Kode yang memanggil tool.
+- L-H7. Profil pengguna.
+- L-H8. File konteks (sebagian dicakup R13).
+- L-H10. Format SKILL.md dan hub.
+- L-H11. Gateway pesan.
+- L-H12. Jadwal tanpa LLM dan pengiriman hasil.
+- L-H13. Tujuan jangka panjang dan Kanban.
+- L-H14. Rollback file.
+- L-H15. Proxy egress (brankasnya di M7).
+- L-H16. Suara.
+- L-H17. Dokumen dan gambar.
+- L-H18. Profil dan banyak agent.
+- L-H19. CLI dan API, termasuk Agentic sebagai server MCP.
+- L-H20. Doctor, update, dan impor.
+- L-H21. Ekspor trajectory.
+- L-H22. Mixture of Agents.
+
+## Tidak diambil
+
+- Mashup canvas, mesin userscript, dan penemuan node LAN dari Slancar. Ketiganya fitur peramban Slancar, bukan fitur agent.
