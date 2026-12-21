@@ -2,8 +2,8 @@ use std::time::{Duration, Instant};
 
 use agentic_core::agent::{ActionOutcome, NO_ACTIVE_TAB, Observation};
 use agentic_core::mcp::webmcp::{
-    NO_TOOL, SITE_TOOLS_BLOCKED, SiteTool, call_tool_js, invalid_arguments, list_tools_js, missing_tool,
-    parse_site_tools, site_result, validate_webmcp_args,
+    NO_TOOL, SITE_TOOLS_BLOCKED, SiteTool, call_tool_js, invalid_arguments, list_tools_js,
+    missing_tool, parse_site_tools, site_result, validate_webmcp_args,
 };
 use serde_json::{Value, json};
 use tauri::{AppHandle, Webview};

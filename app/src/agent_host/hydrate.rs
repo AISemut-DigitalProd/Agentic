@@ -26,7 +26,11 @@ fn merge_session_fields(app: &AppHandle, payload: &mut Value, lists: Lists) {
     let host = app.state::<AgentHost>();
     let (logs, active_thread, force_reset) = {
         let mut session = host.session();
-        (session.logs(), session.active_thread(), session.take_force_reset())
+        (
+            session.logs(),
+            session.active_thread(),
+            session.take_force_reset(),
+        )
     };
     let Some(fields) = payload.as_object_mut() else {
         return;

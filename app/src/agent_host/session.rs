@@ -59,7 +59,11 @@ impl PanelSession {
         self.force_reset = true;
     }
 
-    pub fn snapshot(&mut self, messages: Vec<Value>, outputs: Vec<AgentOutput>) -> Option<AgentThread> {
+    pub fn snapshot(
+        &mut self,
+        messages: Vec<Value>,
+        outputs: Vec<AgentOutput>,
+    ) -> Option<AgentThread> {
         if messages.is_empty() && outputs.is_empty() {
             return None;
         }
