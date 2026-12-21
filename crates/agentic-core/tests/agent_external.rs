@@ -5,11 +5,13 @@ mod replies;
 #[path = "support/stub_ports.rs"]
 mod stub_ports;
 
+use std::fs;
+use std::os::unix::fs::PermissionsExt;
 use std::sync::mpsc::channel;
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
-use agentic_core::agent::{AgentRuntime, OPENCLI_NEEDS_ARGS};
+use agentic_core::agent::{AgentRuntime, CompletionEvent, OPENCLI_NEEDS_ARGS};
 use agentic_core::approval::Approvals;
 use agentic_core::external::ExternalRunner;
 use agentic_core::files::FileTools;
@@ -24,6 +26,10 @@ use tempfile::TempDir;
 const STEP: Duration = Duration::from_millis(500);
 const POLL: Duration = Duration::from_millis(10);
 const TICKS: u32 = 300;
+const EXECUTABLE: u32 = 0o755;
+const HANG_TIMEOUT_SECS: u64 = 3;
+const EVENT_WAIT: Duration = Duration::from_secs(10);
+const HANG_SCRIPT: &str = "#!/bin/sh\nexec sleep 30\n";
 
 fn run(dir: &TempDir, replies: Vec<ChatReply>, expected: usize) -> (Runtime, RecordingUi) {
     let (ui, llm) = (RecordingUi::default(), QueueLlm::default());
@@ -101,5 +107,34 @@ fn paperbanana_without_the_repo_points_to_the_builtin_svg_pipeline() {
     assert!(
         ui.lines()
             .contains(&"🍌 paperbanana (background): figure-1".to_string())
+    );
+}
+
+#[tokio::test]
+async fn opencli_timeout_is_reported_by_the_external_runner() {
+    let dir = TempDir::new().unwrap();
+    let bin_dir = dir.path().join("bin");
+    fs::create_dir_all(&bin_dir).unwrap();
+    let binary = bin_dir.join("opencli");
+    fs::write(&binary, HANG_SCRIPT).unwrap();
+    fs::set_permissions(&binary, fs::Permissions::from_mode(EXECUTABLE)).unwrap();
+    let (sender, receiver) = channel();
+    let runner = ExternalRunner {
+        completions: sender,
+        opencli_dirs: vec![bin_dir],
+        paperbanana_roots: Vec::new(),
+    };
+    runner.spawn_opencli(vec!["list".into()], HANG_TIMEOUT_SECS);
+    let event = tokio::task::spawn_blocking(move || receiver.recv_timeout(EVENT_WAIT))
+        .await
+        .unwrap()
+        .unwrap();
+    let CompletionEvent::Observation(observation) = event else {
+        panic!("expected an observation event");
+    };
+    assert!(
+        observation.text.contains("timed out"),
+        "{}",
+        observation.text
     );
 }

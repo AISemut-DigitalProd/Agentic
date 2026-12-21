@@ -2,6 +2,7 @@ use std::sync::PoisonError;
 use std::time::Instant;
 
 use agentic_core::agent::{STREAM_FLUSH_INTERVAL, TICK_INTERVAL};
+use agentic_core::diagnostics::log_ai_error;
 use tauri::{AppHandle, Manager};
 
 use super::AgentHost;
@@ -10,13 +11,18 @@ use super::page_events::deliver_page_events;
 use super::panel_ui::emit_stream;
 use super::thread_ops::persist_when_stopped;
 
+const TICK_STAGE: &str = "ticker.tick";
+
 pub fn spawn(app: AppHandle) {
     let tick_app = app.clone();
     tauri::async_runtime::spawn(async move {
         let mut interval = tokio::time::interval(TICK_INTERVAL);
         loop {
             interval.tick().await;
-            tick(&tick_app);
+            let app = tick_app.clone();
+            if let Err(error) = tokio::task::spawn_blocking(move || tick(&app)).await {
+                log_ai_error(TICK_STAGE, &error.to_string());
+            }
         }
     });
     tauri::async_runtime::spawn(async move {

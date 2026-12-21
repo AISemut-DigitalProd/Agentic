@@ -86,6 +86,7 @@ Tiruan `_should_parallelize_tool_batch` di `agent/tool_dispatch_helpers.py`. Bat
 Ada 64 `let _ =`. Yang berbahaya: `approval/audit.rs:43-47` (audit gagal diam-diam), `agent/run_file.rs:34` (checkpoint, resume bisa gagal tanpa jejak), `skills/ledger.rs:104-107`, `usage/stats.rs:87-90`, `harness/library.rs:24-27`, `agent/builtin_memory.rs:22,30`, dan `builtin_run.rs:61`. Kembalikan `Result` atau catat lewat `diagnostics::log_ai_error`.
 
 ### A8. Panggilan blocking di jalur async
+- Status: [x] selesai. Clipboard (`agentic-linux/desktop/clipboard.rs`) memakai `tokio::process` dengan batas waktu 2 detik dan membunuh proses yang macet; bila baca clipboard macet, paste tetap jalan tanpa memulihkan isi lama. `ticker` menjalankan `tick` di `spawn_blocking`. `ExternalRunner` memakai `spawn_blocking` di runtime tokio dan jatuh ke thread biasa di luar runtime. Ada tes untuk clipboard dan opencli yang macet.
 `desktop/input.rs:43,46,52` memanggil `xclip` sinkron di dalam `async fn paste_text`, dan `xclip -o` bisa macet. `ticker.rs:33` menjalankan `runtime.tick` (IO sinkron di bawah std Mutex) di runtime tokio. `external/runner.rs:45,64` membuat thread baru tanpa batas di setiap panggilan. Pakai `spawn_blocking` atau `tokio::process::Command` dengan timeout.
 
 ### A9. Satu bahasa untuk teks

@@ -40,8 +40,12 @@ impl DesktopControl {
     }
 
     pub async fn paste_text(&self, text: &str, restore: bool) -> Result<bool, String> {
-        let previous = if restore { read_clipboard() } else { None };
-        if write_clipboard(text).is_err() {
+        let previous = if restore {
+            read_clipboard().await.unwrap_or_default()
+        } else {
+            None
+        };
+        if write_clipboard(text).await.is_err() {
             self.type_text(text).await?;
             return Ok(false);
         }
@@ -49,7 +53,9 @@ impl DesktopControl {
         let result = self.tap(char_keysym(PASTE_KEY), &modifiers).await;
         tokio::time::sleep(PASTE_SETTLE).await;
         if restore {
-            write_clipboard(previous.as_deref().unwrap_or_default()).ok();
+            write_clipboard(previous.as_deref().unwrap_or_default())
+                .await
+                .ok();
         }
         self.settle(result).await.map(|()| true)
     }
