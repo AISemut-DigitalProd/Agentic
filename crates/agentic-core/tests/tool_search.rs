@@ -4,7 +4,7 @@ use agentic_core::tools::{
     CORE_TOOLS, MAX_SEARCH_MATCHES, TOOL_SEARCH, agent_tools, find_tools, is_schema_tool,
     tool_name, visible_tools,
 };
-use serde_json::Value;
+use serde_json::{Value, json};
 
 const MAX_VISIBLE_SHARE_PERCENT: usize = 40;
 const PERCENT: usize = 100;
@@ -78,4 +78,50 @@ fn keyword_query_ranks_and_caps_matches() {
     let found = find_tools(&agent_tools(), "pdf export");
     assert!(!found.is_empty() && found.len() <= MAX_SEARCH_MATCHES);
     assert_eq!(tool_name(&found[0]), "export_pdf");
+}
+
+fn fake_tool(name: &str, description: &str) -> Value {
+    json!({"function": {"name": name, "description": description}})
+}
+
+fn fake_catalog() -> Vec<Value> {
+    vec![
+        fake_tool("zeta", "Convert a spreadsheet"),
+        fake_tool("export_report", "Export a report to pdf"),
+        fake_tool("alpha", "Render a pdf from html"),
+        fake_tool("beta", "Render a chart"),
+    ]
+}
+
+#[test]
+fn query_with_more_matching_words_ranks_first() {
+    let found = names(&find_tools(&fake_catalog(), "export pdf report"));
+    assert_eq!(found[0], "export_report");
+}
+
+#[test]
+fn tied_scores_keep_catalog_order() {
+    let found = names(&find_tools(&fake_catalog(), "render"));
+    assert_eq!(found, ["alpha", "beta"]);
+}
+
+#[test]
+fn search_is_case_insensitive_and_drops_zero_scores() {
+    let found = names(&find_tools(&fake_catalog(), "SPREADSHEET"));
+    assert_eq!(found, ["zeta"]);
+    assert!(find_tools(&fake_catalog(), "unrelated").is_empty());
+}
+
+#[test]
+fn empty_query_matches_nothing() {
+    assert!(find_tools(&fake_catalog(), "").is_empty());
+    assert!(find_tools(&fake_catalog(), "   ").is_empty());
+}
+
+#[test]
+fn matches_are_capped_at_the_maximum() {
+    let many: Vec<Value> = (0..MAX_SEARCH_MATCHES + 3)
+        .map(|index| fake_tool(&format!("tool_{index}"), "shared keyword"))
+        .collect();
+    assert_eq!(find_tools(&many, "keyword").len(), MAX_SEARCH_MATCHES);
 }

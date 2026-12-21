@@ -94,6 +94,7 @@ Ada 64 `let _ =`. Yang berbahaya: `approval/audit.rs:43-47` (audit gagal diam-di
 Sekitar 30 tempat mencampur Indonesia dan Inggris, misalnya `code/report.rs:21`, `agent/code_events.rs:15`, `builtin_mcp.rs:89`, `builtin_skill_learning.rs:92`, `builtin_memory.rs:40`, `handoff_trigger.rs:14`, dan `builtin_skills.rs:23`. Teks untuk model dibuat Inggris, teks UI dikumpulkan di satu modul supaya siap untuk M10.
 
 ### A10. Tes untuk modul inti
+- Status: [x] selesai. Tes baru untuk checkpoint store, urutan threads store, dan ranking tool_search; resume sudah dicakup tests/agent_checkpoint.rs.
 Belum ada tes untuk checkpoint, threads, tools/schema (urutan skor `tool_search`), tabs, ai_tab, dan code/report. Prioritas: checkpoint round-trip dan resume, urutan thread store, dan peringkat `tool_search`.
 
 ### A11. Batas tidak diduplikasi
