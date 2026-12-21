@@ -133,6 +133,7 @@ Pola kejar-ketinggalan yang dibatasi dijadikan utilitas umum supaya bisa dipakai
 Tiruan `format_agent_bubble` (`Slancar/src/mochi.rs:118`). Awalan log dipetakan ke ekspresi: ✓ lompat, ❓ kaget, ✕ gugup, ▶ kedip, 💬 senyum, ⏸ lelah, menjalankan helper menjadi coding, dan tanpa model menjadi sedih. Baris berisik dibuang, dan gelembung dipotong di 220 karakter. Berguna sebagai tampilan status tenang walaupun tanpa peliharaan.
 
 ### M3. Jendela peliharaan
+- Status: [x] selesai. Jendela pet transparan dan bisa diseret (app/src/pet, app/ui/pet) dengan 20 Lottie dan 3 suara dari Slancar, posisi rumah ternormalisasi, mode ukuran, berkeliaran, dipulihkan saat buka, jeda saat tersembunyi; log agent menggerakkan gelembung. Belum dicek visual.
 Jendela mengambang yang bisa diseret, dengan 20 ekspresi Lottie dan suara dari `Slancar/assets/mochi`. HTML dan JS-nya diambil dari `mochi.rs:629-1160` sebagai satu sumber. Posisi rumah disimpan dalam koordinat ternormalisasi, ada mode ukuran, berkeliaran di dekat rumah, dan dipulihkan saat app dibuka. Animasi dan suara berhenti saat jendela tersembunyi (`visibilitychange`).
 
 ### M4. Mode fokus dan satu predikat tenang

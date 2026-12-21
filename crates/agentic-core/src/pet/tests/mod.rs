@@ -1,6 +1,8 @@
 mod actions;
 mod bubble;
 mod persistence;
+mod placement;
+mod prefs;
 mod ticking;
 
 use super::PetState;

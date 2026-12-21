@@ -29,6 +29,8 @@ const HOT_BOOKMARKS_FILE: &str = "hotbookmarks.json";
 const THREADS_DIR: &str = "agent-threads";
 const PROMPT_HISTORY_FILE: &str = "agent-history.jsonl";
 const CHAT_LOG_FILE: &str = "agent-chat.jsonl";
+const PET_FILE: &str = "pet.json";
+const PET_PREFS_FILE: &str = "pet-prefs.json";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppPaths {
@@ -133,6 +135,14 @@ impl AppPaths {
 
     pub fn chat_log_file(&self) -> PathBuf {
         self.data_dir.join(CHAT_LOG_FILE)
+    }
+
+    pub fn pet_file(&self) -> PathBuf {
+        self.data_dir.join(PET_FILE)
+    }
+
+    pub fn pet_prefs_file(&self) -> PathBuf {
+        self.data_dir.join(PET_PREFS_FILE)
     }
 }
 

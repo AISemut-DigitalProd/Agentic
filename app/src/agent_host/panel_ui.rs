@@ -57,6 +57,7 @@ pub fn emit_log(app: &AppHandle, line: &str) {
         host.session().record_log(line);
     }
     emit(app, LOG_EVENT, line);
+    crate::pet::announce(app, line);
 }
 
 pub fn emit_stream(app: &AppHandle, think: &str, content: &str) {

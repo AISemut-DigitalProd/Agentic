@@ -56,11 +56,17 @@ impl AppState {
     }
 
     pub fn agent_tab(&self) -> Option<u64> {
-        *self.agent_tab.lock().unwrap_or_else(PoisonError::into_inner)
+        *self
+            .agent_tab
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
     }
 
     pub fn pin_agent_tab(&self, id: Option<u64>) {
-        *self.agent_tab.lock().unwrap_or_else(PoisonError::into_inner) = id;
+        *self
+            .agent_tab
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = id;
     }
 
     pub fn panel_mode(&self) -> PanelMode {
