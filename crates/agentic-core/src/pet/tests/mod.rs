@@ -1,4 +1,5 @@
 mod actions;
+mod bubble;
 mod persistence;
 mod ticking;
 

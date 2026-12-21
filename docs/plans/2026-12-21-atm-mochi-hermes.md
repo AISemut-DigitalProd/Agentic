@@ -129,6 +129,7 @@ Port `slancar-core/src/pet.rs`, Rust murni:
 Pola kejar-ketinggalan yang dibatasi dijadikan utilitas umum supaya bisa dipakai scheduler dan rekap usage.
 
 ### M2. Log agent jadi gelembung status
+- Status: [x] selesai. Modul pet::bubble memetakan baris log agent ke gelembung berekspresi (awalan, frasa khusus, buang baris berisik, potong 220 karakter); 8 tes.
 Tiruan `format_agent_bubble` (`Slancar/src/mochi.rs:118`). Awalan log dipetakan ke ekspresi: ✓ lompat, ❓ kaget, ✕ gugup, ▶ kedip, 💬 senyum, ⏸ lelah, menjalankan helper menjadi coding, dan tanpa model menjadi sedih. Baris berisik dibuang, dan gelembung dipotong di 220 karakter. Berguna sebagai tampilan status tenang walaupun tanpa peliharaan.
 
 ### M3. Jendela peliharaan
