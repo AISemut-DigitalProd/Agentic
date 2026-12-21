@@ -83,7 +83,7 @@ Konteks halaman menyediakan: viewport {w,h}, active element, canvases (daftar bo
 - {"action":"vector_tools","op":"optimize_svg","svg":"<svg ...>","name":"icon"} (atau op:"doctor" untuk cek svgo/potrace/inkscape)
 - {"action":"fibo","prompt":"...","mode":"generate|refine|inspire","aspect_ratio":"16:9","name":"img"} (prompt gambar JSON-native FIBO; tanpa API key mengembalikan schema tervalidasi, bukan gambar)
 - {"action":"desktop_type","text":"..."} / {"action":"desktop_key","key":"return","mods":["cmd"]} / {"action":"desktop_scroll","dy":5} / {"action":"desktop_focus","app":"Notes"}
-- {"action":"session_search","query":"..."} / {"action":"schedule","op":"add","expr":"every:30m","prompt":"..."} (op: add|list|remove)
+- {"action":"session_search","query":"..."} (tanpa argumen: sesi terbaru; "session_id": baca sesi; + "around_message":n,"window":5: pesan di sekitar #n) / {"action":"schedule","op":"add","expr":"every:30m","prompt":"..."} (op: add|list|remove)
 - {"action":"todo","op":"add|done|list","text":"...","index":0}
 - {"action":"upload_file","path":"Documents/x.pdf"} / {"action":"handle_dialog","accept":true}
 - {"action":"hot_bookmark_add","url":"https://...","category":"...","title":"..."} / {"action":"hot_bookmark_categories"}

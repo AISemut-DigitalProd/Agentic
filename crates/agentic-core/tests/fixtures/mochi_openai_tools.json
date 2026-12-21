@@ -1112,21 +1112,28 @@
   },
   {
     "function": {
-      "description": "Full-text search past agent sessions and conversations (SQLite FTS5).",
+      "description": "Search past agent sessions with a local SQLite FTS5 index (no LLM). Modes: query searches (one hit per continued-session lineage, [id #n] marks the message); session_id reads a session (head and tail); session_id with around_message scrolls a window of messages around #n; no arguments browses recent sessions.",
       "name": "session_search",
       "parameters": {
         "additionalProperties": true,
         "properties": {
+          "around_message": {
+            "type": "integer"
+          },
           "limit": {
             "type": "integer"
           },
           "query": {
             "type": "string"
+          },
+          "session_id": {
+            "type": "string"
+          },
+          "window": {
+            "type": "integer"
           }
         },
-        "required": [
-          "query"
-        ],
+        "required": [],
         "type": "object"
       }
     },

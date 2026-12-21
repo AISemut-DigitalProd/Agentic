@@ -63,6 +63,7 @@ fn search(app: &AppHandle, query: &str) {
         .collect();
     let sessions: Vec<Value> = RunStore::at(app.state::<AppState>().paths.runs_dir())
         .search(&needle, SESSION_HIT_LIMIT)
+        .unwrap_or_default()
         .iter()
         .map(session_json)
         .collect();

@@ -72,6 +72,7 @@ Tiruan `agent/background_review.py`. Setiap 10 putaran, agent di-fork di latar m
 Tiruan `_should_parallelize_tool_batch` di `agent/tool_dispatch_helpers.py`. Batch dijalankan paralel hanya kalau semuanya tool baca saja, path-nya sudah dinormalkan dan tidak bertumpuk. Tool dengan cakupan tidak jelas menjadi pembatas. `tool_queue` sekarang selalu berurutan, padahal `read_only.rs` sudah tahu tool mana yang aman.
 
 ### R7. Pencarian sesi yang jujur dan cepat
+- Status: [x] selesai. `checkpoint/sessions/` memakai indeks SQLite FTS5 (rusqlite bundled) di `runs_dir/session-index.sqlite3` yang diperbarui per file (mtime dan ukuran), satu hasil per garis keturunan sesi, dengan empat mode: cari, gulir sekitar pesan, baca, jelajah. Teks skema tidak lagi bohong. Belum dicoba di aplikasi.
 `checkpoint/search.rs` hanya memindai JSON run dengan contains-all, padahal skemanya mengaku "SQLite FTS5". Tiru `tools/session_search_tool.py`: indeks FTS5 dideduplikasi per garis keturunan sesi, dengan empat mode (cari, gulir sekitar pesan, baca, jelajah) dan tanpa panggilan LLM. Sebelum indeks siap, betulkan dulu teks skemanya.
 
 ## Fase 2. Kerapian dan ketahanan Agentic

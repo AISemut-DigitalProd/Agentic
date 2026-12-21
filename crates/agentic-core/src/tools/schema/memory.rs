@@ -33,12 +33,15 @@ pub(super) fn memory_tools() -> Vec<Value> {
         ),
         tool(
             "session_search",
-            "Full-text search past agent sessions and conversations (SQLite FTS5).",
+            "Search past agent sessions with a local SQLite FTS5 index (no LLM). Modes: query searches (one hit per continued-session lineage, [id #n] marks the message); session_id reads a session (head and tail); session_id with around_message scrolls a window of messages around #n; no arguments browses recent sessions.",
             json!({
                 "query": { "type": "string" },
+                "session_id": { "type": "string" },
+                "around_message": { "type": "integer" },
+                "window": { "type": "integer" },
                 "limit": { "type": "integer" }
             }),
-            &["query"],
+            &[],
         ),
     ]
 }

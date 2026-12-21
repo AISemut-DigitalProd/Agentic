@@ -5,9 +5,6 @@ use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use crate::memory::{MemoryStore, MemoryTarget};
 
-const DEFAULT_SESSION_LIMIT: u64 = 5;
-const MIN_SESSION_LIMIT: u64 = 1;
-const MAX_SESSION_LIMIT: u64 = 20;
 const HISTORY_LIMIT: usize = 10;
 const HISTORY_SINCE: u64 = 0;
 const MEMORY_HEADING: &str = "Memory:";
@@ -39,37 +36,6 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         ActionOutcome::Continue {
             observation: format!("Memory results for “{query}”:\n{body}"),
         }
-    }
-
-    pub(super) fn session_search(&mut self, action: &Value) -> ActionOutcome {
-        let query = action["query"].as_str().unwrap_or_default();
-        let limit = action["limit"]
-            .as_u64()
-            .unwrap_or(DEFAULT_SESSION_LIMIT)
-            .clamp(MIN_SESSION_LIMIT, MAX_SESSION_LIMIT) as usize;
-        let hits = self
-            .runs
-            .as_ref()
-            .map(|runs| runs.search(query, limit))
-            .unwrap_or_default();
-        self.ui.log(&format!(
-            "🔎 session_search('{query}'): {} hasil",
-            hits.len()
-        ));
-        let observation = if hits.is_empty() {
-            format!("Tidak ada sesi agent yang cocok dengan '{query}'.")
-        } else {
-            hits.iter()
-                .map(|hit| {
-                    format!(
-                        "[{}] ({}) {} — {}",
-                        hit.id, hit.status, hit.task, hit.snippet
-                    )
-                })
-                .collect::<Vec<_>>()
-                .join("\n")
-        };
-        ActionOutcome::Continue { observation }
     }
 }
 
