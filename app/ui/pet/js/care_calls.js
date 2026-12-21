@@ -11,9 +11,6 @@ const BORED_HAPPINESS_MAX = 35;
 
 let nextCareCallAt = Date.now() + CARE_FIRST_DELAY_MS;
 
-const quietMode = state =>
-  state.prefs.hidden || state.sleeping || state.focusRemaining > 0;
-
 const careNeed = state => {
   if (state.satiety <= HUNGRY_SATIETY_MAX) return 'hungry';
   if (state.happiness <= BORED_HAPPINESS_MAX) return 'play';
@@ -26,13 +23,13 @@ const makeCareCall = name => {
   if (petUi.state.prefs.sound) playMeow(name);
 };
 
-const maybeRequestCare = () => {
+const maybeRequestCare = async () => {
   const state = petUi.state;
-  if (!state || !state.prefs.reminders || quietMode(state) || state.prefs.mini) return;
+  if (!state || !state.prefs.reminders || state.prefs.mini) return;
   if (petUi.panelOpen || petUi.bubbleOpen || petUi.dragging) return;
-  if (document.hidden || Date.now() < nextCareCallAt) return;
+  if (Date.now() < nextCareCallAt) return;
   const need = careNeed(state);
-  if (!need) return;
+  if (!need || !(await canInterrupt())) return;
   nextCareCallAt = Date.now() + CARE_INTERVAL_MS;
   makeCareCall(need);
 };

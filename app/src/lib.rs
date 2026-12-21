@@ -16,8 +16,8 @@ use agent_host::AgentHost;
 use agent_host::ops::agent_op;
 use pet::PetHost;
 use pet::commands::{
-    pet_action, pet_drag_begin, pet_drag_end, pet_drag_move, pet_hide, pet_preference, pet_ready,
-    pet_rename, pet_resize,
+    pet_action, pet_can_interrupt, pet_drag_begin, pet_drag_end, pet_drag_move, pet_hide,
+    pet_preference, pet_ready, pet_rename, pet_resize,
 };
 use state::AppState;
 use tabs::commands::{tab_close, tab_list, tab_menu, tab_new, tab_select};
@@ -52,6 +52,7 @@ pub fn run() {
             pet_action,
             pet_preference,
             pet_hide,
+            pet_can_interrupt,
             pet_rename
         ])
         .setup(move |app| {

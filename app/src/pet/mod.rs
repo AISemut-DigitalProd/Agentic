@@ -3,6 +3,7 @@ mod clock;
 pub mod commands;
 mod geometry;
 mod host;
+mod interrupt;
 mod motion;
 mod roam;
 mod upkeep;

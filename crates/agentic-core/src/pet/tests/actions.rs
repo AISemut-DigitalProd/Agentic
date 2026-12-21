@@ -56,7 +56,7 @@ fn sleeping_accepts_only_wake_daily_and_focus() {
     }
     assert!(pet.apply_action("daily", DAILY_START).ok);
     assert!(pet.apply_action("focus_start", DAILY_START).ok);
-    assert!(pet.focus_until.is_some());
+    assert_eq!(pet.focus_until, Some(DAILY_START + 25 * 60));
     assert!(pet.apply_action("focus_stop", DAILY_START).ok);
     assert!(pet.apply_action("wake", DAILY_START).ok);
     assert!(!pet.sleeping);

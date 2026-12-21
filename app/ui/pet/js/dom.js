@@ -16,6 +16,9 @@ const petInvoke = (command, args) =>
 const petListen = (name, handler) =>
   window.__TAURI__.event.listen(name, event => handler(event.payload));
 
+const canInterrupt = () =>
+  petInvoke('can_interrupt', { tabHidden: document.hidden }).catch(() => false);
+
 const formatClock = seconds => {
   const minutes = Math.floor(seconds / 60);
   return minutes + ':' + String(seconds % 60).padStart(2, '0');

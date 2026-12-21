@@ -4,6 +4,7 @@ use tauri::{AppHandle, Manager, WebviewWindow, command};
 
 use super::clock::now_secs;
 use super::host::PetHost;
+use super::interrupt::allows_interrupt;
 use super::motion;
 use super::view::{PetView, view_of};
 use super::window::PET_LABEL;
@@ -115,4 +116,11 @@ pub async fn pet_rename(app: AppHandle, name: String) -> PetView {
         host.save_state(&runtime);
     }
     view_of(&runtime)
+}
+
+#[command]
+pub async fn pet_can_interrupt(app: AppHandle, tab_hidden: bool) -> bool {
+    let host = app.state::<PetHost>();
+    let runtime = host.lock();
+    allows_interrupt(&runtime, now_secs(), tab_hidden)
 }

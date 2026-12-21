@@ -21,6 +21,7 @@ pub struct PetRuntime {
     pub idle_ticks: u32,
     pub facing_left: bool,
     pub visible: bool,
+    pub agent_coding: bool,
 }
 
 pub struct PetHost {
@@ -38,6 +39,7 @@ impl PetHost {
             state: PetState::load(&state_path, now_secs()),
             mode: initial_mode(&prefs),
             visible: !prefs.hidden,
+            agent_coding: false,
             prefs,
             drag_origin: None,
             wander_target: None,

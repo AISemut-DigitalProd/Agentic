@@ -137,6 +137,7 @@ Tiruan `format_agent_bubble` (`Slancar/src/mochi.rs:118`). Awalan log dipetakan 
 Jendela mengambang yang bisa diseret, dengan 20 ekspresi Lottie dan suara dari `Slancar/assets/mochi`. HTML dan JS-nya diambil dari `mochi.rs:629-1160` sebagai satu sumber. Posisi rumah disimpan dalam koordinat ternormalisasi, ada mode ukuran, berkeliaran di dekat rumah, dan dipulihkan saat app dibuka. Animasi dan suara berhenti saat jendela tersembunyi (`visibilitychange`).
 
 ### M4. Mode fokus dan satu predikat tenang
+- Status: [x] selesai. `should_interrupt` di core, dipakai gelembung agent dan pengingat perawatan. Fokus 25 menit.
 `focus_start` memasang `focus_until` 25 menit. Satu fungsi `should_interrupt()` menjawab apakah tab tersembunyi, peliharaan tidur, mode fokus aktif, atau agent sedang coding. Semua notifikasi, toast, dan sapaan memeriksa fungsi ini.
 
 ### M5. Pengingat perawatan
