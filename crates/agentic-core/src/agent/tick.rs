@@ -18,6 +18,7 @@ const MODEL_HANDOFF_DELAY: Duration = Duration::from_secs(3);
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub fn tick(&mut self, now: Instant) {
+        self.background_review_layer();
         if let Ok(event) = self.completions.try_recv() {
             match event {
                 CompletionEvent::Observation(observation) => {

@@ -5,6 +5,7 @@ use std::time::Instant;
 use serde_json::Value;
 
 use super::approval_pending::PendingApproval;
+use super::background_review::ReviewTracker;
 use super::history_summary::PendingSummary;
 use super::milestones::Milestone;
 use super::observation_store::ObservationStore;
@@ -74,6 +75,7 @@ pub struct AgentState {
     pub loaded_tools: HashSet<String>,
     pub pending_summary: Option<PendingSummary>,
     pub empty_replies: EmptyReplyGuard,
+    pub review: ReviewTracker,
 }
 
 impl Default for AgentState {
@@ -132,6 +134,7 @@ impl Default for AgentState {
             loaded_tools: HashSet::new(),
             pending_summary: None,
             empty_replies: EmptyReplyGuard::default(),
+            review: ReviewTracker::default(),
         }
     }
 }

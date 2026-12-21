@@ -1,5 +1,6 @@
 mod advance;
 mod approval_pending;
+mod background_review;
 mod builtin;
 mod builtin_bookmarks;
 mod builtin_code;
@@ -58,6 +59,7 @@ mod question;
 mod render_outputs;
 mod reply_handler;
 mod reply_slot;
+mod review_apply;
 mod run_file;
 mod run_origin;
 mod run_settings;
@@ -76,6 +78,10 @@ mod tool_loop_hooks;
 mod web_observation;
 
 pub use approval_pending::PendingApproval;
+pub use background_review::{
+    REVIEW_FAILED_LOG, REVIEW_INSTRUCTION, REVIEW_INTERVAL_TURNS, REVIEW_STARTED_LOG,
+    ReviewTracker, review_due, review_request,
+};
 pub use builtin::builtin_name;
 pub use builtin_bookmarks::BOOKMARKS_UNAVAILABLE;
 pub use builtin_code::{CODE_UNAVAILABLE, RUST_STARTED_LOG};
@@ -123,12 +129,14 @@ pub use ocr_fallback::{
 pub use page_context::{page_context_message, page_fingerprint};
 pub use page_guards::{GUARD_TTL, MAX_GUARD_EVENTS, PageGuards, upload_page_allowed};
 pub use page_llm::{InjectionAlert, PageAwareLlm};
+pub use parallel_reads::MAX_PARALLEL_READS;
 pub use ports::{
     ActionExecutor, AgentUi, BrowserPort, EvalFuture, LlmPort, NO_ACTIVE_TAB, PageView,
 };
 pub use question::{MAX_CHOICE_CHARS, MAX_CHOICES, Question};
 pub use reply_handler::{REPETITION_TRIMMED_LOG, ReplyEffect, apply_reply};
 pub use reply_slot::{ReplyResult, ReplySlot, fill_slot, take_slot};
+pub use review_apply::{REVIEW_INVALID_LOG, REVIEW_NOTHING_LOG, ReviewDecision, parse_review};
 pub use run_file::{NOTHING_TO_RESUME_LOG, RESUMING_LOG};
 pub use run_origin::RunOrigin;
 pub use runtime::{

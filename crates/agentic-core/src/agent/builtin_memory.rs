@@ -8,7 +8,7 @@ use crate::memory::{MemoryStore, MemoryTarget};
 pub const MEMORY_UNAVAILABLE: &str = "Memory store is not configured.";
 const DEFAULT_TARGET: &str = "memory";
 const DEFAULT_OP: &str = "list";
-const ADD_OP: &str = "add";
+pub(super) const ADD_OP: &str = "add";
 const DEDUPE_NOTICE: &str = "semantic dedupe unavailable";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
@@ -60,7 +60,7 @@ fn remember_reply(observation: String, result: Result<String, String>) -> String
     }
 }
 
-fn run_memory_op(memory: &MemoryStore, op: &str, action: &Value) -> String {
+pub(super) fn run_memory_op(memory: &MemoryStore, op: &str, action: &Value) -> String {
     let target = MemoryTarget::parse(action["target"].as_str().unwrap_or(DEFAULT_TARGET));
     let text = action["text"].as_str().unwrap_or_default();
     let old_text = action["old_text"].as_str().unwrap_or_default();

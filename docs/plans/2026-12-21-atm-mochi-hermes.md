@@ -68,6 +68,7 @@ Tiruan `tools/tool_result_storage.py` dan `tools/tool_output_truncate.py`. Hasil
 Tiruan `agent/empty_response_guard.py` dan `agent/repetition_guard.py`. Dua balasan kosong berturut-turut langsung pindah ke model cadangan, dengan anggaran retry yang memperhatikan biaya. Pengulangan 60 karakter atau lebih dipotong sebelum lanjutan karena batas panjang.
 
 ### R5. Tinjauan latar untuk memori dan skill
+- Status: [x] selesai. `agent/background_review.rs` setiap 10 putaran mengirim pesan yang sama plus instruksi tinjauan lewat model ringkas di latar, lalu `review_apply.rs` menyimpan memori dan memicu `learn_skill`/`evolve_skill` otomatis; galat hanya dicatat. Belum dicoba dengan model sungguhan; cache prefix belum terbukti kena.
 Tiruan `agent/background_review.py`. Setiap 10 putaran, agent di-fork di latar memakai prefix cache yang sama, hanya dengan tool memori dan skill, lalu ditanya apakah ada yang perlu disimpan. Ini yang membuat `skills/learn.rs` dan `skills/evolve.rs` akhirnya terpicu otomatis. Dijalankan memakai model ringkas.
 
 ### R6. Batch tool paralel
