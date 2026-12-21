@@ -32,6 +32,7 @@ Kode item: `A` perbaikan Agentic, `R` tiruan Hermes, `M` tiruan Mochi, `L` sisa 
 Belum ada UI untuk model, kunci API, mode sandbox, auto-allow, dan embeddings. Pengguna harus menyunting `settings.json` dan `secrets.json` sendiri, padahal pesan di `sandbox/mode.rs:8,49` dan `agent/builtin_run.rs:15` menyuruh "buka Settings". Buat halaman Settings dengan tombol "tes koneksi". Kunci API disimpan lewat M7 bila sudah ada, sementara itu tetap di `secrets.json`.
 
 ### A3. `open_app` hanya dari folder aplikasi
+- Status: [x] selesai. `apps/trusted.rs` meng-canonicalize path dan menolak `.desktop` di luar `application_dirs()`, ditambah 8 tes di `tests/apps_trusted_path.rs`.
 `apps/index.rs:34-37` dan `apps/open.rs:8` menerima path `.desktop` absolut mana saja. File yang ditulis agent sendiri bisa menjalankan baris Exec apa pun, dan `agent_auto_allow` melewati izin (`approval/gate.rs:51`). Batasi ke file di dalam `application_dirs()`.
 
 ### A4. Artefak HTML disandbox ketat

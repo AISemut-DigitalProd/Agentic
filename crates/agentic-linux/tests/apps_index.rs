@@ -52,10 +52,10 @@ fn links_missing_apps_and_blank_queries_are_not_found() {
 }
 
 #[test]
-fn absolute_desktop_paths_are_read_directly() {
+fn absolute_desktop_paths_inside_application_dirs_are_read_directly() {
     let dir = fixture();
     let path = dir.path().join("firefox.desktop");
-    let entry = find_app(path.to_str().unwrap(), &[]).unwrap();
+    let entry = find_app(path.to_str().unwrap(), &[dir.path().to_path_buf()]).unwrap();
     assert_eq!(entry.name, "Firefox Web Browser");
 }
 

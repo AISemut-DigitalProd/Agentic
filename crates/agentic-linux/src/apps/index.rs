@@ -3,6 +3,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use super::entry::DesktopEntry;
+use super::trusted::read_trusted_entry;
 
 const DATA_HOME_ENV: &str = "XDG_DATA_HOME";
 const DATA_DIRS_ENV: &str = "XDG_DATA_DIRS";
@@ -31,10 +32,18 @@ pub fn application_dirs() -> Vec<PathBuf> {
 }
 
 pub fn find_app(query: &str, dirs: &[PathBuf]) -> Option<DesktopEntry> {
+    resolve_app(query, dirs).ok()
+}
+
+pub fn resolve_app(query: &str, dirs: &[PathBuf]) -> Result<DesktopEntry, String> {
     let direct = Path::new(query.trim());
     if direct.is_absolute() {
-        return DesktopEntry::read(direct);
+        return read_trusted_entry(direct, dirs);
     }
+    search_app(query, dirs).ok_or_else(|| format!("App not found: '{}'", query.trim()))
+}
+
+fn search_app(query: &str, dirs: &[PathBuf]) -> Option<DesktopEntry> {
     let needle = normalized(query);
     if needle.is_empty() {
         return None;

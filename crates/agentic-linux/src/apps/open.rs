@@ -1,16 +1,17 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use super::index::find_app;
+use super::index::resolve_app;
 
 const GIO: &str = "gio";
+const OPEN_APP_HINT: &str =
+    "Use an app name such as Text Editor or a .desktop path under /usr/share/applications.";
 
 pub fn open_app(raw: &str, dirs: &[PathBuf]) -> String {
     let raw = raw.trim();
-    let Some(entry) = find_app(raw, dirs) else {
-        return format!(
-            "App not found: '{raw}'. Use an app name such as Text Editor or a .desktop path under /usr/share/applications."
-        );
+    let entry = match resolve_app(raw, dirs) {
+        Ok(entry) => entry,
+        Err(reason) => return format!("{reason}. {OPEN_APP_HINT}"),
     };
     match gio(&["launch".as_ref(), entry.path.as_os_str()]) {
         Ok(()) => format!("Opened app {} ({})", entry.name, entry.path.display()),
