@@ -116,6 +116,7 @@ Bereskan 3 peringatan clippy: `memory/retention.rs:57` (`&PathBuf` jadi `&Path`)
 ## Fase 3. Mochi, yang terlihat pengguna
 
 ### M1. Mesin status peliharaan
+- Status: [x] selesai. Modul pet (state, tick, aksi, mood, tahap, hadiah harian, persistensi aman) plus utilitas catch_up umum; 25 tes.
 Port `slancar-core/src/pet.rs`, Rust murni:
 - Stat: kenyang, energi, senang, ikatan, serta XP dan level (100 XP per level).
 - Tick 600 detik. Kejar-ketinggalan saat offline dibatasi 8 jam, dan sisa detiknya dibawa ke tick berikutnya.

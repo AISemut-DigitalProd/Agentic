@@ -19,6 +19,7 @@ pub mod memory;
 pub mod net;
 pub mod openui;
 pub mod output;
+pub mod pet;
 pub mod prompt;
 pub mod safety;
 pub mod scheduler;
