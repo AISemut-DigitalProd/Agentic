@@ -145,6 +145,7 @@ Jendela mengambang yang bisa diseret, dengan 20 ekspresi Lottie dan suara dari `
 Tiruan `careNeed` dan `maybeRequestCare` (`mochi.rs:826-844`). Minta perawatan secara berkala, tetapi tidak saat pengguna sedang menyeret, panel atau gelembung terbuka, tab tersembunyi, atau `should_interrupt()` bilang jangan.
 
 ### M6. Tanya cepat dari peliharaan
+- Status: [x] selesai. Chip dan input tanya cepat di panel, perintah pet_ask meneruskan ke agentChat tanpa membuka jendela utama.
 Kolom input dan chip di panel peliharaan untuk mengirim perintah tanpa membuka UI utama (`mochi.rs:~1130`).
 
 ## Fase 4. Hermes lanjutan

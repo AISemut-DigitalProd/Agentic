@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="css/bubble.css" />
     <link rel="stylesheet" href="css/panel.css" />
     <link rel="stylesheet" href="css/care.css" />
+    <link rel="stylesheet" href="css/ask.css" />
     <link rel="stylesheet" href="css/character.css" />
   </head>
   <body>
@@ -53,6 +54,15 @@
           <div id="toast" role="status"></div>
 
           <div class="tab-pane active" id="pane-care" role="tabpanel" aria-labelledby="tab-care">
+            <div class="ask-chips">
+              <button type="button" class="chip" data-ask="Summarize the current page briefly.">Summarize page</button>
+              <button type="button" class="chip" data-ask="What can you help with on this page?">Help here</button>
+              <button type="button" class="chip" data-greet="1">Say hi to Mochi</button>
+            </div>
+            <div class="ask-row">
+              <input id="aiInput" type="text" placeholder="Message the AI Agent…" aria-label="Ask Mochi AI Agent">
+              <button id="aiSend" type="button" aria-label="Send question to Mochi Agent" disabled>Send</button>
+            </div>
             <div class="acts">
               <button class="act" data-act="feed" aria-label="Feed Mochi">
                 <svg viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 0 16 0H4z"/><path d="M12 5v4M8 7v2M16 7v2"/></svg>
@@ -121,6 +131,7 @@
     <script src="js/panel.js"></script>
     <script src="js/render.js"></script>
     <script src="js/care_calls.js"></script>
+    <script src="js/ask.js"></script>
     <script src="js/drag.js"></script>
     <script src="js/controls.js"></script>
     <script src="js/main.js"></script>

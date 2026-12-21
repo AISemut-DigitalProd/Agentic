@@ -32,7 +32,7 @@ const showToast = text => {
   toastTimer = setTimeout(() => toastEl.classList.remove(SHOW_CLASS), TOAST_MS);
 };
 
-const showBubble = (text, expression, careCall) => {
+const showBubble = (text, expression, careCall, durationMs) => {
   if (!text) return;
   if (petUi.panelOpen) return showToast(text);
   const name = petUi.state?.name || 'Mochi';
@@ -43,6 +43,6 @@ const showBubble = (text, expression, careCall) => {
   bubbleEl.classList.add(SHOW_CLASS);
   syncWindowSize();
   clearTimeout(bubbleTimer);
-  bubbleTimer = setTimeout(hideBubble, bubbleDuration(text));
+  bubbleTimer = setTimeout(hideBubble, durationMs || bubbleDuration(text));
   if (expression) MochiAnimator.playOnce(expression);
 };
