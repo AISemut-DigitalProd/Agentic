@@ -69,7 +69,10 @@ fn read_tail(path: &PathBuf) -> io::Result<String> {
     if start == 0 {
         return Ok(text);
     }
-    Ok(text.split_once('\n').map(|(_, rest)| rest.to_string()).unwrap_or_default())
+    Ok(text
+        .split_once('\n')
+        .map(|(_, rest)| rest.to_string())
+        .unwrap_or_default())
 }
 
 fn open_private(path: &PathBuf) -> io::Result<File> {

@@ -10,17 +10,27 @@ use tempfile::TempDir;
 fn first_run_writes_the_default_servers() {
     let dir = TempDir::new().unwrap();
     let paths = AppPaths::at(dir.path());
-    assert_eq!(ensure_default_servers(&paths), Ok(DEFAULT_SERVER_NAMES.len()));
+    assert_eq!(
+        ensure_default_servers(&paths),
+        Ok(DEFAULT_SERVER_NAMES.len())
+    );
     let servers = McpConfig::new(paths.mcp_file()).enabled();
     let mut names: Vec<_> = servers.iter().map(|server| server.name.as_str()).collect();
     let mut expected = DEFAULT_SERVER_NAMES.to_vec();
     names.sort_unstable();
     expected.sort_unstable();
     assert_eq!(names, expected);
-    let memory = servers.iter().find(|server| server.name == "memory").unwrap();
+    let memory = servers
+        .iter()
+        .find(|server| server.name == "memory")
+        .unwrap();
     let memory_file = paths.data_dir.join(MCP_MEMORY_FILE);
     assert_eq!(memory.env[MEMORY_FILE_ENV], memory_file.to_string_lossy());
-    assert!(servers.iter().all(|server| server.command.as_deref() == Some("npx")));
+    assert!(
+        servers
+            .iter()
+            .all(|server| server.command.as_deref() == Some("npx"))
+    );
 }
 
 #[test]

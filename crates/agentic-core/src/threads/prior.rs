@@ -8,7 +8,11 @@ const ASSISTANT_ROLE: &str = "assistant";
 const TASK_PREFIX: &str = "Task: ";
 
 pub fn prior_messages(history: &[Value], task: &str) -> Vec<Value> {
-    let plain: Vec<Value> = history.iter().filter(|m| is_plain_turn(m)).cloned().collect();
+    let plain: Vec<Value> = history
+        .iter()
+        .filter(|m| is_plain_turn(m))
+        .cloned()
+        .collect();
     let skip = plain.len().saturating_sub(PRIOR_MESSAGE_LIMIT);
     let mut recent: Vec<Value> = plain.into_iter().skip(skip).collect();
     while recent.first().is_some_and(|m| m["role"] == ASSISTANT_ROLE) {

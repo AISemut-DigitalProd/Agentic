@@ -30,10 +30,10 @@ pub use defaults::{
 pub use endpoint::{
     ENDPOINT_POLICY_ERROR, INVALID_NAME_ERROR, sanitize_name, transport_url, valid_header,
 };
+pub use health::{McpStatus, status_summary};
 pub use http_body::{BODY_TOO_LARGE, MAX_HTTP_BODY, parse_rpc_text};
 pub use http_pool::HttpPool;
 pub use http_session::{HTTP_TIMEOUT, HttpSession, OAUTH_REQUIRED_PREFIX, SESSION_HEADER};
-pub use health::{McpStatus, status_summary};
 pub use hub::McpHub;
 pub use install::InstallRequest;
 pub use path_env::enriched_path;

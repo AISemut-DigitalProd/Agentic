@@ -129,15 +129,22 @@ fn memory_search_adds_matching_browsing_history() {
     let (_dir, store) = memory();
     store.add(MemoryTarget::Memory, "Suka kopi").unwrap();
     let history = store.visit_history();
-    history.record_at("https://kopi.example/", "Toko Kopi", 10).unwrap();
-    history.record_at("https://news.example/", "Berita", 11).unwrap();
+    history
+        .record_at("https://kopi.example/", "Toko Kopi", 10)
+        .unwrap();
+    history
+        .record_at("https://news.example/", "Berita", 11)
+        .unwrap();
     let call = reply_with_call("memory_search", json!({"query": "kopi"}));
     let (rt, ui) = run_with_memory(&store, vec![call]);
     assert_eq!(
         tool_contents(&rt)[0],
         "Memory results for “kopi”:\nMemory:\n- Suka kopi\n\nHistory:\n- Toko Kopi <https://kopi.example/>"
     );
-    assert!(ui.lines().contains(&"🔎 memory_search “kopi” → 2 hasil".to_string()));
+    assert!(
+        ui.lines()
+            .contains(&"🔎 memory_search “kopi” → 2 hasil".to_string())
+    );
 }
 
 #[test]

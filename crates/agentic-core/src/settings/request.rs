@@ -22,7 +22,8 @@ pub fn chat_request_template(
 
 pub fn preferred_model_labels(settings: &AgentSettings) -> Vec<String> {
     let orchestrator = &settings.agent_orchestrator_model;
-    let lead = (settings.orchestration_enabled() && !orchestrator.is_empty()).then_some(orchestrator);
+    let lead =
+        (settings.orchestration_enabled() && !orchestrator.is_empty()).then_some(orchestrator);
     lead.into_iter()
         .chain(settings.agent_priority.iter())
         .cloned()

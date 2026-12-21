@@ -41,7 +41,10 @@ fn first_registration_asks_then_remembers_the_answer() {
     remember_site_consent(&store, SITE, true).unwrap();
     assert_eq!(site_consent(&store, SITE, true), Consent::Allowed);
     let rule = store.rules().into_iter().next().unwrap();
-    assert_eq!((rule.tool.as_str(), rule.host.as_str()), (REGISTER_TOOL, "shop.example.com"));
+    assert_eq!(
+        (rule.tool.as_str(), rule.host.as_str()),
+        (REGISTER_TOOL, "shop.example.com")
+    );
     remember_site_consent(&store, SITE, false).unwrap();
     assert_eq!(site_consent(&store, SITE, true), Consent::Denied);
 }
@@ -63,6 +66,12 @@ fn consent_script_targets_the_polyfill() {
 
 #[test]
 fn register_rules_are_cacheable_for_real_hosts() {
-    assert!(agentic_core::approval::cacheable(REGISTER_TOOL, "shop.example.com"));
-    assert!(!agentic_core::approval::cacheable(REGISTER_TOOL, "localhost"));
+    assert!(agentic_core::approval::cacheable(
+        REGISTER_TOOL,
+        "shop.example.com"
+    ));
+    assert!(!agentic_core::approval::cacheable(
+        REGISTER_TOOL,
+        "localhost"
+    ));
 }

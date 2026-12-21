@@ -22,7 +22,9 @@ impl McpConfig {
             return Ok(0);
         }
         let requests = default_servers(memory_file);
-        requests.iter().try_for_each(|request| self.install(request).map(drop))?;
+        requests
+            .iter()
+            .try_for_each(|request| self.install(request).map(drop))?;
         Ok(requests.len())
     }
 }
