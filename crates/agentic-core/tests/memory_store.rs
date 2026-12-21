@@ -19,12 +19,12 @@ fn add_read_dedupe_replace_remove_roundtrip() {
     let target = MemoryTarget::Memory;
     assert_eq!(
         store.add(target, "User suka bahasa Indonesia").unwrap(),
-        "Disimpan ke MEMORY.md: User suka bahasa Indonesia"
+        "Saved to MEMORY.md: User suka bahasa Indonesia"
     );
     store.add(target, "Workspace di ~/Coding").unwrap();
     assert_eq!(
         store.add(target, "user SUKA bahasa indonesia").unwrap(),
-        "Sudah tersimpan di MEMORY.md: user SUKA bahasa indonesia"
+        "Already stored in MEMORY.md: user SUKA bahasa indonesia"
     );
     assert_eq!(store.list(target).len(), 2);
     store
@@ -77,14 +77,17 @@ fn budgets_reject_overflow() {
 fn edits_report_missing_matches() {
     let (_dir, store) = store();
     let target = MemoryTarget::Memory;
-    assert_eq!(store.add(target, "  ").unwrap_err(), "Teks memori kosong.");
+    assert_eq!(
+        store.add(target, "  ").unwrap_err(),
+        "Memory text is empty."
+    );
     assert_eq!(
         store.replace(target, "nothing", "baru").unwrap_err(),
         "No entry matching 'nothing' in MEMORY.md."
     );
     assert_eq!(
         store.remove(target, "").unwrap_err(),
-        "Parameter 'old_text' / 'text' wajib diisi."
+        "Parameter 'old_text' / 'text' is required."
     );
 }
 

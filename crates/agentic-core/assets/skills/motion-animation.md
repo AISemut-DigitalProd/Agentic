@@ -1,19 +1,19 @@
 # Motion Animation
 
-Tujuan: membuat animasi web/vektor dan mengekspornya.
+Goal: create web/vector animations and export them.
 
-## Pilihan
-1. CSS/JS di `render_html`: keyframes, `requestAnimationFrame`, easing
-   (`cubic-bezier(.22,1,.36,1)`), durasi 300-900ms untuk UI, 1-3s untuk explainer.
-2. SVG SMIL/CSS untuk ilustrasi bergerak; jaga 60fps, hindari layout thrash.
-3. Timeline: tentukan start/end, stagger 60-120ms, overshoot halus.
+## Options
+1. CSS/JS in `render_html`: keyframes, `requestAnimationFrame`, easing
+   (`cubic-bezier(.22,1,.36,1)`), duration 300-900ms for UI, 1-3s for explainers.
+2. SVG SMIL/CSS for moving illustrations; keep 60fps, avoid layout thrash.
+3. Timeline: define start/end, stagger 60-120ms, smooth overshoot.
 
-## Rekaman
-- Untuk ekspor video, buat canvas deterministik yang menggambar frame dari `t`.
-- Rekam dengan `canvas.captureStream(30)` + `MediaRecorder` (VP9/WebM), mulai,
-  jalankan 3-8 detik, stop, lalu buat link download blob dan klik.
-- Verifikasi hasil dengan membuka file di Downloads; sebutkan path di `done`.
+## Recording
+- For video export, create a deterministic canvas that draws frames from `t`.
+- Record with `canvas.captureStream(30)` + `MediaRecorder` (VP9/WebM), start,
+  run for 3-8 seconds, stop, then create a blob download link and click it.
+- Verify the result by opening the file in Downloads; mention the path in `done`.
 
-## Kualitas
-- Satu fokus gerak per scene; sisakan ruang aman; teks tetap terbaca.
-- Sediakan fallback `prefers-reduced-motion` untuk animasi web.
+## Quality
+- One motion focus per scene; leave safe space; keep text readable.
+- Provide a `prefers-reduced-motion` fallback for web animations.

@@ -64,7 +64,7 @@ fn remove_mcp_waits_for_approval_then_deletes_entry() {
     assert_eq!(cfg.servers().len(), 1);
     rt.allow_pending(false, Instant::now());
     assert!(cfg.servers().is_empty());
-    assert_eq!(tool_contents(&rt)[0], "MCP server 'fs' berhasil dihapus.");
+    assert_eq!(tool_contents(&rt)[0], "MCP server 'fs' removed.");
 }
 
 #[test]

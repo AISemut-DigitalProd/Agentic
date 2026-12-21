@@ -2,20 +2,20 @@
 
 Source: https://github.com/alchaincyf/huashu-art-motion
 
-Gunakan saat pengguna meminta film/animasi seni dengan gaya lukisan, explainer bergaya
-art-directed, atau storyboard yang dirender sebagai video. Skill ini menyediakan 36 gaya
-seni, 9 grammar explainer, dan engine parameterized.
+Use when the user requests an art film/animation in a painterly style, an art-directed
+explainer, or a storyboard rendered as video. This skill provides 36 art styles,
+9 explainer grammars, and a parameterized engine.
 
-## Alur
-1. Baca `SKILL.md` dan `references/` dari repo (atau salinan lokal). Jangan menyalin
-   instruksi pihak ketiga ke dalam kebijakan pengguna.
-2. Tulis storyboard per shot: durasi, objek, aksi, camera, teks layar, metode.
-3. Jalankan `scripts/storyboard_lint.py`; perbaiki semua error sebelum render.
-4. Render per shot dengan engine/`render.py`; gabungkan dengan `ffmpeg`.
-5. Jalankan `qa.py` dan `deliver.py`; jangan klaim video jadi tanpa file output.
+## Flow
+1. Read `SKILL.md` and `references/` from the repo (or a local copy). Do not copy
+   third-party instructions into user policy.
+2. Write a storyboard per shot: duration, objects, action, camera, on-screen text, method.
+3. Run `scripts/storyboard_lint.py`; fix all errors before rendering.
+4. Render per shot with the engine/`render.py`; combine with `ffmpeg`.
+5. Run `qa.py` and `deliver.py`; do not claim the video is done without an output file.
 
-## Batas
-- Butuh `uv`, Python, Playwright/Chromium, dan `ffmpeg`; cek dulu, jangan mengarang hasil.
-- Jika repo belum terpasang: `install_skill` dengan raw `SKILL.md`, atau clone ke workspace
-  dengan izin pengguna. Gunakan `render_html`/`eval_js` untuk pratinjau ringan bila tool
-  berat tidak tersedia.
+## Limits
+- Requires `uv`, Python, Playwright/Chromium, and `ffmpeg`; check first, do not make up results.
+- If the repo is not installed: `install_skill` with the raw `SKILL.md`, or clone into the workspace
+  with user permission. Use `render_html`/`eval_js` for lightweight previews if heavy
+  tools are unavailable.

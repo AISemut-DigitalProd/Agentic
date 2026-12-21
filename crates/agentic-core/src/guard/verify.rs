@@ -1,8 +1,7 @@
 use crate::agent::{AgentState, MilestoneStatus};
+pub use crate::ui_text::{EVIDENCE_GATE_LOG, MILESTONE_GATE_LOG};
 
-pub const VERIFY_EVIDENCE_NAG: &str = "VERIFY GATE: belum ada bukti verifikasi untuk perubahan yang kamu lakukan. Jalankan minimal SATU bukti nyata sebelum done: `assert` (teks halaman), `execute_python` (jalankan ulang hasil + assert/print), `read_file`/`read_file_preview` (baca balik file yang ditulis), `list_workspace_files` (pastikan file ada), atau `screen_text`/`inspect_visual` untuk app native. Setelah bukti didapat, panggil done dan sebutkan buktinya. Jika memang tidak bisa diverifikasi (izin/kredensial), tulis \"Belum terverifikasi: <alasan>\", lalu done.";
-pub const MILESTONE_GATE_LOG: &str = "🔎 Verify gate: unfinished milestones detected before done.";
-pub const EVIDENCE_GATE_LOG: &str = "🔎 Verify gate: minta bukti nyata sebelum selesai.";
+pub const VERIFY_EVIDENCE_NAG: &str = "VERIFY GATE: no verification evidence yet for the changes you made. Run at least ONE real proof before done: `assert` (page text), `execute_python` (re-run the output + assert/print), `read_file`/`read_file_preview` (read back the written file), `list_workspace_files` (confirm the file exists), or `screen_text`/`inspect_visual` for native apps. Once you have evidence, call done and state the evidence. If it truly cannot be verified (permissions/credentials), write \"Unverified: <reason>\", then done.";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct VerifyNag {
@@ -23,7 +22,7 @@ pub fn verify_gate(state: &mut AgentState) -> Option<VerifyNag> {
     let nag = if !pending.is_empty() {
         VerifyNag {
             message: format!(
-                "VERIFY GATE: Masih ada milestone yang belum selesai: [{}]. Selesaikan dan verifikasi terlebih dahulu (atau perbarui statusnya via milestone_update) sebelum memanggil done.",
+                "VERIFY GATE: Unfinished milestones remain: [{}]. Complete and verify them first (or update their status via milestone_update) before calling done.",
                 pending.join(", ")
             ),
             log: MILESTONE_GATE_LOG,

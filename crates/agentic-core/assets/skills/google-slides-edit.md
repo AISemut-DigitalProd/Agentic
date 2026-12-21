@@ -1,14 +1,14 @@
 # Google Slides Editing
 
-Tujuan: membuat/mengedit slide di Google Slides via UI.
+Goal: create/edit slides in Google Slides via the UI.
 
-## Alur
-1. Buka presentasi, tunggu editor. Gunakan `inspect_visual` untuk layout.
-2. Klik slide thumbnail, lalu tambah teks via menu Insert > Text box atau `t`.
-3. Isi teks dengan `type`; atur ukuran/warna lewat toolbar.
-4. Duplikasi slide dengan `Meta+d` setelah slide contoh rapi.
-5. Verifikasi setiap slide dengan `inspect_visual`; hindari overflow.
-6. Ekspor: File > Download > PDF/PNG, atau gunakan `export_pdf`.
+## Flow
+1. Open the presentation, wait for the editor. Use `inspect_visual` for layout.
+2. Click the slide thumbnail, then add text via the Insert > Text box menu or `t`.
+3. Fill text with `type`; set size/color via the toolbar.
+4. Duplicate the slide with `Meta+d` once the sample slide is tidy.
+5. Verify each slide with `inspect_visual`; avoid overflow.
+6. Export: File > Download > PDF/PNG, or use `export_pdf`.
 
-## Kualitas
-- Satu ide per slide, bullet <= 5, kontras tinggi, margin konsisten.
+## Quality
+- One idea per slide, <= 5 bullets, high contrast, consistent margins.

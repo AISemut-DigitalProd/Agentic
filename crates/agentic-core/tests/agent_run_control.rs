@@ -79,9 +79,9 @@ fn need_continuation_hands_off_to_the_next_job() {
     assert_eq!(rt.state.status_text, "Job #2 · Running");
     let handoff = rt.state.messages[1]["content"].as_str().unwrap();
     assert!(handoff.starts_with(
-        "=== AUTO-CONTINUATION HANDOFF (Job #2) ===\nAlasan handoff: model checkpoint"
+        "=== AUTO-CONTINUATION HANDOFF (Job #2) ===\nHandoff reason: model checkpoint"
     ));
-    assert!(handoff.contains("Aksi tepat berikutnya (nextExactAction):\nisi form"));
+    assert!(handoff.contains("Next exact action (nextExactAction):\nisi form"));
     assert!(
         ui.lines()
             .contains(&"↻ Auto-Continuing… Job #2 (model checkpoint)".to_string())
@@ -110,11 +110,8 @@ fn done_closes_in_progress_milestones_and_recall_is_builtin() {
     let (rt, ui, _) = run(vec![plan_call(), recall, done.clone(), done], TICKS);
     assert_eq!(rt.state.milestones[0].status, MilestoneStatus::Done);
     let tools = tool_contents(&rt);
-    assert_eq!(tools[1], "[obs#3] Observasi 'obs#3' tidak ditemukan.");
-    assert!(
-        tools[2]
-            .starts_with("VERIFY GATE: Masih ada milestone yang belum selesai: [Isi form, Kirim].")
-    );
+    assert_eq!(tools[1], "[obs#3] Observation 'obs#3' not found.");
+    assert!(tools[2].starts_with("VERIFY GATE: Unfinished milestones remain: [Isi form, Kirim]."));
     assert_eq!(tools[3], "ok: done beres");
     assert!(ui.lines().contains(&"✅ beres".to_string()));
 }
@@ -125,7 +122,7 @@ fn runtime_state_lives_in_the_note_not_the_system_prompt() {
     let system = rt.state.messages[0]["content"].as_str().unwrap();
     assert!(!system.contains("=== RUNTIME STATE ==="));
     let note = rt.runtime_note(false);
-    assert!(note.contains("=== RUNTIME STATE ===\n- Job/Siklus aktif: #1"));
-    assert!(note.contains("- Progres langkah siklus ini: 2/40"));
+    assert!(note.contains("=== RUNTIME STATE ===\n- Active Job/Cycle: #1"));
+    assert!(note.contains("- Step progress this cycle: 2/40"));
     assert!(note.contains("  0. [●] Buka (in_progress)\n  1. [○] Isi form (pending)"));
 }

@@ -5,6 +5,7 @@ use super::completion::ActionOutcome;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use crate::files::{DOWNLOADS_FOLDER, export_download};
+use crate::ui_text;
 
 pub const ADHOC_SESSION: &str = "adhoc";
 pub const DEFAULT_PREVIEW_LINES: u64 = 20;
@@ -32,8 +33,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let observation =
             serde_json::to_string_pretty(&files).unwrap_or_else(|_| EMPTY_LIST.into());
         self.state.verified = true;
-        self.ui
-            .log(&format!("📂 list_workspace_files: {} file(s)", files.len()));
+        self.ui.log(&ui_text::render(
+            ui_text::LIST_WORKSPACE_FILES_LOG,
+            &[("count", &files.len().to_string())],
+        ));
         ActionOutcome::Continue { observation }
     }
 
@@ -47,7 +50,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             .unwrap_or(DEFAULT_PREVIEW_LINES) as usize;
         let out = self.file_output(|files| files.read_file_preview(&session, filename, max_lines));
         self.mark_verified_unless_error(&out);
-        self.ui.log(&format!("👁 read_file_preview: {filename}"));
+        self.ui.log(&ui_text::render(
+            ui_text::READ_FILE_PREVIEW_LOG,
+            &[("filename", filename)],
+        ));
         ActionOutcome::Continue { observation: out }
     }
 
@@ -61,7 +67,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             }
             None => EXPORT_UNAVAILABLE.to_string(),
         };
-        self.ui.log(&format!("⬇ export_download: {path}"));
+        self.ui.log(&ui_text::render(
+            ui_text::EXPORT_DOWNLOAD_LOG,
+            &[("path", path)],
+        ));
         ActionOutcome::Continue { observation }
     }
 }

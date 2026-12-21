@@ -2,41 +2,41 @@
 
 Source: https://github.com/lottiefiles/motion-design-skill
 
-Gunakan untuk animasi UI, micro-interaction, loading/success/error, page transition,
-scroll-triggered motion, dan koreografi multi-elemen. Prinsip ini berlaku untuk CSS,
-Framer Motion, GSAP, Lottie, Spring, atau engine lain.
+Use for UI animation, micro-interactions, loading/success/error, page transitions,
+scroll-triggered motion, and multi-element choreography. These principles apply to CSS,
+Framer Motion, GSAP, Lottie, Spring, or other engines.
 
-## 8 langkah sebelum menulis animasi
-1. Emosi target: joy, calm, urgency, atau elegance.
-2. Personality: Playful, Premium, Corporate, Energetic — pilih satu dan konsisten.
-3. Properti utama: position, scale, rotation, atau opacity.
-4. Durasi sesuai tabel (UI 150–600 ms; exit biasanya lebih cepat).
-5. Easing: entrance = decelerate, exit = accelerate; hindari linear untuk UI.
-6. Hero element dan staging: satu fokus utama.
-7. Lapisan secondary + ambient (shadow, icon, gradient) secukupnya.
-8. Aturan 1/3: jarak gerak dan jumlah elemen simultan dibatasi.
+## 8 steps before writing animation
+1. Target emotion: joy, calm, urgency, or elegance.
+2. Personality: Playful, Premium, Corporate, Energetic — pick one and stay consistent.
+3. Primary property: position, scale, rotation, or opacity.
+4. Duration according to the table (UI 150–600 ms; exits are usually faster).
+5. Easing: entrance = decelerate, exit = accelerate; avoid linear for UI.
+6. Hero element and staging: one main focus.
+7. Secondary + ambient layers (shadow, icon, gradient) in moderation.
+8. 1/3 rule: limit travel distance and the number of simultaneous elements.
 
 ## Timing & personality
-| Archetype | Durasi | Easing | Overshoot |
+| Archetype | Duration | Easing | Overshoot |
 |---|---|---|---|
 | Playful | 150–300 ms | ease-out-back | 10–20% |
 | Premium | 350–600 ms | cubic-bezier(.4,0,.2,1) | 0% |
 | Corporate | 200–400 ms | cubic-bezier(.2,0,0,1) | 0–3% |
 | Energetic | 100–250 ms | ease-out-expo | 15–30% |
 
-Default: Corporate untuk UI, Playful untuk ilustrasi. Gunakan satu signature easing,
-tiga durasi (quick/standard/slow), dan satu pola entrance per proyek.
+Default: Corporate for UI, Playful for illustrations. Use one signature easing,
+three durations (quick/standard/slow), and one entrance pattern per project.
 
-## Aturan kualitas
-- Animasi harus punya primary, secondary, dan ambient layer; jangan flat.
-- Hormati `prefers-reduced-motion`; sediakan fallback tanpa gerak.
-- Utamakan `transform`/`opacity`; hindari layout thrash dan animasi properti mahal.
-- Verifikasi dengan `inspect_visual`/`eval_js`; ukur frame rate bila memungkinkan.
-- Jangan mengklaim file MP4/GIF/WebM/dotLottie/Lottie JSON sudah dibuat tanpa file nyata.
+## Quality rules
+- Animations must have primary, secondary, and ambient layers; do not be flat.
+- Respect `prefers-reduced-motion`; provide a no-motion fallback.
+- Prefer `transform`/`opacity`; avoid layout thrash and animating expensive properties.
+- Verify with `inspect_visual`/`eval_js`; measure frame rate when possible.
+- Do not claim an MP4/GIF/WebM/dotLottie/Lottie JSON file was created without a real file.
 
-## Export file
-Jika pengguna meminta file render (MP4/GIF/WebM/dotLottie/Lottie JSON), tawarkan
-**Creator MCP** LottieFiles sekali: `https://creator.mcp.lottiefiles.com/mcp`
-(tambahkan lewat Skills & MCP → Add MCP Server / `mcp-remote`). Jika belum terhubung,
-hasilkan kode/pratinjau HTML dan sebutkan batasannya. Jangan menyarankan MCP saat
-pengguna hanya meminta kode atau review animasi.
+## File export
+If the user asks for a rendered file (MP4/GIF/WebM/dotLottie/Lottie JSON), offer
+LottieFiles' **Creator MCP** once: `https://creator.mcp.lottiefiles.com/mcp`
+(add via Skills & MCP → Add MCP Server / `mcp-remote`). If not yet connected,
+generate code/HTML preview and state the limitations. Do not suggest MCP when
+the user only asks for code or animation review.

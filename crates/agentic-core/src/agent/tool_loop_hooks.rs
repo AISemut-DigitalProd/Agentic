@@ -7,13 +7,10 @@ use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use crate::guard::{ToolCallSignature, ToolLoopVerdict};
 use crate::tools::changes_page_state;
+pub use crate::ui_text::TOOL_LOOP_HALT_STATUS;
+use crate::ui_text::{TOOL_LOOP_BLOCK_LOG, TOOL_LOOP_HALT_LOG};
 
 pub const MAX_FAILED_ACTIONS: usize = 8;
-pub const TOOL_LOOP_HALT_STATUS: &str = "Paused (tool loop)";
-const TOOL_LOOP_BLOCK_LOG: &str =
-    "⚠ Tool loop: a repeated call was skipped and the agent was asked to change strategy.";
-const TOOL_LOOP_HALT_LOG: &str =
-    "⏸ Tool loop: the same tool kept failing in an unattended run — paused (click Resume).";
 const NO_REF: &str = "no-ref";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {

@@ -1,19 +1,19 @@
-# Background Web Research (Tanpa Mengganggu Tab Aktif)
+# Background Web Research (Without Disturbing the Active Tab)
 
-Tujuan: riset informasi di latar belakang sehingga tab kerja pengguna tetap
-utuh, fokus tetap di halaman yang sedang dilihat, dan fokus model hemat.
+Goal: research information in the background so the user's working tab stays
+intact, focus stays on the page being viewed, and model context stays lean.
 
-## Alur kerja (pilih sesuai jenis halaman)
-1. `web_search` untuk penemuan: jalankan beberapa query berbeda, ambil 3-6
-   URL terbaik. Hasil sudah berupa URL langsung (redirect DuckDuckGo dibuka),
-   siap dipakai tanpa membuka tab.
-2. `web_extract` untuk artikel, dokumentasi, README, JSON, atau halaman HTML
-   statis — cepat, ringan, mengembalikan judul + teks + daftar tautan sitasi.
-3. Riset latar belakang hanya mengambil dokumen teks publik dan tidak menjalankan JavaScript.
+## Workflow (choose according to page type)
+1. `web_search` for discovery: run several different queries, take the 3-6
+   best URLs. Results are already direct URLs (DuckDuckGo redirects resolved),
+   ready to use without opening a tab.
+2. `web_extract` for articles, documentation, READMEs, JSON, or static HTML
+   pages — fast, lightweight, returns title + text + list of citation links.
+3. Background research only fetches public text documents and does not execute JavaScript.
 
-## Aturan
-- JANGAN memakai `open_tab`/`navigate` untuk riset biasa; itu mengganggu tab
-  pengguna. Gunakan `open_tab` HANYA jika pengguna minta melihat situs secara
-  visual atau berinteraksi (klik/isi form) di halaman.
-- Gunakan URL publik HTTP/S tanpa kredensial. Respons dibatasi 2 MiB.
-- Jangan menyalin artikel utuh; parafrase + kutipan singkat.
+## Rules
+- DO NOT use `open_tab`/`navigate` for ordinary research; that disturbs the
+  user's tab. Use `open_tab` ONLY if the user asks to see a site visually
+  or interact (click/fill forms) on the page.
+- Use public HTTP/S URLs without credentials. Responses are limited to 2 MiB.
+- Do not copy whole articles; paraphrase + short quotes.

@@ -48,11 +48,11 @@ fn page_context(text: &str) -> Option<(String, String)> {
 fn stub(id: &str, url: &str) -> String {
     if url.is_empty() {
         format!(
-            "[{id}] Page context lama diringkas. Panggil recall_observation(id=\"{id}\") jika butuh."
+            "[{id}] Old page context summarized. Call recall_observation(id=\"{id}\") if needed."
         )
     } else {
         format!(
-            "[{id}] Page context lama ({url}) diringkas. Panggil recall_observation(id=\"{id}\") jika butuh."
+            "[{id}] Old page context ({url}) summarized. Call recall_observation(id=\"{id}\") if needed."
         )
     }
 }

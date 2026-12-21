@@ -8,13 +8,8 @@ use super::status::set_status;
 use crate::guard::{
     EMPTY_REPLY_ACTION, EMPTY_REPLY_DETAIL, EMPTY_REPLY_SWITCH_AFTER, EmptyVerdict, RetryDecision,
 };
-
-pub const EMPTY_BUDGET_STOP_STATUS: &str =
-    "Berhenti: model terus membalas kosong dan anggaran retry habis";
-pub const EMPTY_NO_FALLBACK_STATUS: &str =
-    "Berhenti: model membalas kosong dan tidak ada model cadangan";
-pub const EMPTY_FALLBACK_LOG: &str =
-    "↪ Model membalas kosong berturut-turut — pindah ke model cadangan…";
+use crate::ui_text;
+pub use crate::ui_text::{EMPTY_BUDGET_STOP_STATUS, EMPTY_FALLBACK_LOG, EMPTY_NO_FALLBACK_STATUS};
 pub const EMPTY_FALLBACK_DELAY: Duration = Duration::from_secs(1);
 
 const ACTION_KEY_SEPARATOR: &str = ":";
@@ -37,14 +32,21 @@ pub fn apply_empty_reply(
     {
         RetryDecision::Retry { backoff_ms, .. } => backoff_ms,
         RetryDecision::Stop { human_summary, .. } => {
-            ui.log(&format!("⚠ {human_summary}"));
+            ui.log(&ui_text::render(
+                ui_text::EMPTY_BUDGET_LOG,
+                &[("summary", &human_summary)],
+            ));
             return stop_for_empty_reply(state, ui, EMPTY_BUDGET_STOP_STATUS);
         }
     };
     match state.empty_replies.record_empty(input_tokens) {
         EmptyVerdict::RetrySameModel { streak } => {
-            ui.log(&format!(
-                "⚠ Model membalas kosong ({streak}/{EMPTY_REPLY_SWITCH_AFTER}) — mencoba lagi…"
+            ui.log(&ui_text::render(
+                ui_text::EMPTY_RETRY_LOG,
+                &[
+                    ("streak", &streak.to_string()),
+                    ("limit", &EMPTY_REPLY_SWITCH_AFTER.to_string()),
+                ],
             ));
             state.pending_at = Some(now + Duration::from_millis(backoff_ms));
             ReplyEffect::Scheduled
@@ -54,7 +56,10 @@ pub fn apply_empty_reply(
 }
 
 fn stop_for_empty_reply(state: &mut AgentState, ui: &dyn AgentUi, status: &str) -> ReplyEffect {
-    ui.log(&format!("⛔ {status}"));
+    ui.log(&ui_text::render(
+        ui_text::EMPTY_STOP_LOG,
+        &[("status", status)],
+    ));
     state.running = false;
     set_status(state, ui, status);
     ReplyEffect::Stopped

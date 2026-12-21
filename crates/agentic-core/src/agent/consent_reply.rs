@@ -8,13 +8,10 @@ use super::runtime::{AgentRuntime, RUNNING_STATUS};
 use super::status::set_status;
 use crate::approval::can_remember;
 use crate::tools::ACTION_KEY;
-
-pub const APPROVAL_EXPIRED_LOG: &str = "Approval expired because the target tab or site changed.";
-pub const DENIED_LOG: &str = "✕ Action denied by user.";
-const STOPPED_STATUS: &str = "Stopped";
-const GRANTED_LOG: &str = "✔ Permission granted for this action.";
-const SAVE_FAILED_LOG: &str = "Could not save permission. Retry or choose Allow once.";
-const RUN_ALWAYS_LOG: &str = "✔ Always allowed for this agent run. Stop the run to reset; use Settings → AI for persistent auto-allow.";
+use crate::ui_text::{
+    self, ALWAYS_ALLOWED_LOG, GRANTED_LOG, RUN_ALWAYS_LOG, SAVE_FAILED_LOG, STOPPED_STATUS,
+};
+pub use crate::ui_text::{APPROVAL_EXPIRED_LOG, DENIED_LOG};
 const MCP_DECLINED: &str = "User declined this MCP call. Do not repeat it. Continue with other available evidence or explain what is blocked.";
 const MCP_SKIPPED: &str =
     "Skipped after the user declined an MCP call. Reconsider whether this action is still needed.";
@@ -46,9 +43,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 self.ui.log(SAVE_FAILED_LOG);
                 return;
             }
-            self.ui.log(&format!(
-                "✔ Always allowed {} on {}. Change it in Permissions & Audit.",
-                request.tool, request.host
+            self.ui.log(&ui_text::render(
+                ALWAYS_ALLOWED_LOG,
+                &[("tool", &request.tool), ("host", &request.host)],
             ));
         } else if always {
             self.state.grants.allow_all = true;

@@ -7,9 +7,7 @@ use super::state::AgentState;
 use super::status::set_status;
 use crate::checkpoint::{RunCheckpoint, RunStore, close_dangling_tool_calls, unix_seconds};
 use crate::diagnostics::{log_ai_error, path_error};
-
-pub const RESUMING_LOG: &str = "↻ Resuming agent run";
-pub const NOTHING_TO_RESUME_LOG: &str = "No agent task to resume.";
+pub use crate::ui_text::{NOTHING_TO_RESUME_LOG, RESUMING_LOG};
 pub const RUN_SAVE_STAGE: &str = "agent.run_checkpoint";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {

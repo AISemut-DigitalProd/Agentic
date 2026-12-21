@@ -192,5 +192,5 @@ fn advance_waits_while_collecting() {
     rt.tick(now);
     assert_eq!(probe.llm_start_count(), 1);
     let context = rt.state.messages[2]["content"].as_str().unwrap();
-    assert!(context.starts_with("<untrusted_page>\nKonteks live [t1]"));
+    assert!(context.starts_with("<untrusted_page>\nLive context [t1]"));
 }

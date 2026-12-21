@@ -4,6 +4,7 @@ use super::completion::ActionOutcome;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use crate::mcp::{InstallRequest, McpConfig};
+use crate::ui_text;
 
 pub const MCP_UNAVAILABLE: &str = "MCP is not configured.";
 
@@ -22,16 +23,19 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let name = &request.name;
         let observation = match result {
             Ok(saved) => {
-                self.ui.log(&format!(
-                    "🔌 MCP server '{saved}' berhasil di-install ke mcp.json"
+                self.ui.log(&ui_text::render(
+                    ui_text::MCP_INSTALLED_LOG,
+                    &[("saved", &saved)],
                 ));
                 format!(
                     "MCP server '{saved}' installed to mcp.json and enabled. You can now call its tools via the \"mcp\" action."
                 )
             }
             Err(error) => {
-                self.ui
-                    .log(&format!("✕ Failed to install MCP '{name}': {error}"));
+                self.ui.log(&ui_text::render(
+                    ui_text::MCP_INSTALL_FAILED_LOG,
+                    &[("name", name), ("error", &error)],
+                ));
                 format!("Failed to install MCP '{name}': {error}")
             }
         };
@@ -46,13 +50,17 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         };
         let observation = match result {
             Ok(()) => {
-                self.ui
-                    .log(&format!("🗑 MCP server '{name}' dihapus dari mcp.json"));
-                format!("MCP server '{name}' berhasil dihapus.")
+                self.ui.log(&ui_text::render(
+                    ui_text::MCP_DELETED_LOG,
+                    &[("name", name)],
+                ));
+                format!("MCP server '{name}' removed.")
             }
             Err(error) => {
-                self.ui
-                    .log(&format!("✕ Failed to delete MCP '{name}': {error}"));
+                self.ui.log(&ui_text::render(
+                    ui_text::MCP_DELETE_FAILED_LOG,
+                    &[("name", name), ("error", &error)],
+                ));
                 format!("Failed to delete MCP '{name}': {error}")
             }
         };

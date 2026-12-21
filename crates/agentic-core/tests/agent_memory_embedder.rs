@@ -20,7 +20,7 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 
 const POLL: Duration = Duration::from_millis(10);
 const MAX_POLLS: usize = 200;
-const DUPLICATE_PREFIX: &str = "Sudah tersimpan";
+const DUPLICATE_PREFIX: &str = "Already stored";
 
 async fn similar_provider() -> MockServer {
     let server = MockServer::start().await;
@@ -82,7 +82,7 @@ async fn remember_skips_semantic_duplicates_through_completion() {
     assert_eq!(contents[0], "ok: remember text=Gemar kopi");
     assert_eq!(
         contents[1],
-        "Sudah tersimpan di MEMORY.md (mirip): Suka kopi"
+        "Already stored in MEMORY.md (similar): Suka kopi"
     );
 }
 

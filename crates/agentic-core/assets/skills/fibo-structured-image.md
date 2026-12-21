@@ -1,13 +1,13 @@
 # FIBO Structured Image
 
-Gunakan action `fibo` untuk membuat atau memperbaiki prompt gambar JSON-native FIBO
-(lighting, objects, aesthetics, camera) yang dapat dikirim ke Bria/Fal/Replicate atau
-ComfyUI. Tanpa API key, action mengembalikan schema tervalidasi, bukan gambar.
+Use the `fibo` action to create or refine JSON-native FIBO image prompts
+(lighting, objects, aesthetics, camera) that can be sent to Bria/Fal/Replicate or
+ComfyUI. Without an API key, the action returns a validated schema, not an image.
 
-## Alur
-1. Tulis `prompt` singkat + `structured_prompt` jika memperbaiki.
-2. Pilih `aspect_ratio` yang didukung; jangan mengarang atribut provider.
-3. Jika tersedia API key (`BRIA_API_TOKEN`, `FAL_KEY`, `REPLICATE_API_TOKEN`), panggil
-   provider dan verifikasi URL gambar; jika tidak, tampilkan JSON dan pratinjau
-   `render_html` yang jelas sebagai schema-only.
-4. Jangan mengklaim gambar dihasilkan bila respons tidak berisi image URL.
+## Flow
+1. Write a short `prompt` + `structured_prompt` if refining.
+2. Choose a supported `aspect_ratio`; do not make up provider attributes.
+3. If an API key is available (`BRIA_API_TOKEN`, `FAL_KEY`, `REPLICATE_API_TOKEN`), call
+   the provider and verify the image URL; if not, show the JSON and a clear
+   `render_html` preview as schema-only.
+4. Do not claim an image was generated if the response contains no image URL.

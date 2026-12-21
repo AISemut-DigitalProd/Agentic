@@ -16,12 +16,10 @@ const NETWORK_PATTERNS: [&str; 11] = [
     "no route to host",
     "urllib",
 ];
-const OFFLINE_LOG: &str =
-    "🐍 execute_python: error (sandbox offline — gunakan web_extract/web_search)";
-const OFFLINE_HINT: &str = "SANDBOX OFFLINE: kode gagal karena mencoba akses jaringan (urllib/requests/socket), padahal execute_python berjalan offline tanpa internet. JANGAN ulangi kode jaringan atau mengubah URL. Ambil data lewat web_extract atau web_search lebih dulu, lalu olah/visualisasikan dengan render_openui atau render_html.";
-const MODULE_LOG: &str =
-    "🐍 execute_python: error (modul tidak tersedia — gunakan stdlib/render_openui/render_html)";
-const MODULE_HINT: &str = "MODUL TIDAK TERSEDIA: sandbox hanya memiliki Python stdlib (tanpa matplotlib/requests/pandas/numpy pihak ketiga). JANGAN retry import yang sama. Gunakan stdlib, atau buat visualisasi lewat render_openui/render_html.";
+use crate::ui_text;
+
+const OFFLINE_HINT: &str = "SANDBOX OFFLINE: the code failed while trying to access the network (urllib/requests/socket), but execute_python runs offline without internet. Do NOT retry network code or change the URL. Fetch data with web_extract or web_search first, then process/visualize it with render_openui or render_html.";
+const MODULE_HINT: &str = "MODULE NOT AVAILABLE: the sandbox only provides the Python standard library (no third-party matplotlib/requests/pandas/numpy). Do NOT retry the same import. Use the standard library, or build visualizations with render_openui/render_html.";
 
 pub fn succeeded(result: &Value) -> bool {
     result["status"].as_str() == Some(SUCCESS)
@@ -33,10 +31,10 @@ pub fn python_failure_hint(result: &Value) -> Option<(&'static str, &'static str
         .iter()
         .any(|pattern| text.contains(pattern))
     {
-        return Some((OFFLINE_LOG, OFFLINE_HINT));
+        return Some((ui_text::OFFLINE_LOG, OFFLINE_HINT));
     }
     if text.contains("no module named") || text.contains("modulenotfounderror") {
-        return Some((MODULE_LOG, MODULE_HINT));
+        return Some((ui_text::MODULE_LOG, MODULE_HINT));
     }
     None
 }

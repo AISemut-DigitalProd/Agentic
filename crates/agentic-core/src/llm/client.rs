@@ -9,11 +9,8 @@ use super::endpoint_slots::EndpointSlots;
 use super::failover;
 use super::model_spec::ModelSpec;
 use super::switch_mode::{RoundRobinCursor, SwitchMode};
+pub use crate::ui_text::{MODEL_NOT_CONFIGURED_ERROR, NO_MODELS_ERROR};
 use crate::usage::{TokenStats, estimate_tokens};
-
-pub const NO_MODELS_ERROR: &str = "No AI models configured. Open Settings → AI models.";
-pub const MODEL_NOT_CONFIGURED_ERROR: &str =
-    "Model belum diatur. Atur URL model dan nama model di Settings.";
 
 #[derive(Debug, Clone, Default)]
 pub struct ChatRequest {

@@ -7,10 +7,11 @@ use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::run_origin::RunOrigin;
 use super::runtime::AgentRuntime;
 use crate::scheduler::Scheduler;
+use crate::ui_text;
 
 pub const SCHEDULE_CHECK_SECS: u64 = 15;
 pub const SCHEDULER_UNAVAILABLE: &str = "Scheduler is not configured.";
-pub const NO_SCHEDULES: &str = "Belum ada jadwal aktif.";
+pub const NO_SCHEDULES: &str = "No active schedules.";
 const LIST_OP: &str = "list";
 const NO_EXTRA_CONTEXT: &str = "";
 
@@ -26,7 +27,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             Some(scheduler) => schedule_op(scheduler, op, action),
             None => SCHEDULER_UNAVAILABLE.to_string(),
         };
-        self.ui.log(&format!("⏰ schedule({op})"));
+        self.ui
+            .log(&ui_text::render(ui_text::SCHEDULE_OP_LOG, &[("op", op)]));
         ActionOutcome::Continue { observation }
     }
 
@@ -45,9 +47,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let Some(job) = scheduler.pop_due() else {
             return;
         };
-        self.ui.log(&format!(
-            "⏰ Menjalankan jadwal [{}]: {}",
-            job.id, job.prompt
+        self.ui.log(&ui_text::render(
+            ui_text::SCHEDULE_RUN_LOG,
+            &[("id", &job.id), ("prompt", &job.prompt)],
         ));
         self.start_as(RunOrigin::Scheduled, NO_EXTRA_CONTEXT, &job.prompt, now);
     }
@@ -59,16 +61,16 @@ fn schedule_op(scheduler: &Scheduler, op: &str, action: &Value) -> String {
             let expr = action["expr"].as_str().unwrap_or_default();
             let prompt = action["prompt"].as_str().unwrap_or_default();
             match scheduler.add(expr, prompt) {
-                Ok(job) => format!("Jadwal {} dibuat ({}): {}", job.id, job.expr, job.prompt),
-                Err(error) => format!("Gagal buat jadwal: {error}"),
+                Ok(job) => format!("Schedule {} created ({}): {}", job.id, job.expr, job.prompt),
+                Err(error) => format!("Failed to create schedule: {error}"),
             }
         }
         "remove" => {
             let id = action["id"].as_str().unwrap_or_default();
             if scheduler.remove(id) {
-                format!("Jadwal {id} dihapus.")
+                format!("Schedule {id} removed.")
             } else {
-                format!("Jadwal {id} tidak ditemukan.")
+                format!("Schedule {id} not found.")
             }
         }
         _ => list_jobs(scheduler),

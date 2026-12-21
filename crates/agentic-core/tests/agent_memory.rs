@@ -56,7 +56,7 @@ fn memory_add_and_list_run_without_approval() {
     let list = reply_with_call("memory", json!({"op": "list", "target": "user"}));
     let (rt, _) = run_with_memory(&store, vec![add, list]);
     let contents = tool_contents(&rt);
-    assert_eq!(contents[0], "Disimpan ke USER.md: Nama: Faisal");
+    assert_eq!(contents[0], "Saved to USER.md: Nama: Faisal");
     assert_eq!(contents[1], "USER.md:\n- Nama: Faisal");
 }
 
@@ -173,8 +173,5 @@ fn session_search_reads_saved_run_files() {
 fn session_search_without_matches() {
     let call = reply_with_call("session_search", json!({"query": "zzz"}));
     let (rt, _, _) = run_configured(vec![call], TICKS, |rt| rt);
-    assert_eq!(
-        tool_contents(&rt)[0],
-        "Tidak ada sesi agent yang cocok dengan 'zzz'."
-    );
+    assert_eq!(tool_contents(&rt)[0], "No agent sessions match 'zzz'.");
 }

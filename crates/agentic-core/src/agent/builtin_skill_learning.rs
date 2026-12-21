@@ -5,6 +5,7 @@ use super::completion::ActionOutcome;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use crate::skills::{LearnedSkill, evolve_skill_file, patch_skill_file};
+use crate::ui_text;
 
 const NOTE_TARGET_CHARS: usize = 80;
 const NOTE_LESSON_CHARS: usize = 120;
@@ -30,16 +31,20 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 let slug = path.file_stem().and_then(|s| s.to_str()).unwrap_or(&name);
                 skills.record_revision(slug, "learned");
                 self.state.skill_touched = true;
-                self.ui
-                    .log(&format!("🎓 learn_skill '{slug}' → {}", path.display()));
+                self.ui.log(&ui_text::render(
+                    ui_text::LEARN_SKILL_LOG,
+                    &[("slug", slug), ("path", &path.display().to_string())],
+                ));
                 continue_with(&format!(
                     "Learned skill '{slug}' crystallized at {} with frontmatter, steps, verification, and pitfalls.",
                     path.display()
                 ))
             }
             Err(error) => {
-                self.ui
-                    .log(&format!("✕ learn_skill '{name}' failed: {error}"));
+                self.ui.log(&ui_text::render(
+                    ui_text::LEARN_SKILL_FAILED_LOG,
+                    &[("name", &name), ("error", &error)],
+                ));
                 continue_with(&format!("Failed to crystallize skill '{name}': {error}"))
             }
         }
@@ -62,12 +67,17 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 let note: String = lesson.chars().take(NOTE_LESSON_CHARS).collect();
                 skills.record_revision(&name, &format!("evolved: {note}"));
                 self.state.skill_touched = true;
-                self.ui.log(&format!("🧬 evolve_skill({name}): {out}"));
+                self.ui.log(&ui_text::render(
+                    ui_text::EVOLVE_SKILL_LOG,
+                    &[("name", &name), ("out", &out)],
+                ));
                 out
             }
             Err(error) => {
-                self.ui
-                    .log(&format!("✕ evolve_skill '{name}' failed: {error}"));
+                self.ui.log(&ui_text::render(
+                    ui_text::EVOLVE_SKILL_FAILED_LOG,
+                    &[("name", &name), ("error", &error)],
+                ));
                 format!("Failed to evolve skill '{name}': {error}")
             }
         };
@@ -89,14 +99,17 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 self.state.skill_touched = true;
                 out
             }
-            Err(error) => format!("Gagal patch skill: {error}"),
+            Err(error) => format!("Failed to patch skill: {error}"),
         };
-        self.ui.log(&format!("🩹 patch_skill({name}): {out}"));
+        self.ui.log(&ui_text::render(
+            ui_text::PATCH_SKILL_LOG,
+            &[("name", &name), ("out", &out)],
+        ));
         continue_with(&out)
     }
 
     pub(super) fn skill_stats(&mut self) -> ActionOutcome {
-        self.ui.log("📊 skill_stats");
+        self.ui.log(ui_text::SKILL_STATS_LOG);
         let out = self
             .skills
             .as_ref()

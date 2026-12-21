@@ -119,7 +119,7 @@ async fn list_mcp_and_prompt_context_name_enabled_servers() {
         vec![reply_with_call("list_mcp", json!({}))],
     );
     let listed = &tool_texts(&run.rt)[0];
-    assert!(listed.starts_with("Daftar MCP server terpasang (mcp.json): "));
+    assert!(listed.starts_with("Installed MCP servers (mcp.json): "));
     assert!(listed.contains(r#""transport":"stdio""#));
     let context = &run.rt.state.extra_system_context;
     assert!(context.contains(&format!("{MCP_GUIDE}fake (aisemut-agentic)")));

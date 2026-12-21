@@ -8,6 +8,7 @@ use super::render_outputs::OutputDraft;
 use super::runtime::AgentRuntime;
 use crate::fibo::{FiboOutcome, FiboRequest, FiboResult, FiboRunner, wrap_fibo_output_html};
 use crate::output::normalize_output_slug;
+use crate::ui_text;
 
 pub const FIBO_UNAVAILABLE: &str = "FIBO is not configured.";
 const FIBO_TOOL: &str = "fibo";
@@ -46,7 +47,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let timeout = action["timeout_secs"]
             .as_u64()
             .unwrap_or(DEFAULT_TIMEOUT_SECS);
-        self.ui.log(&format!("🎨 fibo (background): {slug}"));
+        self.ui
+            .log(&ui_text::render(ui_text::FIBO_LOG, &[("slug", &slug)]));
         runner.spawn(title, slug, request, timeout);
         ActionOutcome::Async
     }

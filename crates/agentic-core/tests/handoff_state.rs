@@ -38,9 +38,9 @@ fn handoff_falls_back_to_milestones_and_renders_prompt() {
     );
     assert_eq!(
         handoff.next_exact_action,
-        "Lanjutkan milestone berikutnya: Buat slide 1"
+        "Continue the next milestone: Buat slide 1"
     );
-    let expected = "=== AUTO-CONTINUATION HANDOFF (Job #2) ===\nAlasan handoff: soft step limit\nTujuan utama (originalGoal): Buat 2 slide\nURL saat ini (currentUrl): https://www.canva.com/design/abc/edit\n\nMilestone selesai:\n- [x] Buka Canva\n\nRingkasan kondisi terakhir:\nSlide 1 judul sudah ditulis\n\nAksi tepat berikutnya (nextExactAction):\nLanjutkan milestone berikutnya: Buat slide 1\n\nMilestone tersisa:\n- [ ] Buat slide 1\n- [ ] Buat slide 2\n\nINSTRUKSI: Jangan ulangi pekerjaan yang sudah selesai. Langsung lanjutkan dari titik terakhir di halaman yang sudah terbuka.";
+    let expected = "=== AUTO-CONTINUATION HANDOFF (Job #2) ===\nHandoff reason: soft step limit\nOriginal goal (originalGoal): Buat 2 slide\nCurrent URL (currentUrl): https://www.canva.com/design/abc/edit\n\nCompleted milestones:\n- [x] Buka Canva\n\nLatest state summary:\nSlide 1 judul sudah ditulis\n\nNext exact action (nextExactAction):\nContinue the next milestone: Buat slide 1\n\nRemaining milestones:\n- [ ] Buat slide 1\n- [ ] Buat slide 2\n\nINSTRUCTIONS: Do not repeat completed work. Continue directly from the last point on the already-open page.";
     assert_eq!(handoff.to_prompt(), expected);
 }
 
@@ -61,7 +61,7 @@ fn model_fields_win_over_fallbacks() {
     assert!(
         handoff
             .to_prompt()
-            .contains("Milestone tersisa:\n- Selesaikan verifikasi akhir lalu panggil done")
+            .contains("Remaining milestones:\n- Complete final verification then call done")
     );
 }
 
@@ -75,7 +75,7 @@ fn empty_handoff_uses_default_next_action() {
     assert!(
         handoff
             .to_prompt()
-            .contains("Milestone selesai:\n- (none yet)")
+            .contains("Completed milestones:\n- (none yet)")
     );
 }
 

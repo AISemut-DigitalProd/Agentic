@@ -1,6 +1,7 @@
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use crate::skills::{LearnedSkill, skill_markdown, skill_slug};
+use crate::ui_text::{self, SKILL_CREATE_FAILED_LOG, SKILL_CREATED_LOG, SKILL_DRAFT_LOG};
 
 const RECOVERY_NOTE_STEP: u32 = 4;
 const SELF_LEARN_STEP: u32 = 6;
@@ -55,12 +56,16 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             ..LearnedSkill::default()
         };
         let preview = skill_markdown(&slug, &draft);
-        self.ui.log(&format!(
-            "💡 Self-learning: skill draft '{slug}' is ready — save it from Skills or call learn_skill to crystallize it."
-        ));
+        self.ui
+            .log(&ui_text::render(SKILL_DRAFT_LOG, &[("slug", &slug)]));
         match self.save_skill(&slug, &preview) {
-            Ok(path) => self.ui.log(&format!("Skill dibuat: {path}")),
-            Err(error) => self.ui.log(&format!("Failed to create skill: {error}")),
+            Ok(path) => self
+                .ui
+                .log(&ui_text::render(SKILL_CREATED_LOG, &[("path", &path)])),
+            Err(error) => self.ui.log(&ui_text::render(
+                SKILL_CREATE_FAILED_LOG,
+                &[("error", &error)],
+            )),
         }
     }
 }

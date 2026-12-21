@@ -6,11 +6,10 @@ use crate::context::hygiene::near_token_limit;
 use crate::prompt::{
     PromptContext, build_runtime_note, build_stable_system_prompt, combined_extra,
 };
+use crate::ui_text::NEAR_LIMIT_LOG;
 
 const SYSTEM_ROLE: &str = "system";
 const USER_ROLE: &str = "user";
-const NEAR_LIMIT_LOG: &str =
-    "⏱ Mendekati batas siklus — sinyal isNearLimit aktif di system prompt.";
 const STEP_LIMIT_MARGIN: u32 = 3;
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {

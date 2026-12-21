@@ -4,6 +4,7 @@ use super::completion::ActionOutcome;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use crate::memory::{MemoryStore, MemoryTarget};
+use crate::ui_text;
 
 const HISTORY_LIMIT: usize = 10;
 const HISTORY_SINCE: u64 = 0;
@@ -19,9 +20,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             .as_ref()
             .map(|store| (memory_lines(store, query), history_lines(store, query)))
             .unwrap_or_default();
-        self.ui.log(&format!(
-            "🔎 memory_search “{query}” → {} hasil",
-            memory.len() + history.len()
+        let count = (memory.len() + history.len()).to_string();
+        self.ui.log(&ui_text::render(
+            ui_text::MEMORY_SEARCH_LOG,
+            &[("query", query), ("count", &count)],
         ));
         let sections: Vec<String> = [(MEMORY_HEADING, memory), (HISTORY_HEADING, history)]
             .into_iter()

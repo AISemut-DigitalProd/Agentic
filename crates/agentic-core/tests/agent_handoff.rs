@@ -46,11 +46,9 @@ fn soft_step_limit_starts_a_clean_next_job() {
         "↻ Auto-Continuing… Job #2 (soft step limit)"
     ));
     let note = rt.runtime_note(false);
-    assert!(
-        note.contains(
-            "=== KONTEKS HANDOFF DARI JOB SEBELUMNYA ===\n- Tujuan utama: scroll the page"
-        )
-    );
+    assert!(note.contains(
+        "=== HANDOFF CONTEXT FROM THE PREVIOUS JOB ===\n- Original goal: scroll the page"
+    ));
     assert!(rt.state.status_text.starts_with("Job #2 · Step 1/2"));
     assert_eq!(
         rt.hydrate_payload()["handoffNotice"],

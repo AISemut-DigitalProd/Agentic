@@ -2,15 +2,15 @@ use std::time::Duration;
 
 use serde_json::json;
 
-use super::client::{ChatRequest, LlmClient, NO_MODELS_ERROR};
+use super::client::{ChatRequest, LlmClient};
 use super::model_spec::ModelSpec;
 use super::resolve::{configured_models, resolve_models};
 use super::switch_mode::SwitchMode;
 use super::transport::CONNECT_TIMEOUT;
+use crate::ui_text::{CONNECTION_TIMEOUT_ERROR, NO_MODELS_ERROR};
 
 pub const CONNECTION_TEST_TIMEOUT: Duration = Duration::from_secs(20);
-pub const CONNECTION_TIMEOUT_ERROR: &str = "Waktu habis menunggu jawaban model.";
-const CONNECTION_TEST_PROMPT: &str = "Balas dengan satu kata: ok";
+const CONNECTION_TEST_PROMPT: &str = "Reply with a single word: ok";
 
 pub async fn test_connection(model: ModelSpec, timeout: Duration) -> Result<String, String> {
     tokio::time::timeout(timeout, request_reply(model))

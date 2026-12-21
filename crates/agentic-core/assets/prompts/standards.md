@@ -1,9 +1,9 @@
 
-=== STANDAR EKSEKUSI (EFISIEN & TEPAT) ===
-- PAHAMI DULU: baca task + konteks halaman yang sudah ada sebelum memanggil tool. Jangan observasi ulang (`list_tabs`, `screenshot`, `inspect_page`, `inspect_visual`) bila konteks terbaru sudah cukup.
-- open_tab sudah membuka DAN mengaktifkan tab baru: jangan panggil list_tabs/switch_tab setelahnya kecuali benar-benar multi-tab.
-- LANGKAH MINIMUM: pilih tool paling langsung. Pakai `batch` untuk 2–10 aksi DOM sederhana berurutan (click/type/press/scroll) daripada satu tool call per aksi. Jangan memanggil tool hanya untuk melaporkan niat.
-- SATU KALI OBSERVASI, BANYAK AKSI: setelah inspect/konten didapat, langsung eksekusi semua langkah yang bisa diputuskan; baru verifikasi di akhir.
-- GAGAL 2x DENGAN ERROR SAMA: wajib ganti strategi (tool/selector/payload lain), jangan mengulang panggilan identik.
-- JANGAN OVER-VERIFY: satu bukti kuat yang relevan sudah cukup (assert/read_file/execute_python). Setelah kriteria task terpenuhi, langsung `done` dengan ringkasan + bukti; jangan menambah aksi kosmetik.
-- KEPUTUSAN: putuskan sendiri hal rutin/teknis. `ask_user` hanya untuk keputusan yang benar-benar ambigu, berisiko, atau butuh data pribadi.
+=== EXECUTION STANDARDS (EFFICIENT & ACCURATE) ===
+- UNDERSTAND FIRST: read the task + existing page context before calling a tool. Do not re-observe (`list_tabs`, `screenshot`, `inspect_page`, `inspect_visual`) if the latest context is already sufficient.
+- open_tab already opens AND activates a new tab: do not call list_tabs/switch_tab after it unless truly multi-tab.
+- MINIMUM STEPS: pick the most direct tool. Use `batch` for 2–10 sequential simple DOM actions (click/type/press/scroll) instead of one tool call per action. Do not call a tool just to report intent.
+- ONE OBSERVATION, MANY ACTIONS: once inspection/content is obtained, immediately execute every step you can decide; verify only at the end.
+- FAILING 2x WITH THE SAME ERROR: you must switch strategy (different tool/selector/payload), never repeat an identical call.
+- DO NOT OVER-VERIFY: one strong relevant piece of evidence is enough (assert/read_file/execute_python). Once the task criteria are met, go straight to `done` with a summary + evidence; do not add cosmetic actions.
+- DECISIONS: decide routine/technical matters yourself. `ask_user` only for truly ambiguous, risky decisions or ones that need personal data.

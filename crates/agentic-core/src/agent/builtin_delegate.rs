@@ -6,11 +6,12 @@ use super::completion::ActionOutcome;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use crate::delegate::{DelegateBrief, DelegateOutcome, DelegateRunner, MAX_ACTIVE_WORKERS};
+use crate::ui_text;
+pub use crate::ui_text::SUBAGENT_DONE_LOG;
 
 pub const DELEGATE_UNAVAILABLE: &str = "Sub-agent workers are not configured.";
-pub const SUBAGENT_DONE_LOG: &str = "🤝 Sub-agent selesai";
 pub const SUBAGENT_LIMIT_REACHED: &str =
-    "Batas sub-agent aktif (2) tercapai — selesaikan tugas ini langsung.";
+    "Active sub-agent limit (2) reached — complete this task directly.";
 const DELEGATE_ACTION: &str = "delegate_task";
 const CUSTOM_LABEL_PREFIXES: [&str; 2] = ["Custom…:", "Custom:"];
 
@@ -40,9 +41,13 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             .first()
             .map(|model| model.label.clone())
             .unwrap_or_default();
-        self.ui.log(&format!(
-            "🤝 Worker [{primary}] ({}): {}",
-            brief.role, brief.goal
+        self.ui.log(&ui_text::render(
+            ui_text::WORKER_START_LOG,
+            &[
+                ("primary", &primary),
+                ("role", &brief.role),
+                ("goal", &brief.goal),
+            ],
         ));
         let call_id = self.state.active_tool_call_id.take();
         runner.spawn(self.run_serial, call_id, brief, models);
@@ -67,9 +72,12 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             .count();
         let short = short_label(&lead);
         self.ui.log(&match workers {
-            0 => format!("🧠 Orkestrasi · {short} (1 model)"),
-            1 => format!("🧠 Orkestrasi · {short} + 1 worker"),
-            n => format!("🧠 Orkestrasi · {short} + {n} workers"),
+            0 => ui_text::render(ui_text::ORCHESTRATION_SINGLE_LOG, &[("short", short)]),
+            1 => ui_text::render(ui_text::ORCHESTRATION_ONE_WORKER_LOG, &[("short", short)]),
+            n => ui_text::render(
+                ui_text::ORCHESTRATION_WORKERS_LOG,
+                &[("short", short), ("count", &n.to_string())],
+            ),
         });
     }
 

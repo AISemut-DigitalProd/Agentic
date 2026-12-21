@@ -5,6 +5,7 @@ mod retry;
 mod tool_loop;
 mod verify;
 
+pub use crate::ui_text::{EVIDENCE_GATE_LOG, MILESTONE_GATE_LOG};
 pub use empty_reply::{
     COSTLY_EMPTY_INPUT_TOKENS, COSTLY_EMPTY_SWITCH_AFTER, EMPTY_REPLY_ACTION, EMPTY_REPLY_DETAIL,
     EMPTY_REPLY_SWITCH_AFTER, EmptyReplyGuard, EmptyVerdict, is_empty_failure, is_empty_reply,
@@ -20,6 +21,4 @@ pub use tool_loop::{
     SAME_TOOL_FAILURE_WARN_AFTER, ToolCallSignature, ToolLoopGuard, ToolLoopNotice,
     ToolLoopVerdict,
 };
-pub use verify::{
-    EVIDENCE_GATE_LOG, MILESTONE_GATE_LOG, VERIFY_EVIDENCE_NAG, VerifyNag, verify_gate,
-};
+pub use verify::{VERIFY_EVIDENCE_NAG, VerifyNag, verify_gate};

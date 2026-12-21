@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
 
-const SUMMARY_INSTRUCTIONS: &str = "Ringkas riwayat kerja agen berikut menjadi catatan progres yang padat, dalam bahasa yang sama dengan tugasnya. Pertahankan tujuan, langkah yang berhasil, data penting (angka, URL, nama, isian form), kegagalan beserta penyebabnya, dan setiap ID [obs#N] yang masih relevan. Jangan menambah fakta baru. Tulis paling banyak 20 poin, tanpa pembuka.";
+const SUMMARY_INSTRUCTIONS: &str = "Summarize the following agent work history into a compact progress note, in the same language as the task. Keep the goal, successful steps, important data (numbers, URLs, names, form inputs), failures with their causes, and every still-relevant [obs#N] ID. Do not add new facts. Write at most 20 points, without an opening paragraph.";
 const LINE_CAP_CHARS: usize = 600;
 const TRANSCRIPT_CAP_CHARS: usize = 16_000;
 

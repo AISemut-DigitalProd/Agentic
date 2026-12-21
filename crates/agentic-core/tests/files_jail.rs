@@ -55,7 +55,7 @@ fn write_read_patch_round_trip_with_line_numbers() {
         .tools
         .write_file("notes/a.txt", "satu\ndua\ntiga")
         .unwrap();
-    assert!(saved.starts_with("Tersimpan "), "{saved}");
+    assert!(saved.starts_with("Saved "), "{saved}");
     assert!(saved.ends_with("(13 bytes)"), "{saved}");
     let patched = sandbox
         .tools
@@ -100,7 +100,7 @@ fn list_and_search_workspace() {
     assert!(hits.contains("readme.md:1: halo dunia"), "{hits}");
     assert!(hits.contains("src/main.py:1: print('Halo')"), "{hits}");
     let none = sandbox.tools.search_files("zzz", ".").unwrap();
-    assert_eq!(none, "Tidak ditemukan 'zzz' di workspace.");
+    assert_eq!(none, "No matches for 'zzz' in the workspace.");
 }
 
 #[test]

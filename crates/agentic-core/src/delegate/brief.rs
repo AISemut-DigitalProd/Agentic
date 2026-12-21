@@ -3,7 +3,7 @@ use serde_json::{Value, json};
 use crate::safety::fence_untrusted_content;
 
 pub const DEFAULT_ROLE: &str = "worker";
-pub const GOAL_REQUIRED: &str = "Parameter 'goal' wajib diisi.";
+pub const GOAL_REQUIRED: &str = "Parameter 'goal' is required.";
 pub const CONTEXT_CHARS: usize = 12_000;
 pub const EXTRACT_CHARS: usize = 5_000;
 const EXTRACT_SOURCE: &str = "web_extract";
@@ -53,7 +53,7 @@ pub fn worker_messages(brief: &DelegateBrief, extracted: Option<&str>) -> Vec<Va
         ));
     }
     let system = format!(
-        "Kamu adalah worker sub-agent AISemut_Agentic dengan peran '{}'. Fokus pada peran itu, gunakan konteks yang diberikan, dan berikan jawaban ringkas, faktual, dan langsung pada inti.",
+        "You are an AISemut_Agentic sub-agent worker with the role '{}'. Focus on that role, use the provided context, and give a concise, factual answer straight to the point.",
         brief.role
     );
     vec![

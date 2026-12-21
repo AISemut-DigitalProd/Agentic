@@ -11,7 +11,7 @@ pub const EMPTY_SEARCH_QUERY: &str = "web_search needs a non-empty query.";
 pub const INVALID_EXTRACT_URL: &str = "web_extract: url must start with http:// or https://";
 const EXTRACT_CHARS: usize = 8_000;
 const EXTRACT_LINKS: usize = 12;
-const EMPTY_QUERY: &str = "Query pencarian kosong.";
+const EMPTY_QUERY: &str = "Search query is empty.";
 
 pub async fn web_search(
     endpoint: &str,

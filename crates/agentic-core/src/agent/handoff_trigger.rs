@@ -7,11 +7,14 @@ use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use super::status::set_status;
 use crate::handoff::{HandoffInput, HandoffState};
+use crate::ui_text::{
+    self, CYCLE_LIMIT_LOG, CYCLE_LIMIT_STATUS, HANDOFF_LOG, STATUS_HANDOFF_NOTICE,
+    STATUS_JOB_RUNNING,
+};
 
 pub const HANDOFF_DELAY: Duration = Duration::from_millis(1200);
 const NO_CYCLE_LIMIT: u32 = 0;
-const CYCLE_LIMIT_STATUS: &str = "Paused (cycle limit)";
-const RUNNING_PAGE_SUMMARY: &str = "Eksekusi sedang berjalan di halaman aktif.";
+const RUNNING_PAGE_SUMMARY: &str = "Execution is running on the active page.";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn trigger_handoff(
@@ -25,8 +28,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         }
         let max_cycles = self.continuation.max_cycles;
         if max_cycles > NO_CYCLE_LIMIT && self.state.cycle >= max_cycles {
-            self.ui.log(&format!(
-                "⛔ Auto-Continuation cycle limit ({max_cycles}) reached — paused for review."
+            self.ui.log(&ui_text::render(
+                CYCLE_LIMIT_LOG,
+                &[("max_cycles", &max_cycles.to_string())],
             ));
             self.state.running = false;
             self.state.paused = true;
@@ -41,14 +45,16 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self.state.active_handoff = Some(handoff);
         self.refresh_system_prompt();
         let cycle = self.state.cycle;
-        let notice = format!("Auto-Continuing… Job #{cycle} ({reason})");
-        self.ui.log(&format!("↻ {notice}"));
-        self.state.handoff_notice = Some(notice);
-        set_status(
-            &mut self.state,
-            &self.ui,
-            &format!("Job #{cycle} · Running"),
+        let cycle_text = cycle.to_string();
+        let notice = ui_text::render(
+            STATUS_HANDOFF_NOTICE,
+            &[("cycle", &cycle_text), ("reason", reason)],
         );
+        self.ui
+            .log(&ui_text::render(HANDOFF_LOG, &[("notice", &notice)]));
+        self.state.handoff_notice = Some(notice);
+        let running = ui_text::render(STATUS_JOB_RUNNING, &[("cycle", &cycle_text)]);
+        set_status(&mut self.state, &self.ui, &running);
         self.save_run(false);
         self.state.pending_at = Some(now + HANDOFF_DELAY);
         true

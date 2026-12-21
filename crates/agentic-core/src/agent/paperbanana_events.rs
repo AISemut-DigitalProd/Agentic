@@ -6,6 +6,7 @@ use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::render_outputs::OutputDraft;
 use super::runtime::AgentRuntime;
 use crate::external::{PaperBananaJob, PaperBananaOutcome, wrap_png_gallery_html};
+use crate::ui_text::{self, PAPERBANANA_LOG};
 
 const TOOL: &str = "paperbanana";
 const NOT_INSTALLED: &str = "not installed";
@@ -62,7 +63,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let revision = self.publish_output(draft);
         self.state.verified = true;
         self.note_tool_success(TOOL);
-        self.ui.log(&format!("🍌 paperbanana {}", file.display()));
+        self.ui.log(&ui_text::render(
+            PAPERBANANA_LOG,
+            &[("path", &file.display().to_string())],
+        ));
         let files: Vec<String> = pngs.iter().map(|path| path.display().to_string()).collect();
         format!(
             "paperbanana OK: {} PNG candidate(s) wrapped into the '{}' diagram card (revision v{revision}) in the right-side Output Pane. PNG files: {}. Reusing the same name updates this card in place.",

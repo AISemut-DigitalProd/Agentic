@@ -104,7 +104,7 @@ async fn add_deduped_skips_similar_and_saves_new_entries() {
         )
         .await
         .unwrap();
-    assert_eq!(out, "Sudah tersimpan di MEMORY.md (mirip): Suka kopi");
+    assert_eq!(out, "Already stored in MEMORY.md (similar): Suka kopi");
     let different = provider(&[[1.0, 0.0], [0.0, 1.0]]).await;
     store
         .add_deduped(
@@ -140,7 +140,7 @@ async fn provider_failure_still_saves_with_a_clear_notice() {
         .unwrap();
     assert_eq!(
         out,
-        "Disimpan ke MEMORY.md: Teh hijau (semantic dedupe unavailable: Embeddings request failed (HTTP 500: no details); check the embeddings API key.)"
+        "Saved to MEMORY.md: Teh hijau (semantic dedupe unavailable: Embeddings request failed (HTTP 500: no details); check the embeddings API key.)"
     );
 }
 

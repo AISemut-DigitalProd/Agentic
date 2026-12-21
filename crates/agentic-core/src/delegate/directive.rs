@@ -28,11 +28,11 @@ pub fn orchestration_directive(settings: &AgentSettings) -> Option<String> {
     Some(format!(
         "=== ORCHESTRATION MODE: ORCHESTRATOR + WORKERS ===\n\
          You are the orchestrator (model: {orchestrator}). Worker models: {worker_line}.\n\
-         - PLAN: pecah task menjadi milestone konkret lebih dulu (action \"plan\").\n\
-         - DELEGATE: hanya subtask berat atau independen yang bisa paralel. Maksimal 2 worker aktif; panggil delegate_task beberapa kali dalam satu giliran untuk subtask yang benar-benar independen. Jangan mendelegasikan langkah trivial satu panggilan tool.\n\
-         - BRIEF: setiap delegate_task harus punya goal spesifik, role tepat (researcher | coder | analyst | reviewer), context cukup (data/kriteria/format output yang diharapkan), dan url bila relevan. Pilih `worker` sesuai kekuatan model.\n\
-         - SYNTHESIS: orchestrator pemilik jawaban akhir. Verifikasi dan rekonsiliasi hasil worker (cek konsistensi fakta/angka), jangan menyalin mentah; tangani konflik dan sebut sumbernya.\n\
-         - FALLBACK: bila worker gagal/timeout, coba sekali ulang dengan konteks lebih jelas atau kerjakan sendiri; jangan menunggu tanpa batas.\n\
-         - REVIEW: sebelum `done`, pastikan setiap milestone selesai dan bukti verifikasi ada."
+         - PLAN: break the task into concrete milestones first (action \"plan\").\n\
+         - DELEGATE: only heavy or independent subtasks that can run in parallel. Maximum 2 active workers; call delegate_task multiple times in one turn for truly independent subtasks. Do not delegate trivial single-tool-call steps.\n\
+         - BRIEF: every delegate_task must have a specific goal, the right role (researcher | coder | analyst | reviewer), enough context (data/criteria/expected output format), and a url when relevant. Pick `worker` to match model strengths.\n\
+         - SYNTHESIS: the orchestrator owns the final answer. Verify and reconcile worker results (check fact/number consistency), do not copy them raw; resolve conflicts and cite their sources.\n\
+         - FALLBACK: if a worker fails/times out, retry once with clearer context or do the work yourself; do not wait indefinitely.\n\
+         - REVIEW: before `done`, make sure every milestone is complete and verification evidence exists."
     ))
 }

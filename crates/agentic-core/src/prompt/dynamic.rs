@@ -3,10 +3,10 @@ use crate::agent::{Milestone, MilestoneStatus};
 pub const NEAR_LIMIT_STEPS: u32 = 3;
 const NO_STEP_LIMIT: u32 = 0;
 const UNLIMITED: &str = "∞";
-const EMPTY_URL: &str = "(kosong)";
+const EMPTY_URL: &str = "(empty)";
 const NO_MILESTONES: &str = "\n- Persistent Milestones: (not created yet — for complex/multi-step tasks, call the \"plan\" action before the first click)";
-const RUNTIME_NOTE_HEADER: &str = "=== CATATAN RUNTIME (BUKAN PESAN PENGGUNA) ===";
-const NEAR_LIMIT_BLOCK: &str = "\n\n=== PERINGATAN BATAS SIKLUS (isNearLimit = TRUE) ===\nSiklus langkah atau kapasitas konteks hampir penuh! Jika tugas BELUM selesai:\n1. JANGAN berhenti dan JANGAN panggil done.\n2. Segera kembalikan JSON dengan status \"NEED_CONTINUATION\":\n{\"action\":\"need_continuation\",\"status\":\"NEED_CONTINUATION\",\"current_url\":\"<URL saat ini>\",\"completed_milestones\":[...],\"current_state_summary\":\"<kondisi detail layar/slide saat ini>\",\"next_exact_action\":\"<aksi spesifik berikutnya>\",\"remaining_milestones\":[...]}\nOrchestrator akan otomatis membuka job lanjutan dengan konteks bersih.";
+const RUNTIME_NOTE_HEADER: &str = "=== RUNTIME NOTE (NOT A USER MESSAGE) ===";
+const NEAR_LIMIT_BLOCK: &str = "\n\n=== CYCLE LIMIT WARNING (isNearLimit = TRUE) ===\nThe step cycle or context capacity is almost full! If the task is NOT finished:\n1. DO NOT stop and DO NOT call done.\n2. Immediately return JSON with status \"NEED_CONTINUATION\":\n{\"action\":\"need_continuation\",\"status\":\"NEED_CONTINUATION\",\"current_url\":\"<current URL>\",\"completed_milestones\":[...],\"current_state_summary\":\"<detailed current screen/slide state>\",\"next_exact_action\":\"<specific next action>\",\"remaining_milestones\":[...]}\nThe orchestrator will automatically open a continuation job with a clean context.";
 
 pub struct PromptContext<'a> {
     pub base_prompt: &'a str,
@@ -75,7 +75,7 @@ fn runtime_state(ctx: &PromptContext<'_>) -> String {
         ctx.current_url
     };
     format!(
-        "\n\n=== RUNTIME STATE ===\n- Job/Siklus aktif: #{}\n- Progres langkah siklus ini: {}/{limit}\n- URL aktif: {url}",
+        "\n\n=== RUNTIME STATE ===\n- Active Job/Cycle: #{}\n- Step progress this cycle: {}/{limit}\n- Active URL: {url}",
         ctx.cycle.max(1),
         ctx.current_step
     )
@@ -85,7 +85,7 @@ fn milestone_lines(milestones: &[Milestone]) -> String {
     if milestones.is_empty() {
         return NO_MILESTONES.to_string();
     }
-    let mut out = String::from("\n- Daftar Milestone Persisten:");
+    let mut out = String::from("\n- Persistent Milestones:");
     for (index, milestone) in milestones.iter().enumerate() {
         let mark = mark(&milestone.status);
         let status = milestone.status.as_str();

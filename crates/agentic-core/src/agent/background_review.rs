@@ -3,10 +3,10 @@ use serde_json::{Value, json};
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::reply_slot::{ReplySlot, take_slot};
 use super::runtime::AgentRuntime;
+use crate::ui_text;
+pub use crate::ui_text::{REVIEW_FAILED_LOG, REVIEW_STARTED_LOG};
 
 pub const REVIEW_INTERVAL_TURNS: u32 = 10;
-pub const REVIEW_STARTED_LOG: &str = "🔎 Tinjauan latar: memeriksa memori dan skill…";
-pub const REVIEW_FAILED_LOG: &str = "✕ Tinjauan latar gagal";
 pub const REVIEW_INSTRUCTION: &str = "Background review. Do not continue the task. Review the conversation above and decide whether anything should be saved for future sessions.\n\
 Memory has two stores: target \"user\" for who the user is (preferences, style, expectations) and target \"memory\" for facts about the environment (tool quirks, conventions, paths). One fact goes to one store.\n\
 Skills capture how to do a class of task: learn a new class-level skill when a reusable procedure emerged, or evolve an existing skill with a lesson when one was wrong, missing, or outdated.\n\
@@ -76,7 +76,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self.state.review.pending = None;
         match result {
             Ok(reply) => self.apply_review_reply(&reply.content),
-            Err(error) => self.ui.log(&format!("{REVIEW_FAILED_LOG}: {error}")),
+            Err(error) => self.ui.log(&ui_text::render(
+                ui_text::REVIEW_FAILED_DETAIL_LOG,
+                &[("error", &error)],
+            )),
         }
     }
 }

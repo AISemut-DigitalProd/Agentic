@@ -8,6 +8,7 @@ use super::render_outputs::OutputDraft;
 use super::runtime::AgentRuntime;
 use crate::openui::render_openui_html;
 use crate::output::{merge_append_html, normalize_output_slug};
+use crate::ui_text;
 
 const RENDER_SETTLE: Duration = Duration::from_millis(1400);
 const DEFAULT_NAME: &str = "artifact";
@@ -22,7 +23,7 @@ const SELF_JUDGE_LABEL: &str = "\n\nSELF-JUDGE: ";
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn render_html(&mut self, action: &Value) -> ActionOutcome {
         let Some(html) = action["html"].as_str() else {
-            self.ui.log("render_html without html");
+            self.ui.log(ui_text::RENDER_HTML_WITHOUT_HTML_LOG);
             return continue_with("render_html failed: missing html".into());
         };
         let name = action["name"].as_str().unwrap_or(DEFAULT_NAME);
@@ -39,8 +40,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 Ok(merged) => merged,
                 Err(error) => {
                     self.note_tool_failure(HTML_TOOL, &error);
-                    self.ui
-                        .log(&format!("render_html append rejected: {error}"));
+                    self.ui.log(&ui_text::render(
+                        ui_text::RENDER_HTML_APPEND_REJECTED_LOG,
+                        &[("error", &error)],
+                    ));
                     return continue_with(format!(
                         "render_html append failed: {error}. Send a smaller slide chunk and reuse the same name so the deck stays in one card."
                     ));
@@ -51,7 +54,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         };
         if let Err(error) = self.write_artifact(&file, &final_html) {
             self.note_tool_failure(HTML_TOOL, &error);
-            self.ui.log(&format!("render_html failed: {error}"));
+            self.ui.log(&ui_text::render(
+                ui_text::RENDER_HTML_FAILED_LOG,
+                &[("error", &error)],
+            ));
             return continue_with(format!("render_html failed: {error}"));
         }
         let repair_hint = self.self_judge("html", &final_html);
@@ -66,7 +72,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let revision = self.publish_output(draft);
         self.state.verified = true;
         self.note_tool_success(HTML_TOOL);
-        self.ui.log(&format!("▣ render_html {}", file.display()));
+        self.ui.log(&ui_text::render(
+            ui_text::RENDER_HTML_LOG,
+            &[("path", &file.display().to_string())],
+        ));
         let mut observation = format!(
             "render_html OK: card '{name}' is revision v{revision} ({}). The output card is displayed inline in Mochi Agent (no new browser tab was opened); reusing the same name updates this same card in place.",
             file.display()
@@ -84,7 +93,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             Ok(rendered) => rendered,
             Err(error) => {
                 self.note_tool_failure(OPENUI_TOOL, &error);
-                self.ui.log(&format!("render_openui failed: {error}"));
+                self.ui.log(&ui_text::render(
+                    ui_text::RENDER_OPENUI_FAILED_LOG,
+                    &[("error", &error)],
+                ));
                 return continue_with(format!(
                     "render_openui failed: {error}\nFix the OpenUI JSON spec (a JSON object with a non-empty `components` array) and retry."
                 ));
@@ -98,7 +110,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             Ok(file) => file,
             Err(error) => {
                 self.note_tool_failure(OPENUI_TOOL, &error);
-                self.ui.log(&format!("render_openui failed: {error}"));
+                self.ui.log(&ui_text::render(
+                    ui_text::RENDER_OPENUI_FAILED_LOG,
+                    &[("error", &error)],
+                ));
                 return continue_with(format!(
                     "render_openui failed to write the artifact: {error}. Fix the OpenUI JSON spec and retry."
                 ));
@@ -116,7 +131,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let revision = self.publish_output(draft);
         self.state.verified = true;
         self.note_tool_success(OPENUI_TOOL);
-        self.ui.log(&format!("🧩 render_openui {title}"));
+        self.ui.log(&ui_text::render(
+            ui_text::RENDER_OPENUI_LOG,
+            &[("title", &title)],
+        ));
         let mut observation = format!(
             "render_openui OK: '{title}' is displayed as an interactive OpenUI card (revision v{revision}) in Mochi Agent main view (no new browser tab was opened). Revising with the same title updates this same card in place."
         );

@@ -1,0 +1,86 @@
+pub const STEP_LIMIT_LOG: &str = "⏸ Step soft limit reached — click Resume to continue.";
+pub const AUTO_CONTINUE_OFF_LOG: &str =
+    "⏸ Auto-Continuation is disabled in Settings — click Resume to continue.";
+pub const PAUSED_LOG: &str = "⏸ Paused by user — click Resume to continue.";
+pub const RESUMED_LOG: &str = "▶ Melanjutkan eksekusi agent…";
+pub const STOPPED_LOG: &str = "■ Stopped.";
+pub const CHAT_ECHO_LOG: &str = "▶ {text}";
+pub const RETRY_STEP_LOG: &str = "↻ retrying step";
+pub const REVIEW_STARTED_LOG: &str = "🔎 Tinjauan latar: memeriksa memori dan skill…";
+pub const REVIEW_FAILED_LOG: &str = "✕ Tinjauan latar gagal";
+pub const REVIEW_FAILED_DETAIL_LOG: &str = "✕ Tinjauan latar gagal: {error}";
+pub const REVIEW_INVALID_LOG: &str = "✕ Balasan tinjauan latar tidak valid, diabaikan.";
+pub const REVIEW_NOTHING_LOG: &str = "🔎 Tinjauan latar: tidak ada yang perlu disimpan.";
+pub const REVIEW_MEMORY_LOG: &str = "🧠 tinjauan latar → memori: {out}";
+pub const SUMMARY_STARTED_LOG: &str = "🗜 Meringkas riwayat lama dengan model ringkas…";
+pub const SUMMARY_APPLIED_LOG: &str = "🗜 Riwayat lama diganti ringkasan.";
+pub const NEAR_LIMIT_LOG: &str =
+    "⏱ Mendekati batas siklus — sinyal isNearLimit aktif di system prompt.";
+pub const NOTHING_TO_RESUME_LOG: &str = "No agent task to resume.";
+pub const RESUMING_LOG: &str = "↻ Resuming agent run";
+pub const RUST_STARTED_LOG: &str = "Running a local Rust helper…";
+pub const PYTHON_SUCCESS_LOG: &str = "🐍 execute_python: success";
+pub const PYTHON_ERROR_LOG: &str = "🐍 execute_python: error";
+pub const RUN_CODE_LOG: &str = "🐍 run_code selesai";
+pub const RUST_HELPER_LOG: &str = "Rust helper: {status}";
+pub const EMPTY_FALLBACK_LOG: &str =
+    "↪ Model membalas kosong berturut-turut — pindah ke model cadangan…";
+pub const EMPTY_BUDGET_LOG: &str = "⚠ {summary}";
+pub const EMPTY_STOP_LOG: &str = "⛔ {status}";
+pub const EMPTY_RETRY_LOG: &str = "⚠ Model membalas kosong ({streak}/{limit}) — mencoba lagi…";
+pub const GUARD_RETRY_LOG: &str = "↻ Retry {attempt} for {action_key} ({kind}) in {backoff_ms} ms — {remaining_run} left this run.";
+pub const GUARD_PAUSE_LOG: &str = "⏸ {summary}";
+pub const CONSENT_WAIT_LOG: &str =
+    "⏸ Waiting for permission: {detail}. Use Allow/Deny in the Agent panel.";
+pub const APPROVAL_EXPIRED_LOG: &str = "Approval expired because the target tab or site changed.";
+pub const DENIED_LOG: &str = "✕ Action denied by user.";
+pub const GRANTED_LOG: &str = "✔ Permission granted for this action.";
+pub const SAVE_FAILED_LOG: &str = "Could not save permission. Retry or choose Allow once.";
+pub const RUN_ALWAYS_LOG: &str = "✔ Always allowed for this agent run. Stop the run to reset; use Settings → AI for persistent auto-allow.";
+pub const ALWAYS_ALLOWED_LOG: &str =
+    "✔ Always allowed {tool} on {host}. Change it in Permissions & Audit.";
+pub const DISPATCH_WHY_LOG: &str = "💭 {why}";
+pub const DISPATCH_DONE_LOG: &str = "✅ {summary}";
+pub const DISPATCH_STOP_LOG: &str = "⏹ {reason}";
+pub const DISPATCH_QUESTION_LOG: &str = "❓ {question}";
+pub const CYCLE_LIMIT_LOG: &str =
+    "⛔ Auto-Continuation cycle limit ({max_cycles}) reached — paused for review.";
+pub const HANDOFF_LOG: &str = "↻ {notice}";
+pub const HARNESS_REFLECTOR_LOG: &str =
+    "🧠 Harness² Reflector: {saved} lesson(s) saved to Improvement Library";
+pub const HARNESS_SELF_JUDGE_LOG: &str = "⚖️ Self-Judge: {issues}";
+pub const MCP_OAUTH_OPEN_LOG: &str =
+    "🔐 MCP '{server}' membutuhkan otentikasi OAuth — membuka halaman login di tab baru…";
+pub const MCP_OAUTH_FAILED_LOG: &str = "✕ Failed to start MCP OAuth '{server}': {error}";
+pub const CONTEXT_COMPRESSED_LOG: &str =
+    "🗜 Konteks terlalu panjang — meringkas riwayat lalu mencoba lagi…";
+pub const CONTEXT_LIMIT_LOG: &str =
+    "⚠ Limit API/konteks terdeteksi ({error}) — memicu Auto-Handoff…";
+pub const MODEL_RETRY_LOG: &str = "⚠ {error} — retrying in {wait_secs}s ({attempt}/{max_retries})";
+pub const MODEL_PAUSED_LOG: &str = "⚠ {error} — agent paused";
+pub const PAPERBANANA_LOG: &str = "🍌 paperbanana {path}";
+pub const REPETITION_TRIMMED_LOG: &str =
+    "✂ Balasan model berulang — pengulangan dipotong sebelum disimpan.";
+pub const MODEL_TEXT_LOG: &str = "🤖 {model}: {content}";
+pub const MODEL_TOOLS_LOG: &str = "🤖 {model} [tools]: {names}";
+pub const SKILL_DRAFT_LOG: &str = "💡 Self-learning: skill draft '{slug}' is ready — save it from Skills or call learn_skill to crystallize it.";
+pub const SKILL_CREATED_LOG: &str = "Skill dibuat: {path}";
+pub const SKILL_CREATE_FAILED_LOG: &str = "Failed to create skill: {error}";
+pub const TEXT_REPLY_STOP_LOG: &str = "Reply still not JSON — stopping.";
+pub const TEXT_REPLY_RETRY_LOG: &str = "Reply was not JSON — asking again.";
+pub const TOOL_LOOP_BLOCK_LOG: &str =
+    "⚠ Tool loop: a repeated call was skipped and the agent was asked to change strategy.";
+pub const TOOL_LOOP_HALT_LOG: &str =
+    "⏸ Tool loop: the same tool kept failing in an unattended run — paused (click Resume).";
+pub const RECALL_LOG: &str = "🔍 recall {id}";
+pub const MCP_LIST_CHECK_LOG: &str = "🔌 Memeriksa daftar MCP server terpasang";
+pub const MCP_TOOLS_CHECK_LOG: &str = "🔌 Memeriksa tool MCP server '{server}'…";
+pub const MCP_TOOLS_FAILED_LOG: &str = "✕ Failed to read MCP tools '{server}': ";
+pub const MCP_TOOLS_READY_LOG: &str = "🔌 {server}: {count} tools available";
+pub const MCP_CALL_START_LOG: &str = "🔌 mcp {server}.{tool}";
+pub const MCP_ERROR_LOG: &str = "✕ MCP error: ";
+pub const MCP_CALL_DONE_LOG: &str = "🔌 mcp {server}.{tool} selesai";
+pub const MCP_RESOURCE_ERROR_LOG: &str = "MCP resource error: ";
+pub const MCP_RESOURCE_LOG: &str = "🔌 resource {server} {uri}";
+pub const MCP_PROMPT_ERROR_LOG: &str = "MCP prompt error: ";
+pub const MCP_PROMPT_LOG: &str = "🔌 prompt {server} {name}";

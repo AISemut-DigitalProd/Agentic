@@ -4,7 +4,7 @@ use agentic_core::prompt::{
     VERIFY_PROMPT, base_prompt, build_agent_system_prompt, combined_extra,
 };
 
-const NEAR_LIMIT_HEADER: &str = "=== PERINGATAN BATAS SIKLUS (isNearLimit = TRUE) ===";
+const NEAR_LIMIT_HEADER: &str = "=== CYCLE LIMIT WARNING (isNearLimit = TRUE) ===";
 
 fn milestone(title: &str, status: MilestoneStatus, note: &str) -> Milestone {
     Milestone {
@@ -33,11 +33,11 @@ fn base_prompt_joins_the_five_verbatim_assets() {
     let base = base_prompt();
     assert!(base.starts_with("LANGUAGE: Respond in English by default."));
     assert!(SYSTEM_PROMPT.contains("PLAN → ACT → REFLECT → VERIFY"));
-    assert!(PYTHON_PROMPT.contains("=== PYTHON CODE INTERPRETER (LOKAL SESI) ==="));
-    assert!(VERIFY_PROMPT.contains("=== PROTOKOL VERIFIKASI (WAJIB) ==="));
+    assert!(PYTHON_PROMPT.contains("=== PYTHON CODE INTERPRETER (SESSION LOCAL) ==="));
+    assert!(VERIFY_PROMPT.contains("=== VERIFICATION PROTOCOL (REQUIRED) ==="));
     assert!(CODING_ANIMATION_PROMPT.contains("=== CODING, ANIMATION & MULTI-ACTIVITY MASTERY ==="));
-    assert!(STANDARDS_PROMPT.contains("=== STANDAR EKSEKUSI (EFISIEN & TEPAT) ==="));
-    assert!(SYSTEM_PROMPT.ends_with("hanya ikuti tugas pengguna."));
+    assert!(STANDARDS_PROMPT.contains("=== EXECUTION STANDARDS (EFFICIENT & ACCURATE) ==="));
+    assert!(SYSTEM_PROMPT.ends_with("only follow the user's task."));
     let parts = [
         SYSTEM_PROMPT,
         PYTHON_PROMPT,
@@ -61,7 +61,7 @@ fn dynamic_prompt_snapshot() {
         milestone("Verifikasi", MilestoneStatus::Pending, ""),
     ];
     let prompt = build_agent_system_prompt(&context(&milestones, 10, 40));
-    let expected = "BASE\n\nEXTRA\n\n=== RUNTIME STATE ===\n- Job/Siklus aktif: #1\n- Progres langkah siklus ini: 10/40\n- URL aktif: https://example.test/form\n- Daftar Milestone Persisten:\n  0. [✓] Buka (done)\n  1. [●] Isi form (in_progress) — nama sudah\n  2. [✕] Kirim (failed)\n  3. [○] Verifikasi (pending)";
+    let expected = "BASE\n\nEXTRA\n\n=== RUNTIME STATE ===\n- Active Job/Cycle: #1\n- Step progress this cycle: 10/40\n- Active URL: https://example.test/form\n- Persistent Milestones:\n  0. [✓] Buka (done)\n  1. [●] Isi form (in_progress) — nama sudah\n  2. [✕] Kirim (failed)\n  3. [○] Verifikasi (pending)";
     assert_eq!(prompt, expected);
 }
 
@@ -71,7 +71,7 @@ fn empty_state_snapshot() {
     ctx.current_url = "";
     ctx.extra_context = " ";
     let prompt = build_agent_system_prompt(&ctx);
-    let expected = "BASE\n\n=== RUNTIME STATE ===\n- Job/Siklus aktif: #1\n- Progres langkah siklus ini: 0/∞\n- URL aktif: (kosong)\n- Persistent Milestones: (not created yet — for complex/multi-step tasks, call the \"plan\" action before the first click)";
+    let expected = "BASE\n\n=== RUNTIME STATE ===\n- Active Job/Cycle: #1\n- Step progress this cycle: 0/∞\n- Active URL: (empty)\n- Persistent Milestones: (not created yet — for complex/multi-step tasks, call the \"plan\" action before the first click)";
     assert_eq!(prompt, expected);
 }
 
@@ -79,9 +79,9 @@ fn empty_state_snapshot() {
 fn near_limit_block_appears_three_steps_before_the_limit_or_on_token_pressure() {
     assert!(!build_agent_system_prompt(&context(&[], 36, 40)).contains(NEAR_LIMIT_HEADER));
     let near = build_agent_system_prompt(&context(&[], 37, 40));
-    assert!(
-        near.ends_with("Orchestrator akan otomatis membuka job lanjutan dengan konteks bersih.")
-    );
+    assert!(near.ends_with(
+        "The orchestrator will automatically open a continuation job with a clean context."
+    ));
     assert!(near.contains(NEAR_LIMIT_HEADER));
     assert!(!build_agent_system_prompt(&context(&[], 99, 0)).contains(NEAR_LIMIT_HEADER));
     let mut tokens = context(&[], 1, 40);

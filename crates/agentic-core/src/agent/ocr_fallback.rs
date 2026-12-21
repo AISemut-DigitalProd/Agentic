@@ -32,7 +32,7 @@ pub fn visual_ocr_observation(
         String::new()
     } else {
         format!(
-            " Pertanyaan validasi: {question}. Jawab dari teks OCR dan peta visual ini; warna dan bentuk hanya perkiraan tanpa model vision."
+            " Validation question: {question}. Answer from this OCR text and visual map; colors and shapes are approximate without a vision model."
         )
     };
     let text = format!(
@@ -51,7 +51,7 @@ pub fn image_description_observation(
     let asked = if question.is_empty() {
         String::new()
     } else {
-        format!(" Pertanyaan: {question}.")
+        format!(" Question: {question}.")
     };
     let body = match seen {
         Ok(text) if text.trim().is_empty() => OCR_EMPTY.to_string(),

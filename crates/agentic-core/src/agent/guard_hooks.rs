@@ -6,9 +6,9 @@ use super::runtime::AgentRuntime;
 use super::status::set_status;
 use crate::guard::{FailureKind, RetryDecision};
 use crate::safety::{append_injection_warning, injection_log, unfence};
-
-const BLOCKED_STATUS: &str = "Paused (blocked)";
-const BUDGET_STATUS: &str = "Paused (retry budget)";
+use crate::ui_text::{
+    self, GUARD_PAUSE_LOG, GUARD_RETRY_LOG, PAUSED_BLOCKED_STATUS, PAUSED_RETRY_BUDGET_STATUS,
+};
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn retry_failed(&mut self, action_key: &str, detail: &str, now: Instant) -> bool {
@@ -21,8 +21,16 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 kind,
                 hint,
             } => {
-                self.ui.log(&format!(
-                    "↻ Retry {attempt} for {action_key} ({kind:?}) in {backoff_ms} ms — {remaining_run} left this run."
+                let kind_text = format!("{kind:?}");
+                self.ui.log(&ui_text::render(
+                    GUARD_RETRY_LOG,
+                    &[
+                        ("attempt", &attempt.to_string()),
+                        ("action_key", action_key),
+                        ("kind", &kind_text),
+                        ("backoff_ms", &backoff_ms.to_string()),
+                        ("remaining_run", &remaining_run.to_string()),
+                    ],
                 ));
                 push_observation(
                     &mut self.state,
@@ -35,14 +43,17 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 kind,
                 human_summary,
             } => {
-                self.ui.log(&format!("⏸ {human_summary}"));
+                self.ui.log(&ui_text::render(
+                    GUARD_PAUSE_LOG,
+                    &[("summary", &human_summary)],
+                ));
                 self.settle_skills(false);
                 push_observation(&mut self.state, format!("The run paused: {human_summary}"));
                 let blocked = matches!(kind, FailureKind::AuthRequired | FailureKind::Blocked);
                 self.pause_run(if blocked {
-                    BLOCKED_STATUS
+                    PAUSED_BLOCKED_STATUS
                 } else {
-                    BUDGET_STATUS
+                    PAUSED_RETRY_BUDGET_STATUS
                 });
                 false
             }

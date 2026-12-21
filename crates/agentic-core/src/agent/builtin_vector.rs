@@ -4,6 +4,7 @@ use super::completion::ActionOutcome;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use crate::agent::FILES_UNAVAILABLE;
+use crate::ui_text;
 use crate::vector::{detect_vector_clis, doctor_report, optimize_svg};
 
 const OPTIMIZE_OP: &str = "optimize_svg";
@@ -18,7 +19,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             OPTIMIZE_OP => self.optimize_svg_action(action),
             _ => doctor_report(&detect_vector_clis()),
         };
-        self.ui.log(&format!("🧩 vector_tools({op})"));
+        self.ui
+            .log(&ui_text::render(ui_text::VECTOR_TOOLS_LOG, &[("op", op)]));
         ActionOutcome::Continue { observation }
     }
 

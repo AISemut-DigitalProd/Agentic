@@ -7,8 +7,8 @@ use super::mcp_runner::McpOutcome;
 use super::observation::push_observation;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
-
-pub const OAUTH_WAIT_STATUS: &str = "Waiting for MCP OAuth";
+pub use crate::ui_text::OAUTH_WAIT_STATUS;
+use crate::ui_text::{self, MCP_OAUTH_FAILED_LOG, MCP_OAUTH_OPEN_LOG};
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn accept_mcp(&mut self, outcome: McpOutcome, now: Instant) {
@@ -33,9 +33,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     fn open_oauth_page(&mut self, server: &str, url: &str, now: Instant) {
-        self.ui.log(&format!(
-            "🔐 MCP '{server}' membutuhkan otentikasi OAuth — membuka halaman login di tab baru…"
-        ));
+        self.ui
+            .log(&ui_text::render(MCP_OAUTH_OPEN_LOG, &[("server", server)]));
         self.executor
             .execute(&json!({"action": "open_tab", "url": url}));
         let observation = format!(
@@ -52,8 +51,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     fn oauth_failed(&mut self, server: &str, error: &str, now: Instant) {
-        self.ui
-            .log(&format!("✕ Failed to start MCP OAuth '{server}': {error}"));
+        self.ui.log(&ui_text::render(
+            MCP_OAUTH_FAILED_LOG,
+            &[("server", server), ("error", error)],
+        ));
         push_observation(
             &mut self.state,
             format!("MCP '{server}' requires OAuth but failed to start the OAuth flow: {error}"),

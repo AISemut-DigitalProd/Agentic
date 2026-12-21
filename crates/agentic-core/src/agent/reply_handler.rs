@@ -10,10 +10,10 @@ use super::state::AgentState;
 use super::text_reply::apply_text_reply;
 use crate::guard::{is_empty_reply, trim_repetition};
 use crate::llm::{ChatReply, ToolCall};
+pub use crate::ui_text::REPETITION_TRIMMED_LOG;
+use crate::ui_text::{self, MODEL_TEXT_LOG, MODEL_TOOLS_LOG};
 
 const ASK_USER_TOOL: &str = "ask_user";
-pub const REPETITION_TRIMMED_LOG: &str =
-    "✂ Balasan model berulang — pengulangan dipotong sebelum disimpan.";
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum ReplyEffect {
@@ -58,11 +58,18 @@ fn apply_success(
     }
     state.preferred_model = Some(reply.model.clone());
     if reply.tool_calls.is_empty() {
-        ui.log(&format!("🤖 {}: {}", reply.model, reply.content));
+        ui.log(&ui_text::render(
+            MODEL_TEXT_LOG,
+            &[("model", &reply.model), ("content", &reply.content)],
+        ));
         return apply_text_reply(state, &reply.content, now, ui);
     }
     let names: Vec<&str> = reply.tool_calls.iter().map(|c| c.name.as_str()).collect();
-    ui.log(&format!("🤖 {} [tools]: {}", reply.model, names.join(", ")));
+    let names = names.join(", ");
+    ui.log(&ui_text::render(
+        MODEL_TOOLS_LOG,
+        &[("model", &reply.model), ("names", &names)],
+    ));
     state.messages.push(assistant_tool_message(&reply));
     state.tool_queue.clear();
     state.tool_queue.extend(reply.tool_calls);

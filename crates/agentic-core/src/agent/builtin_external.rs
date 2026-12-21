@@ -7,6 +7,7 @@ use crate::external::{
     ExternalRunner, PaperBananaJob, PaperBananaRequest, opencli_args, parse_and_validate_args,
 };
 use crate::output::normalize_output_slug;
+use crate::ui_text;
 
 pub const EXTERNAL_UNAVAILABLE: &str = "External integrations are not configured.";
 pub const OPENCLI_NEEDS_ARGS: &str = "opencli needs arguments, e.g. [\"list\"], [\"doctor\"], or [\"hn\", \"top\", \"--limit\", \"10\"].";
@@ -36,8 +37,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let timeout = action["timeout_secs"]
             .as_u64()
             .unwrap_or(OPENCLI_TIMEOUT_SECS);
-        self.ui
-            .log(&format!("🔌 opencli (background): {}", args.join(" ")));
+        let args_text = args.join(" ");
+        self.ui.log(&ui_text::render(
+            ui_text::OPENCLI_LOG,
+            &[("args", &args_text)],
+        ));
         runner.spawn_opencli(args, timeout);
         ActionOutcome::Async
     }
@@ -71,7 +75,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let timeout = action["timeout_secs"]
             .as_u64()
             .unwrap_or(PAPERBANANA_TIMEOUT_SECS);
-        self.ui.log(&format!("🍌 paperbanana (background): {slug}"));
+        self.ui.log(&ui_text::render(
+            ui_text::PAPERBANANA_BACKGROUND_LOG,
+            &[("slug", &slug)],
+        ));
         let job = PaperBananaJob {
             title,
             caption,

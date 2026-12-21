@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 
 const SMALL_PAYLOAD: &str = "AAAA";
 const DATA_URL_PREFIX: &str = "data:image/jpeg;base64,";
-const HINT_STUB_PREFIX: &str = "[Visual snapshot lama dikompres untuk hemat token] ";
+const HINT_STUB_PREFIX: &str = "[Old visual snapshot compressed to save tokens] ";
 const GENERIC_STUB: &str =
     "[Old visual snapshot compressed to save tokens — use the latest DOM and screenshot]";
 const BYTE_HEAVY_IMAGES: usize = 13;

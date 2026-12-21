@@ -10,8 +10,9 @@ use crate::code::{
     RUST_DEFAULT_TIMEOUT,
 };
 
+pub use crate::ui_text::RUST_STARTED_LOG;
+
 pub const CODE_UNAVAILABLE: &str = "Code sandbox is not configured.";
-pub const RUST_STARTED_LOG: &str = "Running a local Rust helper…";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub fn with_code_runner(mut self, runner: CodeRunner) -> Self {

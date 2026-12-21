@@ -1,52 +1,52 @@
 ---
 name: mochi-digital-pet
-description: Mengintegrasikan Mochi sebagai virtual pet interaktif di aplikasi browser dengan animasi Lottie transparan, emosi, perawatan, progres, dan pengingat opsional.
+description: Integrate Mochi as an interactive virtual pet in browser applications with transparent Lottie animations, emotions, care, progression, and optional reminders.
 ---
 
 # Mochi Digital Pet
 
-## Tujuan
+## Goal
 
-Implementasikan digital companion orisinal berbentuk monster kecil chubby, lucu, minimalis, dengan tampilan semi-3D. Pet hadir sebagai widget mengambang yang tidak mengganggu aktivitas pengguna. Gunakan aset Mochi yang disediakan, bukan gambar eksternal acak.
+Implement an original digital companion shaped like a small chubby monster, cute, minimalist, with a semi-3D look. The pet exists as a floating widget that does not interfere with user activity. Use the provided Mochi assets, not random external images.
 
-## Instruksi integrasi
+## Integration instructions
 
-1. Periksa struktur proyek, framework, sistem build, dan dependensi yang sudah tersedia sebelum mengubah kode.
-2. Gunakan komponen UI dan penyimpanan yang sesuai dengan arsitektur aplikasi. Jika proyek berupa ekstensi Chrome/Chromium, gunakan Manifest V3, content script atau panel ekstensi sesuai kebutuhan, dan `chrome.storage.local`. Untuk aplikasi web biasa gunakan LocalStorage atau IndexedDB.
-3. Ekstrak paket `Mochi_Digital_Pet_Lottie.zip` ke direktori aset proyek. Temukan file JSON atau dotLottie berdasarkan nama ekspresi di bawah; jangan mengasumsikan struktur ZIP tanpa memeriksanya.
-4. Gunakan player Lottie yang kompatibel. Utamakan JSON vektor melalui `lottie-web` atau gunakan player dotLottie untuk file `.lottie`. Bundel dependensi secara lokal untuk ekstensi; jangan menjalankan kode CDN jarak jauh.
-5. Buat satu komponen pet yang dapat digunakan ulang, satu pengelola state, dan satu pengelola animasi. Jangan menimpa fitur aplikasi yang sudah ada.
-6. Jalankan build dan pengujian yang tersedia; laporkan hasil aktual, perubahan file, dan keterbatasan.
+1. Inspect the project structure, framework, build system, and available dependencies before changing code.
+2. Use UI components and storage that fit the application architecture. If the project is a Chrome/Chromium extension, use Manifest V3, a content script or extension panel as needed, and `chrome.storage.local`. For a regular web app use LocalStorage or IndexedDB.
+3. Extract the `Mochi_Digital_Pet_Lottie.zip` package into the project assets directory. Find the JSON or dotLottie files by expression name below; do not assume the ZIP structure without inspecting it.
+4. Use a compatible Lottie player. Prefer vector JSON via `lottie-web` or use a dotLottie player for `.lottie` files. Bundle dependencies locally for extensions; do not run remote CDN code.
+5. Create one reusable pet component, one state manager, and one animation manager. Do not override existing application features.
+6. Run the available build and tests; report actual results, file changes, and limitations.
 
-## Desain widget
+## Widget design
 
-- Posisi awal kanan bawah, dengan ukuran karakter sekitar 112–160 px dan latar karakter transparan.
-- Karakter dapat digeser, diperkecil, disembunyikan, dan ditampilkan kembali.
-- Klik karakter membuka panel kecil untuk status dan tindakan; klik di luar menutup panel.
-- Gunakan nama Mochi sebagai nama default, dapat diubah pengguna.
-- Jangan mengambil fokus keyboard tanpa interaksi pengguna. Tombol harus memiliki label aksesibel. Hormati `prefers-reduced-motion`.
-- Untuk ekstensi, isolasi CSS dengan Shadow DOM bila memungkinkan. Jangan mengganggu input, tombol, atau layout halaman host.
+- Initial position bottom right, with character size around 112–160 px and a transparent character background.
+- The character can be dragged, minimized, hidden, and shown again.
+- Clicking the character opens a small panel for status and actions; clicking outside closes the panel.
+- Use Mochi as the default name, editable by the user.
+- Do not capture keyboard focus without user interaction. Buttons must have accessible labels. Respect `prefers-reduced-motion`.
+- For extensions, isolate CSS with Shadow DOM when possible. Do not interfere with host page inputs, buttons, or layout.
 
-## Aset animasi
+## Animation assets
 
-| State | Nama dasar aset | Perilaku |
+| State | Asset base name | Behavior |
 |---|---|---|
-| idle | idle | Bernapas dan berkedip lembut |
-| smile | smile | Tersenyum saat diberi makan |
-| laugh | laugh | Tertawa saat bermain |
-| wink | wink | Kedipan setelah interaksi ringan |
-| surprised | surprised | Terkejut saat ada hadiah |
-| love | love | Senang saat dielus |
-| angry | angry | Kesal saat kebutuhan rendah |
-| sad | sad | Sedih saat kebahagiaan rendah |
-| sleep | sleep | Tidur dan memulihkan energi |
-| tired | tired | Mengantuk saat energi rendah |
-| nervous | nervous | Gugup saat kebutuhan mulai rendah |
-| jump | jump | Melompat saat naik level |
+| idle | idle | Breathes and blinks softly |
+| smile | smile | Smiles when fed |
+| laugh | laugh | Laughs when playing |
+| wink | wink | Blinks after light interaction |
+| surprised | surprised | Surprised when receiving a gift |
+| love | love | Happy when petted |
+| angry | angry | Annoyed when needs are low |
+| sad | sad | Sad when happiness is low |
+| sleep | sleep | Sleeps and restores energy |
+| tired | tired | Drowsy when energy is low |
+| nervous | nervous | Nervous when needs start to drop |
+| jump | jump | Jumps when leveling up |
 
-Gunakan latar transparan, rasio 1:1, dan resolusi sumber 512 × 512 jika tersedia. Animasi idle dan sleep dapat berulang; ekspresi aksi diputar sekali lalu kembali ke mood dasar. Jangan memuat ulang player setiap perubahan kecil. Jika aset tidak tersedia atau gagal dimuat, gunakan fallback lokal yang jelas dan jangan mengklaim aset berhasil diputar.
+Use a transparent background, 1:1 ratio, and source resolution 512 × 512 if available. Idle and sleep animations may loop; action expressions play once then return to the base mood. Do not reload the player on every small change. If assets are unavailable or fail to load, use a clear local fallback and do not claim the assets played.
 
-## Model data
+## Data model
 
 ```json
 {
@@ -68,74 +68,74 @@ Gunakan latar transparan, rasio 1:1, dan resolusi sumber 512 × 512 jika tersedi
 }
 ```
 
-`lastUpdatedAt` diisi timestamp aktual saat inisialisasi. Semua statistik kebutuhan dibatasi 0–100. EXP setiap level 100; simpan sisa EXP saat naik level. Koin tidak negatif. Simpan state setelah perubahan dan pulihkan saat aplikasi dibuka kembali. Validasi data tersimpan dan lakukan migrasi versi jika diperlukan.
+`lastUpdatedAt` is filled with the actual timestamp at initialization. All need stats are clamped to 0–100. EXP per level is 100; store remaining EXP when leveling up. Coins are never negative. Save state after changes and restore it when the app is reopened. Validate stored data and perform version migration if needed.
 
-## Skill aktif
+## Active skills
 
-| ID | Aksi | Kenyang | Energi | Bahagia | Bond | EXP | Animasi |
+| ID | Action | Satiety | Energy | Happiness | Bond | EXP | Animation |
 |---|---|---:|---:|---:|---:|---:|---:|
-| feed | Makan | +20 | +5 | +5 | +3 | +5 | smile |
-| play | Bermain | -10 | -15 | +25 | +10 | +15 | laugh |
-| sleep | Tidur | 0 | pulih seiring waktu | 0 | 0 | 0 | sleep |
-| pet | Elus | 0 | 0 | +10 | +15 | +5 | love |
-| train | Latihan | -10 | -10 | +5 | +5 | +30 | jump |
-| wake | Bangunkan | 0 | 0 | 0 | 0 | 0 | idle |
+| feed | Eat | +20 | +5 | +5 | +3 | +5 | smile |
+| play | Play | -10 | -15 | +25 | +10 | +15 | laugh |
+| sleep | Sleep | 0 | recovers over time | 0 | 0 | 0 | sleep |
+| pet | Pet | 0 | 0 | +10 | +15 | +5 | love |
+| train | Train | -10 | -10 | +5 | +5 | +30 | jump |
+| wake | Wake up | 0 | 0 | 0 | 0 | 0 | idle |
 
-- Bermain memerlukan energi minimal 15 dan kenyang minimal 10. Latihan memerlukan energi minimal 10 dan kenyang minimal 10.
-- Tidur adalah mode berkelanjutan sampai dibangunkan atau energi penuh. Saat tidur, nonaktifkan aksi selain bangunkan.
-- Gunakan cooldown default 10 detik untuk makan, 30 detik bermain, 5 detik elus, dan 60 detik latihan. Simpan timestamp cooldown agar refresh tidak meresetnya.
-- Berikan umpan balik ramah ketika aksi tidak tersedia. Hindari hukuman agresif atau pet mati karena pengguna tidak aktif.
+- Playing requires at least 15 energy and at least 10 satiety. Training requires at least 10 energy and at least 10 satiety.
+- Sleep is a continuous mode until woken up or energy is full. While sleeping, disable actions other than wake up.
+- Use default cooldowns of 10 seconds for eating, 30 seconds for playing, 5 seconds for petting, and 60 seconds for training. Store cooldown timestamps so a refresh does not reset them.
+- Give friendly feedback when an action is unavailable. Avoid aggressive punishment or pet death from user inactivity.
 
-## Skill pasif dan waktu
+## Passive skills and time
 
-- Smart Companion: tampilkan idle secara tenang, tanpa membaca isi halaman, riwayat, atau data pribadi.
-- Auto Sleep: opsional setelah 15 menit tanpa interaksi dengan widget; jangan memantau aktivitas keyboard global.
-- Focus Mode: mode tenang dengan timer lokal yang pengguna mulai sendiri (default 25 menit).
-- Break Reminder: pengingat opsional setelah sesi fokus selesai, hanya jika diaktifkan.
-- Daily Reward: 10 koin dan 10 EXP sekali per tanggal lokal, klaim manual.
-- Achievement: pencapaian interaksi pertama, level 10 dan level 25; tidak perlu jaringan.
-- Evolution: Baby level 1–9, Rookie level 10–24, Champion level 25+. Gunakan label tahap sampai aset evolusi benar-benar tersedia; jangan mengarang file aset.
+- Smart Companion: show idle calmly, without reading page content, history, or personal data.
+- Auto Sleep: optional after 15 minutes without interaction with the widget; do not monitor global keyboard activity.
+- Focus Mode: quiet mode with a local timer the user starts themselves (default 25 minutes).
+- Break Reminder: optional reminder after a focus session ends, only if enabled.
+- Daily Reward: 10 coins and 10 EXP once per local date, manual claim.
+- Achievement: first interaction, level 10, and level 25 achievements; no network needed.
+- Evolution: Baby level 1–9, Rookie level 10–24, Champion level 25+. Use stage labels until evolution assets are actually available; do not invent asset files.
 
-### Simulasi kebutuhan
+### Need simulation
 
-Hitung selisih waktu dari `lastUpdatedAt`, bukan hanya jumlah tick timer. Batasi penurunan offline maksimal 8 jam per sesi pemulihan. Setiap 10 menit aktif: kenyang -2, energi -1, bahagia -1. Saat tidur, energi +5 per 10 menit, kenyang -1, bahagia tetap. Bangunkan otomatis saat energi 100. Bond tidak turun saat offline. Pertahankan sisa waktu interval agar refresh berulang tidak menghapus progres. Gunakan satu sumber state untuk menghindari penurunan ganda pada banyak tab; pada ekstensi gunakan pengelola state terpusat dan penyimpanan ekstensi.
+Calculate elapsed time from `lastUpdatedAt`, not just the number of timer ticks. Cap offline decay at 8 hours per recovery session. Every 10 active minutes: satiety -2, energy -1, happiness -1. While sleeping, energy +5 per 10 minutes, satiety -1, happiness unchanged. Wake automatically when energy is 100. Bond does not decrease offline. Preserve remaining interval time so repeated refreshes do not erase progress. Use a single source of state to avoid double decay across multiple tabs; in extensions use a centralized state manager and extension storage.
 
-## Prioritas mood
+## Mood priority
 
-Jika ada aksi yang valid, tampilkan ekspresi aksi sementara (sekitar satu siklus animasi). Saat tidur, gunakan sleep. Setelah aksi selesai, tentukan mood dasar dalam urutan berikut:
+If an action is valid, show the action expression temporarily (about one animation cycle). While sleeping, use sleep. After an action finishes, determine the base mood in this order:
 
-1. Energi <= 20: tired.
-2. Kenyang <= 15: angry.
-3. Bahagia <= 25: sad.
-4. Kenyang <= 35 atau energi <= 35: nervous.
-5. Bahagia >= 85 dan bond >= 70: love secara sesekali.
-6. Bahagia >= 75: smile secara sesekali.
-7. Selain itu: idle.
+1. Energy <= 20: tired.
+2. Satiety <= 15: angry.
+3. Happiness <= 25: sad.
+4. Satiety <= 35 or energy <= 35: nervous.
+5. Happiness >= 85 and bond >= 70: love occasionally.
+6. Happiness >= 75: smile occasionally.
+7. Otherwise: idle.
 
-Saat naik level, tampilkan jump lalu kembali ke mood dasar. Hindari antrean animasi tak terbatas; tangani pembatalan dan pembersihan timer saat widget dilepas.
+When leveling up, show jump then return to the base mood. Avoid unbounded animation queues; handle cancellation and timer cleanup when the widget is removed.
 
-## Privasi dan keamanan
+## Privacy and security
 
-- Semua data pet lokal secara default. Jangan mengirim data browsing atau statistik ke server tanpa persetujuan eksplisit.
-- Jangan meminta izin membaca semua website jika pet hanya digunakan di dalam aplikasi sendiri.
-- Jika ekstensi perlu tampil pada website, gunakan izin host minimum dan pilihan aktivasi yang jelas.
-- Jangan mengambil kredensial, isi formulir, clipboard, atau riwayat browser.
-- Notifikasi dan suara default nonaktif. Pengguna dapat menonaktifkan widget kapan saja.
+- All pet data is local by default. Do not send browsing data or statistics to a server without explicit consent.
+- Do not request permission to read all websites if the pet is only used inside your own app.
+- If an extension needs to appear on websites, use minimum host permissions and a clear activation option.
+- Do not collect credentials, form inputs, clipboard, or browser history.
+- Notifications and sound are off by default. The user can disable the widget at any time.
 
-## Kriteria penerimaan
+## Acceptance criteria
 
-- Widget dapat ditampilkan, dipindah, disembunyikan, dan dibuka lagi.
-- Aset animasi lokal dapat diputar dengan transparansi; ekspresi berpindah sesuai aksi dan mood.
-- Statistik, cooldown, reward, nama dan posisi bertahan setelah reload.
-- EXP 100 menghasilkan kenaikan level dan sisa EXP yang benar.
-- Pemulihan waktu offline tidak menghasilkan nilai di luar batas atau perubahan ganda lintas tab.
-- Tidak ada error console dari player atau timer, dan widget tidak mengganggu halaman.
-- Uji kegagalan aset, penyimpanan rusak, reload saat tidur, reduced motion, dan tampilan layar kecil.
+- The widget can be shown, moved, hidden, and reopened.
+- Local animation assets play with transparency; expressions change according to action and mood.
+- Stats, cooldowns, rewards, name, and position persist after reload.
+- 100 EXP produces a level increase and correct remaining EXP.
+- Offline time recovery does not produce out-of-range values or double changes across tabs.
+- No console errors from the player or timers, and the widget does not disrupt the page.
+- Test asset failure, corrupted storage, reload while sleeping, reduced motion, and small-screen display.
 
-## Hasil yang harus diberikan oleh agen implementasi
+## Results the implementing agent must provide
 
-Kode yang terintegrasi dengan proyek aktual, daftar file yang dibuat/diubah, instruksi menjalankan build atau memasang ekstensi, dan hasil pengujian. Bila proyek belum tersedia, berikan rencana integrasi atau scaffold terpisah tanpa mengklaim sudah terpasang.
+Code integrated with the actual project, a list of created/modified files, instructions to run the build or install the extension, and test results. If the project is not yet available, provide an integration plan or a separate scaffold without claiming it is already installed.
 
-## Catatan instalasi
+## Installation note
 
-File ini adalah spesifikasi skill untuk agen coding/host yang mendukung `SKILL.md`, bukan ekstensi browser siap instal. Tempatkan sesuai konvensi skill pada platform agen yang digunakan. Untuk browser standar, agen harus terlebih dahulu menghasilkan aplikasi atau ekstensi yang berfungsi (misalnya `manifest.json`, JavaScript, CSS dan aset lokal), lalu memasangnya sesuai prosedur browser. Jangan mengklaim bahwa browser dapat memasang file Markdown secara langsung.
+This file is a skill specification for coding/host agents that support `SKILL.md`, not a ready-to-install browser extension. Place it according to the skill conventions on the agent platform being used. For standard browsers, the agent must first produce a working app or extension (e.g. `manifest.json`, JavaScript, CSS and local assets), then install it according to the browser's procedures. Do not claim that a browser can directly install a Markdown file.

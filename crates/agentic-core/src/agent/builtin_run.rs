@@ -10,14 +10,13 @@ use super::question::Question;
 use super::runtime::AgentRuntime;
 use crate::diagnostics::{log_ai_error, path_error};
 use crate::guard::verify_gate;
+use crate::ui_text;
+pub use crate::ui_text::{AUTO_CONTINUE_OFF_LOG, AUTO_CONTINUE_OFF_STATUS};
 
 pub const EMPTY_QUESTION: &str = "Supply a nonempty question to ask_user.";
 pub const EPISODE_SAVE_STAGE: &str = "agent.memory.episode";
-pub const AUTO_CONTINUE_OFF_LOG: &str =
-    "⏸ Auto-Continuation is disabled in Settings — click Resume to continue.";
-pub const AUTO_CONTINUE_OFF_STATUS: &str = "Paused (auto-continue off)";
 const CYCLE_LIMIT_OBSERVATION: &str = "ok: need_continuation — paused at the cycle limit";
-const DEFAULT_SUMMARY: &str = "selesai";
+const DEFAULT_SUMMARY: &str = "done";
 const MODEL_CHECKPOINT: &str = "model checkpoint";
 const WAIT_FOR_DEFAULT_MS: u64 = 1200;
 const WAIT_FOR_MIN_MS: u64 = 200;
@@ -90,7 +89,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             .as_u64()
             .unwrap_or(WAIT_FOR_DEFAULT_MS)
             .clamp(WAIT_FOR_MIN_MS, WAIT_FOR_MAX_MS);
-        self.ui.log(&format!("→ wait {ms} ms"));
+        let ms_text = ms.to_string();
+        self.ui
+            .log(&ui_text::render(ui_text::WAIT_FOR_LOG, &[("ms", &ms_text)]));
         ActionOutcome::Wait {
             observation: format!("ok: wait_for ms={ms}"),
             delay: Duration::from_millis(ms),

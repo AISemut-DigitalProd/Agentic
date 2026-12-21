@@ -45,5 +45,5 @@ fn stub(id: &str, text: &str) -> String {
         .chars()
         .take(GIST_CHARS)
         .collect();
-    format!("[{id}] {gist} … Hasil lengkap: recall_observation(id=\"{id}\").")
+    format!("[{id}] {gist} … Full result: recall_observation(id=\"{id}\").")
 }

@@ -5,6 +5,7 @@ use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use crate::diagnostics::{log_ai_error, path_error};
 use crate::memory::{MemoryStore, MemoryTarget};
+use crate::ui_text;
 
 pub const MEMORY_SAVE_STAGE: &str = "agent.memory";
 pub const MEMORY_UNAVAILABLE: &str = "Memory store is not configured.";
@@ -20,7 +21,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let Some(memory) = self.memory.clone().filter(|_| !text.is_empty()) else {
             return ActionOutcome::Continue { observation };
         };
-        self.ui.log(&format!("🧠 diingat: {text}"));
+        self.ui.log(&ui_text::render(
+            ui_text::MEMORY_RECORDED_LOG,
+            &[("text", text)],
+        ));
         if let Err(error) = memory.record_episode(text) {
             log_ai_error(
                 MEMORY_SAVE_STAGE,
@@ -49,10 +53,13 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             let target = MemoryTarget::parse(action["target"].as_str().unwrap_or(DEFAULT_TARGET));
             let text = action["text"].as_str().unwrap_or_default();
             let deferred = self.add_memory_async(target, text, |result| {
-                result.unwrap_or_else(|error| format!("Gagal: {error}"))
+                result.unwrap_or_else(|error| format!("Failed: {error}"))
             });
             if let Some(outcome) = deferred {
-                self.ui.log(&format!("🧠 memory({op}): {text}"));
+                self.ui.log(&ui_text::render(
+                    ui_text::MEMORY_OP_LOG,
+                    &[("op", op), ("out", text)],
+                ));
                 return outcome;
             }
         }
@@ -60,7 +67,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             Some(memory) => run_memory_op(memory, op, action),
             None => MEMORY_UNAVAILABLE.to_string(),
         };
-        self.ui.log(&format!("🧠 memory({op}): {out}"));
+        self.ui.log(&ui_text::render(
+            ui_text::MEMORY_OP_LOG,
+            &[("op", op), ("out", &out)],
+        ));
         ActionOutcome::Continue { observation: out }
     }
 }
@@ -83,13 +93,13 @@ pub(super) fn run_memory_op(memory: &MemoryStore, op: &str, action: &Value) -> S
         "remove" => memory.remove(target, old_text),
         _ => return list_entries(memory, target),
     };
-    result.unwrap_or_else(|error| format!("Gagal: {error}"))
+    result.unwrap_or_else(|error| format!("Failed: {error}"))
 }
 
 fn list_entries(memory: &MemoryStore, target: MemoryTarget) -> String {
     let items = memory.list(target);
     if items.is_empty() {
-        format!("{} masih kosong.", target.filename())
+        format!("{} is empty.", target.filename())
     } else {
         format!("{}:\n- {}", target.filename(), items.join("\n- "))
     }

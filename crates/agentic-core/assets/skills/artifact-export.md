@@ -1,15 +1,15 @@
 # Artifact Export
 
-Tujuan: menghasilkan deliverable nyata dari pekerjaan browser.
+Goal: produce real deliverables from browser work.
 
-## Aksi
-- `render_html` {html, name}: simpan HTML mandiri dan tampilkan sebagai kartu output inline (preview di panel kanan).
-- `export_pdf` {name}: PDF halaman aktif ke folder artifacts.
-- `export_image` {name}: PNG viewport halaman aktif.
-- `save_page_as`/`export_pdf` juga tersedia manual di menu File.
+## Actions
+- `render_html` {html, name}: save standalone HTML and show it as an inline output card (preview in the right panel).
+- `export_pdf` {name}: PDF of the active page to the artifacts folder.
+- `export_image` {name}: PNG of the active page viewport.
+- `save_page_as`/`export_pdf` are also available manually in the File menu.
 
-## Aturan
-1. Sertakan CSS inline; jangan bergantung pada CDN.
-2. Ukuran slide 1280x720 (16:9) atau 1080x1350 (portrait).
-3. Setelah render, cek `inspect_visual`, lalu ekspor.
-4. Laporkan path file hasil di ringkasan `done`.
+## Rules
+1. Include inline CSS; do not rely on CDNs.
+2. Slide size 1280x720 (16:9) or 1080x1350 (portrait).
+3. After rendering, check `inspect_visual`, then export.
+4. Report the resulting file path in the `done` summary.

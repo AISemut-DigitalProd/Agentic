@@ -7,6 +7,7 @@ use super::evidence::recall_observation;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use crate::tools::{ACTION_KEY, TOOL_SEARCH};
+use crate::ui_text;
 
 const NEED_CONTINUATION: &str = "need_continuation";
 const STATUS_KEY: &str = "status";
@@ -64,7 +65,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
 
     fn recall(&mut self, action: &Value) -> ActionOutcome {
         let id = action["id"].as_str().unwrap_or_default();
-        self.ui.log(&format!("🔍 recall {id}"));
+        self.ui
+            .log(&ui_text::render(ui_text::RECALL_LOG, &[("id", id)]));
         ActionOutcome::Continue {
             observation: recall_observation(&self.state.obs_store, id),
         }

@@ -4,6 +4,7 @@ use super::builtin_skills::SKILLS_UNAVAILABLE;
 use super::completion::ActionOutcome;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
+use crate::ui_text;
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn create_skill(&mut self, action: &Value) -> ActionOutcome {
@@ -15,13 +16,17 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let observation = match self.save_skill(&name, body) {
             Ok(path) => {
                 self.state.skill_touched = true;
-                self.ui
-                    .log(&format!("🧩 Skill '{name}' berhasil dibuat ({path})"));
+                self.ui.log(&ui_text::render(
+                    ui_text::SKILL_FILE_CREATED_LOG,
+                    &[("name", &name), ("path", &path)],
+                ));
                 format!("Skill '{name}' saved to {path}.")
             }
             Err(error) => {
-                self.ui
-                    .log(&format!("✕ Failed to create skill '{name}': {error}"));
+                self.ui.log(&ui_text::render(
+                    ui_text::SKILL_FILE_CREATE_FAILED_LOG,
+                    &[("name", &name), ("error", &error)],
+                ));
                 format!("Failed to create skill '{name}': {error}")
             }
         };
@@ -36,12 +41,17 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         };
         let observation = match result {
             Ok(()) => {
-                self.ui.log(&format!("🗑 Skill '{name}' dihapus"));
-                format!("Skill '{name}' berhasil dihapus.")
+                self.ui.log(&ui_text::render(
+                    ui_text::SKILL_DELETED_LOG,
+                    &[("name", name)],
+                ));
+                format!("Skill '{name}' deleted.")
             }
             Err(error) => {
-                self.ui
-                    .log(&format!("✕ Failed to delete skill '{name}': {error}"));
+                self.ui.log(&ui_text::render(
+                    ui_text::SKILL_DELETE_FAILED_LOG,
+                    &[("name", name), ("error", &error)],
+                ));
                 format!("Failed to delete skill '{name}': {error}")
             }
         };
@@ -72,7 +82,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         };
         let observation = match self.save_skill(&name, &body) {
             Ok(path) => {
-                self.ui.log(&format!("◈ Skill committed: {path}"));
+                self.ui.log(&ui_text::render(
+                    ui_text::SKILL_COMMITTED_LOG,
+                    &[("path", &path)],
+                ));
                 format!("Skill '{name}' saved to {path}.")
             }
             Err(error) => format!("Failed to save skill: {error}"),

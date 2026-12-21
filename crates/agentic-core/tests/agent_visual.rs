@@ -25,7 +25,7 @@ fn screenshot_with_vision_attaches_png() {
     assert!(
         observation
             .text
-            .starts_with(&format!("Screenshot PNG tersimpan di {PATH}."))
+            .starts_with(&format!("Screenshot PNG saved to {PATH}."))
     );
     let url = &observation.attachments[0]["image_url"]["url"];
     assert_eq!(url, "data:image/png;base64,QUJD");
@@ -35,12 +35,12 @@ fn screenshot_with_vision_attaches_png() {
 #[test]
 fn inspect_visual_question_variant() {
     let plain = visual_observation("/v.jpg", "QUJD", "  ");
-    assert!(plain.text.contains("gunakan koordinat viewport {x,y}"));
+    assert!(plain.text.contains("use viewport {x,y} coordinates"));
     let asked = visual_observation("/v.jpg", "QUJD", "Apakah tombol terlihat?");
     assert!(
         asked
             .text
-            .contains("Pertanyaan validasi: Apakah tombol terlihat?.")
+            .contains("Validation question: Apakah tombol terlihat?.")
     );
     assert_eq!(
         asked.attachments[0]["image_url"]["url"],
@@ -54,7 +54,7 @@ fn recall_unknown_observation() {
     let store = ObservationStore::default();
     assert_eq!(
         recall_observation(&store, "obs#9"),
-        "[obs#9] Observasi 'obs#9' tidak ditemukan."
+        "[obs#9] Observation 'obs#9' not found."
     );
 }
 
@@ -88,7 +88,7 @@ fn visual_ocr_fallback_keeps_the_question_and_reports_failures() {
     assert!(
         asked
             .text
-            .contains("Pertanyaan validasi: where is Submit?.")
+            .contains("Validation question: where is Submit?.")
     );
     assert!(asked.text.ends_with(OCR_EMPTY));
     let failed = visual_ocr_observation(PATH, "", Err("tesseract missing".into()));
@@ -97,7 +97,7 @@ fn visual_ocr_fallback_keeps_the_question_and_reports_failures() {
             .text
             .ends_with("OCR fallback failed: tesseract missing")
     );
-    assert!(!failed.text.contains("Pertanyaan"));
+    assert!(!failed.text.contains("Question"));
 }
 
 #[test]
@@ -105,7 +105,7 @@ fn describe_image_reports_the_map_question_and_failures() {
     let seen = image_description_observation(PATH, " what is red? ", Ok("- red circle".into()));
     assert!(seen.verified);
     assert!(seen.text.contains("coordinates are image pixels"));
-    assert!(seen.text.contains("Pertanyaan: what is red?."));
+    assert!(seen.text.contains("Question: what is red?."));
     assert!(seen.text.ends_with("- red circle"));
     let empty = image_description_observation(PATH, "", Ok(" ".into()));
     assert!(empty.text.ends_with(OCR_EMPTY));

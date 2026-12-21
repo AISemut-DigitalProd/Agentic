@@ -29,7 +29,7 @@ pub const TICK_INTERVAL: Duration = Duration::from_millis(500);
 pub const STREAM_FLUSH_INTERVAL: Duration = Duration::from_millis(100);
 pub const STALL_TICK_LIMIT: u32 = 20;
 
-pub(super) const RUNNING_STATUS: &str = "Running";
+pub(super) use crate::ui_text::RUNNING_STATUS;
 
 pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub state: AgentState,

@@ -4,7 +4,7 @@ use std::path::Path;
 use super::workspace::FileTools;
 
 const MAX_SEARCH_HITS: usize = 40;
-const EMPTY_QUERY: &str = "Query pencarian kosong.";
+const EMPTY_QUERY: &str = "Search query is empty.";
 
 impl FileTools {
     pub fn list_dir(&self, path: &str) -> Result<String, String> {
@@ -24,7 +24,7 @@ impl FileTools {
             .collect();
         items.sort();
         if items.is_empty() {
-            Ok(format!("Folder {} kosong.", target.display()))
+            Ok(format!("Folder {} is empty.", target.display()))
         } else {
             Ok(items.join("\n"))
         }
@@ -56,7 +56,7 @@ impl FileTools {
             }
         }
         if hits.is_empty() {
-            Ok(format!("Tidak ditemukan '{query}' di workspace."))
+            Ok(format!("No matches for '{query}' in the workspace."))
         } else {
             Ok(hits.join("\n"))
         }

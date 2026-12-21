@@ -3,7 +3,7 @@ use serde_json::Value;
 
 use crate::agent::{Milestone, MilestoneStatus};
 
-const NEXT_MILESTONE_PREFIX: &str = "Lanjutkan milestone berikutnya: ";
+const NEXT_MILESTONE_PREFIX: &str = "Continue the next milestone: ";
 const DEFAULT_NEXT_ACTION: &str =
     "Inspect the current page and continue until the task is complete.";
 

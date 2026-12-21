@@ -6,15 +6,15 @@ tags: [openui, ui, dashboard, chart, table, generative-ui, report]
 
 # OpenUI Generative UI
 
-Gunakan `render_openui` untuk menyajikan data terstruktur sebagai UI interaktif (dashboard, laporan, perbandingan) — lebih baik daripada dinding teks polos. Lebih baik lagi saat menyajikan metrik, tabel riset, atau perbandingan opsi.
+Use `render_openui` to present structured data as interactive UI (dashboards, reports, comparisons) — better than a wall of plain text. Even better when presenting metrics, research tables, or option comparisons.
 
-## Kapan memakai
-- Perbandingan/metrik/tabel riset -> `table` (+ `kpi_grid` bila ada angka kunci).
-- Ringkasan dashboard -> `hero` + `kpi_grid` + `grid` + `chart`.
-- Proses/riwayat -> `timeline`; kelompok info -> `tabs`; penekanan -> `callout`.
-- Kode/konfigurasi -> `code`.
+## When to use
+- Comparisons/metrics/research tables -> `table` (+ `kpi_grid` if there are key numbers).
+- Dashboard summary -> `hero` + `kpi_grid` + `grid` + `chart`.
+- Process/history -> `timeline`; info groups -> `tabs`; emphasis -> `callout`.
+- Code/configuration -> `code`.
 
-## Skema JSON (isi action `render_openui`)
+## JSON schema (content of the `render_openui` action)
 ```json
 {"action":"render_openui","title":"Judul","subtitle":"Sub","theme":"dark","components":[
   {"type":"hero","title":"Headline","subtitle":"Sub","badge":"Live"},
@@ -31,11 +31,11 @@ Gunakan `render_openui` untuk menyajikan data terstruktur sebagai UI interaktif 
 ]}
 ```
 - `chart_type`: `bar` | `line` | `donut`; `tone`: `info` | `success` | `warn` | `danger`.
-- `theme`: `dark` (default) atau `light`; `stats` adalah alias `kpi_grid`.
-- Urutan `components` = urutan tampil.
+- `theme`: `dark` (default) or `light`; `stats` is an alias for `kpi_grid`.
+- The order of `components` = display order.
 
-## Aturan
-1. Semua string di-escape otomatis; kirim teks polos, bukan HTML.
-2. Maksimal ~240 komponen; ringkas, satu ide per kartu.
-3. `render_openui` menampilkan kartu output interaktif di AISemut_Agentic (preview di panel kanan saat Full-Tab). JANGAN membuka tab baru.
-4. Jika respons error, baca pesan, perbaiki JSON (wajib object dengan array `components` tidak kosong), lalu panggil ulang.
+## Rules
+1. All strings are escaped automatically; send plain text, not HTML.
+2. Maximum ~240 components; concise, one idea per card.
+3. `render_openui` shows an interactive output card in AISemut_Agentic (preview in the right panel in Full-Tab). DO NOT open a new tab.
+4. If the response is an error, read the message, fix the JSON (must be an object with a non-empty `components` array), then call again.

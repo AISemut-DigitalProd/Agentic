@@ -6,12 +6,9 @@ use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::{AgentRuntime, RUNNING_STATUS};
 use super::state::AgentState;
 use super::status::set_status;
+use crate::ui_text::{self, CHAT_ECHO_LOG, PAUSED_STATUS, STOPPED_STATUS};
+pub use crate::ui_text::{PAUSED_LOG, RESUMED_LOG, STOPPED_LOG};
 
-pub const PAUSED_LOG: &str = "⏸ Paused by user — click Resume to continue.";
-pub const RESUMED_LOG: &str = "▶ Melanjutkan eksekusi agent…";
-pub const STOPPED_LOG: &str = "■ Stopped.";
-const PAUSED_STATUS: &str = "Paused";
-const STOPPED_STATUS: &str = "Stopped";
 const CONFIRM_WORDS: [&str; 6] = ["ya", "yes", "lanjut", "ok", "oke", "boleh"];
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
@@ -26,7 +23,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 .push(json!({"role": "user", "content": format!("User answer: {text}")}));
             self.state.running = true;
             self.state.pending_at = Some(now);
-            self.ui.log(&format!("▶ {text}"));
+            self.ui
+                .log(&ui_text::render(CHAT_ECHO_LOG, &[("text", text)]));
             set_status(&mut self.state, &self.ui, RUNNING_STATUS);
             return;
         }
@@ -36,7 +34,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             }
             return;
         }
-        self.ui.log(&format!("▶ {text}"));
+        self.ui
+            .log(&ui_text::render(CHAT_ECHO_LOG, &[("text", text)]));
         self.start(extra_context, text, now);
     }
 

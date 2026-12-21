@@ -6,6 +6,7 @@ use crate::harness::{
     OVERLAY_LIMIT, PreflightReport, format_preflight, format_selected_overlays, judge_deliverable,
     load_library_at, record_lesson_at, reflect_contrast, select_overlays,
 };
+use crate::ui_text::{self, HARNESS_REFLECTOR_LOG, HARNESS_SELF_JUDGE_LOG};
 
 pub const FAILURE_TRACE_CHARS: usize = 200;
 const SECTION_GAP: &str = "\n\n";
@@ -99,8 +100,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             .len()
             .saturating_sub(before);
         if saved > 0 {
-            self.ui.log(&format!(
-                "🧠 Harness² Reflector: {saved} lesson(s) saved to Improvement Library"
+            self.ui.log(&ui_text::render(
+                HARNESS_REFLECTOR_LOG,
+                &[("saved", &saved.to_string())],
             ));
         }
     }
@@ -108,8 +110,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn self_judge(&self, kind: &str, html: &str) -> Option<String> {
         let verdict = judge_deliverable(kind, html);
         if !verdict.ok {
-            self.ui
-                .log(&format!("⚖️ Self-Judge: {}", verdict.issues.join("; ")));
+            let issues = verdict.issues.join("; ");
+            self.ui.log(&ui_text::render(
+                HARNESS_SELF_JUDGE_LOG,
+                &[("issues", &issues)],
+            ));
         }
         verdict.repair_hint
     }

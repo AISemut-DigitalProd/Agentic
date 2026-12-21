@@ -1,16 +1,16 @@
 # Video Editing in Browser
 
-Tujuan: mengedit video lewat editor web (CapCut/Canva/Clipchamp).
+Goal: edit video via a web editor (CapCut/Canva/Clipchamp).
 
-## Alur
-1. Buka editor, tunggu timeline siap; gunakan `inspect_visual` untuk layout.
-2. Impor media: jika dialog file native muncul, minta pengguna memilih file
-   (agent tidak menebak path). File lokal juga bisa diakses via MCP filesystem.
-3. Operasi timeline: potong (`Cmd+B`/split), trim tepi clip, hapus, susun urutan,
-   tambah transisi/teks/audio. Verifikasi setiap perubahan via inspect_visual.
-4. Preview 5-10 detik; cek sync audio dan teks tidak terpotong.
-5. Ekspor (MP4 1080p), tunggu progres, verifikasi file ada di Downloads.
+## Flow
+1. Open the editor, wait for the timeline to be ready; use `inspect_visual` for layout.
+2. Import media: if a native file dialog appears, ask the user to choose files
+   (the agent does not guess paths). Local files can also be accessed via filesystem MCP.
+3. Timeline operations: cut (`Cmd+B`/split), trim clip edges, delete, reorder,
+   add transitions/text/audio. Verify each change via inspect_visual.
+4. Preview 5-10 seconds; check audio sync and that text is not clipped.
+5. Export (MP4 1080p), wait for progress, verify the file exists in Downloads.
 
-## Batas
-- Jangan mengunduh materi berhak cipta tanpa izin.
-- Untuk video panjang, kerjakan bertahap dan simpan project sebelum ekspor.
+## Limits
+- Do not download copyrighted material without permission.
+- For long videos, work in stages and save the project before exporting.

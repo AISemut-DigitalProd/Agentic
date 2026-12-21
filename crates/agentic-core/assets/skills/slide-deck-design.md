@@ -1,26 +1,26 @@
 # Slide Deck Design (HTML/SVG)
 
-Tujuan: membuat deck presentasi yang rapi, modern, dan siap diekspor PDF/PNG.
+Goal: create a tidy, modern presentation deck ready for PDF/PNG export.
 
-## Alur
-1. Tentukan audiens, pesan utama, dan 3-6 slide. Satu slide = satu ide.
-2. Gunakan `render_html` dengan HTML mandiri (tanpa aset eksternal): 16:9,
-   `@page { size: 1280px 720px; margin: 0 }`, font system-ui.
-3. Untuk deck besar (15–30 slide), kirim batch pertama dengan `render_html`
-   (`name` tetap, `mode: "replace"`), lalu tambahkan slide berikutnya dengan
-   `render_html` (`name` yang SAMA, `mode: "append"`). Jangan membuat kartu
-   duplikat (`-v2`, `-part2`); semua slide tetap di 1 kartu output final yang
-   diperbarui in-place. Pakai CSS `content-visibility: auto` per slide agar
-   rendering tetap mulus; total HTML maksimal 2 MiB.
-4. Setiap slide: judul tebal (44-64px), subjudul 20-24px, body 18-22px,
-   padding 72-96px, maksimal 2 warna aksen.
-5. Hierarki: angka besar untuk statistik, whitespace lega, grid 12 kolom.
-6. Hindari gradien ramai, shadow berat, emoji berlebihan, dan teks < 16px.
-7. Setelah render: `inspect_visual`, perbaiki tumpang tindih, lalu
-   `export_pdf` dan `export_image`.
+## Flow
+1. Define the audience, main message, and 3-6 slides. One slide = one idea.
+2. Use `render_html` with standalone HTML (no external assets): 16:9,
+   `@page { size: 1280px 720px; margin: 0 }`, system-ui font.
+3. For large decks (15–30 slides), send the first batch with `render_html`
+   (same `name`, `mode: "replace"`), then add following slides with
+   `render_html` (SAME `name`, `mode: "append"`). Do not create duplicate
+   cards (`-v2`, `-part2`); all slides stay in 1 final output card
+   updated in-place. Use CSS `content-visibility: auto` per slide so
+   rendering stays smooth; total HTML max 2 MiB.
+4. Each slide: bold title (44-64px), subtitle 20-24px, body 18-22px,
+   padding 72-96px, max 2 accent colors.
+5. Hierarchy: big numbers for statistics, generous whitespace, 12-column grid.
+6. Avoid busy gradients, heavy shadows, excessive emoji, and text < 16px.
+7. After rendering: `inspect_visual`, fix overlaps, then
+   `export_pdf` and `export_image`.
 
-## Checklist kualitas
-- Kontras teks >= 4.5:1; judul tidak terpotong.
-- Tidak ada elemen keluar viewport; margin konsisten.
-- Satu pesan per slide; bullet maksimal 5.
-- Nomor slide dan nama deck konsisten di semua halaman.
+## Quality checklist
+- Text contrast >= 4.5:1; titles are not clipped.
+- No elements outside the viewport; consistent margins.
+- One message per slide; max 5 bullets.
+- Slide numbers and deck name consistent across all pages.

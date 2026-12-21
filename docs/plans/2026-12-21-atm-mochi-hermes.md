@@ -90,6 +90,7 @@ Ada 64 `let _ =`. Yang berbahaya: `approval/audit.rs:43-47` (audit gagal diam-di
 `desktop/input.rs:43,46,52` memanggil `xclip` sinkron di dalam `async fn paste_text`, dan `xclip -o` bisa macet. `ticker.rs:33` menjalankan `runtime.tick` (IO sinkron di bawah std Mutex) di runtime tokio. `external/runner.rs:45,64` membuat thread baru tanpa batas di setiap panggilan. Pakai `spawn_blocking` atau `tokio::process::Command` dengan timeout.
 
 ### A9. Satu bahasa untuk teks
+- Status: [x] selesai. Semua prompt dan skill di `assets/` serta teks yang dikirim ke model di `src/` kini berbahasa Inggris. Teks UI tetap Indonesia dan dipindah ke konstanta di modul baru `ui_text` (`agent_logs`, `agent_status`, `app_actions`, `app_labels`, `app_status`, `labels`, `tool_logs`) dengan helper `render` untuk placeholder. Tes ikut diperbarui; 671 tes lolos.
 Sekitar 30 tempat mencampur Indonesia dan Inggris, misalnya `code/report.rs:21`, `agent/code_events.rs:15`, `builtin_mcp.rs:89`, `builtin_skill_learning.rs:92`, `builtin_memory.rs:40`, `handoff_trigger.rs:14`, dan `builtin_skills.rs:23`. Teks untuk model dibuat Inggris, teks UI dikumpulkan di satu modul supaya siap untuk M10.
 
 ### A10. Tes untuk modul inti

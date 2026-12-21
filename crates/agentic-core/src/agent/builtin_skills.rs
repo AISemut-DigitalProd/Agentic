@@ -6,6 +6,7 @@ use super::completion::ActionOutcome;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use crate::skills::{SkillEntry, fence_skill};
+use crate::ui_text;
 
 pub const SKILLS_UNAVAILABLE: &str = "Skill library is not configured.";
 pub const LIST_LIMIT: usize = 60;
@@ -20,23 +21,22 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             .map(|entry| format!("{} [{}]", entry.name, entry.source))
             .collect();
         let message = if entries.is_empty() {
-            "belum ada".to_string()
+            "none yet".to_string()
         } else if entries.len() > LIST_LIMIT {
             format!(
-                "{} (+{} lagi, pakai search_skills untuk filter)",
+                "{} (+{} more, use search_skills to filter)",
                 summary.join(", "),
                 entries.len() - LIST_LIMIT
             )
         } else {
             summary.join(", ")
         };
-        self.ui
-            .log(&format!("🧩 {} skill ditemukan", entries.len()));
+        self.ui.log(&ui_text::render(
+            ui_text::SKILLS_FOUND_LOG,
+            &[("count", &entries.len().to_string())],
+        ));
         ActionOutcome::Continue {
-            observation: format!(
-                "Daftar skill terpasang ({} total): {message}",
-                entries.len()
-            ),
+            observation: format!("Installed skill list ({} total): {message}", entries.len()),
         }
     }
 
@@ -51,17 +51,17 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             .as_ref()
             .map(|skills| skills.search(&query, SEARCH_LIMIT))
             .unwrap_or_default();
-        self.ui.log(&format!(
-            "🔎 search_skills “{query}” → {} hasil",
-            hits.len()
+        self.ui.log(&ui_text::render(
+            ui_text::SEARCH_SKILLS_LOG,
+            &[("query", &query), ("count", &hits.len().to_string())],
         ));
         let body = if hits.is_empty() {
-            "tidak ditemukan".to_string()
+            "not found".to_string()
         } else {
             hits.join("\n")
         };
         ActionOutcome::Continue {
-            observation: format!("Hasil pencarian skill “{query}”:\n{body}"),
+            observation: format!("Skill search results for “{query}”:\n{body}"),
         }
     }
 
@@ -78,7 +78,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 .map(|body| (entry, body))
         });
         let Some((entry, body)) = loaded else {
-            self.ui.log(&format!("🧩 skill '{name}' tidak ditemukan"));
+            self.ui.log(&ui_text::render(
+                ui_text::SKILL_NOT_FOUND_LOG,
+                &[("name", &name)],
+            ));
             return ActionOutcome::Continue {
                 observation: format!(
                     "Skill '{name}' is unavailable. Use search_skills to find an installed skill."
@@ -102,9 +105,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         {
             active.push(entry.name.clone());
         }
-        self.ui.log(&format!(
-            "🧩 pakai skill: {} [{}]",
-            entry.name, entry.source
+        self.ui.log(&ui_text::render(
+            ui_text::SKILL_USE_LOG,
+            &[("name", &entry.name), ("source", &entry.source)],
         ));
     }
 

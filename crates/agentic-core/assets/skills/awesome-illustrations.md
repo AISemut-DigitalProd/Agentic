@@ -2,14 +2,13 @@
 
 Source: https://github.com/MrPeker/awesome-illustrations
 
-Gunakan sebagai katalog untuk memilih ilustrasi, ikon, dan tool/generator yang relevan.
-Ini adalah daftar referensi, bukan dependency runtime.
+Use as a catalog to choose relevant illustrations, icons, and tools/generators.
+This is a reference list, not a runtime dependency.
 
-## Aturan
-1. Pilih 2-4 kandidat yang cocok, cek lisensi dan atribusi sebelum dipakai.
-2. Jangan mengunduh aset berhak cipta tanpa izin; jangan mengklaim lisensi yang tidak
-   terbaca.
-3. Untuk output di AISemut_Agentic, utamakan SVG/HTML mandiri dan `render_html`; jika memakai
-   aset pihak ketiga, simpan sumber/atribusi di hasil.
-4. Verifikasi visual dengan `inspect_visual` dan jangan menyalin gaya merek secara
-   menyesatkan.
+## Rules
+1. Pick 2-4 suitable candidates; check license and attribution before use.
+2. Do not download copyrighted assets without permission; do not claim licenses that are
+   unreadable.
+3. For output in AISemut_Agentic, prioritize standalone SVG/HTML and `render_html`; if using
+   third-party assets, store the source/attribution in the result.
+4. Verify visually with `inspect_visual` and do not misleadingly copy brand styles.

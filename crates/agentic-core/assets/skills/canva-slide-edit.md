@@ -1,16 +1,16 @@
 # Canva Manual Slide Editing
 
-Tujuan: mengedit/membuat desain Canva lewat UI, bukan fitur AI Canva.
+Goal: edit/create a Canva design via the UI, not Canva's AI features.
 
-## Alur
-1. Buka desain; tunggu kanvas siap. Gunakan `inspect_visual` untuk koordinat.
-2. Tambah teks dengan shortcut `t`, shape dengan `r`; klik kanvas dulu.
-3. Ketik via `type` (ref contenteditable atau tanpa ref saat fokus).
-4. Ganti teks: `Meta+a` lalu `type` dengan `clear:true`.
-5. Posisikan dengan `drag`; cek tabrakan lewat `inspect_visual`.
-6. Halaman baru: klik "Add page"; ulangi pola yang sama.
-7. Ekspor hasil dengan `export_pdf`/`export_image` bila memungkinkan.
+## Flow
+1. Open the design; wait for the canvas to be ready. Use `inspect_visual` for coordinates.
+2. Add text with shortcut `t`, a shape with `r`; click the canvas first.
+3. Type via `type` (ref to contenteditable or no ref when focused).
+4. Replace text: `Meta+a` then `type` with `clear:true`.
+5. Position with `drag`; check collisions via `inspect_visual`.
+6. New page: click "Add page"; repeat the same pattern.
+7. Export the result with `export_pdf`/`export_image` when possible.
 
-## Kualitas
-- Margin aman 64px, judul 48-64px, body 20-24px.
-- Maksimal 2 font dan 3 warna; alignment konsisten.
+## Quality
+- Safe margin 64px, title 48-64px, body 20-24px.
+- Maximum 2 fonts and 3 colors; consistent alignment.

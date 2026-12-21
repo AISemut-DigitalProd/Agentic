@@ -109,7 +109,7 @@ async fn empty_download_and_missing_source_fail() {
     let report = lib.install_action(&action, &local_policy()).await;
     assert_eq!(
         report.observation,
-        "Failed to install skill 'blank': Konten skill dari URL kosong"
+        "Failed to install skill 'blank': Skill content from URL is empty"
     );
     let report = lib
         .install_action(&json!({"name": "none"}), &local_policy())

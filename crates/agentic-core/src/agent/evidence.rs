@@ -19,7 +19,7 @@ pub fn screenshot_observation(path: &str, png_base64: Option<String>) -> Observa
         return Observation::new(text, now).verified(true);
     };
     let text = format!(
-        "Screenshot PNG tersimpan di {path}. Validasi hasil secara visual: pastikan elemen/animasi/teks tampil benar, tidak terpotong/bertumpuk, dan sesuai kriteria task. Jika ada cacat, jelaskan tindakan perbaikannya."
+        "Screenshot PNG saved to {path}. Validate the result visually: make sure elements/animation/text render correctly, are not clipped/overlapping, and match the task criteria. If there are defects, explain the corrective action."
     );
     Observation::new(text, now)
         .with_attachment(image_part("image/png", &data))
@@ -30,11 +30,11 @@ pub fn visual_observation(path: &str, jpeg_base64: &str, question: &str) -> Obse
     let question = question.trim();
     let text = if question.is_empty() {
         format!(
-            "Visual snapshot viewport saat ini (gunakan koordinat viewport {{x,y}} untuk click_xy/dblclick/drag pada kanvas). File: {path}. Validasi tampilan nyata: layout, teks terbaca/tidak tumpang tindih, elemen animasi/canvas terlihat sesuai harapan."
+            "Current viewport visual snapshot (use viewport {{x,y}} coordinates for click_xy/dblclick/drag on the canvas). File: {path}. Validate the real rendering: layout, readable/non-overlapping text, animation/canvas elements visible as expected."
         )
     } else {
         format!(
-            "Visual snapshot viewport saat ini. File: {path}. Pertanyaan validasi: {question}. Jawab berdasarkan yang terlihat dan sebutkan koordinat {{x,y}} bila perlu click_xy."
+            "Current viewport visual snapshot. File: {path}. Validation question: {question}. Answer from what is visible and name {{x,y}} coordinates if click_xy is needed."
         )
     };
     Observation::new(text, Instant::now())
@@ -46,7 +46,7 @@ pub fn recall_observation(store: &ObservationStore, id: &str) -> String {
     let body = store
         .get(id)
         .map(|text| text.chars().take(RECALL_CHARS).collect::<String>())
-        .unwrap_or_else(|| format!("Observasi '{id}' tidak ditemukan."));
+        .unwrap_or_else(|| format!("Observation '{id}' not found."));
     format!("[{id}] {body}")
 }
 

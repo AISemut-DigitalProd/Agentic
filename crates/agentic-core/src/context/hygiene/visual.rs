@@ -65,7 +65,7 @@ fn stub_for(message: &Value) -> String {
         return OLD_VISUAL_STUB.to_string();
     }
     format!(
-        "[Visual snapshot lama dikompres untuk hemat token] {}",
+        "[Old visual snapshot compressed to save tokens] {}",
         hint.chars().take(HINT_CHARS).collect::<String>()
     )
 }

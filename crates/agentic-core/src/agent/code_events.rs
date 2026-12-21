@@ -8,11 +8,8 @@ use super::runtime::AgentRuntime;
 use crate::code::{
     CodeOutcome, CodeTool, MAX_PYTHON_RETRIES, python_failure_hint, run_code_output, succeeded,
 };
-
-pub const PYTHON_SUCCESS_LOG: &str = "🐍 execute_python: success";
-pub const PYTHON_ERROR_LOG: &str = "🐍 execute_python: error";
-pub const PYTHON_LIMIT_STATUS: &str = "Paused (Python retry limit)";
-pub const RUN_CODE_LOG: &str = "🐍 run_code selesai";
+use crate::ui_text;
+pub use crate::ui_text::{PYTHON_ERROR_LOG, PYTHON_LIMIT_STATUS, PYTHON_SUCCESS_LOG, RUN_CODE_LOG};
 const ERROR_STATUS: &str = "error";
 const PYTHON_TOOL: &str = "execute_python";
 const PYTHON_FAILED: &str = "execute_python failed";
@@ -78,7 +75,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
 
     fn rust_done(&mut self, result: &Value) -> ActionOutcome {
         let status = result["status"].as_str().unwrap_or(ERROR_STATUS);
-        self.ui.log(&format!("Rust helper: {status}"));
+        self.ui.log(&ui_text::render(
+            ui_text::RUST_HELPER_LOG,
+            &[("status", status)],
+        ));
         ActionOutcome::Continue {
             observation: result.to_string(),
         }

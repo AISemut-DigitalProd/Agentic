@@ -43,7 +43,7 @@ impl MemoryStore {
         }
         match semantic_duplicate(http, Some(config), &entries, text).await {
             Ok(Some(existing)) => Ok(format!(
-                "Sudah tersimpan di {} (mirip): {existing}",
+                "Already stored in {} (similar): {existing}",
                 target.filename()
             )),
             Ok(None) => self.add(target, text),

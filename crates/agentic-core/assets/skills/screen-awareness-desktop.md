@@ -1,28 +1,28 @@
 # Screen Awareness & Desktop Mouse
 
-Tujuan: memahami seluruh layar tanpa vision dan mengendalikan mouse OS.
+Goal: understand the whole screen without vision and control the OS mouse.
 
-## Membaca layar
-1. Panggil `screen_text` setiap kali butuh tahu isi layar. Hasilnya: ukuran layar,
-   app terdepan, posisi kursor, path screenshot, dan teks OCR tesseract.
-2. Gunakan teks OCR + koordinat untuk menemukan tombol/menu. Jika OCR kosong,
-   minta pengguna mengizinkan berbagi layar (portal GNOME) untuk AISemut_Agentic.
-3. Untuk halaman web, prioritaskan konteks DOM/ref dan `inspect_visual`; OCR layar
-   adalah fallback untuk app native/dialog OS.
+## Reading the screen
+1. Call `screen_text` whenever you need to know the screen contents. It returns: screen size,
+   foreground app, cursor position, screenshot path, and tesseract OCR text.
+2. Use OCR text + coordinates to find buttons/menus. If OCR is empty,
+   ask the user to allow screen sharing (GNOME portal) for AISemut_Agentic.
+3. For web pages, prioritize DOM/ref context and `inspect_visual`; screen OCR
+   is a fallback for native apps/OS dialogs.
 
-## Mouse OS
-- `desktop_move {x,y}` memindah kursor ke koordinat global (titik, origin kiri-atas).
-- `desktop_click {x,y,double}` klik kiri; `double:true` untuk double-click.
-- `desktop_scroll {dy}` scroll jendela di bawah kursor (positif ke atas).
-- Selalu `screen_text` sebelum klik; verifikasi hasil dengan `screen_text` lagi.
-- Jangan klik hapus/bayar/instal tanpa konfirmasi pengguna (`ask_user`).
+## OS mouse
+- `desktop_move {x,y}` moves the cursor to global coordinates (points, top-left origin).
+- `desktop_click {x,y,double}` left-clicks; `double:true` for double-click.
+- `desktop_scroll {dy}` scrolls the window under the cursor (positive is up).
+- Always `screen_text` before clicking; verify the result with `screen_text` again.
+- Do not click delete/pay/install without user confirmation (`ask_user`).
 
-## Keyboard OS
-- `desktop_focus {app}` fokuskan aplikasi native (nama atau bundle id) sebelum mengetik.
-- `desktop_type {text}` mengetik Unicode apa pun di app terdepan (jalur clipboard; `restore_clipboard:false` bila teks perlu tetap di clipboard).
-- `desktop_key {key,mods}` satu tombol + modifier, mis. `{key:"t",mods:["cmd"]}`, `{key:"return"}`, `{key:"tab",mods:["shift"]}`.
-- Urutan aman: `desktop_focus` → `screen_text` → klik/ketik → `screen_text` untuk verifikasi.
+## OS keyboard
+- `desktop_focus {app}` focuses a native app (name or bundle id) before typing.
+- `desktop_type {text}` types any Unicode into the foreground app (clipboard path; `restore_clipboard:false` if the text needs to stay on the clipboard).
+- `desktop_key {key,mods}` one key + modifiers, e.g. `{key:"t",mods:["cmd"]}`, `{key:"return"}`, `{key:"tab",mods:["shift"]}`.
+- Safe order: `desktop_focus` → `screen_text` → click/type → `screen_text` to verify.
 
-## Batas
-- Koordinat desktop berbeda dari koordinat viewport web (`click_xy`).
-- Multi-monitor: screen_text mencakup display utama; konfirmasi posisi window.
+## Limits
+- Desktop coordinates differ from web viewport coordinates (`click_xy`).
+- Multi-monitor: screen_text covers the primary display; confirm window positions.

@@ -9,11 +9,11 @@ use crate::context::hygiene::{
     prune_visual_context,
 };
 use crate::llm::ModelHints;
+use crate::ui_text::{
+    self, STATUS_JOB_STEP, STATUS_STEP, STEP_LIMIT_LOG, STEP_LIMIT_STATUS, STOPPED_STATUS,
+    STREAM_STEP_NOTICE, UNLIMITED_STEPS,
+};
 
-const STEP_LIMIT_STATUS: &str = "Paused (step limit)";
-const STEP_LIMIT_LOG: &str = "⏸ Step soft limit reached — click Resume to continue.";
-const STOPPED_STATUS: &str = "Stopped";
-const UNLIMITED_STEPS: &str = "∞";
 const NO_STEP_LIMIT: u32 = 0;
 const STEP_LIMIT_HANDOFF: &str = "soft step limit";
 
@@ -43,16 +43,27 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         };
         let step = self.state.step;
         let cycle = self.state.cycle;
+        let step_text = step.to_string();
         let status = if cycle > FIRST_CYCLE {
-            format!("Job #{cycle} · Step {step}/{total}")
+            let cycle_text = cycle.to_string();
+            ui_text::render(
+                STATUS_JOB_STEP,
+                &[
+                    ("cycle", &cycle_text),
+                    ("step", &step_text),
+                    ("total", &total),
+                ],
+            )
         } else {
-            format!("Step {step}/{total}")
+            ui_text::render(STATUS_STEP, &[("step", &step_text), ("total", &total)])
         };
         set_status(&mut self.state, &self.ui, &status);
         self.save_run(false);
         self.llm.begin_step(step);
-        self.ui
-            .stream_notice(&format!("Step {step} — Inspecting page & planning…"));
+        self.ui.stream_notice(&ui_text::render(
+            STREAM_STEP_NOTICE,
+            &[("step", &step_text)],
+        ));
         self.clean_context();
         self.refresh_system_prompt();
         let mut messages = self.state.messages.clone();

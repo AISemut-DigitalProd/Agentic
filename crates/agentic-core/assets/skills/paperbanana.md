@@ -6,30 +6,30 @@ tags: [paperbanana, academic, diagram, paper, neurips, icml, figure, svg, illust
 
 # PaperBanana (Academic Figures & Plots)
 
-Dua mode. Pilih sesuai `[PREFLIGHT]` — jangan menebak.
+Two modes. Choose according to `[PREFLIGHT]` — do not guess.
 
-## Mode A — Runner lokal (`paperbanana=installed`)
-Jika `[PREFLIGHT]` menampilkan `paperbanana=installed`, panggil tool `paperbanana`:
+## Mode A — Local runner (`paperbanana=installed`)
+If `[PREFLIGHT]` shows `paperbanana=installed`, call the `paperbanana` tool:
 ```json
 {"action":"paperbanana","content":"<metodologi lengkap>","caption":"Figure 1: Overview of ...","task":"diagram","aspect_ratio":"16:9","name":"fig-overview","max_critic_rounds":2,"num_candidates":1}
 ```
-- `content` = teks metodologi (wajib); `caption` = niat visual (wajib).
+- `content` = methodology text (required); `caption` = visual intent (required).
 - `task`: `diagram` | `plot`; `aspect_ratio`: `21:9|16:9|3:2|4:3`.
-- Hasil PNG tampil di Output Pane kanan sebagai kartu `diagram` (framing kertas putih, zoom, unduh PNG).
-- JANGAN mengarang hasil; baca observation. Reuse `name` yang sama untuk memperbarui kartu.
+- The PNG result appears in the right Output Pane as a `diagram` card (white paper framing, zoom, PNG download).
+- DO NOT make up results; read the observation. Reuse the same `name` to update the card.
 
-## Mode B — Pipeline SVG 5 Tahap bawaan (`paperbanana=builtin-svg` atau butuh SVG editable)
-Jika repo lokal belum terpasang atau pengguna ingin SVG vektor yang bisa diedit, JANGAN ulangi tool `paperbanana`. Jalankan pipeline ini langsung via `render_html`:
+## Mode B — Built-in 5-Stage SVG Pipeline (`paperbanana=builtin-svg` or when editable SVG is needed)
+If the local repo is not installed or the user wants editable vector SVG, DO NOT retry the `paperbanana` tool. Run this pipeline directly via `render_html`:
 
-1. **Retriever** — ingat konvensi struktur/layout untuk domain paper: Transformer (blok berulang + residual), Pipeline (kiri→kanan bertahap), System (komponen + boundary), Graph (node/edge), Plot (axes + legend + unit). Pilih pola yang paling lazim di NeurIPS/ICML.
-2. **Planner** — dekomposisi metodologi menjadi tahap bernomor, batas modul, panah dataflow, input/output, dan hierarki (encoder→latent→decoder, dll). Di Orchestrator mode boleh `delegate_task(role="planner")` untuk memecah metodologi.
-3. **Stylist (NeurIPS/ICML 2025)** — kanvas publikasi `#FFFFFF`; fill pastel lembut (`#EEF4FF`, `#F3EEFF`, `#ECFDF5`, `#FFF7ED`) dengan border tegas 1.5–2px (`#334155`/`#2563EB`/`#7C3AED`); tipografi sans-serif `#0F172A` (judul 20–24px, label 13–15px); panah ortogonal/curve rapi memakai `<marker>` arrowhead; nol teks bertumpuk; caption `Figure 1: ...`.
-4. **Visualizer** — render SVG mandiri via `render_html` (zero CDN, `<svg viewBox="0 0 1280 720">` atau rasio yang diminta). Tampil sebagai Output Card inline → Preview Pane kanan. Sertakan tombol unduh SVG/PNG (Blob + `toDataURL`), jangan buka tab baru.
-5. **Critic** — nilai faithfulness (apakah tahap/metodologi benar), conciseness (tanpa elemen hiasan), readability (label >= 13px, jarak lega), aesthetics (alignment, palet konsisten). Perbaiki in-place dengan `render_html` memakai `name` yang SAMA (tanpa kartu duplikat), lalu verifikasi lagi.
+1. **Retriever** — recall structure/layout conventions for the paper domain: Transformer (repeated blocks + residual), Pipeline (left→right stages), System (components + boundary), Graph (nodes/edges), Plot (axes + legend + units). Pick the pattern most common in NeurIPS/ICML.
+2. **Planner** — decompose the methodology into numbered stages, module boundaries, dataflow arrows, inputs/outputs, and hierarchy (encoder→latent→decoder, etc.). In Orchestrator mode you may `delegate_task(role="planner")` to break down the methodology.
+3. **Stylist (NeurIPS/ICML 2025)** — publication canvas `#FFFFFF`; soft pastel fills (`#EEF4FF`, `#F3EEFF`, `#ECFDF5`, `#FFF7ED`) with crisp 1.5–2px borders (`#334155`/`#2563EB`/`#7C3AED`); sans-serif typography `#0F172A` (titles 20–24px, labels 13–15px); clean orthogonal/curved arrows using `<marker>` arrowheads; zero overlapping text; caption `Figure 1: ...`.
+4. **Visualizer** — render standalone SVG via `render_html` (zero CDN, `<svg viewBox="0 0 1280 720">` or the requested ratio). Appears as an inline Output Card → right Preview Pane. Include SVG/PNG download buttons (Blob + `toDataURL`), do not open a new tab.
+5. **Critic** — score faithfulness (are the stages/methodology correct), conciseness (no decorative elements), readability (labels >= 13px, generous spacing), aesthetics (alignment, consistent palette). Fix in-place with `render_html` using the SAME `name` (no duplicate card), then verify again.
 
-## Aturan kualitas
-- Satu ide per figure; maksimal ~10 modul per diagram.
-- Semua panah punya arah jelas; input/output diberi label.
-- Teks tidak boleh keluar kotak atau saling menimpa.
-- Caption di bawah figure, bukan di dalam area plot.
-- Output akhir: sebutkan title, task, aspect ratio, dan path artifact di `done`.
+## Quality rules
+- One idea per figure; maximum ~10 modules per diagram.
+- All arrows have a clear direction; inputs/outputs are labeled.
+- Text must not overflow boxes or overlap each other.
+- Caption below the figure, not inside the plot area.
+- Final output: mention title, task, aspect ratio, and artifact path in `done`.

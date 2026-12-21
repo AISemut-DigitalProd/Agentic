@@ -64,7 +64,7 @@ fn todo_add_done_list() {
         TICKS,
     );
     let last = rt.state.messages.last().unwrap();
-    assert_eq!(last["content"], "Todo masih kosong.");
+    assert_eq!(last["content"], "Todo list is empty.");
     let replies = vec![
         reply_with_call("todo", json!({"op": "add", "text": "Cek harga"})),
         reply_with_call("todo", json!({"op": "done", "index": 0})),
@@ -75,9 +75,9 @@ fn todo_add_done_list() {
     assert_eq!(
         tool_contents(&rt),
         [
-            "Todo ditambah: Cek harga",
-            "Todo #0 selesai: Cek harga",
-            "Todo #5 tidak ditemukan.",
+            "Todo added: Cek harga",
+            "Todo #0 completed: Cek harga",
+            "Todo #5 not found.",
             "[0] Done Cek harga"
         ]
     );

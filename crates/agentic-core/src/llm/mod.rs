@@ -27,6 +27,7 @@ mod switch_mode;
 mod tool_call_parse;
 mod transport;
 
+pub use crate::ui_text::{CONNECTION_TIMEOUT_ERROR, MODEL_NOT_CONFIGURED_ERROR, NO_MODELS_ERROR};
 pub use attempt_order::build_attempt_order;
 pub use breaker::{
     CircuitBreaker, PERMANENT_COOLDOWN, TRANSIENT_COOLDOWN, TRANSIENT_FAILURE_THRESHOLD,
@@ -35,8 +36,8 @@ pub use cache_marks::{wants_cache_marks, with_cache_marks};
 pub use capabilities::{EndpointCapabilities, apply_capabilities, probe_capabilities};
 pub use chat_reply::{ChatReply, ToolCall};
 pub use chunk::Chunk;
-pub use client::{ChatRequest, LlmClient, MODEL_NOT_CONFIGURED_ERROR, NO_MODELS_ERROR};
-pub use connection_test::{CONNECTION_TEST_TIMEOUT, CONNECTION_TIMEOUT_ERROR, test_connection};
+pub use client::{ChatRequest, LlmClient};
+pub use connection_test::{CONNECTION_TEST_TIMEOUT, test_connection};
 pub use effort_ladder::{effort_ladder, reasoning_char_limit};
 pub use endpoint_slots::{DEFAULT_ENDPOINT_SLOTS, EndpointSlots};
 pub use error_kind::{ErrorKind, LlmError, classify_error, is_context_or_limit_error};

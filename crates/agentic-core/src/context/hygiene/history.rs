@@ -3,11 +3,11 @@ use serde_json::{Value, json};
 const LINE_CHARS: usize = 120;
 const MAX_SUMMARY_LINES: usize = 18;
 pub const PINNED_HEAD: usize = 2;
-pub const SUMMARY_HEADER: &str = "[Ringkasan progres sebelumnya]";
+pub const SUMMARY_HEADER: &str = "[Previous progress summary]";
 const SUMMARY_SLACK: usize = 2;
 const MIN_SPLIT: usize = 3;
 const TOOL_ROLE: &str = "tool";
-const EMPTY_SUMMARY: &str = "Langkah-langkah sebelumnya telah dijalankan.";
+const EMPTY_SUMMARY: &str = "Earlier steps have been executed.";
 const SKIPPED_USER_PREFIXES: [&str; 3] = ["[obs#", "Page context:", "<untrusted_page>"];
 
 pub fn deterministic_summary(middle: &[Value]) -> String {
@@ -57,7 +57,7 @@ fn summary_lines(message: &Value) -> Vec<String> {
 fn user_lines(content: Option<&str>, short: impl Fn(&str) -> String) -> Vec<String> {
     content
         .filter(|c| !SKIPPED_USER_PREFIXES.iter().any(|p| c.starts_with(p)))
-        .map(|c| format!("- Hasil/Info: {}", short(c)))
+        .map(|c| format!("- Result/Info: {}", short(c)))
         .into_iter()
         .collect()
 }

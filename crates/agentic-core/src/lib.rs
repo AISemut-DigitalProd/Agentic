@@ -27,5 +27,6 @@ pub mod skills;
 pub mod tabs;
 pub mod threads;
 pub mod tools;
+pub mod ui_text;
 pub mod usage;
 pub mod vector;

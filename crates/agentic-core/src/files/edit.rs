@@ -3,7 +3,7 @@ use std::fs;
 use super::workspace::FileTools;
 
 const READ_LIMIT_BYTES: usize = 12_000;
-const READ_TRUNCATED: &str = "… (terpotong di 12 KB)\n";
+const READ_TRUNCATED: &str = "… (truncated at 12 KB)\n";
 
 impl FileTools {
     pub fn read_file(
@@ -39,7 +39,7 @@ impl FileTools {
         }
         fs::write(&target, content).map_err(|error| format!("Failed to write {path}: {error}"))?;
         Ok(format!(
-            "Tersimpan {} ({} bytes)",
+            "Saved {} ({} bytes)",
             target.display(),
             content.len()
         ))

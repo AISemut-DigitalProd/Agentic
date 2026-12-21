@@ -40,7 +40,7 @@ impl SkillLibrary {
             .await
             .map_err(|error| format!("Failed to download skill: {error}"))?;
         if fetched.body.trim().is_empty() {
-            return Err("Konten skill dari URL kosong".into());
+            return Err("Skill content from URL is empty".into());
         }
         self.create(name, &fetched.body)
     }
@@ -65,12 +65,18 @@ fn install_report(name: &str, result: Result<PathBuf, String>) -> InstallReport 
         Ok(path) => {
             let path = path.display();
             InstallReport {
-                log: format!("⬇ Skill '{name}' terpasang ({path})"),
+                log: crate::ui_text::render(
+                    crate::ui_text::SKILL_INSTALL_LOG,
+                    &[("name", name), ("path", &path.to_string())],
+                ),
                 observation: format!("Skill '{name}' installed to {path}."),
             }
         }
         Err(error) => InstallReport {
-            log: format!("✕ Failed to install skill '{name}': {error}"),
+            log: crate::ui_text::render(
+                crate::ui_text::SKILL_INSTALL_FAILED_LOG,
+                &[("name", name), ("error", &error)],
+            ),
             observation: format!("Failed to install skill '{name}': {error}"),
         },
     }

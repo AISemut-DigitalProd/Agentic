@@ -7,7 +7,7 @@ use super::workspace::FileTools;
 
 pub const MAX_FIND_LIMIT: usize = 100;
 const MAX_VISITED: usize = 50_000;
-const EMPTY_QUERY: &str = "Query pencarian kosong.";
+const EMPTY_QUERY: &str = "Search query is empty.";
 const NO_ROOTS: &str = "No allowed folders are available.";
 
 #[derive(Debug, Clone, PartialEq, Eq)]

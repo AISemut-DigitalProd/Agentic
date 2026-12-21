@@ -31,7 +31,7 @@ fn pending_milestones_are_named_once() {
     let nag = verify_gate(&mut state).unwrap();
     assert!(
         nag.message
-            .starts_with("VERIFY GATE: Masih ada milestone yang belum selesai: [Isi, Kirim].")
+            .starts_with("VERIFY GATE: Unfinished milestones remain: [Isi, Kirim].")
     );
     assert_eq!(nag.log, MILESTONE_GATE_LOG);
     assert_eq!(verify_gate(&mut state), None);

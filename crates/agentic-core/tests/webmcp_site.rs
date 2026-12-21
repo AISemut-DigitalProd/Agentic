@@ -16,11 +16,11 @@ fn site_tools_parse_and_summarize() {
     assert_eq!(tools[1].schema, json!(null));
     assert_eq!(
         site_tools_summary(&tools),
-        "Tool dari situs ini (gunakan action webmcp): order (Pesan kopi), status"
+        "Tools from this site (use the webmcp action): order (Pesan kopi), status"
     );
     assert_eq!(
         missing_tool("pay", &tools),
-        "Situs ini tidak mendaftarkan tool webmcp 'pay'. Tool tersedia: [order, status]"
+        "This site does not register webmcp tool 'pay'. Available tools: [order, status]"
     );
 }
 
@@ -36,10 +36,10 @@ fn call_script_escapes_the_tool_name_and_embeds_arguments() {
 fn results_are_fenced_and_truncated() {
     let long = "x".repeat(RESULT_CHARS + 50);
     let text = site_result("order", &long);
-    assert!(text.starts_with("Hasil tool situs order:\n<untrusted_webmcp_result>"));
+    assert!(text.starts_with("Result of site tool order:\n<untrusted_webmcp_result>"));
     assert_eq!(text.matches('x').count(), RESULT_CHARS);
     assert_eq!(
         invalid_arguments("order", "args.size: missing required property"),
-        "Argumen webmcp order tidak valid: args.size: missing required property. Perbaiki arguments."
+        "Invalid webmcp order arguments: args.size: missing required property. Fix arguments."
     );
 }

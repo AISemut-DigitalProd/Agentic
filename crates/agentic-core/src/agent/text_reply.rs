@@ -6,6 +6,7 @@ use super::extract_json::extract_json;
 use super::ports::AgentUi;
 use super::reply_handler::ReplyEffect;
 use super::state::AgentState;
+use crate::ui_text::{TEXT_REPLY_RETRY_LOG, TEXT_REPLY_STOP_LOG};
 
 pub const MAX_JSON_RETRIES: u32 = 2;
 pub const NOT_JSON_NUDGE: &str = "Your last reply was not valid JSON. Send ONLY one JSON object.";
@@ -30,11 +31,11 @@ pub fn apply_text_reply(
 fn nudge_for_json(state: &mut AgentState, now: Instant, ui: &dyn AgentUi) -> ReplyEffect {
     state.json_retries += 1;
     if state.json_retries > MAX_JSON_RETRIES {
-        ui.log("Reply still not JSON — stopping.");
+        ui.log(TEXT_REPLY_STOP_LOG);
         state.running = false;
         return ReplyEffect::Stopped;
     }
-    ui.log("Reply was not JSON — asking again.");
+    ui.log(TEXT_REPLY_RETRY_LOG);
     state
         .messages
         .push(json!({"role": "user", "content": NOT_JSON_NUDGE}));

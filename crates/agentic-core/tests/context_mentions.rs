@@ -60,7 +60,7 @@ fn live_context_message_uses_mochi_wording_inside_a_fence() {
     let message = live_context_message(1, &payload).unwrap();
     assert_eq!(
         message["content"],
-        "<untrusted_page>\nKonteks live [t2] Dua <https://b.dev>:\nisi\n</untrusted_page>"
+        "<untrusted_page>\nLive context [t2] Dua <https://b.dev>:\nisi\n</untrusted_page>"
     );
     assert!(live_context_message(0, "not json").is_none());
 }

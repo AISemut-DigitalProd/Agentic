@@ -35,7 +35,7 @@ fn search_mode_marks_message_and_lineage() {
     let (first, _) = continued_lineage(&store);
     let (content, ui) = call(&store, json!({"query": "Juli"}));
     assert!(
-        content.starts_with(&format!("[{first} #2] (done, 2 sesi berantai) ")),
+        content.starts_with(&format!("[{first} #2] (done, 2 chained sessions) ")),
         "{content}"
     );
     assert!(
@@ -49,7 +49,7 @@ fn browse_mode_without_arguments() {
     let (_dir, store) = empty_store();
     let (_, second) = continued_lineage(&store);
     let (content, _) = call(&store, json!({}));
-    let expected = format!("[{second}] (done, 2 sesi berantai) cari hotel murah di Ubud");
+    let expected = format!("[{second}] (done, 2 chained sessions) cari hotel murah di Ubud");
     assert!(content.lines().any(|line| line == expected), "{content}");
     assert!(!content.contains("rencana liburan ke Bali"), "{content}");
 }
@@ -63,14 +63,14 @@ fn read_mode_with_session_id() {
     assert_eq!(
         lines,
         [
-            format!("Sesi [{first}] (done) rencana liburan ke Bali — 2 dari 2 pesan ditampilkan.")
+            format!("Session [{first}] (done) rencana liburan ke Bali — 2 of 2 messages shown.")
                 .as_str(),
             "#1 user: rencana liburan ke Bali",
             "#2 assistant: Bali paling bagus dikunjungi bulan Juli",
         ]
     );
     let (missing, _) = call(&store, json!({"session_id": "run-404"}));
-    assert_eq!(missing, "Sesi 'run-404' tidak ditemukan.");
+    assert_eq!(missing, "Session 'run-404' not found.");
 }
 
 #[test]

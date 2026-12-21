@@ -2,25 +2,25 @@
 
 IMPORTANT: `generate-design`/`create-design` consume Canva AI credits. If you see `credit_quota_exceeded`, stop and switch to skill `canva-credit-safe-slides` (search-designs -> copy-design -> edit-design). Never retry AI generation.
 
-Tujuan: membuat deck Canva native (editable) lewat Canva MCP.
+Goal: create a native (editable) Canva deck via Canva MCP.
 
-## Urutan
-1. `list_mcp` lalu `mcp_tools server="canva"`. Jika belum authorized, jalankan
-   alur OAuth (browser) dan minta pengguna menyetujui sekali.
-2. `create-design` / `generate-design` dengan brief lengkap: jumlah slide,
-   ukuran 1920x1080, warna, font, outline per slide. Untuk template brand gunakan
+## Sequence
+1. `list_mcp` then `mcp_tools server="canva"`. If not yet authorized, run the
+   OAuth flow (browser) and ask the user to approve once.
+2. `create-design` / `generate-design` with a complete brief: number of slides,
+   size 1920x1080, colors, fonts, outline per slide. For brand templates use
    `search-brand-templates` + `create-design-from-brand-template` (Pro/Enterprise).
-3. Design generation async: simpan job id, poll sampai success, lalu buka
-   `edit_url` di Canva untuk inspeksi.
-4. `read-design` untuk memeriksa isi/ geometri; `edit-design` untuk perubahan
-   batch kecil (<=180 operasi), commit transaction setelah selesai.
-5. `export-design` format pdf/png/pptx; verifikasi file dan tautkan ke pengguna.
+3. Design generation is async: save the job id, poll until success, then open
+   `edit_url` in Canva for inspection.
+4. `read-design` to check content/geometry; `edit-design` for small batch
+   changes (<=180 operations), commit the transaction when done.
+5. `export-design` in pdf/png/pptx format; verify the file and link it to the user.
 
 ## Fallback
-Jika MCP belum terhubung, gunakan skill `canva-slide-edit` (UI manual) atau
-`render_html` + `export_pdf` untuk deck lokal, lalu unggah ke Canva.
+If MCP is not connected, use skill `canva-slide-edit` (manual UI) or
+`render_html` + `export_pdf` for a local deck, then upload to Canva.
 
-## Kualitas
-- Satu pesan per slide; teks >=24px body, judul 48-70px.
-- Maks 2 font, 3 warna, margin 64-96px, kontras tinggi.
-- Jangan auto-commit transaksi edit yang belum diverifikasi.
+## Quality
+- One message per slide; body text >=24px, titles 48-70px.
+- Max 2 fonts, 3 colors, 64-96px margins, high contrast.
+- Do not auto-commit edit transactions that have not been verified.

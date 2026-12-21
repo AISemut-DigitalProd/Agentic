@@ -7,10 +7,9 @@ use crate::context::hygiene::{
     KEEP_TAIL_MESSAGES, PINNED_HEAD, collapse_history, deterministic_summary, history_split,
     needs_history_compression, summary_request,
 };
+use crate::ui_text::{SUMMARY_APPLIED_LOG, SUMMARY_STARTED_LOG};
 
 const TASK_INDEX: usize = 1;
-const SUMMARY_STARTED_LOG: &str = "🗜 Meringkas riwayat lama dengan model ringkas…";
-const SUMMARY_APPLIED_LOG: &str = "🗜 Riwayat lama diganti ringkasan.";
 
 #[derive(Debug)]
 pub struct PendingSummary {

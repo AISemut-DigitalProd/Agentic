@@ -4,6 +4,7 @@ use super::completion::ActionOutcome;
 use super::milestones::{Milestone, MilestoneStatus};
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
+use crate::ui_text;
 
 pub const NOTE_CHARS: usize = 280;
 pub const MAX_SCRATCHPAD: usize = 16;
@@ -28,9 +29,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             .map(|(i, title)| Milestone::new(title.clone(), first_in_progress(i)))
             .collect();
         let count = steps.len();
-        self.ui.log(&format!(
-            "🗺 Plan ({count} milestones): {}",
-            steps.join(" → ")
+        let count_text = count.to_string();
+        let steps_text = steps.join(" → ");
+        self.ui.log(&ui_text::render(
+            ui_text::PLAN_LOG,
+            &[("count", &count_text), ("steps", &steps_text)],
         ));
         ActionOutcome::Continue {
             observation: format!(
@@ -66,7 +69,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         }
         let summary = format!("Milestone {} [{}]: {title}", i + 1, status.as_str());
         self.state.last_summary = summary.clone();
-        self.ui.log(&format!("📌 {summary}"));
+        self.ui.log(&ui_text::render(
+            ui_text::MILESTONE_LOG,
+            &[("summary", &summary)],
+        ));
         ActionOutcome::Continue {
             observation: format!("ok: {summary}"),
         }
@@ -85,7 +91,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 } else {
                     let milestone = Milestone::new(text.clone(), MilestoneStatus::Pending);
                     self.state.milestones.push(milestone);
-                    format!("Todo ditambah: {text}")
+                    format!("Todo added: {text}")
                 }
             }
             "done" => {
@@ -93,9 +99,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 match self.state.milestones.get_mut(index) {
                     Some(milestone) => {
                         milestone.status = MilestoneStatus::Done;
-                        format!("Todo #{index} selesai: {}", milestone.title)
+                        format!("Todo #{index} completed: {}", milestone.title)
                     }
-                    None => format!("Todo #{index} tidak ditemukan."),
+                    None => format!("Todo #{index} not found."),
                 }
             }
             _ => self.todo_list(),
@@ -121,7 +127,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             }
             self.state.scratchpad.push(clean.clone());
         }
-        self.ui.log(&format!("📝 Note: {clean}"));
+        self.ui
+            .log(&ui_text::render(ui_text::NOTE_LOG, &[("text", &clean)]));
         let count = self.state.scratchpad.len();
         ActionOutcome::Continue {
             observation: format!("Saved to working memory ({count} facts). Continue next action."),
@@ -130,7 +137,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
 
     fn todo_list(&self) -> String {
         if self.state.milestones.is_empty() {
-            return "Todo masih kosong.".into();
+            return "Todo list is empty.".into();
         }
         self.state
             .milestones

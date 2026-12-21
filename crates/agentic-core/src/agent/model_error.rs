@@ -8,6 +8,10 @@ use super::status::set_status;
 use crate::context::hygiene::compress_history;
 use crate::guard::is_empty_failure;
 use crate::llm::is_context_or_limit_error;
+use crate::ui_text::{
+    self, CONTEXT_COMPRESSED_LOG, CONTEXT_LIMIT_LOG, MODEL_PAUSED_LOG, MODEL_RETRY_LOG,
+    PAUSED_MODEL_ERROR_STATUS,
+};
 
 pub const MAX_MODEL_RETRIES: u32 = 3;
 const BACKOFF_BASE_SECS: u64 = 2;
@@ -15,12 +19,10 @@ const ALL_FAILED_PREFIX: &str = "All models failed — ";
 const FAILURE_SEPARATOR: &str = " | ";
 const LABEL_SEPARATOR: &str = ": ";
 const BAD_MODEL_MARKERS: [&str; 3] = ["401", "404", "invalid"];
-const PAUSED_STATUS: &str = "Paused (model error)";
 const UNKNOWN_INPUT_TOKENS: u64 = 0;
 
 const CONTEXT_KEEP_TAIL: usize = 6;
 const COMPRESSED_RETRY: Duration = Duration::from_secs(1);
-const COMPRESSED_LOG: &str = "🗜 Konteks terlalu panjang — meringkas riwayat lalu mencoba lagi…";
 
 pub fn apply_model_error(
     state: &mut AgentState,
@@ -37,13 +39,11 @@ pub fn apply_model_error(
     }
     if compress_history(&mut state.messages, CONTEXT_KEEP_TAIL, None) {
         state.pending_summary = None;
-        ui.log(COMPRESSED_LOG);
+        ui.log(CONTEXT_COMPRESSED_LOG);
         state.pending_at = Some(now + COMPRESSED_RETRY);
         return ReplyEffect::Scheduled;
     }
-    ui.log(&format!(
-        "⚠ Limit API/konteks terdeteksi ({error}) — memicu Auto-Handoff…"
-    ));
+    ui.log(&ui_text::render(CONTEXT_LIMIT_LOG, &[("error", error)]));
     ReplyEffect::ContextLimit(error.to_string())
 }
 
@@ -58,9 +58,14 @@ pub fn retry_model_error(
     if state.model_retries <= MAX_MODEL_RETRIES {
         let wait_secs =
             BACKOFF_BASE_SECS.saturating_pow(state.model_retries.min(MAX_MODEL_RETRIES));
-        ui.log(&format!(
-            "⚠ {error} — retrying in {wait_secs}s ({}/{MAX_MODEL_RETRIES})",
-            state.model_retries
+        ui.log(&ui_text::render(
+            MODEL_RETRY_LOG,
+            &[
+                ("error", error),
+                ("wait_secs", &wait_secs.to_string()),
+                ("attempt", &state.model_retries.to_string()),
+                ("max_retries", &MAX_MODEL_RETRIES.to_string()),
+            ],
         ));
         state.pending_at = Some(now + Duration::from_secs(wait_secs));
         return ReplyEffect::Scheduled;
@@ -69,10 +74,10 @@ pub fn retry_model_error(
 }
 
 pub fn pause_for_model_error(state: &mut AgentState, error: &str, ui: &dyn AgentUi) {
-    ui.log(&format!("⚠ {error} — agent paused"));
+    ui.log(&ui_text::render(MODEL_PAUSED_LOG, &[("error", error)]));
     state.running = false;
     state.paused = true;
-    set_status(state, ui, PAUSED_STATUS);
+    set_status(state, ui, PAUSED_MODEL_ERROR_STATUS);
 }
 
 fn record_bad_models(state: &mut AgentState, error: &str) {

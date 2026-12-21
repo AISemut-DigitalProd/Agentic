@@ -6,27 +6,27 @@ tags: [sfx, audio, sound-design, web-audio, synth, game-audio, foley, wav]
 
 # SFX Designer (Procedural Sound Effects & Audio Studio)
 
-Gunakan skill ini saat pengguna meminta efek suara (SFX), UI micro-sounds, audio game, foley, transisi whoosh/riser, atau soundboard interaktif — **tanpa aset `.mp3`/`.wav` eksternal dan tanpa CDN**.
+Use this skill when the user requests sound effects (SFX), UI micro-sounds, game audio, foley, whoosh/riser transitions, or an interactive soundboard — **without external `.mp3`/`.wav` assets and without CDNs**.
 
-## 1. Brief & Spesifikasi Suara
-Tentukan parameter tiap SFX sebelum menulis kode:
-- **Kategori**: UI (`click`, `hover`, `toggle`, `success`, `error`, `notification`), Game (`jump`, `coin`, `laser`, `powerup`, `hit`, `explosion`, `footstep`), atau Sinematik (`whoosh`, `riser`, `impact`, `stinger`, `ambient`).
-- **Durasi & Envelope (ADSR)**: attack cepat (`0.002–0.015s`), decay/release memakai `exponentialRampToValueAtTime` ke `0.0001` (hindari `0` agar tidak error/pop).
-- **Kontur Pitch & Filter**: pitch drop untuk laser/impact, pitch sweep naik untuk coin/powerup/riser, noise + `BiquadFilterNode` (`bandpass`/`lowpass`) untuk whoosh, ledakan, dan foley.
-- **Keselamatan Loudness**: selalu pasang master `GainNode` + `DynamicsCompressorNode` agar tidak clipping.
+## 1. Brief & Sound Specification
+Define each SFX's parameters before writing code:
+- **Category**: UI (`click`, `hover`, `toggle`, `success`, `error`, `notification`), Game (`jump`, `coin`, `laser`, `powerup`, `hit`, `explosion`, `footstep`), or Cinematic (`whoosh`, `riser`, `impact`, `stinger`, `ambient`).
+- **Duration & Envelope (ADSR)**: fast attack (`0.002–0.015s`), decay/release using `exponentialRampToValueAtTime` to `0.0001` (avoid `0` to prevent errors/pops).
+- **Pitch & Filter Contour**: pitch drop for laser/impact, rising pitch sweep for coin/powerup/riser, noise + `BiquadFilterNode` (`bandpass`/`lowpass`) for whoosh, explosions, and foley.
+- **Loudness Safety**: always add a master `GainNode` + `DynamicsCompressorNode` to avoid clipping.
 
-## 2. Interactive SFX Studio via `render_html` (Output Panel Kanan)
-Saat pengguna ingin mendengarkan, bereksperimen, atau mengunduh SFX:
-1. Bangun halaman HTML mandiri lewat `render_html` (akan tampil sebagai kartu output inline di AISemut_Agentic dan terbuka di Panel Output kanan saat diklik; JANGAN buka tab baru).
-2. Inisialisasi `AudioContext` secara lazy pada interaksi klik pengguna (`if (ctx.state === 'suspended') await ctx.resume()`).
-3. Sertakan:
-   - **Soundboard pads** untuk memutar setiap SFX dengan satu klik.
-   - **Parameter controls** real-time (Pitch, Duration, Filter Cutoff, Resonance, Decay, Volume, Mute).
-   - **Visualizer waveform/spektrum** (`AnalyserNode` + `<canvas>` 60fps, hormati `prefers-reduced-motion`).
-   - **Export WAV lokal**: render ulang via `OfflineAudioContext` menjadi PCM 16-bit RIFF `.wav` Blob siap unduh langsung dari browser, tanpa server/CDN.
-4. Pastikan semua node one-shot dibersihkan (`osc.stop(...)` + disconnect saat `onended`) agar tidak terjadi memory leak.
+## 2. Interactive SFX Studio via `render_html` (Right Output Panel)
+When the user wants to listen to, experiment with, or download SFX:
+1. Build a standalone HTML page via `render_html` (it will appear as an inline output card in AISemut_Agentic and open in the right Output Panel when clicked; DO NOT open a new tab).
+2. Initialize `AudioContext` lazily on user click interaction (`if (ctx.state === 'suspended') await ctx.resume()`).
+3. Include:
+   - **Soundboard pads** to play each SFX with one click.
+   - Real-time **Parameter controls** (Pitch, Duration, Filter Cutoff, Resonance, Decay, Volume, Mute).
+   - **Waveform/spectrum visualizer** (`AnalyserNode` + `<canvas>` 60fps, respect `prefers-reduced-motion`).
+   - **Local WAV export**: re-render via `OfflineAudioContext` into a 16-bit PCM RIFF `.wav` Blob ready to download directly from the browser, with no server/CDN.
+4. Make sure all one-shot nodes are cleaned up (`osc.stop(...)` + disconnect on `onended`) to avoid memory leaks.
 
-## 3. Sintesis Batch File WAV via `execute_python` (Opsional)
-Jika pengguna meminta paket file `.wav` langsung di disk/workspace:
-- Gunakan Python standar (`math`, `random`, `struct`, `wave`) pada 44.1 kHz 16-bit mono/stereo dengan normalisasi puncak (`-1 dBFS`) dan fade-in/fade-out 5 ms bebas klik.
-- Konversi ke `.mp3`/`.ogg` hanya jika diminta dan `ffmpeg` tersedia; laporkan path file hasil secara eksplisit.
+## 3. Batch WAV File Synthesis via `execute_python` (Optional)
+If the user asks for a package of `.wav` files directly on disk/workspace:
+- Use standard Python (`math`, `random`, `struct`, `wave`) at 44.1 kHz 16-bit mono/stereo with peak normalization (`-1 dBFS`) and 5 ms click-free fade-in/fade-out.
+- Convert to `.mp3`/`.ogg` only if requested and `ffmpeg` is available; report the resulting file paths explicitly.

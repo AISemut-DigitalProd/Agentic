@@ -3,33 +3,33 @@
 Source: https://github.com/lemomo-ai/lemo-opuscar
 Upstream skill: `plugin/skills/lemo-opuscar/SKILL.md`
 
-Gunakan saat pengguna meminta film/animasi/explainer/promo dalam salah satu gaya
-Lemo-Opuscar (mis. Impasto Oil Painting, Watercolor Brush, Ukiyo-e, Satellite
-Briefing, Exploded Teardown), atau ingin membuat gaya sendiri. Semua film dibuat
-100% dari kode: canvas/WebGL frame-by-frame, skor musik, dan narasi TTS; tidak
-memakai model video.
+Use when the user requests a film/animation/explainer/promo in one of the
+Lemo-Opuscar styles (e.g. Impasto Oil Painting, Watercolor Brush, Ukiyo-e, Satellite
+Briefing, Exploded Teardown), or wants to create a custom style. All films are made
+100% from code: canvas/WebGL frame-by-frame, music score, and TTS narration; no
+video models are used.
 
-## Alur
-1. Siapkan library: clone `https://github.com/lemomo-ai/lemo-opuscar` atau jalankan
+## Flow
+1. Prepare the library: clone `https://github.com/lemomo-ai/lemo-opuscar` or run
    `plugin/skills/lemo-opuscar/scripts/setup.sh` (Node 20+, ffmpeg 7+, Python 3.11+
-   atau uv) di IDE/terminal setelah pengguna menyetujui.
-2. Pilih 1 gaya dari `styles/README.md`/galeri; baca `STYLE.md` gaya itu.
-3. Baca `DIRECTOR.md`, `TECHNIQUE.md`, dan `AGENTS.md`; tulis `TREATMENT.md`
-   (cerita, durasi, rasio, narasi, musik) sebelum produksi.
-4. Ikuti alur library: still/render per frame, audio/music, mix, lalu `build.sh`
-   atau tool yang ditentukan `STYLE.md`.
-5. Verifikasi file output nyata (MP4/PNG/audio) dan laporkan path-nya. Jangan
-   mengklaim film selesai tanpa file.
+   or uv) in the IDE/terminal after the user approves.
+2. Pick 1 style from `styles/README.md`/the gallery; read that style's `STYLE.md`.
+3. Read `DIRECTOR.md`, `TECHNIQUE.md`, and `AGENTS.md`; write `TREATMENT.md`
+   (story, duration, ratio, narration, music) before production.
+4. Follow the library flow: still/render per frame, audio/music, mix, then `build.sh`
+   or the tool specified by `STYLE.md`.
+5. Verify real output files (MP4/PNG/audio) and report their paths. Do not
+   claim the film is finished without files.
 
-## Catatan model
-- Upstream dibuat untuk Claude (Fable/Opus/Sonnet) dengan effort tinggi; model
-  lain tetap bisa dipakai, tetapi hasil gaya mungkin kurang presisi. Gunakan
-  reasoning max/high, kerja bertahap, dan verifikasi tiap still.
-- Tanpa model vision, verifikasi still dengan `inspect_visual`/`screen_text` bila
-  tersedia; jangan menebak hasil visual.
-- Tiga gaya bertanda ✦ memerlukan image generator milik pengguna; jelaskan
-  batasan ini sebelum mulai.
+## Model notes
+- Upstream is built for Claude (Fable/Opus/Sonnet) with high effort; other models
+  can still be used, but style results may be less precise. Use
+  max/high reasoning, work in stages, and verify each still.
+- Without a vision model, verify stills with `inspect_visual`/`screen_text` if
+  available; do not guess visual results.
+- Three styles marked ✦ require the user's own image generator; explain
+  this limitation before starting.
 
-## Batas
-- Jangan install software sistem atau mengunduh aset berlisensi tanpa izin.
-- Film 30–60 menit dan token besar: minta konfirmasi sebelum produksi panjang.
+## Limits
+- Do not install system software or download licensed assets without permission.
+- 30–60 minute films and large token usage: ask for confirmation before long production.

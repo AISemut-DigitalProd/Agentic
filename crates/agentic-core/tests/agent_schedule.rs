@@ -68,10 +68,10 @@ fn schedule_tool_adds_lists_and_removes_jobs() {
     drive(&mut rt, start);
     let contents = tool_contents(&rt);
     assert_eq!(contents[0], NO_SCHEDULES);
-    assert_eq!(contents[1], "Jadwal job-1 dibuat (every:30m): cek harga");
+    assert_eq!(contents[1], "Schedule job-1 created (every:30m): cek harga");
     assert_eq!(contents[2], "[job-1] every:30m — cek harga");
-    assert_eq!(contents[3], "Jadwal job-1 dihapus.");
-    assert!(contents[4].starts_with("Gagal buat jadwal: Use a schedule like"));
+    assert_eq!(contents[3], "Schedule job-1 removed.");
+    assert!(contents[4].starts_with("Failed to create schedule: Use a schedule like"));
     assert!(ui.lines().contains(&"⏰ schedule(add)".to_string()));
 }
 

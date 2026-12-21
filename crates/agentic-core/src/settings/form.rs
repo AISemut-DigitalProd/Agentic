@@ -7,13 +7,12 @@ use super::secrets::{Secrets, secret_key_for};
 use crate::llm::ModelSpec;
 use crate::memory::EMBED_SECRET_KEY;
 
+use crate::ui_text::{
+    BASE_URL_REQUIRED_ERROR, BASE_URL_SCHEME_ERROR, EMBED_PAIR_ERROR, EMBED_URL_SCHEME_ERROR,
+    SANDBOX_MODE_ERROR,
+};
+
 pub const SANDBOX_MODES: [&str; 3] = ["auto", "bwrap", "docker"];
-pub const BASE_URL_REQUIRED_ERROR: &str = "URL model wajib diisi.";
-pub const BASE_URL_SCHEME_ERROR: &str = "URL model harus diawali http:// atau https://.";
-pub const EMBED_URL_SCHEME_ERROR: &str = "URL embeddings harus diawali http:// atau https://.";
-pub const EMBED_PAIR_ERROR: &str =
-    "Isi URL dan model embeddings bersamaan, atau kosongkan keduanya.";
-pub const SANDBOX_MODE_ERROR: &str = "Mode sandbox harus auto, bwrap, atau docker.";
 const LEGACY_LOCAL_MODE: &str = "local";
 const LEGACY_LOCAL_TARGET: &str = "bwrap";
 const ALLOWED_SCHEMES: [&str; 2] = ["http://", "https://"];

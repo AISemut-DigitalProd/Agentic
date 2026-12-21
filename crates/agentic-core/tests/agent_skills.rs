@@ -35,11 +35,11 @@ fn list_and_search_report_installed_skills() {
     let contents = tool_contents(&rt);
     assert_eq!(
         contents[0],
-        "Daftar skill terpasang (2 total): checkout [aisemut-agentic], translate [aisemut-agentic]"
+        "Installed skill list (2 total): checkout [aisemut-agentic], translate [aisemut-agentic]"
     );
     assert_eq!(
         contents[1],
-        "Hasil pencarian skill “checkout”:\ncheckout [aisemut-agentic] Pay safely"
+        "Skill search results for “checkout”:\ncheckout [aisemut-agentic] Pay safely"
     );
     assert!(
         ui.lines()
@@ -54,8 +54,8 @@ fn empty_library_reports_nothing_found() {
     let search = reply_with_call("search_skills", json!({"query": "x"}));
     let (rt, _) = run(&lib, vec![list, search]);
     let contents = tool_contents(&rt);
-    assert_eq!(contents[0], "Daftar skill terpasang (0 total): belum ada");
-    assert_eq!(contents[1], "Hasil pencarian skill “x”:\ntidak ditemukan");
+    assert_eq!(contents[0], "Installed skill list (0 total): none yet");
+    assert_eq!(contents[1], "Skill search results for “x”:\nnot found");
 }
 
 #[test]
@@ -105,7 +105,7 @@ fn create_and_delete_wait_for_approval() {
     let (mut rt, _) = run(&lib, vec![delete]);
     rt.allow_pending(false, Instant::now());
     assert!(!path.exists());
-    assert_eq!(tool_contents(&rt)[0], "Skill 'my-flow' berhasil dihapus.");
+    assert_eq!(tool_contents(&rt)[0], "Skill 'my-flow' deleted.");
 }
 
 #[test]

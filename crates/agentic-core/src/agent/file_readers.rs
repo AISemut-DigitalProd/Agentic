@@ -6,6 +6,7 @@ use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use crate::files::FileTools;
 use crate::tools::{LIST_DIR, READ_FILE, SEARCH_FILES};
+use crate::ui_text;
 
 const CURRENT_DIR: &str = ".";
 const PATH_KEY: &str = "path";
@@ -32,13 +33,19 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         match name {
             READ_FILE => {
                 self.mark_verified_unless_error(&out);
-                self.ui
-                    .log(&format!("📖 read_file: {}", text(action, PATH_KEY)));
+                self.ui.log(&ui_text::render(
+                    ui_text::READ_FILE_LOG,
+                    &[("path", text(action, PATH_KEY))],
+                ));
             }
-            LIST_DIR => self.ui.log(&format!("📁 list_dir: {}", scope(action))),
-            _ => self
-                .ui
-                .log(&format!("🔍 search_files: {}", text(action, QUERY_KEY))),
+            LIST_DIR => self.ui.log(&ui_text::render(
+                ui_text::LIST_DIR_LOG,
+                &[("path", scope(action))],
+            )),
+            _ => self.ui.log(&ui_text::render(
+                ui_text::SEARCH_FILES_LOG,
+                &[("query", text(action, QUERY_KEY))],
+            )),
         }
         ActionOutcome::Continue { observation: out }
     }

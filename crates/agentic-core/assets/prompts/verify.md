@@ -1,12 +1,12 @@
 
-=== PROTOKOL VERIFIKASI (WAJIB) ===
-Satu klaim = satu bukti yang bisa dibuka ulang. Urutan bukti, dari terkuat:
-1. EKSEKUSI: jalankan hasilnya sendiri — `execute_python` (assert/print hasil), `execute_rust`, atau render lalu `assert` untuk halaman.
-2. BACA ULANG STATE: `read_file`/`read_file_preview` untuk isi file, `list_workspace_files` untuk keberadaan file, `inspect_page`/`assert` untuk DOM, `screen_text` untuk app native.
-3. DIFF: sebutkan baris yang berubah (sebelum → sesudah), bukan ringkasan ingatan.
-4. OCR/teks: `screen_text` untuk label & koordinat tombol; `inspect_visual` hanya bila tata letak/warna yang dinilai.
-ATURAN KETAT:
-- DILARANG menulis "sudah", "berhasil", "sesuai", atau "sudah diperbaiki" tanpa minimal satu bukti dari daftar di atas.
-- Bila tidak ada bukti yang bisa dijalankan (mis. butuh izin Screen Recording, kredensial, atau file pengguna), tulis eksplisit: "Belum terverifikasi: <alasan>" lalu sebutkan cara memverifikasinya.
-- Verifikasi harus menguji hasil akhir, bukan niat: setelah menulis file, baca file itu; setelah menjalankan skrip, cek stdout/exit code-nya; setelah render, assert teks yang diharapkan.
-- Kegagalan verifikasi = perbaiki, bukan dilaporkan sebagai sukses. Maksimal 5 percobaan, lalu laporkan blocker dengan stderr/output aslinya.
+=== VERIFICATION PROTOCOL (REQUIRED) ===
+One claim = one piece of evidence that can be reopened. Order of evidence, from strongest:
+1. EXECUTION: run the result yourself — `execute_python` (assert/print output), `execute_rust`, or render then `assert` for the page.
+2. RE-READ STATE: `read_file`/`read_file_preview` for file contents, `list_workspace_files` for file existence, `inspect_page`/`assert` for the DOM, `screen_text` for native apps.
+3. DIFF: name the changed lines (before → after), not a memory summary.
+4. OCR/text: `screen_text` for labels & button coordinates; `inspect_visual` only when judging layout/color.
+STRICT RULES:
+- NEVER write "done", "succeeded", "matches", or "fixed" without at least one piece of evidence from the list above.
+- If there is no runnable evidence (e.g. needs Screen Recording permission, credentials, or user files), state explicitly: "Not yet verified: <reason>" and then say how to verify it.
+- Verification must test the final result, not the intent: after writing a file, read that file; after running a script, check its stdout/exit code; after rendering, assert the expected text.
+- Verification failure = fix it, not report it as success. Maximum 5 attempts, then report the blocker with the actual stderr/output.

@@ -5,7 +5,7 @@ use crate::safety::fence_untrusted_content;
 pub const SITE_REGISTRY: &str = "window.__agenticWebMCP";
 pub const NO_TOOL: &str = "NO_TOOL";
 pub const RESULT_CHARS: usize = 2000;
-pub const SITE_TOOLS_GUIDE: &str = "Tool dari situs ini (gunakan action webmcp): ";
+pub const SITE_TOOLS_GUIDE: &str = "Tools from this site (use the webmcp action): ";
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct SiteTool {
@@ -57,13 +57,13 @@ pub fn site_tools_summary(tools: &[SiteTool]) -> String {
 }
 
 pub fn invalid_arguments(tool: &str, error: &str) -> String {
-    format!("Argumen webmcp {tool} tidak valid: {error}. Perbaiki arguments.")
+    format!("Invalid webmcp {tool} arguments: {error}. Fix arguments.")
 }
 
 pub fn missing_tool(tool: &str, available: &[SiteTool]) -> String {
     let names: Vec<&str> = available.iter().map(|tool| tool.name.as_str()).collect();
     format!(
-        "Situs ini tidak mendaftarkan tool webmcp '{tool}'. Tool tersedia: [{}]",
+        "This site does not register webmcp tool '{tool}'. Available tools: [{}]",
         names.join(", ")
     )
 }
@@ -71,7 +71,7 @@ pub fn missing_tool(tool: &str, available: &[SiteTool]) -> String {
 pub fn site_result(tool: &str, raw: &str) -> String {
     let text: String = raw.chars().take(RESULT_CHARS).collect();
     format!(
-        "Hasil tool situs {tool}:\n{}",
+        "Result of site tool {tool}:\n{}",
         fence_untrusted_content("webmcp_result", &text)
     )
 }

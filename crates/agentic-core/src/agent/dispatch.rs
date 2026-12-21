@@ -11,11 +11,12 @@ use super::question::Question;
 use super::runtime::AgentRuntime;
 use super::status::set_status;
 use crate::tools::{changes_page_state, describe_action, tool_call_to_action};
+use crate::ui_text::{
+    self, DISPATCH_DONE_LOG, DISPATCH_QUESTION_LOG, DISPATCH_STOP_LOG, DISPATCH_WHY_LOG,
+    DONE_STATUS, STOPPED_STATUS, WAITING_REPLY_STATUS,
+};
 
 const MCP_ACTION: &str = "mcp";
-const DONE_STATUS: &str = "Done";
-const WAITING_STATUS: &str = "Waiting for your reply";
-const STOPPED_STATUS: &str = "Stopped";
 const SKIPPED_FOR_QUESTION: &str =
     "Skipped while awaiting the user's answer. Reconsider after the reply.";
 const EXPECT_CHARS: usize = 240;
@@ -94,7 +95,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let why = action["why"].as_str().map(str::trim).unwrap_or_default();
         if !why.is_empty() {
             let short_why: String = why.chars().take(WHY_CHARS).collect();
-            self.ui.log(&format!("💭 {short_why}"));
+            self.ui
+                .log(&ui_text::render(DISPATCH_WHY_LOG, &[("why", &short_why)]));
         }
     }
 
@@ -125,7 +127,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                     push_observation(&mut self.state, format!("ok: done {summary}"));
                 }
                 self.finish_run(DONE_STATUS);
-                self.ui.log(&format!("✅ {summary}"));
+                self.ui.log(&ui_text::render(
+                    DISPATCH_DONE_LOG,
+                    &[("summary", &summary)],
+                ));
             }
             ActionOutcome::AskUser { question } => self.wait_for_answer(question),
             ActionOutcome::Pause {
@@ -139,13 +144,17 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             ActionOutcome::Stop { reason } => {
                 self.settle_skills(false);
                 self.finish_run(STOPPED_STATUS);
-                self.ui.log(&format!("⏹ {reason}"));
+                self.ui
+                    .log(&ui_text::render(DISPATCH_STOP_LOG, &[("reason", &reason)]));
             }
         }
     }
 
     fn wait_for_answer(&mut self, question: Question) {
-        self.ui.log(&format!("❓ {}", question.text));
+        self.ui.log(&ui_text::render(
+            DISPATCH_QUESTION_LOG,
+            &[("question", &question.text)],
+        ));
         let payload = serde_json::to_string(&question).unwrap_or_default();
         push_observation(
             &mut self.state,
@@ -158,7 +167,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         }
         self.state.question_id = self.state.question_id.wrapping_add(1);
         self.state.question = Some(question);
-        self.finish_run(WAITING_STATUS);
+        self.finish_run(WAITING_REPLY_STATUS);
     }
 
     fn finish_run(&mut self, status: &str) {

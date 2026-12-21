@@ -24,11 +24,11 @@ fn compact_page_observations_keeps_newest_and_stores_older() {
     compact_page_observations(&mut messages, &mut store, 1);
     assert_eq!(
         messages[0]["content"],
-        "[obs#2] Page context lama (https://a.test) diringkas. Panggil recall_observation(id=\"obs#2\") jika butuh."
+        "[obs#2] Old page context (https://a.test) summarized. Call recall_observation(id=\"obs#2\") if needed."
     );
     assert_eq!(
         messages[1]["content"],
-        "[obs#1] Page context lama diringkas. Panggil recall_observation(id=\"obs#1\") jika butuh."
+        "[obs#1] Old page context summarized. Call recall_observation(id=\"obs#1\") if needed."
     );
     assert_eq!(messages[2]["content"], "plain note");
     assert!(messages[3]["content"].as_str().unwrap().contains("c.test"));
@@ -53,7 +53,7 @@ fn compress_history_keeps_head_summary_and_whole_tool_pairs() {
     assert_eq!(messages[0]["content"], "SYS");
     assert_eq!(messages[1]["content"], "TASK");
     let summary = messages[2]["content"].as_str().unwrap();
-    assert!(summary.starts_with("[Ringkasan progres sebelumnya]\n- Tool: click\n  -> clicked 0"));
+    assert!(summary.starts_with("[Previous progress summary]\n- Tool: click\n  -> clicked 0"));
     assert_eq!(messages[3]["role"], "assistant");
     assert_eq!(messages.len(), 3 + 10);
 }
@@ -73,12 +73,12 @@ fn summary_skips_page_contexts_and_has_fallback() {
     ];
     assert_eq!(
         deterministic_summary(&middle),
-        "Langkah-langkah sebelumnya telah dijalankan."
+        "Earlier steps have been executed."
     );
     let middle = vec![text("user", "Hasil aksi click: ok")];
     assert_eq!(
         deterministic_summary(&middle),
-        "- Hasil/Info: Hasil aksi click: ok"
+        "- Result/Info: Hasil aksi click: ok"
     );
 }
 

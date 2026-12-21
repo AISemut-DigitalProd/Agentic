@@ -6,7 +6,7 @@ use agentic_core::skills::{DEFAULT_SKILLS, SkillLibrary};
 use tempfile::TempDir;
 
 const MOCHI_DEFAULT_SKILL_COUNT: usize = 32;
-const PROMPT_SKILL_LIST_MARKER: &str = "Skill default tersedia (";
+const PROMPT_SKILL_LIST_MARKER: &str = "Default skills available (";
 
 fn library() -> (TempDir, SkillLibrary) {
     let dir = TempDir::new().unwrap();

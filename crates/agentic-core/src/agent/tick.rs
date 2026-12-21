@@ -10,8 +10,7 @@ use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::reply_handler::{ReplyEffect, apply_reply};
 use super::reply_slot::take_slot;
 use super::runtime::{AgentRuntime, STALL_TICK_LIMIT};
-
-const RETRY_STEP_LOG: &str = "↻ retrying step";
+use crate::ui_text::RETRY_STEP_LOG;
 const CONTEXT_HANDOFF: &str = "API/context limit";
 const RECOVERY_HANDOFF: &str = "model error recovery";
 const MODEL_HANDOFF_DELAY: Duration = Duration::from_secs(3);

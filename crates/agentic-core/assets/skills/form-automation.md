@@ -1,16 +1,16 @@
 # Form Automation
 
-Tujuan: mengisi form multi-langkah dengan aman dan terverifikasi.
+Goal: fill multi-step forms safely and verifiably.
 
-## Alur
-1. Baca konteks elemen (ref, label, type). Petakan data ke field dengan label.
-2. Isi satu field per aksi `type` dengan `clear:true`; gunakan `select` untuk
-   dropdown, `check` untuk checkbox/radio.
-3. Untuk form panjang gunakan `batch` (maks 10 langkah) lalu `wait_for`.
-4. Baca ulang nilai via `eval_js`/konteks untuk memastikan benar.
-5. JANGAN klik tombol submit/booking/pay sebelum pengguna meminta eksplisit.
-6. Jika ada CAPTCHA/login, gunakan `ask_user`.
+## Flow
+1. Read element context (ref, label, type). Map data to fields by label.
+2. Fill one field per `type` action with `clear:true`; use `select` for
+   dropdowns, `check` for checkboxes/radios.
+3. For long forms use `batch` (max 10 steps) then `wait_for`.
+4. Re-read values via `eval_js`/context to confirm they are correct.
+5. DO NOT click submit/booking/pay buttons before the user explicitly asks.
+6. If there is a CAPTCHA/login, use `ask_user`.
 
-## Verifikasi
-- Semua field wajib terisi; tidak ada error validasi terlihat.
-- Tampilkan ringkasan nilai sebelum submit.
+## Verification
+- All required fields are filled; no validation errors visible.
+- Show a summary of values before submitting.

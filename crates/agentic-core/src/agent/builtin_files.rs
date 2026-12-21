@@ -4,6 +4,7 @@ use super::completion::ActionOutcome;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use crate::files::{FileTools, format_hits};
+use crate::ui_text;
 
 pub const FILES_UNAVAILABLE: &str = "File tools are not configured.";
 pub const DEFAULT_FIND_LIMIT: u64 = 50;
@@ -34,7 +35,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             let hits = files.find_files(query, path, limit)?;
             Ok(format_hits(query, &hits))
         });
-        self.ui.log(&format!("🔎 find_files: {query}"));
+        self.ui.log(&ui_text::render(
+            ui_text::FIND_FILES_LOG,
+            &[("query", query)],
+        ));
         ActionOutcome::Continue { observation: out }
     }
 
@@ -42,7 +46,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let path = text(action, "path");
         let content = text(action, "content");
         let out = self.file_output(|files| files.write_file(path, content));
-        self.ui.log(&format!("💾 write_file: {path}"));
+        self.ui
+            .log(&ui_text::render(ui_text::WRITE_FILE_LOG, &[("path", path)]));
         ActionOutcome::Continue { observation: out }
     }
 
@@ -51,7 +56,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let target = text(action, "target");
         let replacement = text(action, "replacement");
         let out = self.file_output(|files| files.patch_file(path, target, replacement));
-        self.ui.log(&format!("🩹 patch_file: {path}"));
+        self.ui
+            .log(&ui_text::render(ui_text::PATCH_FILE_LOG, &[("path", path)]));
         ActionOutcome::Continue { observation: out }
     }
 
@@ -64,7 +70,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let to = text(action, "to");
         let overwrite = action["overwrite"].as_bool().unwrap_or(false);
         let out = self.file_output(|files| files.organize_files(op, from, to, overwrite));
-        self.ui.log(&format!("🗂 organize_files: {op}"));
+        self.ui
+            .log(&ui_text::render(ui_text::ORGANIZE_FILES_LOG, &[("op", op)]));
         ActionOutcome::Continue { observation: out }
     }
 

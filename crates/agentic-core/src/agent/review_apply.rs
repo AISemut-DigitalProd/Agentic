@@ -4,9 +4,8 @@ use super::builtin_memory::{ADD_OP, MEMORY_UNAVAILABLE, run_memory_op};
 use super::extract_json::extract_json;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
-
-pub const REVIEW_INVALID_LOG: &str = "✕ Balasan tinjauan latar tidak valid, diabaikan.";
-pub const REVIEW_NOTHING_LOG: &str = "🔎 Tinjauan latar: tidak ada yang perlu disimpan.";
+use crate::ui_text::{self, REVIEW_MEMORY_LOG};
+pub use crate::ui_text::{REVIEW_INVALID_LOG, REVIEW_NOTHING_LOG};
 
 const MEMORY_KEY: &str = "memory";
 const LEARN_KEY: &str = "learn_skill";
@@ -71,7 +70,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             Some(memory) => run_memory_op(memory, ADD_OP, &with_add_op(entry)),
             None => MEMORY_UNAVAILABLE.to_string(),
         };
-        self.ui.log(&format!("🧠 tinjauan latar → memori: {out}"));
+        self.ui
+            .log(&ui_text::render(REVIEW_MEMORY_LOG, &[("out", &out)]));
     }
 }
 

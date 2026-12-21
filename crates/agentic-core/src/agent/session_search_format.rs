@@ -11,7 +11,7 @@ pub(super) fn format_hits(query: &str, hits: io::Result<Vec<SessionHit>>) -> Str
         Err(error) => return index_error(&error),
     };
     if hits.is_empty() {
-        return format!("Tidak ada sesi agent yang cocok dengan '{query}'.");
+        return format!("No agent sessions match '{query}'.");
     }
     hits.iter().map(hit_line).collect::<Vec<_>>().join("\n")
 }
@@ -22,7 +22,7 @@ pub(super) fn format_summaries(summaries: io::Result<Vec<SessionSummary>>) -> St
         Err(error) => return index_error(&error),
     };
     if summaries.is_empty() {
-        return "Belum ada sesi agent tersimpan.".to_string();
+        return "No saved agent sessions yet.".to_string();
     }
     summaries
         .iter()
@@ -41,10 +41,10 @@ pub(super) fn format_summaries(summaries: io::Result<Vec<SessionSummary>>) -> St
 
 pub(super) fn format_view(id: &str, view: Option<SessionView>) -> String {
     let Some(view) = view else {
-        return format!("Sesi '{id}' tidak ditemukan.");
+        return format!("Session '{id}' not found.");
     };
     let header = format!(
-        "Sesi [{}] ({}) {} — {} dari {} pesan ditampilkan.",
+        "Session [{}] ({}) {} — {} of {} messages shown.",
         view.id,
         view.status,
         view.task,
@@ -87,9 +87,9 @@ fn lineage_note(runs: usize) -> String {
     if runs < LINEAGE_MIN_RUNS {
         return String::new();
     }
-    format!(", {runs} sesi berantai")
+    format!(", {runs} chained sessions")
 }
 
 fn index_error(error: &io::Error) -> String {
-    format!("Indeks sesi tidak bisa dipakai: {error}")
+    format!("Session index unavailable: {error}")
 }

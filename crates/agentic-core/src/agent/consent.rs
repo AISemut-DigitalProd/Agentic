@@ -8,8 +8,9 @@ use super::status::set_status;
 use crate::approval::{
     ConsentRequest, ConsentSpec, GateDecision, HostSource, consent_spec, host_of_url, is_web_url,
 };
+use crate::ui_text::{self, CONSENT_WAIT_LOG, WAITING_PERMISSION_STATUS};
 
-const WAITING_STATUS: &str = "Waiting for permission";
+const WAITING_STATUS: &str = WAITING_PERMISSION_STATUS;
 const NAVIGATE: &str = "navigate";
 const URL_KEY: &str = "url";
 const INDEX_KEY: &str = "index";
@@ -47,10 +48,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             request,
             view,
         };
-        self.ui.log(&format!(
-            "⏸ Waiting for permission: {}. Use Allow/Deny in the Agent panel.",
-            pending.detail()
-        ));
+        let detail = pending.detail();
+        self.ui
+            .log(&ui_text::render(CONSENT_WAIT_LOG, &[("detail", &detail)]));
         self.state.pending_approval = Some(pending);
         self.state.running = false;
         self.state.pending_at = None;

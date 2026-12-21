@@ -1,16 +1,16 @@
 # Vector Illustration (SVG)
 
-Tujuan: membuat/mengedit ilustrasi vektor presisi.
+Goal: create/edit precise vector illustrations.
 
-## Alur
-1. `render_html` dengan `<svg viewBox="0 0 1280 720">`; semua bentuk inline.
-2. Gunakan `<path d="M... C...">` untuk kurva Bezier; `<g>` + `transform` untuk grup.
-3. Untuk pen tool programatik, buat helper JS `window.vec.addPath(points, style)` yang
-   menghasilkan `d` dari cubic segments; ekspos update node via `eval_js`.
-4. Konsisten: grid 8px, stroke 2-6px, fill/outline dari palet yang sama.
-5. Verifikasi `inspect_visual`; ekspor `export_image` (PNG) atau simpan `.svg` via
-   filesystem MCP / download link di halaman.
+## Flow
+1. `render_html` with `<svg viewBox="0 0 1280 720">`; all shapes inline.
+2. Use `<path d="M... C...">` for Bezier curves; `<g>` + `transform` for groups.
+3. For a programmatic pen tool, create a JS helper `window.vec.addPath(points, style)` that
+   generates `d` from cubic segments; expose node updates via `eval_js`.
+4. Consistency: 8px grid, 2-6px strokes, fill/outline from the same palette.
+5. Verify `inspect_visual`; export `export_image` (PNG) or save `.svg` via
+   filesystem MCP / a download link on the page.
 
-## Kualitas
-- Hindari path self-intersect yang tidak disengaja; tutup shape dengan `Z`.
-- Gunakan id unik dan grup bernama agar mudah diedit ulang.
+## Quality
+- Avoid accidental self-intersecting paths; close shapes with `Z`.
+- Use unique ids and named groups so they are easy to edit again.

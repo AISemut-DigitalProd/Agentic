@@ -30,18 +30,18 @@ impl MemoryStore {
         let title = target.filename();
         let clean = clean_entry(text);
         if clean.is_empty() {
-            return Err("Teks memori kosong.".into());
+            return Err("Memory text is empty.".into());
         }
         let mut entries = self.list(target);
         if entries
             .iter()
             .any(|entry| entry.eq_ignore_ascii_case(&clean))
         {
-            return Ok(format!("Sudah tersimpan di {title}: {clean}"));
+            return Ok(format!("Already stored in {title}: {clean}"));
         }
         entries.push(clean.clone());
         self.write(target, &entries)?;
-        Ok(format!("Disimpan ke {title}: {clean}"))
+        Ok(format!("Saved to {title}: {clean}"))
     }
 
     pub fn replace(
@@ -65,14 +65,14 @@ impl MemoryStore {
         };
         entries[index] = replacement.clone();
         self.write(target, &entries)?;
-        Ok(format!("Diperbarui di {title}: {replacement}"))
+        Ok(format!("Updated in {title}: {replacement}"))
     }
 
     pub fn remove(&self, target: MemoryTarget, match_text: &str) -> Result<String, String> {
         let title = target.filename();
         let needle = match_text.trim().to_lowercase();
         if needle.is_empty() {
-            return Err("Parameter 'old_text' / 'text' wajib diisi.".into());
+            return Err("Parameter 'old_text' / 'text' is required.".into());
         }
         let mut entries = self.list(target);
         let before = entries.len();
