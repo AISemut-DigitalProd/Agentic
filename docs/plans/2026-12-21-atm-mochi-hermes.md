@@ -43,6 +43,7 @@ Belum ada UI untuk model, kunci API, mode sandbox, auto-allow, dan embeddings. P
 `agent_host/actions/image.rs:18` membaca gambar apa pun di `$HOME` tanpa izin, lalu mengirimnya ke model. Batasi ke workspace dan Pictures, dan minta izin untuk lokasi lain.
 
 ### A6. Mode parental yang dijanjikan belum ada
+- Status: [x] selesai. Dicek dengan grep di `app`, `crates`, dan prompt: tidak ada teks UI atau prompt yang mengaku ada mode parental, screen time, blocklist, atau safe search. Tidak perlu ubah kode, fiturnya tetap di L-F9.
 Kata parental, screen time, blocklist, dan safe search tidak ditemukan di kode. Ini fitur baru, bukan perbaikan. Untuk sekarang, pastikan tidak ada teks UI atau prompt yang mengaku fitur ini sudah ada. Pengerjaannya ada di L-F9.
 
 ## Fase 1. Hermes, murah dan bernilai tinggi
