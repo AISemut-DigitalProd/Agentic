@@ -13,8 +13,13 @@ function logConversationLine(message) {
   else if (stepGroup) stepGroup.querySelector('.stxt').textContent = 'Activity';
   stepGroup = null;
   const question = message.startsWith('❓ ');
-  const item = bubble(question ? 'question' : final ? 'bot' : 'user', message.slice(2), question || final ? null : outgoingImage);
-  if (!question && !final) outgoingImage = null;
+  if (message.startsWith('▶ ')) resetRunStats();
+  if (final) {
+    buildResultCard(message.slice(2));
+    return;
+  }
+  const item = bubble(question ? 'question' : 'user', message.slice(2), question ? null : outgoingImage);
+  if (!question) outgoingImage = null;
   if (question) {
     const label = document.createElement('strong');
     label.textContent = 'Agent needs your input';
@@ -25,6 +30,7 @@ function logConversationLine(message) {
 
 function logStepLine(line, message) {
   if (!stepGroup) stepGroup = beginStepGroup();
+  noteRunStepLine(line);
   const body = stepGroup.querySelector('.stepbody');
   const now = Date.now();
   const prev = Number(stepGroup.dataset.lastTs || now);

@@ -63,6 +63,7 @@ window.agentOutput = function (item) {
     updateOutputCard(existing, item, info);
     return;
   }
+  noteRunOutput();
   chat.appendChild(createOutputCard(item, info));
   chat.scrollTop = chat.scrollHeight;
 };

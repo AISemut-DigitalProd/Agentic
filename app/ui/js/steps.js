@@ -124,6 +124,7 @@ function collapseFinishedStep(wrap, label) {
 
 function beginStepGroup() {
   hideWelcome();
+  noteRunStep();
   const chat = document.getElementById('chat');
   const wrap = document.createElement('div');
   wrap.className = 'step open';
