@@ -1,37 +1,29 @@
 use serde_json::Value;
 
+use super::prior_turns::{conversation_turns, is_assistant, is_user, user_prompts};
 use super::topic::topic_related;
 
-pub const PRIOR_MESSAGE_LIMIT: usize = 20;
-const USER_ROLE: &str = "user";
-const ASSISTANT_ROLE: &str = "assistant";
-const TASK_PREFIX: &str = "Task: ";
+pub const PRIOR_MESSAGE_LIMIT: usize = 12;
+const SHORT_PROMPT_WORDS: usize = 6;
+const MIN_TURNS_TO_TRIM: usize = 2;
 
 pub fn prior_messages(history: &[Value], task: &str) -> Vec<Value> {
-    let plain: Vec<Value> = history
-        .iter()
-        .filter(|m| is_plain_turn(m))
-        .cloned()
-        .collect();
-    let skip = plain.len().saturating_sub(PRIOR_MESSAGE_LIMIT);
-    let mut recent: Vec<Value> = plain.into_iter().skip(skip).collect();
-    while recent.first().is_some_and(|m| m["role"] == ASSISTANT_ROLE) {
+    let turns = conversation_turns(history);
+    let skip = turns.len().saturating_sub(PRIOR_MESSAGE_LIMIT);
+    let mut recent: Vec<Value> = turns.into_iter().skip(skip).collect();
+    while recent.first().is_some_and(is_assistant) {
         recent.remove(0);
     }
-    let related = recent
-        .iter()
-        .filter(|m| m["role"] == USER_ROLE)
-        .filter_map(|m| m["content"].as_str())
-        .map(|text| text.trim_start_matches(TASK_PREFIX))
-        .any(|previous| topic_related(previous, task));
-    if related { recent } else { Vec::new() }
+    if !is_related(&recent, task) && recent.len() > MIN_TURNS_TO_TRIM {
+        let latest_user = recent.iter().rposition(is_user).unwrap_or(0);
+        recent.drain(..latest_user);
+    }
+    recent
 }
 
-fn is_plain_turn(message: &Value) -> bool {
-    let role = message["role"].as_str().unwrap_or_default();
-    let has_calls = message
-        .get("tool_calls")
-        .is_some_and(|calls| !calls.is_null());
-    let text = message["content"].as_str().unwrap_or_default();
-    (role == USER_ROLE || role == ASSISTANT_ROLE) && !has_calls && !text.trim().is_empty()
+fn is_related(recent: &[Value], task: &str) -> bool {
+    let prompts = user_prompts(recent);
+    prompts.is_empty()
+        || task.split_whitespace().count() <= SHORT_PROMPT_WORDS
+        || prompts.iter().any(|previous| topic_related(previous, task))
 }
