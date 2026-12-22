@@ -25,6 +25,7 @@ mod builtin_skills;
 mod builtin_tool_search;
 mod builtin_transcribe;
 mod builtin_vector;
+mod builtin_watch;
 mod code_events;
 mod code_runner;
 mod completion;
@@ -106,6 +107,7 @@ pub use builtin_run::{
 };
 pub use builtin_schedule::{NO_SCHEDULES, SCHEDULE_CHECK_SECS, SCHEDULER_UNAVAILABLE};
 pub use builtin_skills::{LIST_LIMIT, SEARCH_LIMIT, SKILLS_UNAVAILABLE};
+pub use builtin_watch::{NO_WATCHES, WATCH_UNAVAILABLE};
 pub use code_events::{PYTHON_ERROR_LOG, PYTHON_LIMIT_STATUS, PYTHON_SUCCESS_LOG, RUN_CODE_LOG};
 pub use code_runner::CodeRunner;
 pub use completion::{ActionOutcome, CompletionEvent};

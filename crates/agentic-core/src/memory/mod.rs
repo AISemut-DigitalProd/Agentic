@@ -23,7 +23,9 @@ pub use page_search::{
     MAX_CHUNKS_PER_PAGE, PAGE_CHUNK_CHARS, PAGE_CHUNK_OVERLAP, PAGE_SNIPPET_CHARS, PageHit,
     index_visited_page, keyword_hits, page_chunks, search_visited_pages,
 };
-pub use retention::{MEMORY_STAMPS_FILE, RETENTION_DISABLED};
+pub use retention::{
+    MEMORY_STAMPS_FILE, REPLAY_MAX_BYTES, REPLAY_UNLIMITED_BYTES, RETENTION_DISABLED, purge_replay,
+};
 pub use store::MemoryStore;
 pub use target::{MEMORY_CHAR_BUDGET, MemoryTarget, USER_CHAR_BUDGET};
 pub use transcript_index::{index_transcript, transcript_page_url};

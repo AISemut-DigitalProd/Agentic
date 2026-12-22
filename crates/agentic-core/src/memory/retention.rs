@@ -4,10 +4,15 @@ use std::path::{Path, PathBuf};
 
 use super::store::MemoryStore;
 use super::target::MemoryTarget;
+use crate::replay::ReplayStore;
 use crate::settings::write_private;
 
 pub const RETENTION_DISABLED: u32 = 0;
 pub const MEMORY_STAMPS_FILE: &str = "memory_stamps.json";
+pub const REPLAY_UNLIMITED_BYTES: u64 = 0;
+const BYTES_PER_MEBIBYTE: u64 = 1_048_576;
+const REPLAY_MAX_MEBIBYTES: u64 = 256;
+pub const REPLAY_MAX_BYTES: u64 = REPLAY_MAX_MEBIBYTES * BYTES_PER_MEBIBYTE;
 const SECONDS_PER_DAY: u64 = 86_400;
 
 type Stamps = BTreeMap<String, u64>;
@@ -60,4 +65,30 @@ fn write_stamps(path: &Path, stamps: &Stamps) -> Result<(), String> {
     }
     let text = serde_json::to_string_pretty(stamps).map_err(|error| error.to_string())?;
     write_private(path, &text).map_err(|error| error.to_string())
+}
+
+pub fn purge_replay(
+    store: &ReplayStore,
+    days: u32,
+    max_bytes: u64,
+    now: u64,
+) -> Result<usize, String> {
+    let mut runs = store.usage();
+    runs.sort_by_key(|run| run.newest_at);
+    let max_age = u64::from(days) * SECONDS_PER_DAY;
+    let mut total: u64 = runs.iter().map(|run| run.bytes).sum();
+    let mut removed = 0;
+    for run in runs {
+        let expired = days != RETENTION_DISABLED && now.saturating_sub(run.newest_at) >= max_age;
+        let oversized = max_bytes != REPLAY_UNLIMITED_BYTES && total > max_bytes;
+        if !expired && !oversized {
+            continue;
+        }
+        store
+            .remove_run(&run.run_id)
+            .map_err(|error| error.to_string())?;
+        total = total.saturating_sub(run.bytes);
+        removed += 1;
+    }
+    Ok(removed)
 }

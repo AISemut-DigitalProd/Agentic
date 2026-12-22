@@ -51,6 +51,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             ui_text::SCHEDULE_RUN_LOG,
             &[("id", &job.id), ("prompt", &job.prompt)],
         ));
+        if self.try_run_watch_job(&job) {
+            return;
+        }
         self.start_as(RunOrigin::Scheduled, NO_EXTRA_CONTEXT, &job.prompt, now);
     }
 }

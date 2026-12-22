@@ -257,10 +257,15 @@ Masing-masing baru diperinci saat akan dikerjakan:
 - L-F5. Mengendalikan aplikasi desktop Linux.
   - Status: [x] selesai. Modul `desktop/accessibility` (AT-SPI via python3 gi, filter, fallback, penomoran, `click_mark` desktop), 2 skill desktop. Celah: belum disambung ke tool/dispatch, AT-SPI belum dites di bus nyata, koordinat fallback tanpa offset `ScreenArea`, state ACTIVE di Wayland bisa hilang, mark tidak dibatalkan oleh aksi lain.
 - L-F6. Memantau halaman.
+  - Status: [x] selesai. Modul `watch` (spec, parse angka/kondisi, cek ringan lalu fallback browser, notifier, simpan JSON) dan tool `watch_page` (add/list/stop) via scheduler, maks 10 pantauan, interval min 60 dtk. Celah: belum ada adapter nyata fetch/browser/notifikasi desktop, notifikasi HP belum, app belum membuat `WatchService`, selector hanya bentuk sederhana, teks log belum di i18n.
 - L-F7. Hemat untuk laptop biasa (memakai pola jeda saat tersembunyi dari M3).
+  - Status: [x] selesai. Modul `llm/saving` (klasifikasi tugas, `SavingPolicy`, `route_task` Local/Cheap/Main, `SavingsTracker`) dan `agentic-linux/system/ram` (`ProcMemInfo`), hemat ≥30% pada beban campuran palsu. Celah: belum disambung ke loop agen/klien LLM, belum ada field pengaturan, belum ada UI halaman pemakaian, klasifikasi hanya kata kunci.
 - L-F8. Putar ulang dan batalkan.
+  - Status: [x] selesai. Modul `replay` (simpan langkah + thumbnail port, deteksi aksi tak terbalikkan, undo file, lanjut dari langkah) dan `purge_replay` batas 256 MiB. Celah: belum disambung ke loop agen, belum ada Thumbnailer nyata, belum ada ops/UI app, `purge_replay` belum dipanggil, deteksi tak terbalikkan heuristik.
 - L-F9. Mode parental: profil, penyaring, izin orang tua, batas waktu, laporan, mode belajar, pengaman.
+  - Status: [x] selesai. Modul `parental` (profil + PIN hash bersalt, sesi orang tua, penyaring 7 kategori 3 lapis, safe search, antrean izin, kuota/jam tidur/jam belajar, laporan harian, mode belajar, pengaman chat/tool/halaman). Celah: belum ada UI app, belum dipanggil runtime/tool browser, laporan belum terjadwal, `AuditLog` belum dipakai, daftar kata/host masih kecil, deteksi heuristik.
 - L-H4. Kunci API bergilir.
+  - Status: [x] selesai. `KeyPool`/`KeyPoolSet` (mask kunci, cooldown 60 dtk rate limit / 3600 dtk kuota, `with_rotation`, tampilan kuota dari header). Celah: belum disambung ke `LlmClient`/failover, belum ada field pengaturan, breaker dan endpoint slot belum per kunci, klasifikasi gagal berbasis teks, `from_vault` belum dites.
 - L-H5. Kode yang memanggil tool.
 - L-H7. Profil pengguna.
 - L-H8. File konteks (sebagian dicakup R13).

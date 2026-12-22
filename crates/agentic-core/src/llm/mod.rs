@@ -15,6 +15,11 @@ mod error_kind;
 mod failover;
 mod failure_log;
 mod header_duration;
+mod key_entry;
+mod key_pool;
+mod key_pool_set;
+mod key_rotation;
+mod key_status;
 mod model_hints;
 mod model_spec;
 mod payload;
@@ -23,6 +28,7 @@ mod rate_limit;
 mod reasoning;
 mod resolve;
 mod route;
+mod saving;
 mod sse_accumulator;
 mod stream_diagnostics;
 mod stream_reader;
@@ -48,6 +54,10 @@ pub use endpoint_slots::{DEFAULT_ENDPOINT_SLOTS, EndpointSlots};
 pub use entitlement::is_entitlement_rejection;
 pub use error_kind::{ErrorKind, LlmError, classify_error, is_context_or_limit_error};
 pub use header_duration::{parse_header_duration, parse_header_seconds};
+pub use key_pool::{KeyLease, KeyPool, KeyPoolError, QUOTA_COOLDOWN, RATE_LIMIT_COOLDOWN};
+pub use key_pool_set::{KeyPoolConfig, KeyPoolSet};
+pub use key_rotation::{KeyFailure, SharedKeyPool, classify_key_failure, lock_pool, with_rotation};
+pub use key_status::{KeyState, KeyStatus, mask_key};
 pub use model_hints::{ModelHints, apply_model_hints};
 pub use model_spec::ModelSpec;
 pub use payload::{TEMPERATURE, TOOL_CHOICE_AUTO, build_payload, build_payload_with_effort};
@@ -58,6 +68,11 @@ pub use rate_limit::{
 pub use reasoning::{normalize_effort, normalize_global_effort, reasoning_effort};
 pub use resolve::{configured_models, resolve_models};
 pub use route::{CHARS_PER_TOKEN, MIN_CONTEXT_TOKENS, messages_need_vision, route_models};
+pub use saving::{
+    DEFAULT_MAX_LIGHT_CHARS, DEFAULT_MIN_FREE_RAM_MB, Decision, FixedRam, Price, RamMonitor,
+    Reason, SavingPolicy, SavingsReport, SavingsTracker, Target, TaskKind, classify_task,
+    order_models_for, parse_meminfo_available_mb, route_task, target_label,
+};
 pub use sse_accumulator::SseAccumulator;
 pub use stream_diagnostics::{StreamDiagnostics, short_text};
 pub use stream_reader::STREAM_IDLE_TIMEOUT;

@@ -26,6 +26,7 @@ const PAGE_ACTIONS: [&str; 13] = [
     "select", "check", "batch", "eval_js",
 ];
 const SCHEDULE_LIST: &str = "list";
+const WATCH_DEFAULT_OP: &str = "add";
 const OPENCLI: &str = "opencli";
 const MEMORY_EDITS: [&str; 2] = ["replace", "remove"];
 
@@ -85,6 +86,7 @@ fn fixed_spec(name: &str, action: &Value) -> Option<ConsentSpec> {
         "patch_skill" => (Write, "agent.patch_skill", Page),
         "delegate_task" => (External, "agent.delegate_task", Fixed("agents")),
         "schedule" if schedules_change(action) => (Write, "agent.schedule", Fixed("scheduler")),
+        "watch_page" if watch_changes(action) => (Write, "agent.watch", Fixed("watch")),
         "memory" if edits_memory(action) => (Write, "agent.memory", Fixed("memory")),
         _ => return None,
     };
@@ -120,6 +122,10 @@ fn paperbanana_valid(action: &Value) -> bool {
 
 fn schedules_change(action: &Value) -> bool {
     action["op"].as_str().unwrap_or(SCHEDULE_LIST) != SCHEDULE_LIST
+}
+
+fn watch_changes(action: &Value) -> bool {
+    action["op"].as_str().unwrap_or(WATCH_DEFAULT_OP) != SCHEDULE_LIST
 }
 
 fn edits_memory(action: &Value) -> bool {

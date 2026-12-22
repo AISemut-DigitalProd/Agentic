@@ -26,6 +26,7 @@ use crate::output::AgentOutput;
 use crate::scheduler::Scheduler;
 use crate::settings::UNLIMITED_CYCLES;
 use crate::skills::SkillLibrary;
+use crate::watch::WatchService;
 
 pub const TICK_INTERVAL: Duration = Duration::from_millis(500);
 pub const STREAM_FLUSH_INTERVAL: Duration = Duration::from_millis(100);
@@ -65,6 +66,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) attached_image: Option<String>,
     pub(super) smart: Option<SmartApproval>,
     pub(super) transcriber: Option<Arc<dyn AudioTranscriber>>,
+    pub(super) watch: Option<WatchService>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -116,6 +118,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             attached_image: None,
             smart: None,
             transcriber: None,
+            watch: None,
         }
     }
 

@@ -1,0 +1,9 @@
+pub const MAX_ACTIVE_WATCHES: usize = 10;
+pub const MIN_WATCH_INTERVAL_SECS: u64 = 60;
+pub const DEFAULT_WATCH_INTERVAL_SECS: u64 = 900;
+pub const TOO_MANY_WATCHES: &str = "Too many active watches; stop one before adding another.";
+pub const INTERVAL_TOO_SHORT: &str = "Watch interval is too short (minimum 60 seconds).";
+pub const EMPTY_WATCH_URL: &str = "Watch needs a non-empty url.";
+pub const MISSING_TARGET: &str = "Watch needs a CSS selector or a mark number.";
+pub const UNKNOWN_CONDITION: &str = "Could not understand the watch condition.";
+pub const WATCH_PROMPT_PREFIX: &str = "watch:";

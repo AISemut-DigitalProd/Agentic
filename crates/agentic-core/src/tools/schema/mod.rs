@@ -17,6 +17,7 @@ mod run_control;
 mod skills;
 mod tool_search;
 mod visual;
+mod watch;
 mod web;
 
 use std::collections::HashSet;
@@ -30,7 +31,7 @@ pub use tool_search::{
 };
 
 pub const TOOL_COUNT: usize = 91;
-pub const EXTENSION_TOOL_COUNT: usize = 5;
+pub const EXTENSION_TOOL_COUNT: usize = 6;
 pub const PRODUCT_NAME: &str = "AISemut_Agentic";
 
 pub fn openai_tools() -> Vec<Value> {
@@ -65,6 +66,7 @@ pub fn agent_tools() -> Vec<Value> {
         openai_tools(),
         extensions::extension_tools(),
         audio::audio_tools(),
+        watch::watch_tools(),
     ]
     .concat()
 }
