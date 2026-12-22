@@ -1,10 +1,12 @@
 pub const TAB_STRIP_HEIGHT: f64 = 40.0;
 pub const AGENT_PANEL_WIDTH: f64 = 420.0;
+const SPLIT_DIVISOR: u32 = 2;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum PanelMode {
     #[default]
     Side,
+    Split,
     Full,
 }
 
@@ -27,19 +29,25 @@ pub fn compute_layout(width: u32, height: u32, scale: f64, mode: PanelMode) -> S
     let strip_height = to_physical(TAB_STRIP_HEIGHT, scale).min(height);
     let below_strip = height.saturating_sub(strip_height);
     match mode {
-        PanelMode::Side => side_layout(width, height, scale, strip_height, below_strip),
+        PanelMode::Side => {
+            let panel_width = to_physical(AGENT_PANEL_WIDTH, scale).min(width);
+            docked_layout(width, height, panel_width, strip_height, below_strip)
+        }
+        PanelMode::Split => {
+            let panel_width = width - width / SPLIT_DIVISOR;
+            docked_layout(width, height, panel_width, strip_height, below_strip)
+        }
         PanelMode::Full => full_layout(width, strip_height, below_strip),
     }
 }
 
-fn side_layout(
+fn docked_layout(
     width: u32,
     height: u32,
-    scale: f64,
+    panel_width: u32,
     strip_height: u32,
     below_strip: u32,
 ) -> ShellLayout {
-    let panel_width = to_physical(AGENT_PANEL_WIDTH, scale).min(width);
     let page_width = width.saturating_sub(panel_width);
     let page_height = if page_width == 0 { 0 } else { below_strip };
     ShellLayout {

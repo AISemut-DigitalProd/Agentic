@@ -53,3 +53,24 @@ fn tiny_window_never_underflows() {
     assert_eq!(l.page.w, 0);
     assert_eq!(l.page.h, 0);
 }
+
+const SPLIT_WINDOW_WIDTHS: [u32; 4] = [1280, 1281, 1919, 1];
+const SPLIT_WINDOW_HEIGHT: u32 = 820;
+
+#[test]
+fn split_widths_sum_to_window_width() {
+    for width in SPLIT_WINDOW_WIDTHS {
+        let l = compute_layout(width, SPLIT_WINDOW_HEIGHT, 1.0, PanelMode::Split);
+        assert_eq!(l.page.w + l.panel.w, width);
+        assert_eq!(l.tab_strip.w, l.page.w);
+        assert_eq!(l.panel.x, l.page.w);
+        assert_eq!(l.panel.h, SPLIT_WINDOW_HEIGHT);
+    }
+}
+
+#[test]
+fn split_gives_panel_the_larger_half_on_odd_widths() {
+    let l = compute_layout(1281, SPLIT_WINDOW_HEIGHT, 1.0, PanelMode::Split);
+    assert_eq!(l.page.w, 640);
+    assert_eq!(l.panel.w, 641);
+}

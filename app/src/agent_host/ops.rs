@@ -24,6 +24,7 @@ use crate::window::{MAIN_WINDOW, apply_layout};
 
 const MODELS_LOADING: &str = "AI models are still loading — try again in a moment.";
 const FULL_MODE: &str = "full";
+const SPLIT_MODE: &str = "split";
 const NO_EXTRA_CONTEXT: &str = "";
 const SINGLE_MODEL_HINT: &str = "ℹ Hanya 1 model AI terdaftar — tambahkan model cadangan di Settings → AI Models agar otomatis fallback saat 502/timeout.";
 
@@ -167,10 +168,10 @@ fn with_runtime(app: &AppHandle, action: impl FnOnce(&mut HostRuntime)) {
 }
 
 fn set_layout(app: &AppHandle, mode: &str) {
-    let mode = if mode == FULL_MODE {
-        PanelMode::Full
-    } else {
-        PanelMode::Side
+    let mode = match mode {
+        FULL_MODE => PanelMode::Full,
+        SPLIT_MODE => PanelMode::Split,
+        _ => PanelMode::Side,
     };
     app.state::<AppState>().set_panel_mode(mode);
     if let Some(window) = app.get_window(MAIN_WINDOW) {
