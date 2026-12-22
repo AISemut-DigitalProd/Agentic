@@ -2,6 +2,7 @@ mod dangling;
 mod run_checkpoint;
 mod runs;
 mod sessions;
+mod shadow;
 mod store;
 
 pub use dangling::{APPROVAL_EXPIRED, INTERRUPTED_CALL, close_dangling_tool_calls};
@@ -10,5 +11,9 @@ pub use runs::RunSummary;
 pub use sessions::{
     DEFAULT_SCROLL_WINDOW, INDEX_FILE, SNIPPET_CHARS, SessionHit, SessionMessage, SessionSummary,
     SessionView,
+};
+pub use shadow::{
+    CheckpointEntry, CheckpointIndex, CliGit, GitPort, RollbackService, ShadowCheckpoints,
+    StepCheckpointView, TrackedFile,
 };
 pub use store::{RunStore, unix_seconds};

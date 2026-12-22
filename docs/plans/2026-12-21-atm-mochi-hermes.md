@@ -277,10 +277,15 @@ Masing-masing baru diperinci saat akan dikerjakan:
 - L-H11. Gateway pesan.
   - Status: [x] selesai. `gateway` (trait `MessagePlatform`, allowlist chat, tombol Setuju/Tolak, adapter gate dan parental, router dengan voice ke transkripsi, payload dan parser Telegram, token dari vault). Celah: belum ada transport HTTP nyata dan loop polling, belum upload screenshot lokal, belum WhatsApp/Discord, allowlist dan token belum ke pengaturan, alur gate belum memanggil `GateApprovals::request`.
 - L-H12. Jadwal tanpa LLM dan pengiriman hasil.
+  - Status: [x] selesai. `JobKind` Prompt/Script/Skill dan `DeliveryTarget` di job (serde default), `add_no_llm`, `ScriptJobRunner`, `SkillReplayPort` dengan `StepFallback`, `ScheduledJobExecutor`, `DeliveryPort`/`PlatformDelivery`, `AgentRuntime::with_job_executor`. Celah: belum ada executor produksi, app belum menyambung `with_job_executor` dan `PlatformDelivery`, belum ada tes `run_due_schedule` tingkat agen, log job script dan skill menampilkan prompt kosong.
 - L-H13. Tujuan jangka panjang dan Kanban.
+  - Status: [x] selesai. Modul `goals` (tipe goal dan kartu Kanban, store file, adapter delegasi). Celah: belum disambung ke app, tool, dan UI, kartu belum pindah otomatis dari hasil delegasi, id replay yang ditautkan belum divalidasi, `Goal.status` belum diperbarui otomatis, store tanpa file lock.
 - L-H14. Rollback file.
+  - Status: [x] selesai. `checkpoint::shadow` (`GitPort`, `CliGit`, `ShadowCheckpoints` dengan index, `RollbackService` fallback ke `undo_files_from`). Celah: belum disambung ke loop agen dan tool, belum ada UI atau perintah rollback, hanya file biasa, riwayat tidak dipotong setelah rollback, index rusak memberi laporan kosong tanpa fallback ke snapshot replay.
 - L-H15. Proxy egress (brankasnya di M7).
+  - Status: [x] selesai. `vault::egress` (placeholder rahasia, `EgressPolicy` per host, swapper header dan body, isi form, sumber dari vault). Celah: belum disambung ke bridge, app, dan tool HTTP/browser, policy host belum disimpan, hanya placeholder rahasia terdaftar yang dikenali, rahasia ter-encode belum diredaksi, vault dibaca ulang tiap fetch, belum ada adapter Bitwarden/1Password.
 - L-H16. Suara.
+  - Status: [x] selesai. `audio` di agentic-linux (port TTS, adapter Piper, narasi aksi, sistem suara push-to-talk dengan port recorder dan clock). Celah: belum ada VoiceRecorder nyata (arecord/pw-record), belum disambung ke loop agen, UI push-to-talk, dan toggle parental F9, tabel kata kerja narasi terbatas, player hanya aplay, belum ada Clock nyata, belum dites dengan binary Piper asli.
 - L-H17. Dokumen dan gambar.
 - L-H18. Profil dan banyak agent.
 - L-H19. CLI dan API, termasuk Agentic sebagai server MCP.

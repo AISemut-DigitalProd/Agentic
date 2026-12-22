@@ -57,10 +57,15 @@ impl Scheduler {
             enabled: true,
             last_run_at: 0,
             next_run_at: schedule.next_after(self.now_unix(), self.clock.utc_offset_secs()),
+            ..ScheduledJob::default()
         };
         jobs.push(job.clone());
         self.save(&jobs)?;
         Ok(job)
+    }
+
+    pub(super) fn first_run_at(&self, schedule: Schedule) -> u64 {
+        schedule.next_after(self.now_unix(), self.clock.utc_offset_secs())
     }
 
     pub fn remove(&self, id: &str) -> bool {
@@ -88,7 +93,7 @@ impl Scheduler {
         Some(picked)
     }
 
-    fn save(&self, jobs: &[ScheduledJob]) -> Result<(), String> {
+    pub(super) fn save(&self, jobs: &[ScheduledJob]) -> Result<(), String> {
         if let Some(parent) = self.path.parent() {
             fs::create_dir_all(parent).map_err(|error| error.to_string())?;
         }

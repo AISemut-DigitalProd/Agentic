@@ -1,0 +1,68 @@
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use super::detect::path_dirs;
+use super::piper::{PiperTts, VOICE_ENV};
+use super::tts::{AudioPlayer, SpeechRunner};
+
+const WAV_PREFIX: &str = "agentic-speech-";
+const WAV_EXTENSION: &str = "wav";
+const PLAYER_PROGRAM: &str = "aplay";
+const SYNTH_FAILED: &str = "Piper failed to synthesize speech.";
+const PLAYBACK_FAILED: &str = "Audio playback failed.";
+
+pub struct SystemSpeechRunner;
+
+impl SpeechRunner for SystemSpeechRunner {
+    fn run_with_stdin(&self, program: &Path, args: &[String], input: &str) -> Result<(), String> {
+        let mut child = Command::new(program)
+            .args(args)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|error| format!("Failed to launch {}: {error}", program.display()))?;
+        if let Some(mut stdin) = child.stdin.take() {
+            stdin
+                .write_all(input.as_bytes())
+                .map_err(|error| error.to_string())?;
+        }
+        let status = child.wait().map_err(|error| error.to_string())?;
+        status.success().then_some(()).ok_or(SYNTH_FAILED.into())
+    }
+
+    fn temp_wav_path(&self) -> Result<PathBuf, String> {
+        let stamp = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|elapsed| elapsed.as_nanos())
+            .unwrap_or_default();
+        Ok(std::env::temp_dir().join(format!("{WAV_PREFIX}{stamp}.{WAV_EXTENSION}")))
+    }
+
+    fn remove_file(&self, path: &Path) {
+        let _ = std::fs::remove_file(path);
+    }
+}
+
+pub struct SystemAudioPlayer;
+
+impl AudioPlayer for SystemAudioPlayer {
+    fn play(&self, wav: &Path) -> Result<(), String> {
+        let status = Command::new(PLAYER_PROGRAM)
+            .arg(wav)
+            .stdin(Stdio::null())
+            .status()
+            .map_err(|error| format!("Failed to launch {PLAYER_PROGRAM}: {error}"))?;
+        status.success().then_some(()).ok_or(PLAYBACK_FAILED.into())
+    }
+}
+
+pub fn system_piper() -> PiperTts<SystemSpeechRunner, SystemAudioPlayer> {
+    let dirs = std::env::var("PATH")
+        .map(|value| path_dirs(&value))
+        .unwrap_or_default();
+    let voice = std::env::var_os(VOICE_ENV).map(PathBuf::from);
+    PiperTts::new(SystemSpeechRunner, SystemAudioPlayer, dirs, voice)
+}

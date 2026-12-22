@@ -15,6 +15,7 @@ pub mod external;
 pub mod fibo;
 pub mod files;
 pub mod gateway;
+pub mod goals;
 pub mod guard;
 pub mod handoff;
 pub mod harness;

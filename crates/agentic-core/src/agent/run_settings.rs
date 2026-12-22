@@ -2,11 +2,26 @@ use serde_json::{Value, json};
 
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::{AgentRuntime, Continuation};
+use crate::approval::Approvals;
 use crate::settings::AgentSettings;
 
 const IMAGE_ONLY_TASK: &str = "Describe this image.";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
+    pub fn with_context_compress(mut self, enabled: bool) -> Self {
+        self.context_compress = enabled;
+        self
+    }
+
+    pub fn with_approvals(mut self, approvals: Approvals) -> Self {
+        self.approvals = approvals;
+        self
+    }
+
+    pub fn approvals_mut(&mut self) -> &mut Approvals {
+        &mut self.approvals
+    }
+
     pub fn apply_settings(&mut self, settings: &AgentSettings) {
         self.state.max_steps = settings.agent_max_steps;
         self.approvals.auto_allow = settings.agent_auto_allow;

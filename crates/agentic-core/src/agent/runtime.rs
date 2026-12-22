@@ -23,7 +23,7 @@ use crate::hot_bookmarks::HotBookmarks;
 use crate::mcp::McpConfig;
 use crate::memory::MemoryStore;
 use crate::output::AgentOutput;
-use crate::scheduler::Scheduler;
+use crate::scheduler::{ScheduledJobExecutor, Scheduler};
 use crate::settings::UNLIMITED_CYCLES;
 use crate::skills::SkillLibrary;
 use crate::watch::WatchService;
@@ -56,6 +56,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) outputs: Vec<AgentOutput>,
     pub(super) harness: Option<HarnessSetup>,
     pub(super) scheduler: Option<Scheduler>,
+    pub(super) job_executor: Option<Arc<dyn ScheduledJobExecutor>>,
     pub(super) last_schedule_check: u64,
     pub(super) delegate: Option<DelegateRunner>,
     pub(super) run_serial: u64,
@@ -108,6 +109,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             outputs: Vec::new(),
             harness: None,
             scheduler: None,
+            job_executor: None,
             last_schedule_check: 0,
             delegate: None,
             run_serial: 0,
@@ -150,20 +152,6 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub fn with_base_prompt(mut self, base_prompt: String) -> Self {
         self.base_prompt = base_prompt;
         self
-    }
-
-    pub fn with_context_compress(mut self, enabled: bool) -> Self {
-        self.context_compress = enabled;
-        self
-    }
-
-    pub fn with_approvals(mut self, approvals: Approvals) -> Self {
-        self.approvals = approvals;
-        self
-    }
-
-    pub fn approvals_mut(&mut self) -> &mut Approvals {
-        &mut self.approvals
     }
 
     pub fn llm(&self) -> &L {

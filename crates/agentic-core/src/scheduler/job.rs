@@ -2,7 +2,22 @@ use serde::{Deserialize, Serialize};
 
 pub const JOB_ID_PREFIX: &str = "job-";
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum JobKind {
+    #[default]
+    Prompt,
+    Script,
+    Skill,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DeliveryTarget {
+    pub platform: String,
+    pub chat: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct ScheduledJob {
     pub id: String,
     pub expr: String,
@@ -13,6 +28,14 @@ pub struct ScheduledJob {
     pub last_run_at: u64,
     #[serde(default)]
     pub next_run_at: u64,
+    #[serde(default)]
+    pub kind: JobKind,
+    #[serde(default)]
+    pub language: String,
+    #[serde(default)]
+    pub payload: String,
+    #[serde(default)]
+    pub delivery: Option<DeliveryTarget>,
 }
 
 fn enabled_by_default() -> bool {
