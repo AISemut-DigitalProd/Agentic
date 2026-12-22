@@ -22,7 +22,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let Some(files) = self.files.as_ref() else {
             return false;
         };
-        let outputs = read_concurrently(files, &actions);
+        let agent = self.session_id();
+        let outputs = read_concurrently(files, &agent, &actions);
         for output in outputs {
             if !self.ready_for_next_read() {
                 break;
@@ -66,18 +67,20 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 }
 
-fn read_concurrently(files: &FileTools, actions: &[Value]) -> Vec<String> {
+fn read_concurrently(files: &FileTools, agent: &str, actions: &[Value]) -> Vec<String> {
     actions
         .chunks(MAX_PARALLEL_READS)
-        .flat_map(|chunk| read_chunk(files, chunk))
+        .flat_map(|chunk| read_chunk(files, agent, chunk))
         .collect()
 }
 
-fn read_chunk(files: &FileTools, chunk: &[Value]) -> Vec<String> {
+fn read_chunk(files: &FileTools, agent: &str, chunk: &[Value]) -> Vec<String> {
     thread::scope(|scope| {
         let handles: Vec<_> = chunk
             .iter()
-            .map(|action| scope.spawn(move || reader_output(files, builtin_name(action), action)))
+            .map(|action| {
+                scope.spawn(move || reader_output(files, agent, builtin_name(action), action))
+            })
             .collect();
         handles
             .into_iter()

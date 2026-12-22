@@ -45,7 +45,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn write_file(&mut self, action: &Value) -> ActionOutcome {
         let path = text(action, "path");
         let content = text(action, "content");
-        let out = self.file_output(|files| files.write_file(path, content));
+        let agent = self.session_id();
+        let out = self.file_output(|files| files.write_file_as(&agent, path, content));
         self.ui
             .log(&ui_text::render(ui_text::WRITE_FILE_LOG, &[("path", path)]));
         ActionOutcome::Continue { observation: out }
@@ -55,7 +56,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let path = text(action, "path");
         let target = text(action, "target");
         let replacement = text(action, "replacement");
-        let out = self.file_output(|files| files.patch_file(path, target, replacement));
+        let agent = self.session_id();
+        let out = self.file_output(|files| files.patch_file_as(&agent, path, target, replacement));
         self.ui
             .log(&ui_text::render(ui_text::PATCH_FILE_LOG, &[("path", path)]));
         ActionOutcome::Continue { observation: out }

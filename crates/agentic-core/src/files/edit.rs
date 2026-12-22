@@ -12,9 +12,32 @@ impl FileTools {
         start_line: Option<usize>,
         end_line: Option<usize>,
     ) -> Result<String, String> {
+        self.read_file_inner(None, path, start_line, end_line)
+    }
+
+    pub fn read_file_as(
+        &self,
+        agent: &str,
+        path: &str,
+        start_line: Option<usize>,
+        end_line: Option<usize>,
+    ) -> Result<String, String> {
+        self.read_file_inner(Some(agent), path, start_line, end_line)
+    }
+
+    fn read_file_inner(
+        &self,
+        agent: Option<&str>,
+        path: &str,
+        start_line: Option<usize>,
+        end_line: Option<usize>,
+    ) -> Result<String, String> {
         let target = self.resolve_workspace(path)?;
         let text = fs::read_to_string(&target)
             .map_err(|error| format!("Failed to read {path}: {error}"))?;
+        if let Some(agent) = agent {
+            self.file_state.record_read(agent, &target);
+        }
         let lines: Vec<&str> = text.lines().collect();
         let start = start_line.unwrap_or(1).saturating_sub(1).min(lines.len());
         let end = end_line.unwrap_or(lines.len()).min(lines.len());
@@ -33,11 +56,30 @@ impl FileTools {
     }
 
     pub fn write_file(&self, path: &str, content: &str) -> Result<String, String> {
+        self.write_file_inner(None, path, content)
+    }
+
+    pub fn write_file_as(&self, agent: &str, path: &str, content: &str) -> Result<String, String> {
+        self.write_file_inner(Some(agent), path, content)
+    }
+
+    fn write_file_inner(
+        &self,
+        agent: Option<&str>,
+        path: &str,
+        content: &str,
+    ) -> Result<String, String> {
         let target = self.resolve_workspace(path)?;
         if let Some(parent) = target.parent() {
             fs::create_dir_all(parent).map_err(|error| error.to_string())?;
         }
-        fs::write(&target, content).map_err(|error| format!("Failed to write {path}: {error}"))?;
+        let write = || {
+            fs::write(&target, content).map_err(|error| format!("Failed to write {path}: {error}"))
+        };
+        match agent {
+            Some(agent) => self.file_state.guarded_write(agent, &target, write)?,
+            None => write()?,
+        }
         Ok(format!(
             "Saved {} ({} bytes)",
             target.display(),
@@ -51,18 +93,41 @@ impl FileTools {
         target_text: &str,
         replacement: &str,
     ) -> Result<String, String> {
+        self.patch_file_inner(None, path, target_text, replacement)
+    }
+
+    pub fn patch_file_as(
+        &self,
+        agent: &str,
+        path: &str,
+        target_text: &str,
+        replacement: &str,
+    ) -> Result<String, String> {
+        self.patch_file_inner(Some(agent), path, target_text, replacement)
+    }
+
+    fn patch_file_inner(
+        &self,
+        agent: Option<&str>,
+        path: &str,
+        target_text: &str,
+        replacement: &str,
+    ) -> Result<String, String> {
         let target = self.resolve_workspace(path)?;
-        let old = fs::read_to_string(&target)
-            .map_err(|error| format!("Failed to read {path}: {error}"))?;
-        if target_text.is_empty() || !old.contains(target_text) {
-            return Err(format!("Target text not found in {path}."));
-        }
-        let new = old.replacen(target_text, replacement, 1);
-        fs::write(&target, &new).map_err(|error| format!("Failed to write {path}: {error}"))?;
-        Ok(format!(
-            "Patched {path} ({} -> {} bytes)",
-            old.len(),
-            new.len()
-        ))
+        let patch = || -> Result<(usize, usize), String> {
+            let old = fs::read_to_string(&target)
+                .map_err(|error| format!("Failed to read {path}: {error}"))?;
+            if target_text.is_empty() || !old.contains(target_text) {
+                return Err(format!("Target text not found in {path}."));
+            }
+            let new = old.replacen(target_text, replacement, 1);
+            fs::write(&target, &new).map_err(|error| format!("Failed to write {path}: {error}"))?;
+            Ok((old.len(), new.len()))
+        };
+        let (old_len, new_len) = match agent {
+            Some(agent) => self.file_state.guarded_write(agent, &target, patch)?,
+            None => patch()?,
+        };
+        Ok(format!("Patched {path} ({old_len} -> {new_len} bytes)"))
     }
 }

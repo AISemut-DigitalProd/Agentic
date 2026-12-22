@@ -48,7 +48,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let max_lines = action["max_lines"]
             .as_u64()
             .unwrap_or(DEFAULT_PREVIEW_LINES) as usize;
-        let out = self.file_output(|files| files.read_file_preview(&session, filename, max_lines));
+        let out = self.file_output(|files| {
+            files.read_file_preview_as(&session, &session, filename, max_lines)
+        });
         self.mark_verified_unless_error(&out);
         self.ui.log(&ui_text::render(
             ui_text::READ_FILE_PREVIEW_LOG,

@@ -1,5 +1,6 @@
 mod edit;
 mod export;
+mod file_state;
 mod find;
 mod generated;
 mod image_access;
@@ -16,6 +17,7 @@ pub use export::{
     DOWNLOADS_FOLDER, EXPORT_PATH_RELATIVE, artifact_stem, export_download, safe_download_name,
     unique_download_path,
 };
+pub use file_state::{FileStateGuard, STALE_FILE_STATE_ERROR};
 pub use find::{FileHit, MAX_FIND_LIMIT, MIN_FIND_LIMIT, format_hits};
 pub use generated::generated_since;
 pub use image_access::ImageTarget;

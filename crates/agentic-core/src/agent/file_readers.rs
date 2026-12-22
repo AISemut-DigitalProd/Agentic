@@ -17,8 +17,9 @@ const UNKNOWN_READER: &str = "unknown file reader";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn run_reader(&mut self, name: &str, action: &Value) -> ActionOutcome {
+        let agent = self.session_id();
         let out = match self.files.as_ref() {
-            Some(files) => reader_output(files, name, action),
+            Some(files) => reader_output(files, &agent, name, action),
             None => format!("{ERROR_PREFIX} {FILES_UNAVAILABLE}"),
         };
         self.settle_reader(name, action, out)
@@ -51,9 +52,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 }
 
-pub(super) fn reader_output(files: &FileTools, name: &str, action: &Value) -> String {
+pub(super) fn reader_output(files: &FileTools, agent: &str, name: &str, action: &Value) -> String {
     let result = match name {
-        READ_FILE => files.read_file(
+        READ_FILE => files.read_file_as(
+            agent,
             text(action, PATH_KEY),
             line_number(action, START_LINE_KEY),
             line_number(action, END_LINE_KEY),

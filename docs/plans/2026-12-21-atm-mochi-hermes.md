@@ -151,6 +151,7 @@ Kolom input dan chip di panel peliharaan untuk mengirim perintah tanpa membuka U
 ## Fase 4. Hermes lanjutan
 
 ### R8. Penjaga status file antar-agent
+- Status: [x] selesai. FileStateGuard per path (Arc<Mutex>), write/patch/read diberi id agent, tulis ditolak bila agent lain menulis setelah read terakhir; 7 test.
 Tiruan `tools/file_state.py`. Cap baca per agent dan kunci per path, supaya subagent tidak menimpa tulisan yang lebih baru.
 
 ### R9. Persetujuan pintar

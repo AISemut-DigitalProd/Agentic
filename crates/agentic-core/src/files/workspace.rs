@@ -1,6 +1,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use super::file_state::FileStateGuard;
 use super::jail::resolve_under;
 use super::pictures::pictures_dir;
 use super::roots::{allowed_roots_from, resolve_in_roots};
@@ -18,6 +19,7 @@ pub struct FileTools {
     pub sessions: PathBuf,
     pub roots: Vec<PathBuf>,
     pub pictures: PathBuf,
+    pub file_state: FileStateGuard,
 }
 
 impl FileTools {
@@ -28,6 +30,7 @@ impl FileTools {
             sessions: paths.workspaces_dir(),
             roots: allowed_roots_from(home),
             pictures: pictures_dir(home),
+            file_state: FileStateGuard::default(),
         }
     }
 

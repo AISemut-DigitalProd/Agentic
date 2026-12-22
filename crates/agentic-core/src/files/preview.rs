@@ -33,6 +33,26 @@ impl FileTools {
         filename: &str,
         max_lines: usize,
     ) -> Result<String, String> {
+        self.read_file_preview_inner(None, session_id, filename, max_lines)
+    }
+
+    pub fn read_file_preview_as(
+        &self,
+        agent: &str,
+        session_id: &str,
+        filename: &str,
+        max_lines: usize,
+    ) -> Result<String, String> {
+        self.read_file_preview_inner(Some(agent), session_id, filename, max_lines)
+    }
+
+    fn read_file_preview_inner(
+        &self,
+        agent: Option<&str>,
+        session_id: &str,
+        filename: &str,
+        max_lines: usize,
+    ) -> Result<String, String> {
         let dir = self.session_dir(session_id)?;
         let path = resolve_under(&dir, filename)?;
         if !path.is_file() {
@@ -44,6 +64,9 @@ impl FileTools {
             .map_err(|error| format!("Failed to read {filename}: {error}"))?;
         if bytes.iter().take(BINARY_PROBE_BYTES).any(|byte| *byte == 0) {
             return Err(format!("{filename} looks like a binary file."));
+        }
+        if let Some(agent) = agent {
+            self.file_state.record_read(agent, &path);
         }
         Ok(numbered_preview(
             &String::from_utf8_lossy(&bytes),
