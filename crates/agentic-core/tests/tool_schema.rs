@@ -125,3 +125,19 @@ fn agent_tools_append_describe_image_after_the_mochi_set() {
         json!({"action": "describe_image", "path": "Pictures/a.png"})
     );
 }
+
+#[test]
+fn ask_cli_agent_lists_every_cli_agent() {
+    let tool = agent_tools()
+        .into_iter()
+        .find(|tool| tool["function"]["name"] == "ask_cli_agent")
+        .unwrap();
+    let ids: Vec<&str> = tool["function"]["parameters"]["properties"]["agent"]["enum"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(Value::as_str)
+        .collect();
+    assert_eq!(ids.len(), agentic_core::cli_agents::CLI_AGENTS.len());
+    assert!(!is_read_only("ask_cli_agent"));
+}

@@ -1,0 +1,25 @@
+mod args;
+mod chat;
+mod config;
+mod detect;
+mod exec;
+mod idle;
+mod meta;
+mod prompt;
+mod registry;
+mod runner;
+mod scheme;
+mod watchdog;
+
+pub use args::{build_args, split_simple_args};
+pub use chat::run_cli_chat;
+pub use config::{CliAgentConfig, default_configs};
+pub use detect::{detect_binary, extra_search_dirs};
+pub use exec::execute_cli;
+pub use idle::{CLI_IDLE_TIMEOUT, ChildOutput, IdleHooks, collect_child_with_idle_timeout};
+pub use meta::{CLI_AGENTS, CliAgentMeta, meta};
+pub use prompt::{extract_message_text, format_prompt};
+pub use registry::{cli_config, set_cli_configs};
+pub use runner::{CliAgentRunner, TOOL_NAME as ASK_CLI_AGENT_TOOL, cli_observation};
+pub use scheme::{CLI_SCHEME, cli_base_url, cli_id_from_base_url, is_cli_base_url, to_model_spec};
+pub use watchdog::{CliNotice, WaitNotifier, done_notice, failed_notice};

@@ -7,6 +7,7 @@ use agentic_core::agent::{
 };
 use agentic_core::approval::Approvals;
 use agentic_core::checkpoint::RunStore;
+use agentic_core::cli_agents::{CliAgentRunner, set_cli_configs};
 use agentic_core::files::FileTools;
 use agentic_core::goals::{GoalBoard, GoalStore};
 use agentic_core::hot_bookmarks::HotBookmarks;
@@ -54,6 +55,8 @@ pub(super) fn build_runtime(
     let embedder = memory_embedder(app, settings, &http, &completions);
     let fibo = fibo_runner(&http, &completions);
     let external = external_runner(&app.state::<AppState>().paths, &completions);
+    set_cli_configs(settings.agent_cli_agents.clone());
+    let cli_agents = CliAgentRunner::new(completions.clone());
     let has_vision = models.iter().any(|model| model.effective_vision());
     let documents = document_service(&http, models.clone());
     let template = chat_request_template(settings, models, agent_tools());
@@ -109,6 +112,7 @@ pub(super) fn build_runtime(
         .with_delegate(delegate)
         .with_fibo(fibo)
         .with_external(external)
+        .with_cli_agents(cli_agents)
         .with_transcriber(Arc::new(system_transcriber()))
         .with_documents(documents)
         .with_shadow(Arc::new(shadow_checkpoints(paths)))

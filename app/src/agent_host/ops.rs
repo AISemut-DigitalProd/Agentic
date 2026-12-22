@@ -13,9 +13,9 @@ use super::mentions::{collect_live_context, plan_mentions};
 use super::panel_ui::emit_log;
 use super::thread_ops::{chat_journal, prompt_journal};
 use super::{
-    AgentHost, HostRuntime, ops_bookmarks, ops_doctor, ops_egress, ops_goals, ops_mcp,
-    ops_mcp_import, ops_memory, ops_pages, ops_panel, ops_profiles, ops_rollback, ops_trajectory,
-    ops_update,
+    AgentHost, HostRuntime, ops_bookmarks, ops_cli_agents, ops_doctor, ops_egress, ops_goals,
+    ops_mcp, ops_mcp_import, ops_memory, ops_pages, ops_panel, ops_profiles, ops_rollback,
+    ops_trajectory, ops_update,
 };
 use crate::state::AppState;
 use crate::tabs::{pin_agent_to_active, show_only_active};
@@ -53,6 +53,7 @@ pub fn agent_op(app: AppHandle, payload: Value) {
                 || ops_profiles::handle(&app, op, &payload)
                 || ops_rollback::handle(&app, op, &payload)
                 || ops_trajectory::handle(&app, op, &payload)
+                || ops_cli_agents::handle(&app, op, &payload)
                 || ops_doctor::handle(&app, op, &payload)
                 || ops_update::handle(&app, op, &payload)
                 || ops_mcp_import::handle(&app, op, &payload);

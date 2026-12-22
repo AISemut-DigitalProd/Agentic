@@ -15,6 +15,7 @@ use super::payload::build_payload;
 use super::route::route_models;
 use super::stream_reader::ChunkSink;
 use super::transport::send_once;
+use crate::cli_agents::{is_cli_base_url, run_cli_chat};
 
 const ALL_FAILED_PREFIX: &str = "All models failed — ";
 const FAILURE_SEPARATOR: &str = " | ";
@@ -66,6 +67,9 @@ async fn try_model(
     spec: &ModelSpec,
     mut sink: Option<&mut ChunkSink<'_>>,
 ) -> Result<ChatReply, LlmError> {
+    if is_cli_base_url(&spec.base_url) {
+        return try_cli_model(request, spec, sink).await;
+    }
     let key = spec.key();
     let try_tools = !request.tools.is_empty() && client.breaker().supports_tools(&key);
     let mut result = attempt(client, request, spec, try_tools, sink.as_deref_mut()).await;
@@ -89,6 +93,25 @@ async fn try_model(
         }
         Err(_) => result,
     }
+}
+
+async fn try_cli_model(
+    request: &ChatRequest,
+    spec: &ModelSpec,
+    sink: Option<&mut ChunkSink<'_>>,
+) -> Result<ChatReply, LlmError> {
+    let cli_spec = spec.clone();
+    let messages = request.messages.clone();
+    let reply =
+        tokio::task::spawn_blocking(move || run_cli_chat(&cli_spec, &messages, &mut |_: Chunk| {}))
+            .await
+            .map_err(|error| LlmError::new(error.to_string(), ErrorKind::Transient))??;
+    if let Some(sink) = sink
+        && !reply.content.trim().is_empty()
+    {
+        sink(Chunk::Content(reply.content.clone()));
+    }
+    Ok(reply)
 }
 
 async fn attempt(

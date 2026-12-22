@@ -6,6 +6,7 @@ use super::mcp_runner::McpOutcome;
 use super::observation_event::Observation;
 use super::question::Question;
 use super::script_bridge::ScriptCall;
+use crate::cli_agents::CliNotice;
 use crate::code::CodeOutcome;
 use crate::delegate::DelegateOutcome;
 use crate::external::PaperBananaOutcome;
@@ -21,6 +22,7 @@ pub enum CompletionEvent {
     Fibo(FiboOutcome),
     PaperBanana(PaperBananaOutcome),
     ScriptCall(ScriptCall),
+    CliNotice(CliNotice),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

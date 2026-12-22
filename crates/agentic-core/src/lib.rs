@@ -3,6 +3,7 @@ pub mod ai_tab;
 pub mod approval;
 pub mod checkpoint;
 pub mod clarify;
+pub mod cli_agents;
 pub mod code;
 pub mod context;
 pub mod context_files;

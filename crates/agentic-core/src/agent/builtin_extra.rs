@@ -36,6 +36,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "vector_tools" => self.vector_tools(action),
             "fibo" => self.fibo(action),
             "opencli" => self.opencli(action),
+            "ask_cli_agent" => self.ask_cli_agent(action),
             "paperbanana" => self.paperbanana(action),
             "transcribe_tab" => self.transcribe_tab(action),
             "read_document" => self.read_document(action),

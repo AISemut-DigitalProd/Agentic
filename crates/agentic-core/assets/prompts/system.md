@@ -41,6 +41,7 @@ Page context provides: viewport {w,h}, active element, canvases (list of <canvas
 - {"action":"web_search","query":"keywords","limit":5} (search the web in the background without opening/disturbing the active tab; result URLs are clean and ready to use)
 - {"action":"web_extract","url":"https://..."} (fetch title + text + citation links from a static page/article/document in the background)
 - {"action":"opencli","args":["hn","top","--limit","10"],"timeout_secs":15} (deterministic site/app adapter via opencli; read-only commands are automatic, write actions need permission; if opencli is not installed use web_search/web_extract)
+- {"action":"ask_cli_agent","agent":"claude|antigravity|kilo|hermes|codex|opencode","prompt":"self-contained task"} (delegate to a local CLI coding agent on the host; needs explicit approval and can take minutes; NEVER invoke these CLIs from execute_python or shell code, always use this tool)
 - {"action":"paperbanana","content":"methodology...","caption":"Figure 1: ...","task":"diagram|plot","aspect_ratio":"16:9","name":"fig-1"} (PaperBanana 5-agent -> candidate PNGs in the Output Pane; if [PREFLIGHT] paperbanana=builtin-svg, do NOT call this tool repeatedly: use use_skill("paperbanana") then render_html with the built-in 5-stage SVG pipeline)
 - {"action":"delegate_task","goal":"summarize these sources","url":"https://..."} (parallel sub-agent to summarize/synthesize multiple sources)
 - {"action":"wait_for","ms":1500} / {"action":"wait_selector","selector":"#result","ms":8000}

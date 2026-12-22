@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use super::orchestration::SINGLE_MODE;
 use crate::agent::DEFAULT_MAX_STEPS;
+use crate::cli_agents::CliAgentConfig;
 use crate::llm::{MixtureConfig, ModelSpec};
 use crate::memory::RETENTION_DISABLED;
 
@@ -36,6 +37,7 @@ pub struct AgentSettings {
     pub memory_retention_days: u32,
     pub agent_mixture: MixtureConfig,
     pub agent_voice_narration: bool,
+    pub agent_cli_agents: Vec<CliAgentConfig>,
 }
 
 impl Default for AgentSettings {
@@ -61,6 +63,7 @@ impl Default for AgentSettings {
             memory_retention_days: RETENTION_DISABLED,
             agent_mixture: MixtureConfig::default(),
             agent_voice_narration: false,
+            agent_cli_agents: Vec::new(),
         }
     }
 }

@@ -3,6 +3,7 @@ mod approval_pending;
 mod background_review;
 mod builtin;
 mod builtin_bookmarks;
+mod builtin_cli_agents;
 mod builtin_code;
 mod builtin_delegate;
 mod builtin_documents;
@@ -103,6 +104,7 @@ pub use background_review::{
 };
 pub use builtin::builtin_name;
 pub use builtin_bookmarks::BOOKMARKS_UNAVAILABLE;
+pub use builtin_cli_agents::{CLI_AGENT_NEEDS_PROMPT, CLI_AGENTS_UNAVAILABLE};
 pub use builtin_code::{CODE_UNAVAILABLE, RUST_STARTED_LOG};
 pub use builtin_delegate::{DELEGATE_UNAVAILABLE, SUBAGENT_DONE_LOG, SUBAGENT_LIMIT_REACHED};
 pub use builtin_documents::DOCUMENTS_UNAVAILABLE;

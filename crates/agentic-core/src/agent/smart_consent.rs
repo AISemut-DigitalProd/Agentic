@@ -5,9 +5,11 @@ use serde_json::Value;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use crate::approval::{ApprovalJudge, ConsentRequest, GateDecision, smart_decision};
+use crate::cli_agents::ASK_CLI_AGENT_TOOL;
 use crate::external::opencli_args;
 
 const CODE_TOOLS: [&str; 4] = ["execute_python", "execute_rust", "run_code", "run_script"];
+const PROMPT_KEY: &str = "prompt";
 const OPENCLI: &str = "opencli";
 const CODE_KEY: &str = "code";
 const ARG_SEPARATOR: &str = " ";
@@ -22,6 +24,9 @@ pub struct SmartApproval {
 pub(super) fn command_text(name: &str, action: &Value) -> Option<String> {
     if CODE_TOOLS.contains(&name) {
         return action[CODE_KEY].as_str().map(str::to_string);
+    }
+    if name == ASK_CLI_AGENT_TOOL {
+        return action[PROMPT_KEY].as_str().map(str::to_string);
     }
     (name == OPENCLI).then(|| opencli_args(action).join(ARG_SEPARATOR))
 }

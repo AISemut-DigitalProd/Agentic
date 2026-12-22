@@ -136,3 +136,10 @@ fn only_plain_browser_writes_on_safe_hosts_are_rememberable() {
         assert!(!can_remember(Risk::Write, tool, host), "{tool}");
     }
 }
+
+#[test]
+fn ask_cli_agent_always_needs_external_consent() {
+    let spec = spec_of("ask_cli_agent", json!({"agent":"claude","prompt":"hi"})).unwrap();
+    assert_eq!(spec.risk, Risk::External);
+    assert_eq!(spec.tool, "agent.ask_cli_agent");
+}

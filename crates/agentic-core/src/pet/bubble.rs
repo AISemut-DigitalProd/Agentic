@@ -26,7 +26,7 @@ pub struct Bubble {
     pub expression: Expression,
 }
 
-const PREFIX_EXPRESSIONS: [(&str, Expression); 7] = [
+const PREFIX_EXPRESSIONS: [(&str, Expression); 9] = [
     ("✓", Expression::Jump),
     ("❓", Expression::Surprised),
     ("✕", Expression::Nervous),
@@ -34,6 +34,8 @@ const PREFIX_EXPRESSIONS: [(&str, Expression); 7] = [
     ("🔌", Expression::Wink),
     ("💬", Expression::Smile),
     ("⏸", Expression::Tired),
+    ("⏳", Expression::Tired),
+    ("⚠", Expression::Nervous),
 ];
 
 const PHRASE_EXPRESSIONS: [(&str, Expression); 2] = [

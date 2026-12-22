@@ -11,6 +11,7 @@ mod models;
 mod narration;
 pub mod ops;
 pub(crate) mod ops_bookmarks;
+mod ops_cli_agents;
 mod ops_doctor;
 mod ops_egress;
 mod ops_goals;

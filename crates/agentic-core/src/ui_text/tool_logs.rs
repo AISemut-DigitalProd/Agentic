@@ -35,6 +35,12 @@ pub const ORCHESTRATION_SINGLE_LOG: &str = "🧠 Orkestrasi · {short} (1 model)
 pub const ORCHESTRATION_ONE_WORKER_LOG: &str = "🧠 Orkestrasi · {short} + 1 worker";
 pub const ORCHESTRATION_WORKERS_LOG: &str = "🧠 Orkestrasi · {short} + {count} workers";
 pub const OPENCLI_LOG: &str = "🔌 opencli (background): {args}";
+pub const CLI_AGENT_LOG: &str = "🔌 ask_cli_agent {agent}: {prompt}";
+pub const CLI_AGENT_WAIT_TIRED: &str = "⏳ {agent} is still working, {seconds}s without output";
+pub const CLI_AGENT_WAIT_NERVOUS: &str =
+    "⚠ {agent} has been silent for {seconds}s, it may be waiting for login or input";
+pub const CLI_AGENT_DONE: &str = "✓ {agent} has responded";
+pub const CLI_AGENT_FAILED: &str = "✕ {agent} failed: {error}";
 pub const TRANSCRIBE_LOG: &str = "🎧 transcribing audio (background): {source}";
 pub const PAPERBANANA_BACKGROUND_LOG: &str = "🍌 paperbanana (background): {slug}";
 pub const FIBO_LOG: &str = "🎨 fibo (background): {slug}";

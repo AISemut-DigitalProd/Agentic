@@ -57,6 +57,7 @@ fn fixed_spec(name: &str, action: &Value) -> Option<ConsentSpec> {
     use Risk::{External, Write};
     let (risk, tool, host) = match name {
         "navigate" => (Write, "browser.navigate", ActionUrl),
+        "ask_cli_agent" => (External, "agent.ask_cli_agent", Fixed("cli_agents")),
         "open_tab" => (Write, "browser.open_tab", ActionUrl),
         "close_tab" => (Write, "browser.close_tab", TabIndex),
         "desktop_move" | "desktop_click" | "desktop_scroll" => {

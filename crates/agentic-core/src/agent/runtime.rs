@@ -17,6 +17,7 @@ use super::state::AgentState;
 use super::status::set_status;
 use crate::approval::Approvals;
 use crate::checkpoint::{RunStore, ShadowCheckpoints};
+use crate::cli_agents::CliAgentRunner;
 use crate::delegate::DelegateRunner;
 use crate::documents::DocumentService;
 use crate::external::{AudioTranscriber, ExternalRunner};
@@ -67,6 +68,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) hot_bookmarks: Option<HotBookmarks>,
     pub(super) fibo: Option<FiboRunner>,
     pub(super) external: Option<ExternalRunner>,
+    pub(super) cli_agents: Option<CliAgentRunner>,
     pub(super) thread_history: Vec<Value>,
     pub(super) attached_image: Option<String>,
     pub(super) smart: Option<SmartApproval>,
@@ -109,6 +111,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             hot_bookmarks: None,
             fibo: None,
             external: None,
+            cli_agents: None,
             thread_history: Vec::new(),
             attached_image: None,
             smart: None,

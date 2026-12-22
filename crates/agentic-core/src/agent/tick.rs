@@ -30,6 +30,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 CompletionEvent::Fibo(outcome) => self.accept_fibo(outcome, now),
                 CompletionEvent::PaperBanana(outcome) => self.accept_paperbanana(outcome, now),
                 CompletionEvent::ScriptCall(call) => self.accept_script_call(call),
+                CompletionEvent::CliNotice(notice) => self.accept_cli_notice(notice),
             }
             return;
         }

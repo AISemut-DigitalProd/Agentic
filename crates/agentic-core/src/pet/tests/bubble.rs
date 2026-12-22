@@ -16,6 +16,8 @@ fn every_prefix_maps_to_its_expression() {
         ("🔌", Expression::Wink),
         ("💬", Expression::Smile),
         ("⏸", Expression::Tired),
+        ("⏳", Expression::Tired),
+        ("⚠", Expression::Nervous),
     ];
     for (prefix, expression) in cases {
         let result = bubble(&format!("  {prefix}   done here  "));

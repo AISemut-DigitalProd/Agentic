@@ -89,6 +89,17 @@ pub const ENTRIES: &[Entry] = &[
         "🧠 Orkestrasi · {short} + {count} worker",
     ),
     ("opencli_log", "🔌 opencli (background): {args}"),
+    ("cli_agent_log", "🔌 ask_cli_agent {agent}: {prompt}"),
+    (
+        "cli_agent_wait_tired",
+        "⏳ {agent} masih bekerja, {seconds}s tanpa output",
+    ),
+    (
+        "cli_agent_wait_nervous",
+        "⚠ {agent} diam {seconds}s, mungkin menunggu login atau input",
+    ),
+    ("cli_agent_done", "✓ {agent} sudah merespons"),
+    ("cli_agent_failed", "✕ {agent} gagal: {error}"),
     ("read_document_log", "📄 membaca dokumen: {path}"),
     ("generate_image_log", "🖼 membuat gambar: {prompt}"),
     (
