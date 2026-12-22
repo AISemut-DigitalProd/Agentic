@@ -13,6 +13,7 @@ pub use mode::{
     Availability, MODE_HELP, SANDBOX_MODE_ENV, SandboxMode, configured_mode, resolve_mode,
 };
 pub use process::{MAX_CAPTURE, run_with_timeout};
+pub(crate) use process::{kill_group, spawn_reader};
 pub use run::run_sandboxed;
 pub use spec::{
     CPU_LIMIT, MAX_TIMEOUT_SECS, MEMORY_LIMIT_MB, MIN_TIMEOUT_SECS, Mount, SandboxOutput,

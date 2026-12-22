@@ -89,6 +89,8 @@ pub const ENTRIES: &[Entry] = &[
         "🧠 Orkestrasi · {short} + {count} worker",
     ),
     ("opencli_log", "🔌 opencli (background): {args}"),
+    ("read_document_log", "📄 membaca dokumen: {path}"),
+    ("generate_image_log", "🖼 membuat gambar: {prompt}"),
     (
         "transcribe_log",
         "🎧 menyalin audio menjadi teks (background): {source}",

@@ -11,12 +11,15 @@ pub const RUN_CODE_MAX_TIMEOUT: u64 = 20;
 pub const RUST_DEFAULT_TIMEOUT: u64 = 15;
 pub const RUST_MIN_TIMEOUT: u64 = 1;
 pub const RUST_MAX_TIMEOUT: u64 = 30;
+pub const SCRIPT_DEFAULT_TIMEOUT: u64 = 30;
+pub const SCRIPT_MAX_TIMEOUT: u64 = 120;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CodeTool {
     RunCode,
     ExecutePython,
     ExecuteRust,
+    RunScript,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

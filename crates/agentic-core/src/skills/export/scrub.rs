@@ -10,7 +10,7 @@ pub const VALUE_MASK: &str = "<value>";
 pub const HOME_MASK: &str = "~";
 
 const EMAIL_PATTERN: &str = r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}";
-const URL_QUERY_PATTERN: &str = r#"(https?://[^\s?#)>\]"']+)[?#][^\s)>\]"']*"#;
+const URL_QUERY_PATTERN: &str = r#"([A-Za-z][A-Za-z0-9+.-]*://[^\s?#)>\]"']+)[?#][^\s)>\]"']*"#;
 const PHONE_PATTERN: &str =
     r"\+\d{8,15}\b|\+?\d{1,3}?[\s.-]?\(?\d{2,4}\)?[\s.-]\d{3,4}[\s.-]\d{3,4}\b";
 const HOME_PATTERN: &str = r"(?:/home/[^/\s]+|/Users/[^/\s]+|/root\b|[A-Za-z]:\\Users\\[^\\\s]+)";

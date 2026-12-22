@@ -11,4 +11,5 @@ pub use egress::{
 };
 pub use file::FileBackend;
 pub use keyring_backend::{KEYRING_SERVICE, KEYRING_USER, KeyringBackend};
+pub(crate) use service::keyring_allowed;
 pub use service::{BACKEND_ENV, FILE_BACKEND_VALUE, Vault};

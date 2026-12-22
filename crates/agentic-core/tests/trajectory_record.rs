@@ -74,7 +74,7 @@ fn record_carries_metadata_and_scrubbed_task() {
         at: 77,
     };
     store.save(&path, &checkpoint).unwrap();
-    let record = export_run_record(&path, None, dir.path(), TrajectoryOptions::default()).unwrap();
+    let record = export_run_record(&path, None, dir.path(), &TrajectoryOptions::default()).unwrap();
     assert_eq!(record["step"], 4);
     assert_eq!(record["done"], true);
     assert_eq!(record["at"], 77);

@@ -34,6 +34,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             self.stop_unready(&reason);
             return;
         }
+        if self.poll_mixture(now) {
+            return;
+        }
         self.state.step += 1;
         self.state.pending_at = None;
         let total = if limit == NO_STEP_LIMIT {

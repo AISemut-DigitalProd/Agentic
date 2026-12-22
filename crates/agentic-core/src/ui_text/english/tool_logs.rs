@@ -42,6 +42,8 @@ pub const ENTRIES: &[Entry] = &[
     ("transcribe_log", TRANSCRIBE_LOG),
     ("paperbanana_background_log", PAPERBANANA_BACKGROUND_LOG),
     ("fibo_log", FIBO_LOG),
+    ("read_document_log", READ_DOCUMENT_LOG),
+    ("generate_image_log", GENERATE_IMAGE_LOG),
     ("list_workspace_files_log", LIST_WORKSPACE_FILES_LOG),
     ("read_file_preview_log", READ_FILE_PREVIEW_LOG),
     ("export_download_log", EXPORT_DOWNLOAD_LOG),

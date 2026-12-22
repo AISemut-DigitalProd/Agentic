@@ -69,3 +69,23 @@ fn unknown_extension_is_rejected() {
     let error = extract(&[], "notes.txt").unwrap_err();
     assert!(error.contains("unsupported"));
 }
+
+const NESTED_XML: &str = r#"<w:document><w:body>
+<w:tbl>
+<w:tr><w:tc><w:p><w:r><w:t>Luar</w:t></w:r></w:p>
+<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Dalam</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Satu</w:t></w:r></w:p></w:tc></w:tr></w:tbl>
+</w:tc><w:tc><w:p><w:r><w:t>Sisi</w:t></w:r></w:p></w:tc></w:tr>
+</w:tbl>
+</w:body></w:document>"#;
+
+#[test]
+fn flattens_nested_table_text_into_the_parent_cell() {
+    let content = extract(&[("word/document.xml", NESTED_XML)], "nested.docx").unwrap();
+    assert_eq!(content.tables.len(), 1);
+    assert_eq!(content.tables[0].rows.len(), 1);
+    assert_eq!(content.tables[0].rows[0].len(), 2);
+    assert!(content.tables[0].rows[0][0].contains("Luar"));
+    assert!(content.tables[0].rows[0][0].contains("Dalam"));
+    assert!(content.tables[0].rows[0][0].contains("Satu"));
+    assert_eq!(content.tables[0].rows[0][1], "Sisi");
+}

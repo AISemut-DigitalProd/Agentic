@@ -1,5 +1,6 @@
 mod actions;
 mod delegate_setup;
+mod documents_setup;
 mod executor;
 mod harness_setup;
 mod hydrate;
@@ -19,6 +20,8 @@ mod ops_pages_runs;
 mod ops_pages_settings;
 mod ops_pages_usage;
 mod ops_panel;
+mod ops_profiles;
+mod ops_trajectory;
 mod page_events;
 pub(crate) mod panel_ui;
 mod session;

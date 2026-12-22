@@ -39,6 +39,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 observation: nag.message,
             };
         }
+        if let Some(pending) = self.request_verify_mixture() {
+            return pending;
+        }
         for milestone in &mut self.state.milestones {
             if milestone.status == MilestoneStatus::InProgress {
                 milestone.status = MilestoneStatus::Done;

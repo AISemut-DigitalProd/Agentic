@@ -25,6 +25,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "run_code" => self.run_code(action),
             "execute_python" => self.execute_python(action),
             "execute_rust" => self.execute_rust(action),
+            "run_script" => self.run_script(action),
             "schedule" => self.schedule(action),
             "watch_page" => self.watch_page(action),
             "delegate_task" => self.delegate_task(action),
@@ -35,6 +36,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "opencli" => self.opencli(action),
             "paperbanana" => self.paperbanana(action),
             "transcribe_tab" => self.transcribe_tab(action),
+            "read_document" => self.read_document(action),
+            "generate_image" => self.generate_image(action),
             _ => return None,
         };
         Some(outcome)

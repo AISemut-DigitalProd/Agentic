@@ -24,6 +24,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             CodeTool::RunCode => self.run_code_done(&outcome.result),
             CodeTool::ExecutePython => self.python_done(&outcome.result),
             CodeTool::ExecuteRust => self.rust_done(&outcome.result),
+            CodeTool::RunScript => self.script_done(&outcome.result),
         };
         self.apply_outcome(action_outcome, now);
     }

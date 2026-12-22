@@ -7,7 +7,7 @@ use super::runtime::AgentRuntime;
 use crate::approval::{ApprovalJudge, ConsentRequest, GateDecision, smart_decision};
 use crate::external::opencli_args;
 
-const CODE_TOOLS: [&str; 3] = ["execute_python", "execute_rust", "run_code"];
+const CODE_TOOLS: [&str; 4] = ["execute_python", "execute_rust", "run_code", "run_script"];
 const OPENCLI: &str = "opencli";
 const CODE_KEY: &str = "code";
 const ARG_SEPARATOR: &str = " ";

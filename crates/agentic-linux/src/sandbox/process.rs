@@ -70,7 +70,7 @@ fn wait_or_kill(child: &mut Child, timeout: Duration, cancel: &CancelFlag) -> (O
     }
 }
 
-fn kill_group(child: &mut Child) {
+pub(crate) fn kill_group(child: &mut Child) {
     let _ = Command::new("kill")
         .args(["-KILL", "--", &format!("-{}", child.id())])
         .stdout(Stdio::null())
@@ -80,7 +80,7 @@ fn kill_group(child: &mut Child) {
     let _ = child.wait();
 }
 
-fn spawn_reader(pipe: impl Read + Send + 'static) -> JoinHandle<String> {
+pub(crate) fn spawn_reader(pipe: impl Read + Send + 'static) -> JoinHandle<String> {
     thread::spawn(move || read_tail(pipe))
 }
 

@@ -1,6 +1,7 @@
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWrite, AsyncWriteExt, BufReader};
 
 pub const MAX_BODY_BYTES: usize = 1 << 20;
+pub const CONNECTION_CLOSE: &str = "close";
 const CONTENT_LENGTH: &str = "content-length";
 const AUTHORIZATION: &str = "authorization";
 const HEADER_END: &str = "\r\n";
@@ -66,7 +67,7 @@ pub async fn read_request<R: AsyncReadExt + Unpin>(reader: R) -> Result<HttpRequ
 
 pub fn render_response(status: u16, reason: &str, body: &str) -> String {
     format!(
-        "HTTP/1.1 {status} {reason}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        "HTTP/1.1 {status} {reason}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: {CONNECTION_CLOSE}\r\n\r\n{body}",
         body.len()
     )
 }
@@ -77,7 +78,13 @@ pub async fn write_response<W: AsyncWrite + Unpin>(
     reason: &str,
     body: &str,
 ) -> Result<(), String> {
-    let payload = render_response(status, reason, body);
+    write_payload(writer, &render_response(status, reason, body)).await
+}
+
+pub async fn write_payload<W: AsyncWrite + Unpin>(
+    writer: &mut W,
+    payload: &str,
+) -> Result<(), String> {
     writer
         .write_all(payload.as_bytes())
         .await

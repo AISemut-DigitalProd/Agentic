@@ -4,7 +4,8 @@ use std::path::{Path, PathBuf};
 
 use serde::Serialize;
 
-use super::record::{TrajectoryOptions, export_run_record};
+use super::options::TrajectoryOptions;
+use super::record::{export_run_record, run_id};
 use crate::checkpoint::RunStore;
 use crate::checkpoint::store::is_run_file;
 use crate::replay::ReplayStore;
@@ -30,12 +31,15 @@ fn run_files(store: &RunStore) -> Vec<PathBuf> {
     files
 }
 
-pub fn export_trajectories(
-    store: &RunStore,
+fn write_records(
+    files: &[PathBuf],
     replay: Option<&ReplayStore>,
     output: &Path,
-    options: TrajectoryOptions,
+    options: &TrajectoryOptions,
 ) -> io::Result<TrajectoryReport> {
+    if output.exists() && !options.overwrite {
+        return Err(io::ErrorKind::AlreadyExists.into());
+    }
     let output_dir = output.parent().ok_or(io::ErrorKind::InvalidInput)?;
     fs::create_dir_all(output_dir)?;
     let mut report = TrajectoryReport {
@@ -43,8 +47,8 @@ pub fn export_trajectories(
         ..TrajectoryReport::default()
     };
     let mut lines = String::new();
-    for file in run_files(store) {
-        match export_run_record(&file, replay, output_dir, options) {
+    for file in files {
+        match export_run_record(file, replay, output_dir, options) {
             Ok(record) => {
                 lines.push_str(&record.to_string());
                 lines.push('\n');
@@ -55,4 +59,27 @@ pub fn export_trajectories(
     }
     write_private(output, &lines)?;
     Ok(report)
+}
+
+pub fn export_trajectories(
+    store: &RunStore,
+    replay: Option<&ReplayStore>,
+    output: &Path,
+    options: TrajectoryOptions,
+) -> io::Result<TrajectoryReport> {
+    write_records(&run_files(store), replay, output, &options)
+}
+
+pub fn export_session(
+    store: &RunStore,
+    session_id: &str,
+    replay: Option<&ReplayStore>,
+    output: &Path,
+    options: TrajectoryOptions,
+) -> io::Result<TrajectoryReport> {
+    let file = run_files(store)
+        .into_iter()
+        .find(|path| run_id(path).is_ok_and(|id| id == session_id))
+        .ok_or(io::ErrorKind::NotFound)?;
+    write_records(&[file], replay, output, &options)
 }

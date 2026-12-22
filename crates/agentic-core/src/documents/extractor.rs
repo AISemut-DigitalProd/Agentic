@@ -3,18 +3,17 @@ use std::path::Path;
 use super::docx::parse_docx;
 use super::ports::{ArchiveReader, PdfTextExtractor, ScannedPdfPorts};
 use super::scanned::{has_enough_text, missing_ocr_error, ocr_pdf};
+use super::sheet_relations::{
+    SheetRef, WORKBOOK, WORKBOOK_RELATIONS, declared_sheet_names, related_sheets,
+};
 use super::types::{DocumentContent, DocumentKind, Table};
 use super::xlsx::{parse_shared_strings, parse_sheet};
-use super::xml::{XmlEvent, attribute, tokenize};
 use crate::table_text::table_to_text;
 
 const DOCX_BODY: &str = "word/document.xml";
 const SHARED_STRINGS: &str = "xl/sharedStrings.xml";
-const WORKBOOK: &str = "xl/workbook.xml";
 const SHEET_PREFIX: &str = "xl/worksheets/sheet";
 const SHEET_SUFFIX: &str = ".xml";
-const SHEET_TAG: &str = "sheet";
-const SHEET_NAME_ATTRIBUTE: &str = "name";
 const SHEET_TITLE_PREFIX: &str = "Sheet ";
 const SECTION_JOIN: &str = "\n\n";
 const UNSUPPORTED_ERROR: &str = "unsupported document type; expected .pdf, .docx or .xlsx";
@@ -63,12 +62,10 @@ impl DocumentExtractor<'_> {
         } else {
             Vec::new()
         };
-        let sheet_entries = sheet_entry_names(&names);
-        let titles = self.sheet_titles(path, &names, sheet_entries.len());
         let mut tables = Vec::new();
-        for (entry, title) in sheet_entries.iter().zip(titles) {
-            let xml = self.archive.read_entry(path, entry)?;
-            tables.push(parse_sheet(&xml, &title, &shared));
+        for sheet in self.sheets(path, &names) {
+            let xml = self.archive.read_entry(path, &sheet.entry)?;
+            tables.push(parse_sheet(&xml, &sheet.title, &shared));
         }
         let sections: Vec<String> = tables
             .iter()
@@ -82,11 +79,42 @@ impl DocumentExtractor<'_> {
         ))
     }
 
+    fn sheets(&self, path: &Path, names: &[String]) -> Vec<SheetRef> {
+        let related = self.related(path, names);
+        if !related.is_empty() {
+            return related;
+        }
+        let entries = sheet_entry_names(names);
+        let titles = self.sheet_titles(path, names, entries.len());
+        entries
+            .into_iter()
+            .zip(titles)
+            .map(|(entry, title)| SheetRef { title, entry })
+            .collect()
+    }
+
+    fn related(&self, path: &Path, names: &[String]) -> Vec<SheetRef> {
+        let has = |wanted: &str| names.iter().any(|name| name == wanted);
+        if !has(WORKBOOK) || !has(WORKBOOK_RELATIONS) {
+            return Vec::new();
+        }
+        let (Ok(workbook), Ok(relations)) = (
+            self.archive.read_entry(path, WORKBOOK),
+            self.archive.read_entry(path, WORKBOOK_RELATIONS),
+        ) else {
+            return Vec::new();
+        };
+        related_sheets(&workbook, &relations)
+            .into_iter()
+            .filter(|sheet| has(&sheet.entry))
+            .collect()
+    }
+
     fn sheet_titles(&self, path: &Path, names: &[String], count: usize) -> Vec<String> {
         let declared = if names.iter().any(|name| name == WORKBOOK) {
             self.archive
                 .read_entry(path, WORKBOOK)
-                .map(|xml| workbook_sheet_names(&xml))
+                .map(|xml| declared_sheet_names(&xml))
                 .unwrap_or_default()
         } else {
             Vec::new()
@@ -128,16 +156,4 @@ fn sheet_entry_names(names: &[String]) -> Vec<String> {
         .collect();
     numbered.sort();
     numbered.into_iter().map(|(_, name)| name).collect()
-}
-
-fn workbook_sheet_names(xml: &str) -> Vec<String> {
-    tokenize(xml)
-        .into_iter()
-        .filter_map(|event| match event {
-            XmlEvent::Open { name, attributes } if name == SHEET_TAG => {
-                attribute(&attributes, SHEET_NAME_ATTRIBUTE)
-            }
-            _ => None,
-        })
-        .collect()
 }

@@ -24,7 +24,10 @@ name = "agentic-cli"
 version = "0.1.0"
 dependencies = [
  "agentic-core",
+ "agentic-linux",
+ "reqwest",
  "serde_json",
+ "tempfile",
  "tokio",
 ]
 

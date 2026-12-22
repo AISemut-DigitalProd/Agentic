@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use super::orchestration::SINGLE_MODE;
 use crate::agent::DEFAULT_MAX_STEPS;
-use crate::llm::ModelSpec;
+use crate::llm::{MixtureConfig, ModelSpec};
 use crate::memory::RETENTION_DISABLED;
 
 pub use crate::ui_text::DEFAULT_MODEL_LABEL;
@@ -34,6 +34,7 @@ pub struct AgentSettings {
     pub agent_orchestration_mode: String,
     pub agent_orchestrator_model: String,
     pub memory_retention_days: u32,
+    pub agent_mixture: MixtureConfig,
 }
 
 impl Default for AgentSettings {
@@ -57,6 +58,7 @@ impl Default for AgentSettings {
             agent_orchestration_mode: SINGLE_MODE.into(),
             agent_orchestrator_model: String::new(),
             memory_retention_days: RETENTION_DISABLED,
+            agent_mixture: MixtureConfig::default(),
         }
     }
 }

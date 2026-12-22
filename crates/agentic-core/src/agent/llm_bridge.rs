@@ -5,10 +5,13 @@ use std::sync::{Arc, Mutex, PoisonError};
 use serde_json::Value;
 use tokio::runtime::Handle;
 
+use super::mixture_caller::MixtureHandle;
 use super::ports::LlmPort;
 use super::reply_slot::{ReplySlot, fill_slot};
 use super::stream_buffer::StreamSink;
-use crate::llm::{ChatRequest, LlmClient, ModelHints, apply_model_hints};
+use crate::llm::{
+    ChatRequest, LlmClient, MixtureConfig, MixtureStage, ModelHints, apply_model_hints,
+};
 use crate::settings::priority_first;
 use crate::tools::visible_tools;
 
@@ -21,6 +24,7 @@ pub struct LlmBridge {
     hints: Arc<Mutex<ModelHints>>,
     preferred: Arc<Mutex<Vec<String>>>,
     loaded_tools: Arc<Mutex<HashSet<String>>>,
+    mixture: MixtureHandle,
 }
 
 impl LlmBridge {
@@ -33,7 +37,12 @@ impl LlmBridge {
             hints: Arc::default(),
             preferred: Arc::default(),
             loaded_tools: Arc::default(),
+            mixture: MixtureHandle::default(),
         }
+    }
+
+    pub fn set_mixture_config(&self, config: MixtureConfig) {
+        self.mixture.set(config);
     }
 
     pub fn stream_sink(&self) -> StreamSink {
@@ -163,6 +172,17 @@ impl LlmPort for LlmBridge {
             fill_slot(&sink, client.chat(request).await);
         });
         true
+    }
+
+    fn mixture(&self, stage: MixtureStage, messages: Vec<Value>, sink: ReplySlot) -> bool {
+        self.mixture.spawn(
+            &self.runtime,
+            &self.client,
+            &self.request_template,
+            stage,
+            messages,
+            sink,
+        )
     }
 
     fn set_loaded_tools(&self, names: HashSet<String>) {

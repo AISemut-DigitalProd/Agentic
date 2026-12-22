@@ -3,6 +3,7 @@ use serde_json::{Value, json};
 use crate::skills::scrub_for_export;
 
 const IMAGE_PLACEHOLDER: &str = "<image>";
+const DATA_URL_PREFIX: &str = "data:";
 const TOOL_CALL_OPEN: &str = "<tool_call>";
 const TOOL_CALL_CLOSE: &str = "</tool_call>";
 
@@ -56,16 +57,39 @@ fn message_text(message: &Value) -> String {
     parts.join("\n")
 }
 
+fn message_images(content: &Value) -> Vec<String> {
+    let Value::Array(parts) = content else {
+        return Vec::new();
+    };
+    parts
+        .iter()
+        .filter_map(|part| part["image_url"]["url"].as_str())
+        .filter(|url| url.starts_with(DATA_URL_PREFIX))
+        .map(str::to_string)
+        .collect()
+}
+
+fn turn(message: &Value, include_images: bool) -> Option<Value> {
+    let from = speaker(message["role"].as_str()?)?;
+    let text = message_text(message);
+    if text.is_empty() {
+        return None;
+    }
+    let mut turn = json!({"from": from, "value": scrub_for_export(&text)});
+    let images = message_images(&message["content"]);
+    if include_images && !images.is_empty() {
+        turn["images"] = json!(images);
+    }
+    Some(turn)
+}
+
 pub fn conversation_from_messages(messages: &[Value]) -> Vec<Value> {
+    conversation_with_images(messages, false)
+}
+
+pub(super) fn conversation_with_images(messages: &[Value], include_images: bool) -> Vec<Value> {
     messages
         .iter()
-        .filter_map(|message| {
-            let from = speaker(message["role"].as_str()?)?;
-            let text = message_text(message);
-            if text.is_empty() {
-                return None;
-            }
-            Some(json!({"from": from, "value": scrub_for_export(&text)}))
-        })
+        .filter_map(|message| turn(message, include_images))
         .collect()
 }

@@ -45,6 +45,13 @@ impl Vault {
         secrets
     }
 
+    pub fn erase(&self) -> io::Result<()> {
+        if let Some(primary) = &self.primary {
+            primary.clear()?;
+        }
+        self.file.clear()
+    }
+
     pub fn save(&self, secrets: &Secrets) -> io::Result<()> {
         let text = serde_json::to_string_pretty(secrets).map_err(io::Error::other)?;
         let Some(primary) = &self.primary else {
@@ -61,9 +68,12 @@ fn parse(text: Option<&str>) -> Option<Secrets> {
     serde_json::from_str(text?).ok()
 }
 
+pub(crate) fn keyring_allowed() -> bool {
+    !env::var(BACKEND_ENV).is_ok_and(|value| value == FILE_BACKEND_VALUE)
+}
+
 fn uses_real_keyring(paths: &AppPaths) -> bool {
-    let forced_file = env::var(BACKEND_ENV).is_ok_and(|value| value == FILE_BACKEND_VALUE);
-    !forced_file && *paths == AppPaths::from_env()
+    keyring_allowed() && *paths == AppPaths::from_env()
 }
 
 impl Vault {

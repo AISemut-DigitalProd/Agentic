@@ -6,9 +6,9 @@ use serde_json::json;
 #[test]
 fn parses_a_valid_request() {
     let request =
-        parse_request(r#"{"id":7,"tool":"open","args":{"url":"https://a.test"}}"#).unwrap();
+        parse_request(r#"{"id":7,"tool":"open_tab","args":{"url":"https://a.test"}}"#).unwrap();
     assert_eq!(request.id, 7);
-    assert_eq!(request.tool, "open");
+    assert_eq!(request.tool, "open_tab");
 }
 
 #[test]
@@ -28,7 +28,7 @@ fn response_serializes_only_one_outcome() {
 
 #[test]
 fn allowlist_excludes_shell_and_write_files() {
-    assert!(tool_policy("open").is_some());
+    assert!(tool_policy("open_tab").is_some());
     assert!(tool_policy("read_file").is_some());
     assert!(tool_policy("write_file").is_none());
     assert!(tool_policy("run_shell").is_none());

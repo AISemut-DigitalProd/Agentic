@@ -1,5 +1,6 @@
 use std::collections::{HashSet, VecDeque};
 use std::path::PathBuf;
+use std::sync::mpsc::Sender;
 use std::time::Instant;
 
 use serde_json::Value;
@@ -8,10 +9,12 @@ use super::approval_pending::PendingApproval;
 use super::background_review::ReviewTracker;
 use super::history_summary::PendingSummary;
 use super::milestones::Milestone;
+use super::mixture_step::MixtureTracker;
 use super::observation_store::ObservationStore;
 use super::question::Question;
 use super::reply_slot::ReplySlot;
 use super::run_origin::RunOrigin;
+use super::script_bridge::ScriptReply;
 use crate::approval::Grants;
 use crate::files::SubdirHints;
 use crate::guard::{EmptyReplyGuard, RetryBudget, ToolLoopGuard};
@@ -37,6 +40,7 @@ pub struct AgentState {
     pub python_retries: u32,
     pub llm_in_flight: bool,
     pub awaiting_completion: bool,
+    pub script_reply: Option<Sender<ScriptReply>>,
     pub collecting: u32,
     pub state_changed: bool,
     pub verified: bool,
@@ -78,6 +82,7 @@ pub struct AgentState {
     pub empty_replies: EmptyReplyGuard,
     pub review: ReviewTracker,
     pub subdir_hints: SubdirHints,
+    pub mixture: MixtureTracker,
 }
 
 impl Default for AgentState {
@@ -97,6 +102,7 @@ impl Default for AgentState {
             python_retries: 0,
             llm_in_flight: false,
             awaiting_completion: false,
+            script_reply: None,
             collecting: 0,
             state_changed: false,
             verified: false,
@@ -138,6 +144,7 @@ impl Default for AgentState {
             empty_replies: EmptyReplyGuard::default(),
             review: ReviewTracker::default(),
             subdir_hints: SubdirHints::default(),
+            mixture: MixtureTracker::default(),
         }
     }
 }

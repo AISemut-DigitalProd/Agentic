@@ -60,8 +60,7 @@ impl DocxParser {
         }
         match self.table_depth {
             0 => self.blocks.push(text),
-            1 => self.cell.push(text.trim().to_string()),
-            _ => {}
+            _ => self.cell.push(text.trim().to_string()),
         }
     }
 

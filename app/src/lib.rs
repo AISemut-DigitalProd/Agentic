@@ -9,6 +9,7 @@ pub mod tabs;
 pub mod window;
 
 use agentic_core::diagnostics::{install_crash_hook, set_log_dir};
+use agentic_core::profiles::ensure_default_profile;
 use agentic_core::settings::{AppPaths, harden_private_dir};
 use tauri::{Manager, WindowEvent};
 
@@ -33,6 +34,7 @@ pub fn run() {
         AppPaths::from_env()
     };
     prepare_private_dirs(&paths);
+    let _ = ensure_default_profile(&paths);
     let pet_host = PetHost::load(&paths);
     tauri::Builder::default()
         .manage(AppState::load(paths))

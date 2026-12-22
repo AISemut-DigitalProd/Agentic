@@ -8,7 +8,7 @@ use super::page_context::{page_context_message, page_fingerprint};
 use super::ports::{BrowserPort, LlmPort, NO_ACTIVE_TAB};
 use super::reply_slot::ReplySlot;
 use super::screen_state::ScreenState;
-use crate::llm::ModelHints;
+use crate::llm::{MixtureStage, ModelHints};
 use crate::safety::injection_log;
 
 pub type InjectionAlert = Arc<dyn Fn(&str) + Send + Sync>;
@@ -97,6 +97,10 @@ impl LlmPort for PageAwareLlm {
 
     fn set_loaded_tools(&self, names: HashSet<String>) {
         self.inner.set_loaded_tools(names);
+    }
+
+    fn mixture(&self, stage: MixtureStage, messages: Vec<Value>, sink: ReplySlot) -> bool {
+        self.inner.mixture(stage, messages, sink)
     }
 
     fn page_fingerprint(&self) -> String {

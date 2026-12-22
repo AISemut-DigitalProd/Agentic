@@ -19,6 +19,6 @@ pub use shadow::{
 };
 pub use store::{RunStore, unix_seconds};
 pub use trajectory::{
-    IMAGES_DIR, TrajectoryOptions, TrajectoryReport, conversation_from_messages, export_run_record,
-    export_trajectories,
+    ExportSelection, IMAGES_DIR, TrajectoryOptions, TrajectoryReport, conversation_from_messages,
+    export_for_paths, export_run_record, export_session, export_trajectories,
 };

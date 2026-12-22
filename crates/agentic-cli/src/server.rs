@@ -1,41 +1,28 @@
 use std::sync::Arc;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::Value;
 use tokio::net::{TcpListener, TcpStream};
+use tokio::time::timeout;
 
 use crate::auth::authorize;
-use crate::http::{HttpRequest, read_request, write_response};
+use crate::http::{HttpRequest, read_request, write_payload, write_response};
+use crate::limits::{Limits, READ_TIMEOUT_MESSAGE, TASK_TIMEOUT_MESSAGE};
 use crate::openai::{completion_response, error_body, task_from_request};
+use crate::reply::{Reply, reply, unix_seconds};
 use crate::runner::TaskRunner;
+use crate::sse::render_stream;
 
 pub const COMPLETIONS_PATH: &str = "/v1/chat/completions";
-const POST: &str = "POST";
+pub(crate) const POST: &str = "POST";
 const INVALID_REQUEST: &str = "invalid_request_error";
 const AUTH_ERROR: &str = "authentication_error";
 const SERVER_ERROR: &str = "server_error";
 const NOT_FOUND_ERROR: &str = "not_found";
 const COMPLETION_ID_PREFIX: &str = "chatcmpl-";
+pub(crate) const STREAM_FIELD: &str = "stream";
 
-pub struct Reply {
-    pub status: u16,
-    pub reason: &'static str,
-    pub body: Value,
-}
-
-fn reply(status: u16, reason: &'static str, body: Value) -> Reply {
-    Reply {
-        status,
-        reason,
-        body,
-    }
-}
-
-fn unix_seconds() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|elapsed| elapsed.as_secs())
-        .unwrap_or_default()
+fn wants_stream(payload: &Value) -> bool {
+    payload[STREAM_FIELD] == Value::Bool(true)
 }
 
 pub async fn handle(request: &HttpRequest, token: &str, runner: &dyn TaskRunner) -> Reply {
@@ -59,11 +46,14 @@ pub async fn handle(request: &HttpRequest, token: &str, runner: &dyn TaskRunner)
         Ok(text) => {
             let created = unix_seconds();
             let id = format!("{COMPLETION_ID_PREFIX}{created}");
-            reply(
-                200,
-                "OK",
-                completion_response(&payload, &text, &id, created),
-            )
+            Reply {
+                stream: wants_stream(&payload),
+                ..reply(
+                    200,
+                    "OK",
+                    completion_response(&payload, &text, &id, created),
+                )
+            }
         }
         Err(message) => reply(
             500,
@@ -73,12 +63,44 @@ pub async fn handle(request: &HttpRequest, token: &str, runner: &dyn TaskRunner)
     }
 }
 
-async fn serve_connection(mut stream: TcpStream, token: &str, runner: &dyn TaskRunner) {
-    let (read_half, mut write_half) = stream.split();
-    let outcome = match read_request(read_half).await {
-        Ok(request) => handle(&request, token, runner).await,
-        Err(message) => reply(400, "Bad Request", error_body(&message, INVALID_REQUEST)),
+async fn read_and_handle(
+    read_half: tokio::net::tcp::ReadHalf<'_>,
+    token: &str,
+    runner: &dyn TaskRunner,
+    limits: Limits,
+) -> Reply {
+    let request = match timeout(limits.read_timeout, read_request(read_half)).await {
+        Err(_) => {
+            let body = error_body(READ_TIMEOUT_MESSAGE, INVALID_REQUEST);
+            return reply(408, "Request Timeout", body);
+        }
+        Ok(Err(message)) => {
+            return reply(400, "Bad Request", error_body(&message, INVALID_REQUEST));
+        }
+        Ok(Ok(request)) => request,
     };
+    match timeout(limits.task_timeout, handle(&request, token, runner)).await {
+        Ok(outcome) => outcome,
+        Err(_) => {
+            let body = error_body(TASK_TIMEOUT_MESSAGE, SERVER_ERROR);
+            reply(504, "Gateway Timeout", body)
+        }
+    }
+}
+
+async fn serve_connection(
+    mut stream: TcpStream,
+    token: &str,
+    runner: &dyn TaskRunner,
+    limits: Limits,
+) {
+    let (read_half, mut write_half) = stream.split();
+    let outcome = read_and_handle(read_half, token, runner, limits).await;
+    if outcome.stream {
+        let payload = render_stream(outcome.status, outcome.reason, &outcome.body);
+        let _ = write_payload(&mut write_half, &payload).await;
+        return;
+    }
     let _ = write_response(
         &mut write_half,
         outcome.status,
@@ -88,83 +110,22 @@ async fn serve_connection(mut stream: TcpStream, token: &str, runner: &dyn TaskR
     .await;
 }
 
-pub async fn serve(listener: TcpListener, token: String, runner: Arc<dyn TaskRunner>) {
+pub async fn serve_with_limits(
+    listener: TcpListener,
+    token: String,
+    runner: Arc<dyn TaskRunner>,
+    limits: Limits,
+) {
     let token: Arc<str> = token.into();
     while let Ok((stream, _)) = listener.accept().await {
         let token = Arc::clone(&token);
         let runner = Arc::clone(&runner);
-        tokio::spawn(async move { serve_connection(stream, &token, runner.as_ref()).await });
+        tokio::spawn(
+            async move { serve_connection(stream, &token, runner.as_ref(), limits).await },
+        );
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::runner::{EchoRunner, UnconfiguredRunner};
-    use serde_json::json;
-    use tokio::io::{AsyncReadExt, AsyncWriteExt};
-
-    const TOKEN: &str = "test-token";
-
-    fn post(body: &Value, auth: Option<&str>) -> HttpRequest {
-        HttpRequest {
-            method: POST.into(),
-            path: COMPLETIONS_PATH.into(),
-            authorization: auth.map(str::to_string),
-            body: body.to_string().into_bytes(),
-        }
-    }
-
-    fn chat(text: &str) -> Value {
-        json!({"messages": [{"role": "user", "content": text}]})
-    }
-
-    #[tokio::test]
-    async fn runs_task_and_wraps_reply() {
-        let request = post(&chat("hello"), Some("Bearer test-token"));
-        let outcome = handle(&request, TOKEN, &EchoRunner).await;
-        assert_eq!(outcome.status, 200);
-        assert_eq!(
-            outcome.body["choices"][0]["message"]["content"],
-            "done: hello"
-        );
-    }
-
-    #[tokio::test]
-    async fn rejects_missing_token_and_bad_input() {
-        let unauthorized = handle(&post(&chat("x"), None), TOKEN, &EchoRunner).await;
-        assert_eq!(unauthorized.status, 401);
-        let bad = handle(
-            &post(&json!({}), Some("Bearer test-token")),
-            TOKEN,
-            &EchoRunner,
-        )
-        .await;
-        assert_eq!(bad.status, 400);
-    }
-
-    #[tokio::test]
-    async fn runner_failure_is_500() {
-        let request = post(&chat("x"), Some("Bearer test-token"));
-        let outcome = handle(&request, TOKEN, &UnconfiguredRunner).await;
-        assert_eq!(outcome.status, 500);
-    }
-
-    #[tokio::test]
-    async fn loopback_round_trip() {
-        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-        let address = listener.local_addr().unwrap();
-        tokio::spawn(serve(listener, TOKEN.into(), Arc::new(EchoRunner)));
-        let body = chat("ping").to_string();
-        let raw = format!(
-            "POST {COMPLETIONS_PATH} HTTP/1.1\r\nAuthorization: Bearer {TOKEN}\r\nContent-Length: {}\r\n\r\n{body}",
-            body.len()
-        );
-        let mut stream = TcpStream::connect(address).await.unwrap();
-        stream.write_all(raw.as_bytes()).await.unwrap();
-        let mut response = String::new();
-        stream.read_to_string(&mut response).await.unwrap();
-        assert!(response.starts_with("HTTP/1.1 200 OK"));
-        assert!(response.contains("done: ping"));
-    }
+pub async fn serve(listener: TcpListener, token: String, runner: Arc<dyn TaskRunner>) {
+    serve_with_limits(listener, token, runner, Limits::default()).await
 }

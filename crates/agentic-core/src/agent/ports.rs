@@ -6,7 +6,7 @@ use serde_json::Value;
 
 use super::completion::ActionOutcome;
 use super::reply_slot::ReplySlot;
-use crate::llm::ModelHints;
+use crate::llm::{MixtureStage, ModelHints};
 
 pub const NO_ACTIVE_TAB: &str = "No active tab.";
 
@@ -53,6 +53,10 @@ pub trait LlmPort {
     }
 
     fn ask_side(&self, _messages: Vec<Value>, _sink: ReplySlot) -> bool {
+        false
+    }
+
+    fn mixture(&self, _stage: MixtureStage, _messages: Vec<Value>, _sink: ReplySlot) -> bool {
         false
     }
 

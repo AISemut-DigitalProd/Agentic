@@ -65,3 +65,36 @@ fn falls_back_to_numbered_titles_without_workbook() {
     assert!(content.text.starts_with("Sheet 1\n"));
     assert!(content.text.contains("Budi"));
 }
+
+const RELATIONS: &str = r#"<Relationships>
+<Relationship Id="rId1" Type="worksheet" Target="worksheets/sheet1.xml"/>
+<Relationship Id="rId2" Type="worksheet" Target="/xl/worksheets/sheet2.xml"/>
+</Relationships>"#;
+const SWAPPED_WORKBOOK: &str = r#"<workbook><sheets><sheet name="Ringkas" sheetId="1" r:id="rId2"/><sheet name="Nilai" sheetId="2" r:id="rId1"/></sheets></workbook>"#;
+
+#[test]
+fn resolves_sheet_names_through_workbook_relations_not_order() {
+    let content = extract(&[
+        ("xl/sharedStrings.xml", SHARED_STRINGS),
+        ("xl/workbook.xml", SWAPPED_WORKBOOK),
+        ("xl/_rels/workbook.xml.rels", RELATIONS),
+        ("xl/worksheets/sheet1.xml", SHEET_ONE),
+        ("xl/worksheets/sheet2.xml", SHEET_TWO),
+    ]);
+    assert_eq!(content.tables.len(), 2);
+    assert_eq!(content.tables[0].title, "Ringkas");
+    assert_eq!(content.tables[1].title, "Nilai");
+    assert!(content.text.starts_with("Ringkas\n"));
+}
+
+#[test]
+fn skips_relations_that_point_to_missing_sheets() {
+    let content = extract(&[
+        ("xl/sharedStrings.xml", SHARED_STRINGS),
+        ("xl/workbook.xml", SWAPPED_WORKBOOK),
+        ("xl/_rels/workbook.xml.rels", RELATIONS),
+        ("xl/worksheets/sheet1.xml", SHEET_ONE),
+    ]);
+    assert_eq!(content.tables.len(), 1);
+    assert_eq!(content.tables[0].title, "Nilai");
+}

@@ -1,4 +1,4 @@
-use agentic_core::mcp::{METHOD_NOT_FOUND, PROTOCOL_VERSION};
+use agentic_core::mcp::{METHOD_NOT_FOUND, PROTOCOL_VERSION, rpc_response};
 use serde_json::{Value, json};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 
@@ -11,11 +11,11 @@ const INVALID_PARAMS: i64 = -32602;
 const PARSE_ERROR: i64 = -32700;
 
 fn success(id: &Value, result: Value) -> Value {
-    json!({"jsonrpc": "2.0", "id": id, "result": result})
+    rpc_response(id, Ok(result))
 }
 
 fn failure(id: &Value, code: i64, message: &str) -> Value {
-    json!({"jsonrpc": "2.0", "id": id, "error": {"code": code, "message": message}})
+    rpc_response(id, Err((code, message.to_string())))
 }
 
 fn initialize_result() -> Value {
@@ -101,7 +101,7 @@ pub async fn serve_stdio(runner: &dyn TaskRunner) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::runner::{EchoRunner, UnconfiguredRunner};
+    use crate::runner::{EchoRunner, FailingRunner};
 
     async fn ask(message: Value) -> Option<Value> {
         handle_message(&message, &EchoRunner).await
@@ -144,7 +144,7 @@ mod tests {
         let failed = handle_message(
             &json!({"jsonrpc": "2.0", "id": 5, "method": "tools/call",
                 "params": {"name": "run_task", "arguments": {"task": "x"}}}),
-            &UnconfiguredRunner,
+            &FailingRunner,
         )
         .await
         .unwrap();

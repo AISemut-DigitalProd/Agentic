@@ -5,7 +5,7 @@ use crate::approval::ConsentRequest;
 use crate::tools::{ACTION_KEY, describe_action};
 
 const VIEW_BOUND_PREFIXES: [&str; 2] = ["browser.", "webmcp."];
-const CODE_TOOLS: [&str; 2] = ["execute_python", "execute_rust"];
+const CODE_TOOLS: [&str; 3] = ["execute_python", "execute_rust", "run_script"];
 const CODE_PREVIEW_CHARS: usize = 2000;
 
 #[derive(Debug, Clone, PartialEq)]

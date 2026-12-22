@@ -44,11 +44,12 @@ fn run_docker(spec: &SandboxSpec) -> Result<SandboxOutput, String> {
     let mut command = Command::new(DOCKER);
     command.args(docker_args(spec, &name, current_user().as_deref()));
     let limit = spec.timeout + std::time::Duration::from_secs(DOCKER_GRACE_SECS);
-    let mut output = run_with_timeout(command, spec.stdin.clone(), limit, &spec.cancel).map_err(|error| {
-        format!(
-            "Docker sandbox unavailable: {error}. Install and start Docker, or pick Auto/Bwrap."
-        )
-    })?;
+    let mut output =
+        run_with_timeout(command, spec.stdin.clone(), limit, &spec.cancel).map_err(|error| {
+            format!(
+                "Docker sandbox unavailable: {error}. Install and start Docker, or pick Auto/Bwrap."
+            )
+        })?;
     if output.timed_out || spec.cancel.is_cancelled() {
         let _ = Command::new(DOCKER).args(["kill", &name]).output();
     }

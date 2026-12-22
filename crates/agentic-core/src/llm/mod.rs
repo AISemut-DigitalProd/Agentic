@@ -20,6 +20,7 @@ mod key_pool;
 mod key_pool_set;
 mod key_rotation;
 mod key_status;
+mod mixture;
 mod model_hints;
 mod model_spec;
 mod payload;
@@ -58,6 +59,10 @@ pub use key_pool::{KeyLease, KeyPool, KeyPoolError, QUOTA_COOLDOWN, RATE_LIMIT_C
 pub use key_pool_set::{KeyPoolConfig, KeyPoolSet};
 pub use key_rotation::{KeyFailure, SharedKeyPool, classify_key_failure, lock_pool, with_rotation};
 pub use key_status::{KeyState, KeyStatus, mask_key};
+pub use mixture::{
+    INACTIVE_ERROR, MAX_PROPOSERS, MIN_PROPOSERS, MixtureCaller, MixtureConfig, MixtureStage,
+    NO_DRAFTS_ERROR, run_mixture,
+};
 pub use model_hints::{ModelHints, apply_model_hints};
 pub use model_spec::ModelSpec;
 pub use payload::{TEMPERATURE, TOOL_CHOICE_AUTO, build_payload, build_payload_with_effort};

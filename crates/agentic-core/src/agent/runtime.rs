@@ -10,12 +10,14 @@ use super::harness_hooks::HarnessSetup;
 use super::mcp_runner::McpRunner;
 use super::memory_embedder::MemoryEmbedder;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
+use super::script_runner::ScriptRunner;
 use super::smart_consent::SmartApproval;
 use super::state::AgentState;
 use super::status::set_status;
 use crate::approval::Approvals;
 use crate::checkpoint::RunStore;
 use crate::delegate::DelegateRunner;
+use crate::documents::DocumentService;
 use crate::external::{AudioTranscriber, ExternalRunner};
 use crate::fibo::FiboRunner;
 use crate::files::FileTools;
@@ -53,6 +55,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) mcp: Option<McpRunner>,
     pub(super) files: Option<FileTools>,
     pub(super) code: Option<CodeRunner>,
+    pub(super) script: Option<ScriptRunner>,
     pub(super) outputs: Vec<AgentOutput>,
     pub(super) harness: Option<HarnessSetup>,
     pub(super) scheduler: Option<Scheduler>,
@@ -68,6 +71,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) smart: Option<SmartApproval>,
     pub(super) transcriber: Option<Arc<dyn AudioTranscriber>>,
     pub(super) watch: Option<WatchService>,
+    pub(super) documents: Option<DocumentService>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -106,6 +110,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             mcp: None,
             files: None,
             code: None,
+            script: None,
             outputs: Vec::new(),
             harness: None,
             scheduler: None,
@@ -121,6 +126,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             smart: None,
             transcriber: None,
             watch: None,
+            documents: None,
         }
     }
 
@@ -160,6 +166,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
 
     pub fn start(&mut self, extra_context: &str, task: &str, now: Instant) {
         self.run_serial = self.run_serial.wrapping_add(1);
+        if let Some(script) = &self.script {
+            script.cancel_active();
+        }
         if let Some(code) = &self.code {
             code.cancel_active();
         }

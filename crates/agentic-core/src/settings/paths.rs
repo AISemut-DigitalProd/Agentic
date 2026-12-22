@@ -16,6 +16,7 @@ const ACCOUNTS_FILE: &str = "accounts.json";
 const APPROVALS_FILE: &str = "approvals.json";
 const AUDIT_FILE: &str = "audit.jsonl";
 const EVIDENCE_DIR: &str = "agent-evidence";
+const REPLAY_DIR: &str = "agent-replay";
 const RUNS_DIR: &str = "agent-runs";
 const SKILLS_DIR: &str = "skills";
 const SKILL_LEDGER_FILE: &str = "skill_ledger.json";
@@ -80,6 +81,10 @@ impl AppPaths {
 
     pub fn token_stats_file(&self) -> PathBuf {
         self.data_dir.join(TOKEN_STATS_FILE)
+    }
+
+    pub fn replay_dir(&self) -> PathBuf {
+        self.data_dir.join(REPLAY_DIR)
     }
 
     pub fn runs_dir(&self) -> PathBuf {

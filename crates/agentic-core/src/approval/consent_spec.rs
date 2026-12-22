@@ -64,6 +64,7 @@ fn fixed_spec(name: &str, action: &Value) -> Option<ConsentSpec> {
         "desktop_type" | "desktop_key" => (External, "desktop.keyboard", Fixed("system")),
         "desktop_focus" => (External, "desktop.focus", Fixed("system")),
         "fibo" => (Write, "agent.fibo", Fixed("fibo")),
+        "generate_image" => (External, "agent.generate_image", Fixed("images")),
         "paperbanana" if paperbanana_valid(action) => {
             (Write, "agent.paperbanana", Fixed("paperbanana"))
         }
@@ -74,6 +75,7 @@ fn fixed_spec(name: &str, action: &Value) -> Option<ConsentSpec> {
         "write_file" => (Write, "file.write", Fixed("workspace")),
         "patch_file" => (Write, "file.patch", Fixed("workspace")),
         "execute_rust" => (Write, "rust.execute", Fixed("local")),
+        "run_script" => (Write, "script.run", Fixed("local")),
         "execute_python" => (Write, "python.execute", Fixed("session")),
         "run_code" => (Write, "code.run", Fixed("local")),
         "create_skill" => (Write, "agent.create_skill", Page),

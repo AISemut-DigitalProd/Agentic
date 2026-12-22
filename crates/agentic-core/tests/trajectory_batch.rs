@@ -104,6 +104,7 @@ fn enabled_screenshots_are_copied_and_referenced_relatively() {
     let output = dir.path().join("out/train.jsonl");
     let options = TrajectoryOptions {
         include_screenshots: true,
+        ..TrajectoryOptions::default()
     };
     export_trajectories(&store, Some(&replay), &output, options).unwrap();
     let record = &read_lines(&output)[0];

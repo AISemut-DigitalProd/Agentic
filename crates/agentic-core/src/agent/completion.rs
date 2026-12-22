@@ -5,6 +5,7 @@ use serde_json::Value;
 use super::mcp_runner::McpOutcome;
 use super::observation_event::Observation;
 use super::question::Question;
+use super::script_bridge::ScriptCall;
 use crate::code::CodeOutcome;
 use crate::delegate::DelegateOutcome;
 use crate::external::PaperBananaOutcome;
@@ -19,6 +20,7 @@ pub enum CompletionEvent {
     Delegate(DelegateOutcome),
     Fibo(FiboOutcome),
     PaperBanana(PaperBananaOutcome),
+    ScriptCall(ScriptCall),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -5,6 +5,8 @@ use std::path::Path;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 
+use super::options::TrajectoryOptions;
+use super::privacy::step_is_private;
 use crate::replay::{ReplayStore, StepRecord};
 use crate::settings::create_private_dir;
 
@@ -22,9 +24,13 @@ pub(super) fn export_screenshots(
     replay: &ReplayStore,
     run_id: &str,
     output_dir: &Path,
+    options: &TrajectoryOptions,
 ) -> io::Result<Vec<String>> {
     let mut references = Vec::new();
     for step in replay.steps(run_id) {
+        if step_is_private(&step, options) {
+            continue;
+        }
         let Some(bytes) = decode(&step) else {
             continue;
         };

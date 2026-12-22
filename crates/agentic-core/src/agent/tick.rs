@@ -29,6 +29,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 CompletionEvent::Delegate(outcome) => self.accept_delegate(outcome, now),
                 CompletionEvent::Fibo(outcome) => self.accept_fibo(outcome, now),
                 CompletionEvent::PaperBanana(outcome) => self.accept_paperbanana(outcome, now),
+                CompletionEvent::ScriptCall(call) => self.accept_script_call(call),
             }
             return;
         }
@@ -59,6 +60,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     pub(super) fn accept_completion(&mut self, observation: Observation, now: Instant) {
+        if self.deliver_script_reply(&observation) {
+            return;
+        }
         if !self.state.running && !self.state.awaiting_completion {
             return;
         }

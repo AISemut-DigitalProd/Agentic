@@ -3,7 +3,7 @@ use std::sync::mpsc::{Receiver, Sender};
 
 use agentic_core::agent::{
     AgentRuntime, CodeRunner, CompletionEvent, Continuation, LlmBridge, McpRunner, MemoryEmbedder,
-    PageAwareLlm,
+    PageAwareLlm, ScriptRunner,
 };
 use agentic_core::approval::Approvals;
 use agentic_core::checkpoint::RunStore;
@@ -23,9 +23,11 @@ use agentic_core::tools::agent_tools;
 use agentic_core::usage::TokenStats;
 use agentic_linux::audio::system_transcriber;
 use agentic_linux::code::LinuxCodeSandbox;
+use agentic_linux::script::LinuxScriptLauncher;
 use tauri::{AppHandle, Manager};
 
 use super::delegate_setup::delegate_runner;
+use super::documents_setup::document_service;
 use super::harness_setup::harness_setup;
 use super::integrations_setup::{external_runner, fibo_runner};
 use super::local_clock::local_clock;
@@ -47,6 +49,7 @@ pub(super) fn build_runtime(
     let fibo = fibo_runner(&http, &completions);
     let external = external_runner(&app.state::<AppState>().paths, &completions);
     let has_vision = models.iter().any(|model| model.effective_vision());
+    let documents = document_service(&http, models.clone());
     let template = chat_request_template(settings, models, agent_tools());
     let stats = TokenStats::at(app.state::<AppState>().paths.token_stats_file());
     let client = Arc::new(LlmClient::new(http).with_token_stats(stats));
@@ -61,8 +64,10 @@ pub(super) fn build_runtime(
         Arc::new(LinuxCodeSandbox::new(&settings.python_mode)),
         completions.clone(),
     );
+    let script = ScriptRunner::new(Arc::new(LinuxScriptLauncher::new()), completions.clone());
     let handle = tauri::async_runtime::handle().inner().clone();
     let bridge = LlmBridge::new(client, handle, template);
+    bridge.set_mixture_config(settings.agent_mixture.clone());
     let browser = Arc::new(WebviewBrowser::new(app.clone()));
     let alert_app = app.clone();
     let llm = PageAwareLlm::new(bridge, browser, CONTEXT_JS)
@@ -90,11 +95,13 @@ pub(super) fn build_runtime(
         .with_mcp(mcp)
         .with_files(FileTools::new(paths, &home_dir()))
         .with_code_runner(code)
+        .with_script_runner(script)
         .with_harness(harness_setup(paths, settings))
         .with_delegate(delegate)
         .with_fibo(fibo)
         .with_external(external)
         .with_transcriber(Arc::new(system_transcriber()))
+        .with_documents(documents)
         .with_hot_bookmarks(HotBookmarks::at(paths.hot_bookmarks_file()))
         .with_scheduler(Scheduler::new(paths.schedules_file(), local_clock()))
         .with_continuation(Continuation {

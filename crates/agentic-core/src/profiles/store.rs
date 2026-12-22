@@ -12,13 +12,13 @@ use crate::settings::{AgentSettings, AppPaths, create_private_dir, load_settings
 const INDEX_FILE: &str = "index.json";
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
-struct Index {
-    profiles: Vec<AgentProfile>,
-    active: Option<String>,
+pub(super) struct Index {
+    pub(super) profiles: Vec<AgentProfile>,
+    pub(super) active: Option<String>,
 }
 
 impl Index {
-    fn active_profile(&self) -> Option<&AgentProfile> {
+    pub(super) fn active_profile(&self) -> Option<&AgentProfile> {
         let id = self.active.as_ref()?;
         self.profiles.iter().find(|profile| &profile.id == id)
     }
@@ -26,10 +26,10 @@ impl Index {
 
 #[derive(Debug, Clone)]
 pub struct AgentProfileStore {
-    base: AppPaths,
+    pub(super) base: AppPaths,
 }
 
-fn storage(error: impl ToString) -> ProfileError {
+pub(super) fn storage(error: impl ToString) -> ProfileError {
     ProfileError::Storage(error.to_string())
 }
 
@@ -102,7 +102,7 @@ impl AgentProfileStore {
         Ok(target)
     }
 
-    fn sync_parental(
+    pub(super) fn sync_parental(
         &self,
         target: &AgentProfile,
         leaving_child: bool,
@@ -125,14 +125,14 @@ impl AgentProfileStore {
         self.base.data_dir.join(AGENTS_DIR).join(INDEX_FILE)
     }
 
-    fn load(&self) -> Index {
+    pub(super) fn load(&self) -> Index {
         fs::read_to_string(self.index_file())
             .ok()
             .and_then(|text| serde_json::from_str(&text).ok())
             .unwrap_or_default()
     }
 
-    fn save(&self, index: &Index) -> Result<(), ProfileError> {
+    pub(super) fn save(&self, index: &Index) -> Result<(), ProfileError> {
         let file = self.index_file();
         if let Some(parent) = file.parent() {
             create_private_dir(parent).map_err(storage)?;

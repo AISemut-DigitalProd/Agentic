@@ -2,6 +2,7 @@ mod audio;
 mod builder;
 mod code;
 mod desktop;
+mod documents;
 mod extensions;
 mod files;
 mod integrations;
@@ -14,6 +15,7 @@ mod page;
 mod planning;
 mod render;
 mod run_control;
+mod script;
 mod skills;
 mod tool_search;
 mod visual;
@@ -31,7 +33,7 @@ pub use tool_search::{
 };
 
 pub const TOOL_COUNT: usize = 91;
-pub const EXTENSION_TOOL_COUNT: usize = 6;
+pub const EXTENSION_TOOL_COUNT: usize = 9;
 pub const PRODUCT_NAME: &str = "AISemut_Agentic";
 
 pub fn openai_tools() -> Vec<Value> {
@@ -67,6 +69,8 @@ pub fn agent_tools() -> Vec<Value> {
         extensions::extension_tools(),
         audio::audio_tools(),
         watch::watch_tools(),
+        documents::documents_tools(),
+        script::script_tools(),
     ]
     .concat()
 }

@@ -45,7 +45,7 @@ pub use osv_guard::OsvGuard;
 pub use osv_package::{Ecosystem, PackageRef, ecosystem_for, extract_package};
 pub use osv_port::{HttpOsvPort, OSV_QUERY_URL, OSV_TIMEOUT, OsvFuture, OsvPort};
 pub use path_env::enriched_path;
-pub use rpc::{CLIENT_NAME, METHOD_NOT_FOUND, PROTOCOL_VERSION};
+pub use rpc::{CLIENT_NAME, METHOD_NOT_FOUND, PROTOCOL_VERSION, response as rpc_response};
 pub use sampling::{
     CREATE_MESSAGE, LlmSampler, SAMPLING_ERROR_PREFIX, SampleFuture, SamplingHandler, SamplingPort,
     sampling_messages,

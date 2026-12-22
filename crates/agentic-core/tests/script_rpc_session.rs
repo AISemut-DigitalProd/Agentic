@@ -92,7 +92,11 @@ fn run_with_body(lines: Vec<String>, approve: bool, body: String) -> (FakeProces
 
 #[test]
 fn allowlisted_call_returns_tool_result() {
-    let line = call_line(1, "open", json!({ "url": "https://shop.example.test/p/1" }));
+    let line = call_line(
+        1,
+        "open_tab",
+        json!({ "url": "https://shop.example.test/p/1" }),
+    );
     let (process, calls) = run(vec![line], false);
     assert_eq!(calls, 1);
     assert_eq!(

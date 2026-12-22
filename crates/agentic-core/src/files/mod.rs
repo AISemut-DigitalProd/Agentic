@@ -1,3 +1,4 @@
+mod document_access;
 mod edit;
 mod export;
 mod file_state;

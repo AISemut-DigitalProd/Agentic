@@ -9,6 +9,8 @@ pub enum ProfileError {
     Duplicate,
     NotFound,
     ParentRequired,
+    ActiveProfile,
+    LastProfile,
     Parental(ParentalError),
     Storage(String),
 }
@@ -21,6 +23,8 @@ impl fmt::Display for ProfileError {
             Self::Duplicate => write!(formatter, "A profile with that id already exists"),
             Self::NotFound => write!(formatter, "Profile not found"),
             Self::ParentRequired => write!(formatter, "A verified parent session is required"),
+            Self::ActiveProfile => write!(formatter, "The active profile cannot be deleted"),
+            Self::LastProfile => write!(formatter, "The last profile cannot be deleted"),
             Self::Parental(error) => write!(formatter, "{error}"),
             Self::Storage(message) => write!(formatter, "Storage error: {message}"),
         }
