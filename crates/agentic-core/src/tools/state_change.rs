@@ -1,4 +1,4 @@
-const STATE_CHANGING_ACTIONS: [&str; 16] = [
+const STATE_CHANGING_ACTIONS: [&str; 18] = [
     "navigate",
     "open_tab",
     "close_tab",
@@ -7,6 +7,8 @@ const STATE_CHANGING_ACTIONS: [&str; 16] = [
     "click",
     "dblclick",
     "click_xy",
+    "click_mark",
+    "type_mark",
     "drag",
     "type",
     "press",

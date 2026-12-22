@@ -46,6 +46,11 @@ pub const DEFAULT_SKILLS: &[(&str, &str)] = &[
     default_skill!("mixel-game-studio"),
     default_skill!("lemo-opuscar"),
     default_skill!("opengame"),
+    default_skill!("libreoffice-desktop"),
+    default_skill!("file-manager-desktop"),
+    default_skill!("download-bills"),
+    default_skill!("order-status-check"),
+    default_skill!("grades-schedule-fetch"),
 ];
 
 impl SkillLibrary {

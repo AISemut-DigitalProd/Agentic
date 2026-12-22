@@ -4,6 +4,7 @@ use super::signature::{ToolCallSignature, looks_failed};
 
 const WARNING_LABEL: &str = "Tool loop warning";
 const HALT_LABEL: &str = "Tool loop hard stop";
+const STAGNATION_LABEL: &str = "Stagnation";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PendingToolCall {
@@ -47,7 +48,20 @@ impl ToolLoopGuard {
                 self.halt = Some(notice);
                 guided
             }
-            ToolLoopVerdict::Allow | ToolLoopVerdict::Block(_) => result,
+            ToolLoopVerdict::Allow | ToolLoopVerdict::Block(_) => self.append_stagnation(result),
+        }
+    }
+
+    pub fn observe_screen(&mut self, change: &str) {
+        if let Some(notice) = self.stagnation.observe(change) {
+            self.stagnation_notice = Some(notice);
+        }
+    }
+
+    fn append_stagnation(&mut self, result: String) -> String {
+        match self.stagnation_notice.take() {
+            Some(notice) => format!("{result}\n\n[{STAGNATION_LABEL}: {notice}]"),
+            None => result,
         }
     }
 

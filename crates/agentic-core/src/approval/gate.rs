@@ -1,5 +1,6 @@
 use std::time::Instant;
 
+use super::accounts::{AccountPolicy, AccountSites};
 use super::audit::{AuditEntry, AuditLog};
 use super::risk::Risk;
 use super::store::{ApprovalStore, Need};
@@ -28,6 +29,7 @@ pub enum GateDecision {
 pub struct Approvals {
     pub store: ApprovalStore,
     pub audit: AuditLog,
+    pub accounts: AccountSites,
     pub auto_allow: bool,
 }
 
@@ -36,6 +38,7 @@ impl Approvals {
         Self {
             store: ApprovalStore::at(paths.approvals_file()),
             audit: AuditLog::at(paths.audit_file()),
+            accounts: AccountSites::at(paths.accounts_file()),
             auto_allow,
         }
     }
@@ -48,7 +51,7 @@ impl Approvals {
             .is_some_and(|(tool, host)| tool == request.tool && host == request.host);
         let (approved, decision) = if once {
             (true, GateDecision::Allow)
-        } else if grants.allow_all || self.auto_allow || self.is_auto(request) {
+        } else if self.permits(grants, request) {
             (false, GateDecision::Allow)
         } else {
             (false, GateDecision::Ask)
@@ -61,6 +64,14 @@ impl Approvals {
             elapsed: started.elapsed(),
         });
         decision
+    }
+
+    fn permits(&self, grants: &Grants, request: &ConsentRequest) -> bool {
+        match self.accounts.policy(&request.host, request.risk) {
+            AccountPolicy::AlwaysAsk => false,
+            AccountPolicy::StrictWrite => self.is_auto(request),
+            AccountPolicy::Standard => grants.allow_all || self.auto_allow || self.is_auto(request),
+        }
     }
 
     fn is_auto(&self, request: &ConsentRequest) -> bool {

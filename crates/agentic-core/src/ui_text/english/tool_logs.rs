@@ -39,6 +39,7 @@ pub const ENTRIES: &[Entry] = &[
     ("orchestration_one_worker_log", ORCHESTRATION_ONE_WORKER_LOG),
     ("orchestration_workers_log", ORCHESTRATION_WORKERS_LOG),
     ("opencli_log", OPENCLI_LOG),
+    ("transcribe_log", TRANSCRIBE_LOG),
     ("paperbanana_background_log", PAPERBANANA_BACKGROUND_LOG),
     ("fibo_log", FIBO_LOG),
     ("list_workspace_files_log", LIST_WORKSPACE_FILES_LOG),
@@ -69,4 +70,6 @@ pub const ENTRIES: &[Entry] = &[
     ("milestone_gate_log", MILESTONE_GATE_LOG),
     ("skill_install_log", SKILL_INSTALL_LOG),
     ("skill_install_failed_log", SKILL_INSTALL_FAILED_LOG),
+    ("stale_mark_message", STALE_MARK_MESSAGE),
+    ("unknown_mark_message", UNKNOWN_MARK_MESSAGE),
 ];

@@ -1,0 +1,36 @@
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
+use std::thread::sleep;
+use std::time::{Duration, Instant};
+
+use super::event::Recording;
+use super::parse::parse_skill_answer;
+use super::prompt::build_messages;
+use crate::agent::{LlmPort, ReplySlot, take_slot};
+use crate::skills::library::SkillLibrary;
+
+pub const LEARN_TIMEOUT_SECS: u64 = 180;
+pub const LEARN_POLL_MS: u64 = 50;
+
+pub fn learn_from_recording<L: LlmPort + ?Sized>(
+    llm: &L,
+    library: &SkillLibrary,
+    recording: &Recording,
+) -> Result<PathBuf, String> {
+    let slot: ReplySlot = Arc::new(Mutex::new(None));
+    llm.start(build_messages(recording), slot.clone());
+    let reply = wait_for_reply(&slot)?;
+    let demonstrated = parse_skill_answer(&reply)?;
+    library.save_demonstrated(&demonstrated)
+}
+
+fn wait_for_reply(slot: &ReplySlot) -> Result<String, String> {
+    let deadline = Instant::now() + Duration::from_secs(LEARN_TIMEOUT_SECS);
+    while Instant::now() < deadline {
+        if let Some(result) = take_slot(slot) {
+            return result.map(|reply| reply.content);
+        }
+        sleep(Duration::from_millis(LEARN_POLL_MS));
+    }
+    Err("The model did not answer in time".into())
+}

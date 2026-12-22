@@ -1,3 +1,4 @@
+use std::sync::Arc;
 use std::sync::mpsc::Receiver;
 use std::time::{Duration, Instant};
 
@@ -15,7 +16,7 @@ use super::status::set_status;
 use crate::approval::Approvals;
 use crate::checkpoint::RunStore;
 use crate::delegate::DelegateRunner;
-use crate::external::ExternalRunner;
+use crate::external::{AudioTranscriber, ExternalRunner};
 use crate::fibo::FiboRunner;
 use crate::files::FileTools;
 use crate::hot_bookmarks::HotBookmarks;
@@ -63,6 +64,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) thread_history: Vec<Value>,
     pub(super) attached_image: Option<String>,
     pub(super) smart: Option<SmartApproval>,
+    pub(super) transcriber: Option<Arc<dyn AudioTranscriber>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -113,6 +115,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             thread_history: Vec::new(),
             attached_image: None,
             smart: None,
+            transcriber: None,
         }
     }
 

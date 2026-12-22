@@ -5,12 +5,14 @@ const FRONTMATTER_FENCE: &str = "---";
 const AGENT_MADE: &str = "agent-made";
 const USER_REQUESTED: &str = "user-requested";
 const IMPORTED: &str = "imported";
+const DEMONSTRATED: &str = "dicontohkan";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SkillAuthor {
     AgentMade,
     UserRequested,
     Imported,
+    Demonstrated,
 }
 
 impl SkillAuthor {
@@ -19,6 +21,7 @@ impl SkillAuthor {
             SkillAuthor::AgentMade => AGENT_MADE,
             SkillAuthor::UserRequested => USER_REQUESTED,
             SkillAuthor::Imported => IMPORTED,
+            SkillAuthor::Demonstrated => DEMONSTRATED,
         }
     }
 }

@@ -12,6 +12,7 @@ const TEST_CONFIG_DIR: &str = "config";
 const SETTINGS_FILE: &str = "settings.json";
 const SECRETS_FILE: &str = "secrets.json";
 const SESSION_FILE: &str = "session.json";
+const ACCOUNTS_FILE: &str = "accounts.json";
 const APPROVALS_FILE: &str = "approvals.json";
 const AUDIT_FILE: &str = "audit.jsonl";
 const EVIDENCE_DIR: &str = "agent-evidence";
@@ -63,6 +64,10 @@ impl AppPaths {
 
     pub fn session_file(&self) -> PathBuf {
         self.data_dir.join(SESSION_FILE)
+    }
+
+    pub fn accounts_file(&self) -> PathBuf {
+        self.data_dir.join(ACCOUNTS_FILE)
     }
 
     pub fn approvals_file(&self) -> PathBuf {

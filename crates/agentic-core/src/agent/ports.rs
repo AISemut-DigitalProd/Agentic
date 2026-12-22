@@ -59,6 +59,14 @@ pub trait LlmPort {
     fn page_fingerprint(&self) -> String {
         String::new()
     }
+
+    fn screen_change(&self) -> String {
+        String::new()
+    }
+
+    fn reject_mark(&self, _action: &Value) -> Option<String> {
+        None
+    }
 }
 
 pub trait AgentUi {

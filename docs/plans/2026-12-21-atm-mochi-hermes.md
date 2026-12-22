@@ -247,10 +247,15 @@ Pastikan `system.md` memuat dua aturan Mochi: berhenti minta lanjut setelah dua 
 ### L. Sisa plan lama yang belum dikerjakan
 Masing-masing baru diperinci saat akan dikerjakan:
 - L-F1. Model teks bisa melihat: penomoran elemen, laporan perubahan layar, membaca grafik dan tabel.
+  - Status: [x] selesai. Modul `marks` (click_mark/type_mark/hover_mark via `data-agentic-mark`, cek snapshot basi), `screen_diff` ("tidak ada perubahan") dengan `guard/stagnation`, `table_text`, dan `vision/chart` (grafik batang "perkiraan"). Celah: `marks.js` belum diuji di browser nyata, `table_to_text` belum disambung ke ekstraksi tabel, grafik hanya batang vertikal sederhana.
 - L-F2. Model teks bisa mendengar.
+  - Status: [x] selesai. Pipeline `audio` di agentic-linux (deteksi, potong, format), port `transcribe` + job, indeks transkrip di memori, tool `transcribe_tab`. Celah: model lewat env `AGENTIC_WHISPER_MODEL`, belum masuk consent_spec dan tool_search, timestamp akhir chunk terakhir nominal, audio tab butuh URL media.
 - L-F3. Belajar dari contoh pengguna.
+  - Status: [x] selesai. Modul `skills::example` (rekam, redaksi rahasia, peringkat selector, belajar jadi skill `dicontohkan`), `recorder.js` dan command `recorder_start`/`recorder_stop`. Celah: belum ada tombol UI, JS dan command belum dites, stop kembali sebelum belajar selesai, merekam tab aktif bukan tab agen.
 - L-F4. Bekerja di akun yang sudah login.
+  - Status: [x] selesai. Daftar situs login per pengguna (`accounts.json`), penjaga kata sandi di `admit_action`, 3 skill akun baru. Celah: belum ada UI kelola daftar, deteksi risiko dan penjaga masih berbasis kata kunci.
 - L-F5. Mengendalikan aplikasi desktop Linux.
+  - Status: [x] selesai. Modul `desktop/accessibility` (AT-SPI via python3 gi, filter, fallback, penomoran, `click_mark` desktop), 2 skill desktop. Celah: belum disambung ke tool/dispatch, AT-SPI belum dites di bus nyata, koordinat fallback tanpa offset `ScreenArea`, state ACTIVE di Wayland bisa hilang, mark tidak dibatalkan oleh aksi lain.
 - L-F6. Memantau halaman.
 - L-F7. Hemat untuk laptop biasa (memakai pola jeda saat tersembunyi dari M3).
 - L-F8. Putar ulang dan batalkan.

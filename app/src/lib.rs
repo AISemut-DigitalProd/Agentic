@@ -14,6 +14,7 @@ use tauri::{Manager, WindowEvent};
 
 use agent_host::AgentHost;
 use agent_host::ops::agent_op;
+use bridge::recorder::{recorder_start, recorder_stop};
 use pet::PetHost;
 use pet::ask::pet_ask;
 use pet::commands::{
@@ -45,6 +46,8 @@ pub fn run() {
             tab_list,
             tab_menu,
             agent_op,
+            recorder_start,
+            recorder_stop,
             pet_ready,
             pet_resize,
             pet_drag_begin,

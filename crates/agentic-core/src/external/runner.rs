@@ -30,7 +30,7 @@ pub struct ExternalRunner {
     pub paperbanana_roots: Vec<PathBuf>,
 }
 
-fn run_in_background(job: impl FnOnce() + Send + 'static) {
+pub(super) fn run_in_background(job: impl FnOnce() + Send + 'static) {
     match tokio::runtime::Handle::try_current() {
         Ok(handle) => drop(handle.spawn_blocking(job)),
         Err(_) => drop(std::thread::spawn(job)),

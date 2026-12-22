@@ -33,6 +33,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "fibo" => self.fibo(action),
             "opencli" => self.opencli(action),
             "paperbanana" => self.paperbanana(action),
+            "transcribe_tab" => self.transcribe_tab(action),
             _ => return None,
         };
         Some(outcome)

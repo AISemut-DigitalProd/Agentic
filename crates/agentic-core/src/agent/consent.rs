@@ -29,8 +29,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if name == NAVIGATE && host == page_host {
             return false;
         }
+        let risk = self.approvals.accounts.escalate(spec.risk, &host, action);
         let request = ConsentRequest {
-            risk: spec.risk,
+            risk,
             tool: spec.tool,
             host,
         };

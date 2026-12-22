@@ -1,5 +1,6 @@
 use std::path::Path;
 
+use super::chart::describe_chart;
 use super::pixels::decode_png;
 use super::scene::describe_scene;
 use crate::desktop::SCREEN_TEXT_CHARS;
@@ -13,7 +14,13 @@ pub fn see_image(path: &Path, factor: f64) -> Result<String, String> {
     let map = std::fs::read(path)
         .map_err(|error| error.to_string())
         .and_then(|bytes| decode_png(&bytes))
-        .map(|pixels| describe_scene(&pixels, found, factor));
+        .map(|pixels| {
+            let scene = describe_scene(&pixels, found, factor);
+            match describe_chart(&pixels, found) {
+                Some(chart) => format!("{scene}\n\n{chart}"),
+                None => scene,
+            }
+        });
     let text = lines
         .as_ref()
         .map(|lines| format_lines(&scale_lines(lines, factor), SCREEN_TEXT_CHARS));

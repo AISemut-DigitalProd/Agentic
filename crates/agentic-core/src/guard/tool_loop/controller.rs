@@ -1,6 +1,7 @@
 use std::collections::{HashMap, HashSet};
 use std::hash::Hash;
 
+use super::super::stagnation::StagnationGuard;
 use super::notice::{LoopSignal, ToolLoopNotice, ToolLoopVerdict};
 use super::signature::{ToolCallSignature, result_digest};
 use super::thresholds::{
@@ -24,6 +25,8 @@ pub struct ToolLoopGuard {
     no_progress: HashMap<ToolCallSignature, (u64, u32)>,
     pub(super) pending: Option<PendingToolCall>,
     pub(super) halt: Option<ToolLoopNotice>,
+    pub(super) stagnation: StagnationGuard,
+    pub(super) stagnation_notice: Option<String>,
 }
 
 impl ToolLoopGuard {

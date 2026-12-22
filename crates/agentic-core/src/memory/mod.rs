@@ -8,6 +8,7 @@ mod page_search;
 mod retention;
 mod store;
 mod target;
+mod transcript_index;
 mod visit_history;
 
 pub use dedupe::{DUPLICATE_SIMILARITY, EMBEDDINGS_NOT_CONFIGURED, semantic_duplicate};
@@ -25,6 +26,7 @@ pub use page_search::{
 pub use retention::{MEMORY_STAMPS_FILE, RETENTION_DISABLED};
 pub use store::MemoryStore;
 pub use target::{MEMORY_CHAR_BUDGET, MemoryTarget, USER_CHAR_BUDGET};
+pub use transcript_index::{index_transcript, transcript_page_url};
 pub use visit_history::{
     MAX_VISIT_TITLE_CHARS, MAX_VISIT_URL_CHARS, MAX_VISITS, VISIT_HISTORY_FILE, Visit,
     VisitHistory, is_recordable_url,

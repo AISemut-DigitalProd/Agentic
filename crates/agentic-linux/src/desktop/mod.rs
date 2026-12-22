@@ -1,3 +1,4 @@
+mod accessibility;
 mod clipboard;
 mod control;
 mod input;
@@ -7,6 +8,10 @@ mod screenshot;
 mod session;
 mod token;
 
+pub use accessibility::{
+    ATSPI_UNAVAILABLE, AccessibilityPort, AtspiShell, Mark, MarkStore, SOURCE_ATSPI, SOURCE_SCREEN,
+    STALE_MARKS, UiElement, desktop_marks, render_marks,
+};
 pub use control::DesktopControl;
 pub use keys::{UNKNOWN_KEY_HINT, char_keysym, key_keysym, modifier_keysyms};
 pub use screen_report::{EMPTY_SCREEN_TEXT, SCREEN_TEXT_CHARS, ScreenView, screen_report};

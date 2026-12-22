@@ -1,9 +1,11 @@
+mod audio;
 mod builder;
 mod code;
 mod desktop;
 mod extensions;
 mod files;
 mod integrations;
+mod marks;
 mod mcp;
 mod memory;
 mod navigation;
@@ -28,7 +30,7 @@ pub use tool_search::{
 };
 
 pub const TOOL_COUNT: usize = 91;
-pub const EXTENSION_TOOL_COUNT: usize = 1;
+pub const EXTENSION_TOOL_COUNT: usize = 5;
 pub const PRODUCT_NAME: &str = "AISemut_Agentic";
 
 pub fn openai_tools() -> Vec<Value> {
@@ -59,7 +61,12 @@ pub fn openai_tools() -> Vec<Value> {
 }
 
 pub fn agent_tools() -> Vec<Value> {
-    [openai_tools(), extensions::extension_tools()].concat()
+    [
+        openai_tools(),
+        extensions::extension_tools(),
+        audio::audio_tools(),
+    ]
+    .concat()
 }
 
 pub fn is_schema_tool(name: &str) -> bool {

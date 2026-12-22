@@ -21,6 +21,7 @@ use agentic_core::settings::{AgentSettings, chat_request_template, home_dir, loa
 use agentic_core::skills::SkillLibrary;
 use agentic_core::tools::agent_tools;
 use agentic_core::usage::TokenStats;
+use agentic_linux::audio::system_transcriber;
 use agentic_linux::code::LinuxCodeSandbox;
 use tauri::{AppHandle, Manager};
 
@@ -93,6 +94,7 @@ pub(super) fn build_runtime(
         .with_delegate(delegate)
         .with_fibo(fibo)
         .with_external(external)
+        .with_transcriber(Arc::new(system_transcriber()))
         .with_hot_bookmarks(HotBookmarks::at(paths.hot_bookmarks_file()))
         .with_scheduler(Scheduler::new(paths.schedules_file(), local_clock()))
         .with_continuation(Continuation {

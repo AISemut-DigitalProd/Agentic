@@ -6,6 +6,7 @@ pub mod dialog;
 mod eval;
 mod eval_async;
 mod print_pdf;
+pub mod recorder;
 mod snapshot_image;
 mod snapshot_text;
 pub mod upload;

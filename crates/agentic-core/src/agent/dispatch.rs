@@ -9,6 +9,7 @@ use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::question::Question;
 use super::runtime::AgentRuntime;
 use super::status::set_status;
+use crate::approval::refuse_credential_entry;
 use crate::tool_registry::{Admission, ToolRegistry};
 use crate::tools::{changes_page_state, describe_action, tool_call_to_action};
 use crate::ui_text::{
@@ -79,6 +80,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if let Admission::Rejected(rejection) = ToolRegistry::builtin().admit(name, action) {
             ToolRegistry::builtin().audit_rejection(&self.approvals, &rejection);
             let observation = rejection.message;
+            self.apply_outcome(ActionOutcome::Continue { observation }, now);
+            return false;
+        }
+        if let Some(refusal) = refuse_credential_entry(name, action) {
+            let observation = refusal.to_string();
             self.apply_outcome(ActionOutcome::Continue { observation }, now);
             return false;
         }

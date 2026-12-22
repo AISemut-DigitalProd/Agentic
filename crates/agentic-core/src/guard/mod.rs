@@ -2,6 +2,7 @@ mod empty_reply;
 mod failure;
 mod repetition;
 mod retry;
+mod stagnation;
 mod tool_loop;
 mod verify;
 
@@ -15,6 +16,9 @@ pub use repetition::{
     DOMINANCE_DIVISOR, MIN_REPEAT_COUNT, MIN_REPETITION_CHARS, REPEAT_WINDOW_CHARS, trim_repetition,
 };
 pub use retry::{RetryBudget, RetryDecision, RetryPolicy};
+pub use stagnation::{
+    STAGNATION_NOTICE, STAGNATION_WARN_AFTER, StagnationGuard, is_stagnation_signal,
+};
 pub use tool_loop::{
     CallOutcome, EXACT_FAILURE_BLOCK_AFTER, EXACT_FAILURE_WARN_AFTER, LoopSignal,
     NO_PROGRESS_BLOCK_AFTER, NO_PROGRESS_WARN_AFTER, SAME_TOOL_FAILURE_HALT_AFTER,

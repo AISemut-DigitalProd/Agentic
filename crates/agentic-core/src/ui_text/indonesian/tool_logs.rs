@@ -90,6 +90,10 @@ pub const ENTRIES: &[Entry] = &[
     ),
     ("opencli_log", "🔌 opencli (background): {args}"),
     (
+        "transcribe_log",
+        "🎧 menyalin audio menjadi teks (background): {source}",
+    ),
+    (
         "paperbanana_background_log",
         "🍌 paperbanana (background): {slug}",
     ),
@@ -139,5 +143,13 @@ pub const ENTRIES: &[Entry] = &[
     (
         "skill_install_failed_log",
         "✕ Gagal memasang skill '{name}': {error}",
+    ),
+    (
+        "stale_mark_message",
+        "Mark {mark} sudah tidak berlaku karena halaman berubah: ambil snapshot ulang, lalu pakai nomor dari daftar mark terbaru.",
+    ),
+    (
+        "unknown_mark_message",
+        "Mark {mark} tidak ada di snapshot terbaru: ambil snapshot ulang atau pilih nomor yang tercantum.",
     ),
 ];

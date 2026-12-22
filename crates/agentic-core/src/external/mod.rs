@@ -5,6 +5,8 @@ mod opencli_args;
 mod paperbanana;
 mod paperbanana_request;
 mod runner;
+mod transcribe;
+mod transcribe_job;
 
 pub use capture::{MAX_CAPTURE, cap_output};
 pub use gallery::{MAX_IMAGE_BYTES, wrap_png_gallery_html};
@@ -22,3 +24,5 @@ pub use paperbanana::{
 };
 pub use paperbanana_request::PaperBananaRequest;
 pub use runner::{ExternalRunner, PaperBananaJob, PaperBananaOutcome};
+pub use transcribe::{AudioTranscriber, TRANSCRIBE_INSTALL_HINT};
+pub use transcribe_job::{TranscribeRequest, transcribe_observation};

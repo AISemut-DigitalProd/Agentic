@@ -30,6 +30,10 @@ const DESTRUCTIVE_WORDS: [&str; 9] = [
     "unsubscribe",
     "transfer",
 ];
+const ACCOUNT_RISK_WORDS: [&str; 16] = [
+    "buy", "pay", "send", "delete", "beli", "bayar", "kirim", "hapus", "purchase", "order",
+    "pesan", "remove", "withdraw", "tarik", "checkout", "place",
+];
 const DESTRUCTIVE_FIELDS: [&str; 3] = ["text", "selector", "ref"];
 
 pub fn page_action_risk(name: &str, action: &Value) -> Risk {
@@ -43,11 +47,19 @@ pub fn page_action_risk(name: &str, action: &Value) -> Risk {
 }
 
 pub fn is_destructive(action: &Value) -> bool {
+    mentions_any(action, &DESTRUCTIVE_WORDS)
+}
+
+pub fn account_action_risky(action: &Value) -> bool {
+    mentions_any(action, &ACCOUNT_RISK_WORDS)
+}
+
+fn mentions_any(action: &Value, words: &[&str]) -> bool {
     let haystack = DESTRUCTIVE_FIELDS
         .iter()
         .map(|field| action[*field].as_str().unwrap_or_default())
         .collect::<Vec<_>>()
         .join(" ")
         .to_ascii_lowercase();
-    DESTRUCTIVE_WORDS.iter().any(|word| haystack.contains(word))
+    words.iter().any(|word| haystack.contains(word))
 }

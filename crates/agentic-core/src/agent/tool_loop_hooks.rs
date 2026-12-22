@@ -17,6 +17,15 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn tool_loop_allows(&mut self, name: &str, action: &Value, now: Instant) -> bool {
         let signature = ToolCallSignature::from_call(name, action);
         let hard_stop = self.state.origin.is_unattended();
+        if let Some(message) = self.llm.reject_mark(action) {
+            self.ui.log(&message);
+            push_observation(&mut self.state, message);
+            self.state.pending_at = Some(now);
+            return false;
+        }
+        self.state
+            .tool_loop
+            .observe_screen(&self.llm.screen_change());
         if let ToolLoopVerdict::Block(notice) =
             self.state.tool_loop.before_call(&signature, hard_stop)
         {

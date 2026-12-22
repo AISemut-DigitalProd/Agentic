@@ -7,6 +7,7 @@ use super::llm_bridge::LlmBridge;
 use super::page_context::{page_context_message, page_fingerprint};
 use super::ports::{BrowserPort, LlmPort, NO_ACTIVE_TAB};
 use super::reply_slot::ReplySlot;
+use super::screen_state::ScreenState;
 use crate::llm::ModelHints;
 use crate::safety::injection_log;
 
@@ -18,6 +19,7 @@ pub struct PageAwareLlm {
     context_js: &'static str,
     last_fingerprint: Arc<Mutex<String>>,
     alert: Option<InjectionAlert>,
+    screen: Arc<Mutex<ScreenState>>,
 }
 
 impl PageAwareLlm {
@@ -28,6 +30,7 @@ impl PageAwareLlm {
             context_js,
             last_fingerprint: Arc::default(),
             alert: None,
+            screen: Arc::default(),
         }
     }
 
@@ -48,6 +51,7 @@ impl LlmPort for PageAwareLlm {
         let context_js = self.context_js;
         let fingerprint = Arc::clone(&self.last_fingerprint);
         let alert = self.alert.clone();
+        let screen = Arc::clone(&self.screen);
         self.inner.runtime().spawn(async move {
             let raw = match browser.eval(context_js).await {
                 Ok(Value::String(raw)) => raw,
@@ -62,6 +66,11 @@ impl LlmPort for PageAwareLlm {
                 alert(&injection_log(&signals));
             }
             messages.push(context);
+            let screen_messages = screen
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .ingest(&raw);
+            messages.extend(screen_messages);
             bridge.run(messages, sink).await;
         });
     }
@@ -95,5 +104,20 @@ impl LlmPort for PageAwareLlm {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .clone()
+    }
+
+    fn screen_change(&self) -> String {
+        self.screen
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .change()
+            .to_string()
+    }
+
+    fn reject_mark(&self, action: &Value) -> Option<String> {
+        self.screen
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .reject(action)
     }
 }
