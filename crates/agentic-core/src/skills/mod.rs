@@ -1,6 +1,7 @@
 mod defaults;
 mod evolve;
 mod example;
+mod export;
 mod fence;
 mod files;
 mod header;
@@ -21,6 +22,10 @@ pub use example::{
     MAX_RECORDED_EVENTS, MAX_SELECTORS, PASSWORD_FIELD_TYPE, RecordedEvent, Recording,
     SECRET_PLACEHOLDER, Selector, SelectorKind, SkillVariable, build_messages,
     demonstrated_markdown, learn_from_recording, parse_skill_answer, rank_selectors, redact_value,
+};
+pub use export::{
+    EMAIL_MASK, HOME_MASK, PHONE_MASK, SkillDocument, VALUE_MASK, export_document,
+    parse_skill_document, render_skill_document, scrub_for_export,
 };
 pub use fence::{SKILL_EXCERPT_CHARS, SKILL_LABEL, fence_skill};
 pub use header::{HEADER_BYTES, SkillHeader, parse_header, read_skill_header};

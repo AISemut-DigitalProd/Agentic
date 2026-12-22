@@ -267,10 +267,15 @@ Masing-masing baru diperinci saat akan dikerjakan:
 - L-H4. Kunci API bergilir.
   - Status: [x] selesai. `KeyPool`/`KeyPoolSet` (mask kunci, cooldown 60 dtk rate limit / 3600 dtk kuota, `with_rotation`, tampilan kuota dari header). Celah: belum disambung ke `LlmClient`/failover, belum ada field pengaturan, breaker dan endpoint slot belum per kunci, klasifikasi gagal berbasis teks, `from_vault` belum dites.
 - L-H5. Kode yang memanggil tool.
+  - Status: [~] sebagian. Modul `script_rpc` (protokol JSON per baris, batas 100 panggilan / 64 KiB keluaran / 16 KiB per baris, allowlist tool baca dan tulis, tiap panggilan lewat `Approvals`, `run_script_session`). Celah: belum ada adapter bwrap streaming di agentic-linux, belum ada tool `run_script` di skema, sebagian nama allowlist belum cocok dengan tool yang ada.
 - L-H7. Profil pengguna.
+  - Status: [x] selesai. `memory::profile` (pengingat rapikan tiap 10 sesi atau 80% anggaran, `ProfileTidier`, izin belajar default mati, belajar situs dan format file favorit dari 5 kunjungan, lihat dan hapus profil). Celah: belum ada UI, belum disambung ke awal/akhir sesi, belum ada tidier berbasis LLM, entri yang dipelajari tidak pernah dihapus otomatis.
 - L-H8. File konteks (sebagian dicakup R13).
+  - Status: [x] selesai. `context_files` (blok AGENTS.md proyek, kepribadian SOUL.md, catatan per situs dengan fallback domain induk). Celah: belum disambung ke prompt builder dan browser, belum ada UI edit.
 - L-H10. Format SKILL.md dan hub.
+  - Status: [x] selesai. `skills::export` (parse dan render SKILL.md, ekspor ke `<tujuan>/<slug>/SKILL.md`, scrub rahasia, query URL, email, telepon, path home, nilai ketikan). Celah: belum ada klien hub, belum ada impor folder SKILL.md hasil ekspor, scrub berbasis regex, belum ada UI.
 - L-H11. Gateway pesan.
+  - Status: [x] selesai. `gateway` (trait `MessagePlatform`, allowlist chat, tombol Setuju/Tolak, adapter gate dan parental, router dengan voice ke transkripsi, payload dan parser Telegram, token dari vault). Celah: belum ada transport HTTP nyata dan loop polling, belum upload screenshot lokal, belum WhatsApp/Discord, allowlist dan token belum ke pengaturan, alur gate belum memanggil `GateApprovals::request`.
 - L-H12. Jadwal tanpa LLM dan pengiriman hasil.
 - L-H13. Tujuan jangka panjang dan Kanban.
 - L-H14. Rollback file.

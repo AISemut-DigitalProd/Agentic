@@ -5,6 +5,7 @@ mod episodes;
 mod frozen;
 mod page_index;
 mod page_search;
+pub mod profile;
 mod retention;
 mod store;
 mod target;

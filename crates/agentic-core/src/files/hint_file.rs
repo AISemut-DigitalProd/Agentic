@@ -29,7 +29,7 @@ pub(super) fn load_hint(root: &Path, directory: &Path) -> Option<String> {
     ))
 }
 
-fn cap_hint(content: &str, display: &str) -> String {
+pub(crate) fn cap_hint(content: &str, display: &str) -> String {
     let total = content.chars().count();
     if total <= MAX_HINT_CHARS {
         return content.to_string();
