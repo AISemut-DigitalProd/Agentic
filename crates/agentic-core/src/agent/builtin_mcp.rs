@@ -12,14 +12,6 @@ use crate::ui_text;
 pub const MAX_MCP_ARGUMENT_BYTES: usize = 16_000;
 pub const INVALID_MCP_CALL: &str = "Supply an enabled MCP server, a listed tool, and a JSON arguments object of at most 16,000 bytes.";
 
-pub fn invalid_mcp_call(action: &Value) -> bool {
-    let arguments = action.get("arguments").cloned().unwrap_or(json!({}));
-    text(action, "server").is_empty()
-        || text(action, "tool").is_empty()
-        || !arguments.is_object()
-        || arguments.to_string().len() > MAX_MCP_ARGUMENT_BYTES
-}
-
 fn text(action: &Value, key: &str) -> String {
     action[key].as_str().unwrap_or_default().trim().to_string()
 }

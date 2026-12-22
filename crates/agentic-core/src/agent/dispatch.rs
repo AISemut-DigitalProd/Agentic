@@ -3,20 +3,19 @@ use std::time::Instant;
 use serde_json::{Value, json};
 
 use super::builtin::builtin_name;
-use super::builtin_mcp::{INVALID_MCP_CALL, invalid_mcp_call};
 use super::completion::ActionOutcome;
 use super::observation::push_observation;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::question::Question;
 use super::runtime::AgentRuntime;
 use super::status::set_status;
+use crate::tool_registry::{Admission, ToolRegistry};
 use crate::tools::{changes_page_state, describe_action, tool_call_to_action};
 use crate::ui_text::{
     self, DISPATCH_DONE_LOG, DISPATCH_QUESTION_LOG, DISPATCH_STOP_LOG, DISPATCH_WHY_LOG,
     DONE_STATUS, STOPPED_STATUS, WAITING_REPLY_STATUS,
 };
 
-const MCP_ACTION: &str = "mcp";
 const SKIPPED_FOR_QUESTION: &str =
     "Skipped while awaiting the user's answer. Reconsider after the reply.";
 const EXPECT_CHARS: usize = 240;
@@ -77,8 +76,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if changes_page_state(name) {
             self.state.state_changed = true;
         }
-        if name == MCP_ACTION && invalid_mcp_call(action) {
-            let observation = INVALID_MCP_CALL.to_string();
+        if let Admission::Rejected(rejection) = ToolRegistry::builtin().admit(name, action) {
+            ToolRegistry::builtin().audit_rejection(&self.approvals, &rejection);
+            let observation = rejection.message;
             self.apply_outcome(ActionOutcome::Continue { observation }, now);
             return false;
         }

@@ -225,18 +225,23 @@ Tiruan `agent/curator.py` dan `tools/skill_usage.py`. Dipicu oleh masa diam, buk
 ## Fase 5. Besar dan sisa plan lama
 
 ### M7. Brankas kunci di keyring OS
+- Status: [x] selesai. Modul `vault` (keyring Secret Service + fallback file 0600, migrasi otomatis dari secrets.json), 7 tes. Celah: belum ada tes keyring live, teks di `memory/dedupe.rs` dan `embeddings.rs` masih menyebut secrets.json, belum ada penjaga penulis bersamaan.
 Tiruan keychain di slancar-core. Pakai Secret Service lewat crate `keyring`, dengan cadangan file 0600. `secrets.json` dipindahkan ke sini.
 
 ### M8. Registri tool terpadu
+- Status: [x] selesai. Modul `tool_registry` (spec, validasi skema, risiko dari consent_spec, audit penolakan), dispatch memakai `ToolRegistry::builtin().admit`, 11 tes. Celah: validasi baru untuk tool `mcp`, consent masih jalur lama, executor browser/desktop dan runner MCP belum lewat registri, tool MCP/WebMCP live belum didaftarkan, panggilan read-only sukses belum diaudit.
 Tiruan toolbus di slancar-core. Satu registri bertipe untuk agent, MCP, dan browser, dengan validasi argumen, tingkat risiko per tool, dan audit di satu tempat. Sekarang `approval/risk.rs` dan `audit.rs` dipasang terpisah di setiap jalur.
 
 ### M9. Impor skill dari agent lain
+- Status: [x] selesai. Modul `skills::import` (scan sumber agent lain, batas 256 KiB, provenance `imported`), 5 tes. Celah: belum ada command Tauri, skill bersarang diratakan tanpa file pendukung, nama sama dari dua agent dianggap konflik.
 Perintah opt-in yang hanya membaca, untuk mengimpor skill dari `~/.claude`, `~/.codex`, `~/.gemini`, `~/.hermes`, dan `~/.agents` (seperti `skill_search_dirs` Mochi). Aturan tes `never_reads_other_agent_skill_folders` tetap berlaku untuk pencarian otomatis.
 
 ### M10. Lapisan i18n
+- Status: [x] selesai. `Locale` English/Indonesian, `tr`/`tr_render` dengan fallback English lalu key, `AGENTIC_LOCALE`, 10 tes. Celah: belum ada setting tersimpan, sekitar 236 call site belum dimigrasi, `init_locale_from_env` belum dipanggil saat app start.
 Tiruan i18n di slancar-core, dibangun di atas modul teks dari A9.
 
 ### Cek kecil dari prompt Mochi
+- Status: [x] selesai. Kedua aturan sudah ada di `assets/prompts/system.md` baris 63-64, tidak perlu perubahan.
 Pastikan `system.md` memuat dua aturan Mochi: berhenti minta lanjut setelah dua kali lanjut tanpa kemajuan, dan jangan memasukkan `inspect_visual`, `wait_for`, atau `navigate` ke dalam batch. Tambahkan kalau belum ada.
 
 ### L. Sisa plan lama yang belum dikerjakan

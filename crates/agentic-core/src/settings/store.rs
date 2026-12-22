@@ -6,6 +6,7 @@ use super::agent_settings::AgentSettings;
 use super::paths::AppPaths;
 use super::private_io::{create_private_dir, keep_broken_copy, write_private};
 use super::secrets::{Secrets, secret_key_for};
+use crate::vault::Vault;
 
 pub const API_KEY_ENV: &str = "AGENTIC_API_KEY";
 
@@ -20,7 +21,7 @@ pub fn load_settings(paths: &AppPaths) -> AgentSettings {
 }
 
 pub fn load_secrets(paths: &AppPaths) -> Secrets {
-    read_json(&paths.secrets_file()).unwrap_or_default()
+    Vault::for_paths(paths).load()
 }
 
 pub fn fill_missing_keys(settings: &mut AgentSettings, secrets: &Secrets, env_key: Option<String>) {
@@ -35,18 +36,18 @@ pub fn fill_missing_keys(settings: &mut AgentSettings, secrets: &Secrets, env_ke
 
 pub fn save_settings(paths: &AppPaths, settings: &AgentSettings) -> io::Result<()> {
     create_private_dir(&paths.data_dir)?;
-    let mut secrets: Secrets = read_json(&paths.secrets_file()).unwrap_or_default();
+    let vault = Vault::for_paths(paths);
+    let mut secrets = vault.load();
     let mut public = settings.clone();
     for model in &mut public.models {
         secrets.set(secret_key_for(model), std::mem::take(&mut model.api_key));
     }
     write_private(&paths.settings_file(), &to_pretty_json(&public)?)?;
-    write_private(&paths.secrets_file(), &to_pretty_json(&secrets)?)
+    vault.save(&secrets)
 }
 
 pub fn save_secrets(paths: &AppPaths, secrets: &Secrets) -> io::Result<()> {
-    create_private_dir(&paths.data_dir)?;
-    write_private(&paths.secrets_file(), &to_pretty_json(secrets)?)
+    Vault::for_paths(paths).save(secrets)
 }
 
 fn read_settings_file(path: &Path) -> AgentSettings {
@@ -57,11 +58,6 @@ fn read_settings_file(path: &Path) -> AgentSettings {
         keep_broken_copy(path, &text);
         AgentSettings::default()
     })
-}
-
-fn read_json<T: serde::de::DeserializeOwned>(path: &Path) -> Option<T> {
-    let text = fs::read_to_string(path).ok()?;
-    serde_json::from_str(&text).ok()
 }
 
 fn to_pretty_json<T: serde::Serialize>(value: &T) -> io::Result<String> {

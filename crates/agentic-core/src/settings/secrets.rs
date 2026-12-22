@@ -26,6 +26,17 @@ impl Secrets {
     }
 }
 
+impl Secrets {
+    pub fn absorb(&mut self, other: &Secrets) {
+        self.0.extend(
+            other
+                .0
+                .iter()
+                .map(|(key, value)| (key.clone(), value.clone())),
+        );
+    }
+}
+
 impl<const N: usize> From<[(String, String); N]> for Secrets {
     fn from(entries: [(String, String); N]) -> Self {
         Self(BTreeMap::from(entries))

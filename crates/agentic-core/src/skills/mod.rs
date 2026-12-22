@@ -3,6 +3,7 @@ mod evolve;
 mod fence;
 mod files;
 mod header;
+mod import;
 mod install;
 mod learn;
 mod ledger;
@@ -16,6 +17,10 @@ pub use defaults::DEFAULT_SKILLS;
 pub use evolve::{evolve_skill_file, patch_skill_file};
 pub use fence::{SKILL_EXCERPT_CHARS, SKILL_LABEL, fence_skill};
 pub use header::{HEADER_BYTES, SkillHeader, parse_header, read_skill_header};
+pub use import::{
+    IMPORT_SOURCES, IMPORTED_FROM_KEY, ImportCandidate, ImportChoice, ImportReport,
+    MAX_IMPORT_BYTES, import_skills, list_import_candidates,
+};
 pub use install::{InstallReport, raw_skill_url};
 pub use learn::{LearnedSkill, skill_markdown, skill_slug};
 pub use ledger::{LEDGER_SAVE_STAGE, MAX_ERROR_CHARS, MAX_LEARNED_NOTES};

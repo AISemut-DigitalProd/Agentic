@@ -95,7 +95,7 @@ pub use builtin_external::{EXTERNAL_UNAVAILABLE, OPENCLI_NEEDS_ARGS};
 pub use builtin_fibo::FIBO_UNAVAILABLE;
 pub use builtin_file_session::{ADHOC_SESSION, DEFAULT_PREVIEW_LINES};
 pub use builtin_files::{DEFAULT_FIND_LIMIT, FILES_UNAVAILABLE};
-pub use builtin_mcp::{INVALID_MCP_CALL, MAX_MCP_ARGUMENT_BYTES, invalid_mcp_call};
+pub use builtin_mcp::{INVALID_MCP_CALL, MAX_MCP_ARGUMENT_BYTES};
 pub use builtin_mcp_config::MCP_UNAVAILABLE;
 pub use builtin_memory::{MEMORY_SAVE_STAGE, MEMORY_UNAVAILABLE};
 pub use builtin_plan::{MAX_SCRATCHPAD, NOTE_CHARS};

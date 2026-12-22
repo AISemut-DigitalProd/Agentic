@@ -3,8 +3,14 @@ mod agent_status;
 mod app_actions;
 mod app_labels;
 mod app_status;
+mod english;
+mod indonesian;
 mod labels;
+mod locale;
+#[cfg(test)]
+mod locale_tests;
 mod tool_logs;
+mod translate;
 
 pub use agent_logs::*;
 pub use agent_status::*;
@@ -12,7 +18,11 @@ pub use app_actions::*;
 pub use app_labels::*;
 pub use app_status::*;
 pub use labels::*;
+pub use locale::*;
 pub use tool_logs::*;
+pub use translate::*;
+
+pub type Entry = (&'static str, &'static str);
 
 pub fn render(template: &str, values: &[(&str, &str)]) -> String {
     let mut output = String::with_capacity(template.len());

@@ -4,11 +4,13 @@ pub const PROVENANCE_KEY: &str = "provenance";
 const FRONTMATTER_FENCE: &str = "---";
 const AGENT_MADE: &str = "agent-made";
 const USER_REQUESTED: &str = "user-requested";
+const IMPORTED: &str = "imported";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SkillAuthor {
     AgentMade,
     UserRequested,
+    Imported,
 }
 
 impl SkillAuthor {
@@ -16,6 +18,7 @@ impl SkillAuthor {
         match self {
             SkillAuthor::AgentMade => AGENT_MADE,
             SkillAuthor::UserRequested => USER_REQUESTED,
+            SkillAuthor::Imported => IMPORTED,
         }
     }
 }
