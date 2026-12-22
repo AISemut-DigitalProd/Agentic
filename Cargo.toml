@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/agentic-core", "crates/agentic-linux", "app"]
+members = ["crates/agentic-core", "crates/agentic-linux", "crates/agentic-cli", "app"]
 resolver = "3"
 
 [workspace.package]

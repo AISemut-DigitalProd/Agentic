@@ -4,6 +4,7 @@ mod runs;
 mod sessions;
 mod shadow;
 mod store;
+mod trajectory;
 
 pub use dangling::{APPROVAL_EXPIRED, INTERRUPTED_CALL, close_dangling_tool_calls};
 pub use run_checkpoint::RunCheckpoint;
@@ -17,3 +18,7 @@ pub use shadow::{
     StepCheckpointView, TrackedFile,
 };
 pub use store::{RunStore, unix_seconds};
+pub use trajectory::{
+    IMAGES_DIR, TrajectoryOptions, TrajectoryReport, conversation_from_messages, export_run_record,
+    export_trajectories,
+};

@@ -287,10 +287,15 @@ Masing-masing baru diperinci saat akan dikerjakan:
 - L-H16. Suara.
   - Status: [x] selesai. `audio` di agentic-linux (port TTS, adapter Piper, narasi aksi, sistem suara push-to-talk dengan port recorder dan clock). Celah: belum ada VoiceRecorder nyata (arecord/pw-record), belum disambung ke loop agen, UI push-to-talk, dan toggle parental F9, tabel kata kerja narasi terbatas, player hanya aplay, belum ada Clock nyata, belum dites dengan binary Piper asli.
 - L-H17. Dokumen dan gambar.
+  - Status: [x] selesai. Modul `documents` (ekstraksi PDF/DOCX/XLSX ke teks dan tabel, PDF hasil scan lewat port rasterizer dan OCR dengan peta visual, pemilihan provider gambar berlabel `image`, generate gambar lewat port). Celah: belum disambung ke tool registry dan app, belum ada adapter nyata (pdftotext, unzip, pdftoppm, jembatan OCR), belum ada ImageGenerator HTTP, tabel bersarang DOCX diabaikan, nama sheet XLSX dicocokkan berdasarkan urutan.
 - L-H18. Profil dan banyak agent.
+  - Status: [x] selesai. Modul `profiles` (AgentProfile dengan jenis Personal/Work/Child/Parent, store berindeks, path data, namespace vault, dan folder sesi browser per profil, `resume_parent` untuk sesi orang tua). Celah: belum disambung ke app, rahasia profil masih memakai backend file bukan keyring, belum ada migrasi, belum ada hapus, ganti nama, atau ubah jenis.
 - L-H19. CLI dan API, termasuk Agentic sebagai server MCP.
+  - Status: [x] selesai. Crate baru `agentic-cli` (binary `agentic`: `run`, `serve` API kompatibel OpenAI di 127.0.0.1:8787 dengan token `AGENTIC_API_TOKEN`, `mcp` server stdio dengan tool `run_task`). Celah: runner masih `UnconfiguredRunner` tanpa runtime nyata, belum ada streaming, keep-alive, timeout, dan `--token-file`, builder JSON-RPC terduplikasi karena `mcp/rpc.rs` privat.
 - L-H20. Doctor, update, dan impor.
+  - Status: [x] selesai. Modul `doctor` (cek whisper, tesseract, bwrap, ollama, API key bermasker, koneksi browser, dengan perbaikan opsional), `update` (cek rilis dan perbandingan semver), dan impor server MCP dari Claude Code, Cursor, dan Codex. Celah: belum ada UI halaman pengaturan, belum ada implementasi port nyata dan belum disambung ke app, belum ada sumber skill Cursor, parser TOML Codex minimal.
 - L-H21. Ekspor trajectory.
+  - Status: [x] selesai. `checkpoint::trajectory` (ekspor riwayat sesi ke format trajectory dengan `scrub_for_export`, ekspor batch, screenshot mati secara default). Celah: belum disambung ke UI atau CLI, screenshot tidak di-scrub, observasi replay dan URL belum disertakan, gambar pesan jadi placeholder, query hanya dihapus untuk URL http(s), file output ditimpa.
 - L-H22. Mixture of Agents.
 
 ## Tidak diambil

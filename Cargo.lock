@@ -20,6 +20,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "agentic-cli"
+version = "0.1.0"
+dependencies = [
+ "agentic-core",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "agentic-core"
 version = "0.1.0"
 dependencies = [

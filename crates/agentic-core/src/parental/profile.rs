@@ -123,6 +123,13 @@ impl ProfileStore {
         Ok(ParentSession::new(now + SESSION_TTL_SECS))
     }
 
+    pub fn resume_parent(&self, session: &ParentSession, now: u64) -> Result<(), ParentalError> {
+        session.ensure_valid(now)?;
+        let mut state = self.load();
+        state.active = ProfileKind::Parent;
+        self.save(&state)
+    }
+
     pub fn verify_for_session(&self, pin: &str, now: u64) -> Result<ParentSession, ParentalError> {
         let active = self.active();
         let session = self.switch_to_parent(pin, now)?;

@@ -1,15 +1,18 @@
 mod capture;
 mod gallery;
+mod import_mcp;
 mod opencli;
 mod opencli_args;
 mod paperbanana;
 mod paperbanana_request;
 mod runner;
+mod toml_servers;
 mod transcribe;
 mod transcribe_job;
 
 pub use capture::{MAX_CAPTURE, cap_output};
 pub use gallery::{MAX_IMAGE_BYTES, wrap_png_gallery_html};
+pub use import_mcp::{DiscoveredServer, McpImportReport, discover_mcp_servers, import_mcp_servers};
 pub(crate) use opencli::{
     MAX_TIMEOUT_SECS as OPENCLI_MAX_TIMEOUT_SECS, MIN_TIMEOUT_SECS as OPENCLI_MIN_TIMEOUT_SECS,
 };
