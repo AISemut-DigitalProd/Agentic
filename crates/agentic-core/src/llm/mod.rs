@@ -37,6 +37,7 @@ mod switch_mode;
 mod think_scrubber;
 mod tool_call_parse;
 mod transport;
+mod usage_counts;
 
 pub use crate::ui_text::{CONNECTION_TIMEOUT_ERROR, MODEL_NOT_CONFIGURED_ERROR, NO_MODELS_ERROR};
 pub use attempt_order::build_attempt_order;

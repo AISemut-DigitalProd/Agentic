@@ -15,6 +15,7 @@ use super::payload::build_payload;
 use super::route::route_models;
 use super::stream_reader::ChunkSink;
 use super::transport::send_once;
+use super::usage_counts::fill_missing_usage;
 use crate::cli_agents::{is_cli_base_url, run_cli_chat};
 
 const ALL_FAILED_PREFIX: &str = "All models failed — ";
@@ -43,9 +44,10 @@ pub(super) async fn run(
         let spec = &routed[index];
         let result = try_model(client, request, spec, sink.as_deref_mut()).await;
         let error = match result {
-            Ok(reply) => {
+            Ok(mut reply) => {
                 client.breaker().record_success(&spec.key());
-                client.record_usage(spec, &request.messages, &reply);
+                fill_missing_usage(&mut reply, &request.messages);
+                client.record_usage(spec, &reply);
                 return Ok(reply);
             }
             Err(error) => error,

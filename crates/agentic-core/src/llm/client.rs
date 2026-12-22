@@ -10,7 +10,7 @@ use super::failover;
 use super::model_spec::ModelSpec;
 use super::switch_mode::{RoundRobinCursor, SwitchMode};
 pub use crate::ui_text::{MODEL_NOT_CONFIGURED_ERROR, NO_MODELS_ERROR};
-use crate::usage::{TokenStats, estimate_tokens};
+use crate::usage::TokenStats;
 
 #[derive(Debug, Clone, Default)]
 pub struct ChatRequest {
@@ -65,17 +65,13 @@ impl LlmClient {
         &self.slots
     }
 
-    pub(super) fn record_usage(&self, spec: &ModelSpec, messages: &[Value], reply: &ChatReply) {
-        let input = match reply.input_tokens {
-            0 => estimate_tokens(&serde_json::to_string(messages).unwrap_or_default()),
-            reported => reported,
-        };
-        let output = match reply.output_tokens {
-            0 => estimate_tokens(&reply.content),
-            reported => reported,
-        };
-        self.token_stats
-            .record(&spec.label, input, output, reply.cached_tokens);
+    pub(super) fn record_usage(&self, spec: &ModelSpec, reply: &ChatReply) {
+        self.token_stats.record(
+            &spec.label,
+            reply.input_tokens,
+            reply.output_tokens,
+            reply.cached_tokens,
+        );
     }
 
     pub(super) fn breaker(&self) -> MutexGuard<'_, CircuitBreaker> {

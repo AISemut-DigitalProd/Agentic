@@ -7,6 +7,7 @@ use super::chunk::Chunk;
 use super::error_kind::{ErrorKind, LlmError};
 use super::stream_diagnostics::StreamDiagnostics;
 use super::tool_call_parse::{default_call_id, parse_arguments_text};
+use super::usage_counts::UsageCounts;
 
 const DATA_PREFIX: &str = "data:";
 const DONE_MARKER: &str = "[DONE]";
@@ -122,15 +123,15 @@ impl SseAccumulator {
         if !usage.is_object() {
             return;
         }
-        if let Some(count) = usage["prompt_tokens"].as_u64() {
-            self.reply.input_tokens = count;
-        }
-        if let Some(count) = usage["completion_tokens"].as_u64() {
-            self.reply.output_tokens = count;
-        }
-        if let Some(count) = usage["prompt_tokens_details"]["cached_tokens"].as_u64() {
-            self.reply.cached_tokens = count;
-        }
+        let mut counts = UsageCounts {
+            input: self.reply.input_tokens,
+            output: self.reply.output_tokens,
+            cached: self.reply.cached_tokens,
+        };
+        counts.merge_max(UsageCounts::from_usage(usage));
+        self.reply.input_tokens = counts.input;
+        self.reply.output_tokens = counts.output;
+        self.reply.cached_tokens = counts.cached;
     }
 
     fn apply_delta(&mut self, delta: &Value) -> Vec<Chunk> {

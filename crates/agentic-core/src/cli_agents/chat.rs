@@ -5,13 +5,7 @@ use super::idle::{CLI_IDLE_TIMEOUT, IdleHooks};
 use super::prompt::format_prompt;
 use super::scheme::cli_id_from_base_url;
 use crate::llm::{ChatReply, Chunk, ErrorKind, LlmError, ModelSpec};
-
-const CHARS_PER_TOKEN: usize = 4;
-
-fn estimate_tokens(text: &str) -> u64 {
-    let tokens = text.chars().count() / CHARS_PER_TOKEN;
-    u64::try_from(tokens).unwrap_or(u64::MAX).max(1)
-}
+use crate::usage::estimate_tokens;
 
 pub fn run_cli_chat(
     spec: &ModelSpec,

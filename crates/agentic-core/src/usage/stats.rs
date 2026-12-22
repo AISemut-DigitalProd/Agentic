@@ -10,7 +10,6 @@ use crate::checkpoint::unix_seconds;
 use crate::diagnostics::{log_ai_error, path_error};
 use crate::settings::write_private;
 
-const CHARS_PER_TOKEN: u64 = 4;
 pub const STATS_SAVE_STAGE: &str = "usage.stats";
 
 static STATS_WRITE: Mutex<()> = Mutex::new(());
@@ -101,8 +100,4 @@ impl TokenStats {
             log_ai_error(STATS_SAVE_STAGE, &path_error(path, &error));
         }
     }
-}
-
-pub fn estimate_tokens(text: &str) -> u64 {
-    (text.len() as u64).div_ceil(CHARS_PER_TOKEN)
 }
