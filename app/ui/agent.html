@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="css/composer.css" />
     <link rel="stylesheet" href="css/output.css" />
     <link rel="stylesheet" href="css/result.css" />
+    <link rel="stylesheet" href="css/live.css" />
     <link rel="stylesheet" href="css/memory.css" />
     <link rel="stylesheet" href="css/hot_bookmarks.css" />
     <link rel="stylesheet" href="css/pages.css" />
@@ -22,6 +23,13 @@
   <button type="button" class="cx-new" id="cxNewThread">+ New thread</button>
   <div class="cx-sec">Recent Threads</div>
   <div class="cx-threads" id="cxThreads"></div>
+  <div class="cx-tokens">
+    <div class="cx-tokens-title">Token</div>
+    <div class="cx-tok"><span>In</span><b id="tokIn">0</b></div>
+    <div class="cx-tok"><span>Out</span><b id="tokOut">0</b></div>
+    <div class="cx-tok"><span>Cache</span><b id="tokCache">0</b></div>
+    <div class="cx-tok"><span>Total</span><b id="tokTotal">0</b></div>
+  </div>
   <div class="cx-foot">
     <button type="button" class="cx-nav" id="cxMemory">Memory &amp; History</button>
   </div>
@@ -73,6 +81,11 @@
     <div id="milestoneHead" style="font-size:10.5px;color:var(--dim);font-weight:600;margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px">Milestones</div>
     <div id="milestoneList" style="display:flex;flex-direction:column;gap:3px"></div>
   </div>
+  <div class="ag-live" id="liveStrip" hidden>
+    <span class="ag-live-label">Live</span>
+    <div class="ag-live-bar" id="liveSegments"></div>
+    <span class="ag-live-counts" id="liveCounts"></span>
+  </div>
   <div class="chat" id="chat"></div>
   <div class="histpanel" id="histPanel" style="display:none"></div>
   <div id="agentQuestion" hidden aria-live="polite" style="padding:9px 11px;border:1px solid var(--line);border-radius:10px">
@@ -123,6 +136,8 @@
     <script src="js/bubbles.js"></script>
     <script src="js/result_card.js"></script>
     <script src="js/step_parse.js"></script>
+    <script src="js/token_panel.js"></script>
+    <script src="js/live_strip.js"></script>
     <script src="js/steps.js"></script>
     <script src="js/stream.js"></script>
     <script src="js/log.js"></script>

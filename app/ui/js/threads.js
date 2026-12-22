@@ -69,6 +69,8 @@ document.getElementById('agentNew').onclick = () => {
   send({ op: 'agentNew' });
   resetWelcomeView();
   stepGroup = null;
+  resetSessionTokens();
+  hideLiveStrip();
   window.__agentRenderedCount = 0;
   send({ op: 'histList' });
 };

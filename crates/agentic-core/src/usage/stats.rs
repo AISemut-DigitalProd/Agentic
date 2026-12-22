@@ -6,6 +6,7 @@ use std::sync::Mutex;
 use serde::{Deserialize, Serialize};
 
 use super::calendar::civil_date;
+use super::listener::UsageListener;
 use crate::checkpoint::unix_seconds;
 use crate::diagnostics::{log_ai_error, path_error};
 use crate::settings::write_private;
@@ -46,11 +47,20 @@ pub struct Stats {
 #[derive(Debug, Clone, Default)]
 pub struct TokenStats {
     path: Option<PathBuf>,
+    listener: Option<UsageListener>,
 }
 
 impl TokenStats {
     pub fn at(path: PathBuf) -> Self {
-        Self { path: Some(path) }
+        Self {
+            path: Some(path),
+            listener: None,
+        }
+    }
+
+    pub fn with_listener(mut self, listener: UsageListener) -> Self {
+        self.listener = Some(listener);
+        self
     }
 
     pub fn load(&self) -> Stats {
@@ -62,6 +72,9 @@ impl TokenStats {
     }
 
     pub fn record(&self, model: &str, input: u64, output: u64, cache: u64) {
+        if let Some(listener) = &self.listener {
+            listener.notify(input, output, cache);
+        }
         let Some(path) = &self.path else {
             return;
         };

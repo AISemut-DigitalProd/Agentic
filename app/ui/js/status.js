@@ -20,6 +20,7 @@ window.agentStatus = function (text) {
   const t = String(text || 'Idle');
   const l = t.trim().toLowerCase();
   const finished = l === 'done' || l === 'stopped';
+  if (finished) hideLiveStrip();
   if (finished && stepGroup) closeFinishedGroup(l);
   if (el) el.textContent = t;
   if (!badge) return;

@@ -13,8 +13,12 @@ function logConversationLine(message) {
   else if (stepGroup) stepGroup.querySelector('.stxt').textContent = 'Activity';
   stepGroup = null;
   const question = message.startsWith('❓ ');
-  if (message.startsWith('▶ ')) resetRunStats();
+  if (message.startsWith('▶ ')) {
+    resetRunStats();
+    startLiveStrip();
+  }
   if (final) {
+    hideLiveStrip();
     buildResultCard(message.slice(2));
     return;
   }
@@ -39,6 +43,7 @@ function logStepLine(line, message) {
   body.appendChild(buildStepRow(line, elapsedSec));
   const n = body.children.length;
   stepGroup.querySelector('.scount').textContent = n + (n === 1 ? ' step' : ' steps');
+  if (/^(■|⚠)/.test(message)) hideLiveStrip();
   if (/^(✅|■|⚠)/.test(message)) finishStepGroup(message.startsWith('■') ? 'Stopped' : 'Completed');
 }
 

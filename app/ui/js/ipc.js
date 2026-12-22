@@ -8,6 +8,7 @@ function escHtml(s) {
 
 const AGENT_EVENT_HANDLERS = {
   agentLog: payload => window.agentLog(payload),
+  agentUsage: payload => window.agentUsage(payload),
   agentStatus: payload => window.agentStatus(payload),
   agentStream: payload => window.agentStream(payload?.think, payload?.content),
   agentHydrate: payload => window.agentHydrate(payload),

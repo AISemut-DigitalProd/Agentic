@@ -25,7 +25,7 @@ use agentic_core::settings::{
 };
 use agentic_core::skills::SkillLibrary;
 use agentic_core::tools::agent_tools;
-use agentic_core::usage::TokenStats;
+use agentic_core::usage::{TokenStats, UsageListener};
 use agentic_linux::audio::system_transcriber;
 use agentic_linux::code::LinuxCodeSandbox;
 use agentic_linux::script::LinuxScriptLauncher;
@@ -37,7 +37,7 @@ use super::harness_setup::harness_setup;
 use super::integrations_setup::{external_runner, fibo_runner};
 use super::local_clock::local_clock;
 use super::narration::Narration;
-use super::panel_ui::emit_log;
+use super::panel_ui::{emit_log, emit_usage};
 use super::shadow_setup::shadow_checkpoints;
 use super::{HostRuntime, PageExecutor, PanelUi};
 use crate::bridge::{CONTEXT_JS, WebviewBrowser};
@@ -60,7 +60,12 @@ pub(super) fn build_runtime(
     let has_vision = models.iter().any(|model| model.effective_vision());
     let documents = document_service(&http, models.clone());
     let template = chat_request_template(settings, models, agent_tools());
-    let stats = TokenStats::at(app.state::<AppState>().paths.token_stats_file());
+    let usage_app = app.clone();
+    let stats = TokenStats::at(app.state::<AppState>().paths.token_stats_file()).with_listener(
+        UsageListener::new(move |input, output, cache| {
+            emit_usage(&usage_app, input, output, cache)
+        }),
+    );
     let client = Arc::new(LlmClient::new(http).with_token_stats(stats));
     let sampler = LlmSampler::new(client.clone(), template.clone());
     install_topic_labeler(

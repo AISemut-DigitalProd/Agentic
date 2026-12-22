@@ -11,6 +11,7 @@ function sidebarThreadButton(thread, activeId) {
   btn.onclick = function () {
     if (window.agentCloseOutputPane) window.agentCloseOutputPane();
     window.plPane('agent');
+    resetSessionTokens();
     send({ op: 'agentLoadThread', id: String(thread.id) });
   };
   return btn;

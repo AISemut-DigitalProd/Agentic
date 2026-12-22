@@ -11,6 +11,7 @@ const LOG_EVENT: &str = "agentLog";
 const STATUS_EVENT: &str = "agentStatus";
 const STREAM_EVENT: &str = "agentStream";
 const HYDRATE_EVENT: &str = "agentHydrate";
+const USAGE_EVENT: &str = "agentUsage";
 const OUTPUT_EVENT: &str = "agentOutput";
 const OUTPUT_REMOVE_EVENT: &str = "agentOutputRemove";
 const WARNING_MARK: &str = "⚠";
@@ -70,6 +71,14 @@ pub fn emit_stream(app: &AppHandle, think: &str, content: &str) {
 
 pub fn emit_hydrate(app: &AppHandle, payload: &Value) {
     emit(app, HYDRATE_EVENT, payload);
+}
+
+pub fn emit_usage(app: &AppHandle, input: u64, output: u64, cache: u64) {
+    emit(
+        app,
+        USAGE_EVENT,
+        json!({"input": input, "output": output, "cache": cache}),
+    );
 }
 
 pub fn emit<P: Serialize + Clone>(app: &AppHandle, event: &str, payload: P) {
