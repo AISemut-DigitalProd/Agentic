@@ -175,9 +175,11 @@ Tiruan `agent/side_question.py`. Dijawab lewat fork dengan cache yang sama dan t
 Tiruan `agent/subdirectory_hints.py`. Saat tool menyentuh folder yang punya `AGENTS.md`, isinya ditempel ke hasil tool, bukan ke prompt sistem, supaya cache tetap kena.
 
 ### R14. Tool klarifikasi dan todo bernomor revisi
+- Status: [x] selesai. Modul clarify dan todo plus reinject setelah kompresi; belum di-wire ke app.
 Tiruan `tools/clarify_tool.py` dan `tools/todo_tool.py`. Pertanyaan pilihan ganda terstruktur untuk pengguna. Todo membawa nomor revisi dan disuntik ulang setelah kompresi H2.
 
 ### R15. Delegasi yang lebih kuat
+- Status: [x] selesai. Budget, schema, kontrak, worktree, background delegasi; DelegateRunner dan builtin_delegate belum di-wire.
 Tambahan untuk delegate (sekarang `MAX_ACTIVE_WORKERS=2`):
 - Mode latar: langsung mengembalikan handle, dan hasilnya datang sebagai putaran baru, tidak di tengah putaran (`tools/async_delegation.py`).
 - Kontrak output: anak menerima skema, induk memvalidasi, dan retry hanya sekali sambil mengutip galatnya (`tools/delegation_output_schema.py`).
@@ -185,12 +187,15 @@ Tambahan untuk delegate (sekarang `MAX_ACTIVE_WORKERS=2`):
 - Isolasi git worktree, yang hanya dihapus kalau terbukti bersih (`tools/subagent_worktree.py`).
 
 ### R16. Judul otomatis dua tahap
+- Status: [x] selesai. Judul otomatis (Derived < Llm < User); belum di-wire ke threads/store dan app.
 Tiruan `agent/title_generator.py`. Judul instan dari aturan, lalu ditingkatkan oleh model murah. Prioritasnya turunan, lalu LLM, lalu pengguna, jadi suntingan pengguna tidak pernah tertimpa.
 
 ### R17. Penyaring tag think saat streaming
+- Status: [x] selesai. Think scrubber; belum dipasang di streaming.
 Tiruan `agent/think_scrubber.py`. Tag `<think>` yang baru separuh ditahan dulu saat streaming.
 
 ### R18. Tombol darurat
+- Status: [x] selesai. Marker ESTOP dan gate scheduler; gateway belum ada, PauseGate baru API.
 Tiruan `agent/estop.py`. Satu file penanda menghentikan jadwal dan pekerjaan gateway yang baru.
 
 ### R19. Izin tulis memori dan skill, plus asal-usul

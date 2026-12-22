@@ -24,6 +24,7 @@ mod sse_accumulator;
 mod stream_diagnostics;
 mod stream_reader;
 mod switch_mode;
+mod think_scrubber;
 mod tool_call_parse;
 mod transport;
 
@@ -52,5 +53,6 @@ pub use sse_accumulator::SseAccumulator;
 pub use stream_diagnostics::{StreamDiagnostics, short_text};
 pub use stream_reader::STREAM_IDLE_TIMEOUT;
 pub use switch_mode::{RoundRobinCursor, SwitchMode};
+pub use think_scrubber::ThinkScrubber;
 pub use tool_call_parse::parse_message_tool_calls;
 pub use transport::{CONNECT_TIMEOUT, REQUEST_TIMEOUT};

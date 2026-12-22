@@ -5,6 +5,7 @@ use std::sync::Arc;
 use super::clock::ClockPort;
 use super::expr::{Schedule, parse_schedule};
 use super::job::{ScheduledJob, next_job_id};
+use crate::estop::EmergencyStop;
 use crate::settings::write_private;
 
 pub const EMPTY_PROMPT_ERROR: &str = "Schedule prompt cannot be empty.";
@@ -14,11 +15,21 @@ const FALLBACK_SCHEDULE: Schedule = Schedule::Every(3_600);
 pub struct Scheduler {
     path: PathBuf,
     clock: Arc<dyn ClockPort>,
+    estop: Option<EmergencyStop>,
 }
 
 impl Scheduler {
     pub fn new(path: PathBuf, clock: Arc<dyn ClockPort>) -> Self {
-        Self { path, clock }
+        Self {
+            path,
+            clock,
+            estop: None,
+        }
+    }
+
+    pub fn with_estop(mut self, estop: EmergencyStop) -> Self {
+        self.estop = Some(estop);
+        self
     }
 
     pub fn now_unix(&self) -> u64 {
@@ -60,6 +71,9 @@ impl Scheduler {
     }
 
     pub fn pop_due(&self) -> Option<ScheduledJob> {
+        if self.estop.as_ref().is_some_and(EmergencyStop::is_engaged) {
+            return None;
+        }
         let now = self.now_unix();
         let offset = self.clock.utc_offset_secs();
         let mut jobs = self.list();
