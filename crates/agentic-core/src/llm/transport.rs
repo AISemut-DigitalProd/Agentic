@@ -6,6 +6,7 @@ use super::chat_reply::ChatReply;
 use super::completion_parse::{http_error, parse_completion};
 use super::error_kind::LlmError;
 use super::model_spec::ModelSpec;
+use super::rate_limit::reset_after_from_headers;
 use super::stream_reader::{ChunkSink, STREAM_IDLE_TIMEOUT, StreamFailure, read_stream};
 
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(120);
@@ -30,8 +31,11 @@ pub async fn send_stream(
         .map_err(transport_error)?;
     let status = response.status();
     if !status.is_success() {
+        let reset_after = reset_after_from_headers(&header_pairs(response.headers()));
         let body = response.text().await.unwrap_or_default();
-        return Err(http_error(status.as_u16(), &body).into());
+        return Err(http_error(status.as_u16(), &body)
+            .with_reset_after(reset_after)
+            .into());
     }
     read_stream(
         response,
@@ -53,8 +57,17 @@ pub async fn send_once(
         .await
         .map_err(transport_error)?;
     let status = response.status().as_u16();
+    let reset_after = reset_after_from_headers(&header_pairs(response.headers()));
     let body = response.text().await.map_err(transport_error)?;
     parse_completion(status, &body, &spec.label)
+        .map_err(|error| error.with_reset_after(reset_after))
+}
+
+fn header_pairs(headers: &reqwest::header::HeaderMap) -> Vec<(String, String)> {
+    headers
+        .iter()
+        .filter_map(|(name, value)| Some((name.to_string(), value.to_str().ok()?.to_string())))
+        .collect()
 }
 
 fn post(

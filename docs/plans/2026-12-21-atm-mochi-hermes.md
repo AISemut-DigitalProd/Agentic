@@ -199,18 +199,23 @@ Tiruan `agent/think_scrubber.py`. Tag `<think>` yang baru separuh ditahan dulu s
 Tiruan `agent/estop.py`. Satu file penanda menghentikan jadwal dan pekerjaan gateway yang baru.
 
 ### R19. Izin tulis memori dan skill, plus asal-usul
+- Status: [x] selesai. Gate izin tulis dan provenance skill; belum di-wire ke penulis memori/skill.
 Tiruan `tools/write_approval.py` dan `tools/skill_provenance.py`. Tulisan lintas sesi ditahan untuk disetujui. Skill ditandai buatan agent atau permintaan pengguna.
 
 ### R20. Pemindai pola ancaman dan redaksi rahasia
+- Status: [x] selesai. Pustaka pola ancaman dan redaksi 6/4; belum dipasang di konteks, memori, dan hasil tool.
 Tiruan `tools/threat_patterns.py` dan `agent/redact.py`. Satu pustaka regex untuk promptware, eksfiltrasi, dan pembajakan peran, yang dipakai di konteks, memori, dan hasil tool. Token pendek disamarkan penuh, token panjang menyisakan 6 karakter awal dan 4 karakter akhir.
 
 ### R21. Hook shell
+- Status: [x] selesai. Hook shell pre/post dengan consent; belum di-wire ke dispatch tool dan app.
 Tiruan `agent/shell_hooks.py`. Hook sebelum dan sesudah tool lewat JSON di stdin dan stdout. Exit code 2 berarti blokir, dan izin diminta saat pertama dipakai.
 
 ### R22. Rujukan @
+- Status: [x] selesai. Ekspansi rujukan @; DiffPort/UrlPort belum punya adapter, belum di-wire ke prompt.
 Tiruan `agent/context_references.py`. `@file:`, `@folder:`, `@diff`, dan `@url:` dibentangkan di dalam prompt.
 
 ### R23. Registri model dan reset rate limit
+- Status: [x] selesai. Breaker memakai reset dari header (maks 4 jam) dan tolak per sesi sudah di-wire; registri models.dev baru API tanpa adapter HTTP dan cache disk.
 Tiruan `agent/models_dev.py`, `agent/rate_limit_tracker.py`, dan `agent/fallback_cooldown.py`. Registri models.dev memakai stale-while-revalidate, ETag, dan backoff 5 menit. `llm/breaker.rs` memakai waktu reset dari header rate limit, bukan cooldown tetap, dan model yang ditolak karena hak akses ditandai per sesi.
 
 ### R24. Kurator skill dan memori beku

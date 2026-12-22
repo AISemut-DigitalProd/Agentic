@@ -10,13 +10,16 @@ mod connection_test;
 mod effort_ladder;
 mod effort_stream;
 mod endpoint_slots;
+mod entitlement;
 mod error_kind;
 mod failover;
 mod failure_log;
+mod header_duration;
 mod model_hints;
 mod model_spec;
 mod payload;
 mod providers;
+mod rate_limit;
 mod reasoning;
 mod resolve;
 mod route;
@@ -31,7 +34,8 @@ mod transport;
 pub use crate::ui_text::{CONNECTION_TIMEOUT_ERROR, MODEL_NOT_CONFIGURED_ERROR, NO_MODELS_ERROR};
 pub use attempt_order::build_attempt_order;
 pub use breaker::{
-    CircuitBreaker, PERMANENT_COOLDOWN, TRANSIENT_COOLDOWN, TRANSIENT_FAILURE_THRESHOLD,
+    CircuitBreaker, MAX_RESET_COOLDOWN, PERMANENT_COOLDOWN, TRANSIENT_COOLDOWN,
+    TRANSIENT_FAILURE_THRESHOLD,
 };
 pub use cache_marks::{wants_cache_marks, with_cache_marks};
 pub use capabilities::{EndpointCapabilities, apply_capabilities, probe_capabilities};
@@ -41,11 +45,16 @@ pub use client::{ChatRequest, LlmClient};
 pub use connection_test::{CONNECTION_TEST_TIMEOUT, test_connection};
 pub use effort_ladder::{effort_ladder, reasoning_char_limit};
 pub use endpoint_slots::{DEFAULT_ENDPOINT_SLOTS, EndpointSlots};
+pub use entitlement::is_entitlement_rejection;
 pub use error_kind::{ErrorKind, LlmError, classify_error, is_context_or_limit_error};
+pub use header_duration::{parse_header_duration, parse_header_seconds};
 pub use model_hints::{ModelHints, apply_model_hints};
 pub use model_spec::ModelSpec;
 pub use payload::{TEMPERATURE, TOOL_CHOICE_AUTO, build_payload, build_payload_with_effort};
 pub use providers::{PROVIDERS, Provider};
+pub use rate_limit::{
+    HeaderPairs, RateLimitBucket, RateLimitState, parse_rate_limit_state, reset_after_from_headers,
+};
 pub use reasoning::{normalize_effort, normalize_global_effort, reasoning_effort};
 pub use resolve::{configured_models, resolve_models};
 pub use route::{CHARS_PER_TOKEN, MIN_CONTEXT_TOKENS, messages_need_vision, route_models};

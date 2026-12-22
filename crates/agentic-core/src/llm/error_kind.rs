@@ -1,4 +1,5 @@
 use std::fmt;
+use std::time::Duration;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ErrorKind {
@@ -13,6 +14,7 @@ pub enum ErrorKind {
 pub struct LlmError {
     pub message: String,
     pub kind: ErrorKind,
+    pub reset_after: Option<Duration>,
 }
 
 impl LlmError {
@@ -20,13 +22,19 @@ impl LlmError {
         Self {
             message: message.into(),
             kind,
+            reset_after: None,
         }
+    }
+
+    pub fn with_reset_after(mut self, reset_after: Option<Duration>) -> Self {
+        self.reset_after = reset_after;
+        self
     }
 
     pub fn classified(http_status: u16, message: impl Into<String>) -> Self {
         let message = message.into();
         let kind = classify_error(http_status, &message);
-        Self { message, kind }
+        Self::new(message, kind)
     }
 }
 

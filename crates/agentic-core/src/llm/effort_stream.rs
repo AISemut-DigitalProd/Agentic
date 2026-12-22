@@ -70,5 +70,5 @@ fn with_earlier_attempts(mut attempts: Vec<String>, error: LlmError) -> LlmError
         return error;
     }
     attempts.push(error.message);
-    LlmError::new(attempts.join(ATTEMPT_SEPARATOR), error.kind)
+    LlmError::new(attempts.join(ATTEMPT_SEPARATOR), error.kind).with_reset_after(error.reset_after)
 }

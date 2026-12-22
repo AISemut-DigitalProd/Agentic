@@ -7,6 +7,7 @@ use super::chat_reply::ChatReply;
 use super::chunk::Chunk;
 use super::client::{ChatRequest, LlmClient, NO_MODELS_ERROR};
 use super::effort_stream::stream_with_ladder;
+use super::entitlement::is_entitlement_rejection;
 use super::error_kind::{ErrorKind, LlmError};
 use super::failure_log::report_failure;
 use super::model_spec::ModelSpec;
@@ -48,9 +49,7 @@ pub(super) async fn run(
             }
             Err(error) => error,
         };
-        client
-            .breaker()
-            .record_failure(&spec.key(), error.kind, Instant::now());
+        record_failure(client, spec, &error);
         let line = format!("{}: {}", spec.label, error.message);
         if error.kind == ErrorKind::BadRequest {
             return Err(report_failure(request, streaming, &line));
@@ -113,5 +112,14 @@ fn with_native_flag(reply: ChatReply, sent_tools: bool) -> ChatReply {
     ChatReply {
         used_native_tools,
         ..reply
+    }
+}
+
+fn record_failure(client: &LlmClient, spec: &ModelSpec, error: &LlmError) {
+    let key = spec.key();
+    let mut breaker = client.breaker();
+    breaker.record_failure_with_reset(&key, error.kind, Instant::now(), error.reset_after);
+    if is_entitlement_rejection(&error.message) {
+        breaker.mark_rejected(&key);
     }
 }
