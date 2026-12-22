@@ -2,6 +2,7 @@ use agentic_core::settings::load_settings;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
+use super::cli_models::selectable_models;
 use super::panel_ui::{emit, emit_log};
 use super::thread_ops::{load_thread, recent_prompts, start_new_thread};
 use crate::state::AppState;
@@ -29,8 +30,7 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
 }
 
 fn model_labels(app: &AppHandle) -> Vec<String> {
-    load_settings(&app.state::<AppState>().paths)
-        .models
+    selectable_models(&load_settings(&app.state::<AppState>().paths))
         .into_iter()
         .map(|model| model.label)
         .collect()

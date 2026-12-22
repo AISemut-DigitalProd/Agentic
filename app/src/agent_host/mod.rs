@@ -1,4 +1,5 @@
 mod actions;
+mod cli_models;
 mod delegate_setup;
 mod documents_setup;
 mod executor;

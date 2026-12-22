@@ -6,6 +6,7 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
 use super::panel_ui::emit;
+use super::setup::spawn_setup;
 use crate::state::AppState;
 
 const RENDER_EVENT: &str = "cliAgentsRender";
@@ -52,6 +53,8 @@ fn render(app: &AppHandle) {
                 "id": meta.id,
                 "label": meta.label,
                 "hint": meta.hint,
+                "modelLabel": meta.model_label,
+                "color": format!("#{:06x}", meta.color_hex),
                 "enabled": config.enabled,
                 "command": config.command,
                 "extraArgs": config.extra_args,
@@ -78,6 +81,7 @@ fn save(app: &AppHandle, payload: &Value) {
         return emit_status(app, false, &format!("{SAVE_FAILED_PREFIX}{error}"));
     }
     set_cli_configs(settings.agent_cli_agents);
+    spawn_setup(app.clone());
     emit_status(app, true, SAVED_MESSAGE);
 }
 

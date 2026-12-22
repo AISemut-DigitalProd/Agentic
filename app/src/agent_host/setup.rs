@@ -6,6 +6,7 @@ use agentic_core::settings::load_settings;
 use tauri::async_runtime::JoinHandle;
 use tauri::{AppHandle, Manager};
 
+use super::cli_models::selectable_models;
 use super::models::build_runtime;
 use super::{AgentHost, InstallOutcome, PreparedRuntime};
 use crate::state::AppState;
@@ -26,7 +27,7 @@ pub fn spawn_setup(app: AppHandle) -> JoinHandle<Result<(), String>> {
 
 async fn run_setup(app: &AppHandle, generation: u64) -> Result<(), String> {
     let settings = load_settings(&app.state::<AppState>().paths);
-    let configured = configured_models(settings.models.clone()).map_err(str::to_string)?;
+    let configured = configured_models(selectable_models(&settings)).map_err(str::to_string)?;
     let http = reqwest::Client::builder()
         .connect_timeout(CONNECT_TIMEOUT)
         .build()

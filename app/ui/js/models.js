@@ -29,6 +29,7 @@ function modelRow(menu, list, label, value) {
   d.onclick = () => {
     chosenModel = value;
     document.getElementById('modelNow').textContent = value || AUTO_MODEL_LABEL;
+    window.cliBadgeRefresh();
     menu.classList.remove('open');
     renderModels(list);
   };
@@ -68,7 +69,10 @@ function renderModels(list) {
   positionModelMenu();
 }
 
-window.agentModels = function (list) { renderModels(list); };
+window.agentModels = function (list) {
+  renderModels(list);
+  if (!window.__cliAgents) send({ op: 'cliAgentsPage' });
+};
 
 document.getElementById('modelBtn').onclick = function (e) {
   if (e && e.stopPropagation) e.stopPropagation();

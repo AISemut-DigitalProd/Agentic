@@ -35,3 +35,11 @@
 .pg-field{display:flex;flex-direction:column;gap:4px}
 .pg-status[hidden]{display:none}
 .pg-status.pg-error{color:#ff8a8a}
+.cli-row{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:10px;background:#16181d;border:1px solid #2f343f}
+.cli-head{display:flex;align-items:center;gap:8px}
+.cli-head .pg-title{flex:1}
+.cli-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.cli-detected{font-size:10.5px;padding:2px 8px;border-radius:999px;background:#2a2325;color:#ff8a8a}
+.cli-detected.on{background:#1f2a23;color:#7ddf9b}
+.cli-badge{padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:600;color:#fff;white-space:nowrap}
+.cli-badge[hidden]{display:none}
