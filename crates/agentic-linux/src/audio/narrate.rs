@@ -1,21 +1,12 @@
 use std::collections::VecDeque;
 
+use super::verbs::verb_for;
+
 pub const MIN_GAP_MS: u64 = 3_000;
 pub const RECENT_WINDOW: usize = 5;
 pub const MAX_SPOKEN_CHARS: usize = 120;
 const OPENER: &str = "Sekarang saya";
-const DEFAULT_VERB: &str = "mengerjakan";
-
-const VERB_TABLE: [(&str, &str); 8] = [
-    ("open", "membuka"),
-    ("click", "mengklik"),
-    ("type", "mengetik"),
-    ("scroll", "menggulir"),
-    ("search", "mencari"),
-    ("close", "menutup"),
-    ("buka", "membuka"),
-    ("cari", "mencari"),
-];
+pub(super) const DEFAULT_VERB: &str = "mengerjakan";
 
 pub trait Clock: Send + Sync {
     fn now_ms(&self) -> u64;
@@ -28,8 +19,8 @@ pub fn spoken_sentence(description: &str) -> Option<String> {
     }
     let (first, rest) = cleaned.split_once(' ').unwrap_or((cleaned.as_str(), ""));
     let key = first.to_lowercase();
-    let (verb, object) = match VERB_TABLE.iter().find(|(word, _)| *word == key) {
-        Some((_, spoken)) => (*spoken, rest),
+    let (verb, object) = match verb_for(&key) {
+        Some(spoken) => (spoken, rest),
         None => (DEFAULT_VERB, cleaned.as_str()),
     };
     let sentence = format!("{OPENER} {verb} {object}");

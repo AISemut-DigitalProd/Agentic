@@ -1,6 +1,7 @@
 mod background;
 mod brief;
 mod budget;
+mod card_ref;
 mod contract;
 mod directive;
 mod runner;
@@ -13,10 +14,11 @@ pub use background::{
     BACKGROUND_LIMIT_ERROR, BackgroundDelegates, BackgroundResult, HANDLE_PREFIX,
 };
 pub use brief::{
-    CONTEXT_CHARS, DEFAULT_ROLE, DelegateBrief, EXTRACT_CHARS, GOAL_REQUIRED, worker_messages,
-    worker_report,
+    CONTEXT_CHARS, DEFAULT_ROLE, DelegateBrief, EXTRACT_CHARS, GOAL_REQUIRED, WORKER_FAILED_MARKER,
+    worker_messages, worker_report,
 };
 pub use budget::{BudgetLease, CHILD_BUDGET, IterationBudget, PARENT_BUDGET};
+pub use card_ref::CardRef;
 pub use contract::{
     EMPTY_RESPONSE_ERROR, MAX_SCHEMA_RETRIES, append_output_contract, coerce_schema, parse_output,
     retry_message, run_contracted, validate_output,

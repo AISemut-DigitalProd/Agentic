@@ -1,5 +1,6 @@
 pub mod args;
 pub mod auth;
+pub mod doctor_command;
 pub mod drive;
 pub mod export_trajectory;
 pub mod headless_runner;
@@ -16,6 +17,8 @@ pub mod token_file;
 
 #[cfg(test)]
 mod args_tests;
+#[cfg(test)]
+mod doctor_command_tests;
 #[cfg(test)]
 mod drive_tests;
 #[cfg(test)]

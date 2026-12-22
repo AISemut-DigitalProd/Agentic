@@ -1,9 +1,10 @@
 use serde_json::{Value, json};
 
 use super::types::{Card, Goal};
-use crate::delegate::{DelegateBrief, append_output_contract, worker_messages};
+use crate::delegate::{CardRef, DelegateBrief, append_output_contract, worker_messages};
 
 pub const CARD_ROLE: &str = "goal-card-worker";
+const REPORT_INSTRUCTION: &str = "Finish with a JSON object: {\"summary\": string, \"completed\": boolean, \"blocked_reason\": string}. Set completed to false and explain in blocked_reason if you could not finish.";
 
 pub fn card_brief(goal: &Goal, card: &Card) -> DelegateBrief {
     DelegateBrief {
@@ -12,7 +13,17 @@ pub fn card_brief(goal: &Goal, card: &Card) -> DelegateBrief {
         context: card_context(goal, card),
         url: String::new(),
         worker: Some(card.id.clone()),
+        card: Some(CardRef {
+            goal_id: goal.id.clone(),
+            card_id: card.id.clone(),
+        }),
     }
+}
+
+pub fn delegated_card_brief(goal: &Goal, card: &Card) -> DelegateBrief {
+    let mut brief = card_brief(goal, card);
+    brief.context = format!("{}\n\n{REPORT_INSTRUCTION}", brief.context);
+    brief
 }
 
 pub fn card_output_schema() -> Value {

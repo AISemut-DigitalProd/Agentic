@@ -26,6 +26,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             Ok(brief) => brief,
             Err(observation) => return ActionOutcome::Continue { observation },
         };
+        self.launch_brief(brief)
+    }
+
+    pub(super) fn launch_brief(&mut self, brief: DelegateBrief) -> ActionOutcome {
         let Some(runner) = self.delegate.as_ref() else {
             return ActionOutcome::Continue {
                 observation: DELEGATE_UNAVAILABLE.into(),
@@ -97,6 +101,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             return;
         }
         self.ui.log(SUBAGENT_DONE_LOG);
+        self.settle_card(outcome.card.as_ref(), &outcome.report);
         let mut report = outcome.report;
         self.flag_injection(&mut report);
         let message = match outcome.call_id {

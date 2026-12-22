@@ -2,6 +2,7 @@ pub mod apps;
 pub mod audio;
 pub mod code;
 pub mod desktop;
+pub mod doctor;
 pub mod documents;
 pub mod ocr;
 pub mod sandbox;

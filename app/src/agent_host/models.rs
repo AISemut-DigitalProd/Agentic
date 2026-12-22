@@ -8,6 +8,7 @@ use agentic_core::agent::{
 use agentic_core::approval::Approvals;
 use agentic_core::checkpoint::RunStore;
 use agentic_core::files::FileTools;
+use agentic_core::goals::{GoalBoard, GoalStore};
 use agentic_core::hot_bookmarks::HotBookmarks;
 use agentic_core::llm::LlmClient;
 use agentic_core::mcp::oauth::TokenStore;
@@ -16,8 +17,11 @@ use agentic_core::mcp::{
 };
 use agentic_core::memory::{EmbeddingConfig, MemoryStore};
 use agentic_core::prompt::base_prompt;
+use agentic_core::replay::ReplayStore;
 use agentic_core::scheduler::Scheduler;
-use agentic_core::settings::{AgentSettings, chat_request_template, home_dir, load_secrets};
+use agentic_core::settings::{
+    AgentSettings, AppPaths, chat_request_template, home_dir, load_secrets,
+};
 use agentic_core::skills::SkillLibrary;
 use agentic_core::tools::agent_tools;
 use agentic_core::usage::TokenStats;
@@ -31,7 +35,9 @@ use super::documents_setup::document_service;
 use super::harness_setup::harness_setup;
 use super::integrations_setup::{external_runner, fibo_runner};
 use super::local_clock::local_clock;
+use super::narration::Narration;
 use super::panel_ui::emit_log;
+use super::shadow_setup::shadow_checkpoints;
 use super::{HostRuntime, PageExecutor, PanelUi};
 use crate::bridge::{CONTEXT_JS, WebviewBrowser};
 use crate::state::AppState;
@@ -72,13 +78,16 @@ pub(super) fn build_runtime(
     let alert_app = app.clone();
     let llm = PageAwareLlm::new(bridge, browser, CONTEXT_JS)
         .with_injection_alert(Arc::new(move |line: &str| emit_log(&alert_app, line)));
-    let executor = PageExecutor::new(
+    let paths = &app.state::<AppState>().paths;
+    let mut executor = PageExecutor::new(
         app.clone(),
         completions,
         settings.agent_pointer_mode.clone(),
     )
     .with_vision(has_vision);
-    let paths = &app.state::<AppState>().paths;
+    if settings.agent_voice_narration {
+        executor = executor.with_narration(Narration::system(paths.clone()));
+    }
     let approvals = Approvals::from_paths(paths, settings.agent_auto_allow);
     let mut runtime = AgentRuntime::new(executor, llm, PanelUi::new(app.clone()), receiver)
         .with_approvals(approvals)
@@ -102,6 +111,8 @@ pub(super) fn build_runtime(
         .with_external(external)
         .with_transcriber(Arc::new(system_transcriber()))
         .with_documents(documents)
+        .with_shadow(Arc::new(shadow_checkpoints(paths)))
+        .with_goals(goal_board(paths))
         .with_hot_bookmarks(HotBookmarks::at(paths.hot_bookmarks_file()))
         .with_scheduler(Scheduler::new(paths.schedules_file(), local_clock()))
         .with_continuation(Continuation {
@@ -113,6 +124,11 @@ pub(super) fn build_runtime(
         Some(embedder) => runtime.with_memory_embedder(embedder),
         None => runtime,
     }
+}
+
+fn goal_board(paths: &AppPaths) -> GoalBoard {
+    GoalBoard::new(GoalStore::new(paths.goals_file()))
+        .with_replay(ReplayStore::at(paths.replay_dir()))
 }
 
 fn memory_embedder(

@@ -5,11 +5,12 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use super::detect::path_dirs;
 use super::piper::{PiperTts, VOICE_ENV};
+use super::player::find_player;
 use super::tts::{AudioPlayer, SpeechRunner};
 
 const WAV_PREFIX: &str = "agentic-speech-";
 const WAV_EXTENSION: &str = "wav";
-const PLAYER_PROGRAM: &str = "aplay";
+const NO_PLAYER: &str = "No audio player found (pw-play, paplay or aplay).";
 const SYNTH_FAILED: &str = "Piper failed to synthesize speech.";
 const PLAYBACK_FAILED: &str = "Audio playback failed.";
 
@@ -46,23 +47,41 @@ impl SpeechRunner for SystemSpeechRunner {
     }
 }
 
-pub struct SystemAudioPlayer;
+pub struct SystemAudioPlayer {
+    dirs: Vec<PathBuf>,
+}
+
+impl SystemAudioPlayer {
+    pub fn new(dirs: Vec<PathBuf>) -> Self {
+        Self { dirs }
+    }
+}
 
 impl AudioPlayer for SystemAudioPlayer {
     fn play(&self, wav: &Path) -> Result<(), String> {
-        let status = Command::new(PLAYER_PROGRAM)
+        let program = find_player(&self.dirs).ok_or(NO_PLAYER)?;
+        let status = Command::new(&program)
             .arg(wav)
             .stdin(Stdio::null())
             .status()
-            .map_err(|error| format!("Failed to launch {PLAYER_PROGRAM}: {error}"))?;
+            .map_err(|error| format!("Failed to launch {}: {error}", program.display()))?;
         status.success().then_some(()).ok_or(PLAYBACK_FAILED.into())
     }
 }
 
-pub fn system_piper() -> PiperTts<SystemSpeechRunner, SystemAudioPlayer> {
-    let dirs = std::env::var("PATH")
+pub fn system_path_dirs() -> Vec<PathBuf> {
+    std::env::var("PATH")
         .map(|value| path_dirs(&value))
-        .unwrap_or_default();
+        .unwrap_or_default()
+}
+
+pub fn system_piper() -> PiperTts<SystemSpeechRunner, SystemAudioPlayer> {
+    let dirs = system_path_dirs();
     let voice = std::env::var_os(VOICE_ENV).map(PathBuf::from);
-    PiperTts::new(SystemSpeechRunner, SystemAudioPlayer, dirs, voice)
+    PiperTts::new(
+        SystemSpeechRunner,
+        SystemAudioPlayer::new(dirs.clone()),
+        dirs,
+        voice,
+    )
 }

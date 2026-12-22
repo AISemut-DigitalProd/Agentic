@@ -1,99 +1,13 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
+mod shadow_support;
+
 use std::fs;
-use std::io;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::Command;
 
-use agentic_core::checkpoint::{CliGit, GitPort, RollbackService, ShadowCheckpoints};
-use agentic_core::replay::{FileSnapshot, ReplayStore, StepInput, Thumbnailer};
+use agentic_core::checkpoint::{CliGit, RollbackService};
+use agentic_core::replay::{FileSnapshot, StepInput};
 use serde_json::json;
-use tempfile::tempdir;
-
-const RUN: &str = "run-1";
-
-struct NoThumbnails;
-
-impl Thumbnailer for NoThumbnails {
-    fn jpeg_thumbnail(&self, _png: &[u8], _max_width: u32) -> Option<Vec<u8>> {
-        None
-    }
-}
-
-#[derive(Default)]
-struct FakeGit {
-    commits: RefCell<HashMap<String, HashMap<PathBuf, Vec<u8>>>>,
-}
-
-impl GitPort for FakeGit {
-    fn init(&self, git_dir: &Path, _work_tree: &Path) -> io::Result<()> {
-        fs::create_dir_all(git_dir)
-    }
-
-    fn commit_paths(
-        &self,
-        _git_dir: &Path,
-        work_tree: &Path,
-        relative_paths: &[PathBuf],
-        _message: &str,
-    ) -> io::Result<String> {
-        let mut files = HashMap::new();
-        for path in relative_paths {
-            files.insert(path.clone(), fs::read(work_tree.join(path))?);
-        }
-        let mut commits = self.commits.borrow_mut();
-        let id = format!("commit-{}", commits.len() + 1);
-        commits.insert(id.clone(), files);
-        Ok(id)
-    }
-
-    fn restore_paths(
-        &self,
-        _git_dir: &Path,
-        work_tree: &Path,
-        commit: &str,
-        relative_paths: &[PathBuf],
-    ) -> io::Result<()> {
-        let commits = self.commits.borrow();
-        let files = commits
-            .get(commit)
-            .ok_or_else(|| io::Error::other("no commit"))?;
-        for path in relative_paths {
-            let content = files.get(path).ok_or_else(|| io::Error::other("no path"))?;
-            fs::write(work_tree.join(path), content)?;
-        }
-        Ok(())
-    }
-}
-
-fn record_step(store: &ReplayStore, action: &str) {
-    let input = StepInput {
-        action: json!({ "action": action }),
-        ..StepInput::default()
-    };
-    store.record(RUN, input, &NoThumbnails).unwrap();
-}
-
-struct Fixture {
-    _dir: tempfile::TempDir,
-    work: PathBuf,
-    replay: ReplayStore,
-    shadow: ShadowCheckpoints,
-}
-
-fn fixture(git: Box<dyn GitPort>) -> Fixture {
-    let dir = tempdir().unwrap();
-    let work = dir.path().join("project");
-    fs::create_dir_all(&work).unwrap();
-    let replay = ReplayStore::at(dir.path().join("replay"));
-    let shadow = ShadowCheckpoints::new(dir.path().join("shadow"), work.clone(), git);
-    Fixture {
-        _dir: dir,
-        work,
-        replay,
-        shadow,
-    }
-}
+use shadow_support::{FakeGit, Fixture, NoThumbnails, RUN, fixture, record_step};
 
 fn run_scenario(fx: &Fixture) {
     let service = RollbackService {

@@ -2,6 +2,7 @@ use std::process::ExitCode;
 use std::sync::Arc;
 
 use agentic_cli::args::{Command, TOKEN_ENV, parse};
+use agentic_cli::doctor_command::run_doctor;
 use agentic_cli::export_trajectory::run_export;
 use agentic_cli::headless_runner::HeadlessRunner;
 use agentic_cli::mcp_server::serve_stdio;
@@ -19,6 +20,10 @@ async fn execute(command: Command, runner: Arc<dyn TaskRunner>) -> Result<(), St
             Ok(())
         }
         Command::Mcp { .. } => serve_stdio(runner.as_ref()).await,
+        Command::Doctor => {
+            println!("{}", run_doctor()?);
+            Ok(())
+        }
         Command::ExportTrajectory(request) => {
             println!("{}", run_export(&request, &AppPaths::from_env())?);
             Ok(())

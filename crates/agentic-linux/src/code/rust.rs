@@ -51,7 +51,8 @@ fn compile_and_run(
     let scratch = Scratch::new()?;
     write_project(&scratch.0, code)?;
     let deadline = Instant::now() + Duration::from_secs(timeout_secs.clamp(1, RUST_MAX_TIMEOUT));
-    let build = stage_spec(&scratch.0, build_argv(toolchain.as_ref()), deadline)?.with_cancel(cancel);
+    let build =
+        stage_spec(&scratch.0, build_argv(toolchain.as_ref()), deadline)?.with_cancel(cancel);
     let compiled = stage_result(
         "compile",
         &run_sandboxed(mode, &with_toolchain(build, toolchain.as_ref())),

@@ -6,6 +6,7 @@ use tokio::runtime::Handle;
 use tokio::sync::Semaphore;
 
 use super::brief::{DelegateBrief, worker_messages, worker_report};
+use super::card_ref::CardRef;
 use super::directive::worker_pool;
 use super::worker::WorkerPort;
 use crate::agent::CompletionEvent;
@@ -19,6 +20,7 @@ pub struct DelegateOutcome {
     pub run: u64,
     pub call_id: Option<String>,
     pub report: String,
+    pub card: Option<CardRef>,
 }
 
 #[derive(Clone)]
@@ -74,10 +76,12 @@ impl DelegateRunner {
             let messages = worker_messages(&brief, extracted.as_deref());
             let reply = port.run(models, messages).await;
             let report = worker_report(&brief.role, reply);
+            let card = brief.card.clone();
             let outcome = DelegateOutcome {
                 run,
                 call_id,
                 report,
+                card,
             };
             let _ = completions.send(CompletionEvent::Delegate(outcome));
         });

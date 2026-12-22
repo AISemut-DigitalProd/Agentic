@@ -3,6 +3,7 @@ use std::io;
 
 use super::backend::SecretBackend;
 use super::file::FileBackend;
+use super::generation;
 use super::keyring_backend::KeyringBackend;
 use crate::settings::{AppPaths, Secrets};
 
@@ -46,6 +47,7 @@ impl Vault {
     }
 
     pub fn erase(&self) -> io::Result<()> {
+        generation::bump();
         if let Some(primary) = &self.primary {
             primary.clear()?;
         }
@@ -53,6 +55,7 @@ impl Vault {
     }
 
     pub fn save(&self, secrets: &Secrets) -> io::Result<()> {
+        generation::bump();
         let text = serde_json::to_string_pretty(secrets).map_err(io::Error::other)?;
         let Some(primary) = &self.primary else {
             return self.file.write(&text);

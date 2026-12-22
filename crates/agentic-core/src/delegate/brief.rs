@@ -1,11 +1,13 @@
 use serde_json::{Value, json};
 
+use super::card_ref::CardRef;
 use crate::safety::fence_untrusted_content;
 
 pub const DEFAULT_ROLE: &str = "worker";
 pub const GOAL_REQUIRED: &str = "Parameter 'goal' is required.";
 pub const CONTEXT_CHARS: usize = 12_000;
 pub const EXTRACT_CHARS: usize = 5_000;
+pub const WORKER_FAILED_MARKER: &str = "[Worker failed";
 const EXTRACT_SOURCE: &str = "web_extract";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -15,6 +17,7 @@ pub struct DelegateBrief {
     pub context: String,
     pub url: String,
     pub worker: Option<String>,
+    pub card: Option<CardRef>,
 }
 
 impl DelegateBrief {
@@ -34,6 +37,7 @@ impl DelegateBrief {
             context: trimmed(action, "context"),
             url: trimmed(action, "url"),
             worker,
+            card: None,
         })
     }
 }
@@ -65,7 +69,7 @@ pub fn worker_messages(brief: &DelegateBrief, extracted: Option<&str>) -> Vec<Va
 pub fn worker_report(role: &str, reply: Result<(String, String), String>) -> String {
     match reply {
         Ok((text, model)) => format!("[Worker: {model} | Role: {role}]\n{text}"),
-        Err(error) => format!("[Worker failed | Role: {role}]: {error}"),
+        Err(error) => format!("{WORKER_FAILED_MARKER} | Role: {role}]: {error}"),
     }
 }
 

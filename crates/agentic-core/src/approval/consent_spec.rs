@@ -27,6 +27,7 @@ const PAGE_ACTIONS: [&str; 13] = [
 ];
 const SCHEDULE_LIST: &str = "list";
 const WATCH_DEFAULT_OP: &str = "add";
+const GOAL_LIST_OP: &str = "list";
 const OPENCLI: &str = "opencli";
 const MEMORY_EDITS: [&str; 2] = ["replace", "remove"];
 
@@ -89,6 +90,8 @@ fn fixed_spec(name: &str, action: &Value) -> Option<ConsentSpec> {
         "delegate_task" => (External, "agent.delegate_task", Fixed("agents")),
         "schedule" if schedules_change(action) => (Write, "agent.schedule", Fixed("scheduler")),
         "watch_page" if watch_changes(action) => (Write, "agent.watch", Fixed("watch")),
+        "rollback" if rollback_changes(action) => (Write, "agent.rollback", Fixed("workspace")),
+        "goal_board" if goal_changes(action) => (Write, "agent.goals", Fixed("goals")),
         "memory" if edits_memory(action) => (Write, "agent.memory", Fixed("memory")),
         _ => return None,
     };
@@ -126,6 +129,10 @@ fn schedules_change(action: &Value) -> bool {
     action["op"].as_str().unwrap_or(SCHEDULE_LIST) != SCHEDULE_LIST
 }
 
+fn rollback_changes(action: &Value) -> bool {
+    action["op"].as_str().unwrap_or(SCHEDULE_LIST) != SCHEDULE_LIST
+}
+
 fn watch_changes(action: &Value) -> bool {
     action["op"].as_str().unwrap_or(WATCH_DEFAULT_OP) != SCHEDULE_LIST
 }
@@ -142,4 +149,8 @@ fn spec(risk: Risk, tool: &str, host: HostSource) -> ConsentSpec {
         tool: tool.to_string(),
         host,
     }
+}
+
+fn goal_changes(action: &Value) -> bool {
+    action["op"].as_str().unwrap_or(GOAL_LIST_OP) != GOAL_LIST_OP
 }

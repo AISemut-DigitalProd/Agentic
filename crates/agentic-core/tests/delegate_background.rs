@@ -17,6 +17,7 @@ fn brief() -> DelegateBrief {
         context: String::new(),
         url: String::new(),
         worker: None,
+        card: None,
     }
 }
 

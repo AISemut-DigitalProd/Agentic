@@ -5,6 +5,7 @@ use serde_json::Value;
 use tauri::AppHandle;
 
 use super::actions::{nth_tab_host, route};
+use super::narration::Narration;
 use super::panel_ui::emit_log;
 use crate::tabs::{agent_webview, tab_id_of};
 
@@ -13,6 +14,7 @@ pub struct PageExecutor {
     pub(super) completions: Sender<CompletionEvent>,
     pub(super) pointer_mode: String,
     pub(super) has_vision: bool,
+    narration: Option<Narration>,
 }
 
 impl PageExecutor {
@@ -22,7 +24,13 @@ impl PageExecutor {
             completions,
             pointer_mode,
             has_vision: false,
+            narration: None,
         }
+    }
+
+    pub fn with_narration(mut self, narration: Narration) -> Self {
+        self.narration = Some(narration);
+        self
     }
 
     pub fn with_vision(mut self, has_vision: bool) -> Self {
@@ -37,6 +45,9 @@ impl PageExecutor {
 
 impl ActionExecutor for PageExecutor {
     fn execute(&mut self, action: &Value) -> ActionOutcome {
+        if let Some(narration) = &self.narration {
+            narration.announce(action);
+        }
         route(self, action)
     }
 

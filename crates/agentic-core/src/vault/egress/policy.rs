@@ -1,20 +1,48 @@
 use std::collections::BTreeMap;
 
+use serde::{Deserialize, Serialize};
+
 const WILDCARD_PREFIX: &str = "*.";
 const LABEL_SEPARATOR: char = '.';
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(transparent)]
 pub struct EgressPolicy {
     allowed_hosts: BTreeMap<String, Vec<String>>,
 }
 
 impl EgressPolicy {
     pub fn allow(mut self, secret_name: &str, host_pattern: &str) -> Self {
-        self.allowed_hosts
+        let hosts = self
+            .allowed_hosts
             .entry(secret_name.to_string())
-            .or_default()
-            .push(host_pattern.to_ascii_lowercase());
+            .or_default();
+        let pattern = normalize(host_pattern);
+        if !pattern.is_empty() && !hosts.contains(&pattern) {
+            hosts.push(pattern);
+        }
         self
+    }
+
+    pub fn set_hosts(&mut self, secret_name: &str, host_patterns: &[String]) {
+        self.allowed_hosts.remove(secret_name);
+        if host_patterns.is_empty() {
+            return;
+        }
+        let rebuilt = host_patterns
+            .iter()
+            .fold(std::mem::take(self), |policy, pattern| {
+                policy.allow(secret_name, pattern)
+            });
+        *self = rebuilt;
+    }
+
+    pub fn revoke(&mut self, secret_name: &str) {
+        self.allowed_hosts.remove(secret_name);
+    }
+
+    pub fn rules(&self) -> &BTreeMap<String, Vec<String>> {
+        &self.allowed_hosts
     }
 
     pub fn secret_names(&self) -> impl Iterator<Item = &str> {
@@ -27,6 +55,10 @@ impl EgressPolicy {
             .get(secret_name)
             .is_some_and(|patterns| patterns.iter().any(|pattern| matches(pattern, &host)))
     }
+}
+
+fn normalize(host_pattern: &str) -> String {
+    host_pattern.trim().to_ascii_lowercase()
 }
 
 fn matches(pattern: &str, host: &str) -> bool {

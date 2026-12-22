@@ -28,6 +28,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "run_script" => self.run_script(action),
             "schedule" => self.schedule(action),
             "watch_page" => self.watch_page(action),
+            "rollback" => self.rollback_files(action),
+            "goal_board" => self.goal_board(action),
             "delegate_task" => self.delegate_task(action),
             "hot_bookmark_add" => self.hot_bookmark_add(action),
             "hot_bookmark_categories" => self.hot_bookmark_categories(),

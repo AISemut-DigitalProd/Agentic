@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use crate::settings::write_private;
 
 const INDEX_FILE: &str = "index.json";
+const CORRUPT_INDEX: &str = "checkpoint index is corrupt";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TrackedFile {
@@ -28,10 +29,21 @@ pub struct CheckpointIndex {
 
 impl CheckpointIndex {
     pub fn load(run_dir: &Path) -> Self {
-        fs::read_to_string(run_dir.join(INDEX_FILE))
-            .ok()
-            .and_then(|text| serde_json::from_str(&text).ok())
-            .unwrap_or_default()
+        Self::try_load(run_dir).unwrap_or_default()
+    }
+
+    pub fn try_load(run_dir: &Path) -> io::Result<Self> {
+        let text = match fs::read_to_string(run_dir.join(INDEX_FILE)) {
+            Ok(text) => text,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Self::default()),
+            Err(error) => return Err(error),
+        };
+        serde_json::from_str(&text)
+            .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, CORRUPT_INDEX))
+    }
+
+    pub fn truncate_from(&mut self, step: u32) {
+        self.entries.retain(|entry| entry.step < step);
     }
 
     pub fn save(&self, run_dir: &Path) -> io::Result<()> {

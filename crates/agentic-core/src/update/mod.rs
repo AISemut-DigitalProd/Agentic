@@ -1,7 +1,9 @@
+mod http;
 mod version;
 
 use std::cmp::Ordering;
 
+pub use http::{PrefetchedRelease, fetch_latest_release, parse_release_json};
 pub use version::{Version, parse_version};
 
 pub trait ReleaseSource {

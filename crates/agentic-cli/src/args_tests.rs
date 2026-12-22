@@ -88,3 +88,10 @@ fn mcp_and_unknown() {
     assert!(parse(&strings(&["bogus"])).is_err());
     assert!(parse(&[]).is_err());
 }
+
+#[test]
+fn doctor_takes_no_arguments() {
+    assert_eq!(parse(&strings(&["doctor"])), Ok(Command::Doctor));
+    assert!(parse(&strings(&["doctor", "extra"])).is_err());
+    assert!(!Command::Doctor.yes());
+}

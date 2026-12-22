@@ -6,6 +6,7 @@ use serde_json::Value;
 
 use super::code_runner::CodeRunner;
 use super::completion::CompletionEvent;
+pub use super::continuation::Continuation;
 use super::harness_hooks::HarnessSetup;
 use super::mcp_runner::McpRunner;
 use super::memory_embedder::MemoryEmbedder;
@@ -15,18 +16,18 @@ use super::smart_consent::SmartApproval;
 use super::state::AgentState;
 use super::status::set_status;
 use crate::approval::Approvals;
-use crate::checkpoint::RunStore;
+use crate::checkpoint::{RunStore, ShadowCheckpoints};
 use crate::delegate::DelegateRunner;
 use crate::documents::DocumentService;
 use crate::external::{AudioTranscriber, ExternalRunner};
 use crate::fibo::FiboRunner;
 use crate::files::FileTools;
+use crate::goals::GoalBoard;
 use crate::hot_bookmarks::HotBookmarks;
 use crate::mcp::McpConfig;
 use crate::memory::MemoryStore;
 use crate::output::AgentOutput;
 use crate::scheduler::{ScheduledJobExecutor, Scheduler};
-use crate::settings::UNLIMITED_CYCLES;
 use crate::skills::SkillLibrary;
 use crate::watch::WatchService;
 
@@ -72,21 +73,8 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) transcriber: Option<Arc<dyn AudioTranscriber>>,
     pub(super) watch: Option<WatchService>,
     pub(super) documents: Option<DocumentService>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Continuation {
-    pub auto_continue: bool,
-    pub max_cycles: u32,
-}
-
-impl Default for Continuation {
-    fn default() -> Self {
-        Self {
-            auto_continue: true,
-            max_cycles: UNLIMITED_CYCLES,
-        }
-    }
+    pub(super) shadow: Option<Arc<ShadowCheckpoints>>,
+    pub(super) goals: Option<GoalBoard>,
 }
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
@@ -127,6 +115,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             transcriber: None,
             watch: None,
             documents: None,
+            shadow: None,
+            goals: None,
         }
     }
 

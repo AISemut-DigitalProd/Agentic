@@ -5,6 +5,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use agentic_core::agent::PageGuards;
 use agentic_core::settings::{AppPaths, write_private};
 use agentic_core::tabs::TabRegistry;
+use agentic_core::vault::EgressHub;
 use agentic_linux::desktop::DesktopControl;
 use serde_json::Value;
 
@@ -16,6 +17,7 @@ pub struct AppState {
     pub paths: AppPaths,
     pub page_guards: Mutex<PageGuards>,
     pub desktop: Arc<DesktopControl>,
+    pub egress: Arc<EgressHub>,
     agent_running: AtomicBool,
     agent_tab: Mutex<Option<u64>>,
 }
@@ -30,6 +32,7 @@ impl AppState {
             tabs: Mutex::new(TabRegistry::from_session(&session)),
             panel_mode: Mutex::new(PanelMode::default()),
             desktop: Arc::new(DesktopControl::new(&paths.data_dir)),
+            egress: Arc::new(EgressHub::for_paths(&paths)),
             paths,
             page_guards: Mutex::default(),
             agent_running: AtomicBool::new(false),

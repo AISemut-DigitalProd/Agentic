@@ -35,6 +35,7 @@ pub struct AgentSettings {
     pub agent_orchestrator_model: String,
     pub memory_retention_days: u32,
     pub agent_mixture: MixtureConfig,
+    pub agent_voice_narration: bool,
 }
 
 impl Default for AgentSettings {
@@ -59,6 +60,7 @@ impl Default for AgentSettings {
             agent_orchestrator_model: String::new(),
             memory_retention_days: RETENTION_DISABLED,
             agent_mixture: MixtureConfig::default(),
+            agent_voice_narration: false,
         }
     }
 }

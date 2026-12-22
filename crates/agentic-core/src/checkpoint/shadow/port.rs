@@ -1,7 +1,7 @@
 use std::io;
 use std::path::{Path, PathBuf};
 
-pub trait GitPort {
+pub trait GitPort: Send + Sync {
     fn init(&self, git_dir: &Path, work_tree: &Path) -> io::Result<()>;
 
     fn commit_paths(

@@ -3,6 +3,7 @@ use std::sync::Arc;
 
 use url::Url;
 
+use super::encoded::secret_variants;
 use super::error::EgressError;
 use super::placeholder::placeholder_for;
 use super::policy::EgressPolicy;
@@ -70,12 +71,17 @@ impl EgressSwapper {
             .policy
             .secret_names()
             .filter_map(|name| Some((placeholder_for(name), self.source.fetch(name)?)))
+            .flat_map(|(placeholder, secret)| {
+                secret_variants(&secret)
+                    .into_iter()
+                    .map(move |variant| (placeholder.clone(), variant))
+            })
             .collect();
-        known.sort_by_key(|(_, secret)| Reverse(secret.len()));
+        known.sort_by_key(|(_, variant)| Reverse(variant.len()));
         known
             .iter()
-            .fold(text.to_string(), |redacted, (placeholder, secret)| {
-                redacted.replace(secret.as_str(), placeholder)
+            .fold(text.to_string(), |redacted, (placeholder, variant)| {
+                redacted.replace(variant.as_str(), placeholder)
             })
     }
 }

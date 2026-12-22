@@ -5,8 +5,9 @@ use super::ImportCandidate;
 use crate::skills::{NESTED_SKILL_FILE, is_safe_name};
 
 pub const MAX_IMPORT_BYTES: u64 = 256 * 1024;
-pub const IMPORT_SOURCES: [(&str, &str); 6] = [
+pub const IMPORT_SOURCES: [(&str, &str); 7] = [
     ("claude", ".claude/skills"),
+    ("cursor", ".cursor/skills"),
     ("codex", ".codex/skills"),
     ("gemini", ".gemini/skills"),
     ("gemini", ".gemini/config/skills"),

@@ -17,6 +17,7 @@ const APPROVALS_FILE: &str = "approvals.json";
 const AUDIT_FILE: &str = "audit.jsonl";
 const EVIDENCE_DIR: &str = "agent-evidence";
 const REPLAY_DIR: &str = "agent-replay";
+const SHADOW_DIR: &str = "agent-shadow";
 const RUNS_DIR: &str = "agent-runs";
 const SKILLS_DIR: &str = "skills";
 const SKILL_LEDGER_FILE: &str = "skill_ledger.json";
@@ -27,12 +28,14 @@ const ARTIFACTS_DIR: &str = "artifacts";
 const SESSION_WORKSPACES_DIR: &str = "workspaces";
 const HARNESS_LIBRARY_FILE: &str = "harness/library.json";
 const SCHEDULES_FILE: &str = "agent_schedules.json";
+const GOALS_FILE: &str = "goals.json";
 const HOT_BOOKMARKS_FILE: &str = "hotbookmarks.json";
 const THREADS_DIR: &str = "agent-threads";
 const PROMPT_HISTORY_FILE: &str = "agent-history.jsonl";
 const CHAT_LOG_FILE: &str = "agent-chat.jsonl";
 const PET_FILE: &str = "pet.json";
 const PET_PREFS_FILE: &str = "pet-prefs.json";
+const EGRESS_POLICY_FILE: &str = "egress-policy.json";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppPaths {
@@ -87,6 +90,10 @@ impl AppPaths {
         self.data_dir.join(REPLAY_DIR)
     }
 
+    pub fn shadow_dir(&self) -> PathBuf {
+        self.data_dir.join(SHADOW_DIR)
+    }
+
     pub fn runs_dir(&self) -> PathBuf {
         self.data_dir.join(RUNS_DIR)
     }
@@ -127,6 +134,10 @@ impl AppPaths {
         self.data_dir.join(HARNESS_LIBRARY_FILE)
     }
 
+    pub fn goals_file(&self) -> PathBuf {
+        self.data_dir.join(GOALS_FILE)
+    }
+
     pub fn schedules_file(&self) -> PathBuf {
         self.data_dir.join(SCHEDULES_FILE)
     }
@@ -153,6 +164,10 @@ impl AppPaths {
 
     pub fn pet_prefs_file(&self) -> PathBuf {
         self.data_dir.join(PET_PREFS_FILE)
+    }
+
+    pub fn egress_policy_file(&self) -> PathBuf {
+        self.data_dir.join(EGRESS_POLICY_FILE)
     }
 }
 

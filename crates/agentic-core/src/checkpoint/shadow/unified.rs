@@ -46,10 +46,9 @@ impl RollbackService<'_> {
         if !self.shadow.has_checkpoints(run_id) {
             return undo_files_from(self.replay, run_id, from_step);
         }
-        let mut report = self
-            .shadow
-            .rollback_to_step(run_id, from_step)
-            .unwrap_or_default();
+        let Ok(mut report) = self.shadow.rollback_to_step(run_id, from_step) else {
+            return undo_files_from(self.replay, run_id, from_step);
+        };
         report.cannot_undo = irreversible_steps(&self.replay.steps(run_id), from_step);
         report
     }

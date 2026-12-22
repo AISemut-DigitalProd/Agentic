@@ -72,10 +72,25 @@ impl ShadowCheckpoints {
         Ok(commit)
     }
 
+    pub fn checkpointed_steps(&self, run_id: &str) -> Vec<CheckpointEntry> {
+        let Ok(dir) = self.run_dir(run_id) else {
+            return Vec::new();
+        };
+        let mut entries = CheckpointIndex::load(&dir).entries;
+        entries.sort_by_key(|entry| entry.step);
+        entries
+    }
+
+    pub fn next_checkpoint_step(&self, run_id: &str) -> u32 {
+        self.checkpointed_steps(run_id)
+            .last()
+            .map_or(1, |entry| entry.step + 1)
+    }
+
     pub fn rollback_to_step(&self, run_id: &str, step: u32) -> io::Result<UndoReport> {
         let run_dir = self.run_dir(run_id)?;
         let git_dir = run_dir.join(REPO_DIR);
-        let index = CheckpointIndex::load(&run_dir);
+        let mut index = CheckpointIndex::try_load(&run_dir)?;
         let mut report = UndoReport::default();
         for (entry, file) in index.earliest_per_path(step) {
             let absolute = self.work_tree.join(&file.path);
@@ -85,8 +100,8 @@ impl ShadowCheckpoints {
                 self.git
                     .restore_paths(&git_dir, &self.work_tree, &entry.commit, &paths)
                     .map(|()| &mut report.restored)
-            } else if absolute.exists() {
-                fs::remove_file(&absolute).map(|()| &mut report.removed)
+            } else if fs::symlink_metadata(&absolute).is_ok() {
+                self.remove_created(&absolute).map(|()| &mut report.removed)
             } else {
                 continue;
             };
@@ -95,7 +110,23 @@ impl ShadowCheckpoints {
                 Err(_) => report.failed.push(label),
             }
         }
+        if report.failed.is_empty() {
+            index.truncate_from(step);
+            index.save(&run_dir)?;
+        }
         Ok(report)
+    }
+
+    fn remove_created(&self, absolute: &Path) -> io::Result<()> {
+        fs::remove_file(absolute)?;
+        let mut parent = absolute.parent();
+        while let Some(dir) = parent.filter(|dir| *dir != self.work_tree) {
+            if fs::remove_dir(dir).is_err() {
+                break;
+            }
+            parent = dir.parent();
+        }
+        Ok(())
     }
 
     fn track(&self, paths: &[PathBuf]) -> io::Result<Vec<TrackedFile>> {
@@ -103,7 +134,8 @@ impl ShadowCheckpoints {
             .iter()
             .map(|path| {
                 let path = self.relative(path)?;
-                let existed = self.work_tree.join(&path).is_file();
+                let existed = fs::symlink_metadata(self.work_tree.join(&path))
+                    .is_ok_and(|metadata| !metadata.is_dir());
                 Ok(TrackedFile { path, existed })
             })
             .collect()

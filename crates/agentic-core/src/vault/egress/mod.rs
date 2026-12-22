@@ -1,13 +1,21 @@
+mod encoded;
 mod error;
 mod form_fill;
+mod guarded;
+mod hub;
 mod placeholder;
 mod policy;
+mod policy_store;
 mod source;
 mod swapper;
 
+pub use encoded::secret_variants;
 pub use error::EgressError;
 pub use form_fill::{FillPlan, FillStep, LoginForm, ResolvedFill};
+pub use guarded::{guarded_report, guarded_web_extract};
+pub use hub::EgressHub;
 pub use placeholder::{PLACEHOLDER_PREFIX, placeholder_for};
 pub use policy::EgressPolicy;
-pub use source::{CredentialSource, VaultCredentialSource};
+pub use policy_store::EgressPolicyStore;
+pub use source::{CachedVaultSource, CredentialSource, VaultCredentialSource};
 pub use swapper::{EgressSwapper, host_of_url};

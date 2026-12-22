@@ -5,6 +5,7 @@ mod desktop;
 mod documents;
 mod extensions;
 mod files;
+mod goals;
 mod integrations;
 mod marks;
 mod mcp;
@@ -14,6 +15,7 @@ mod orchestration;
 mod page;
 mod planning;
 mod render;
+mod rollback;
 mod run_control;
 mod script;
 mod skills;
@@ -33,7 +35,7 @@ pub use tool_search::{
 };
 
 pub const TOOL_COUNT: usize = 91;
-pub const EXTENSION_TOOL_COUNT: usize = 9;
+pub const EXTENSION_TOOL_COUNT: usize = 11;
 pub const PRODUCT_NAME: &str = "AISemut_Agentic";
 
 pub fn openai_tools() -> Vec<Value> {
@@ -69,8 +71,10 @@ pub fn agent_tools() -> Vec<Value> {
         extensions::extension_tools(),
         audio::audio_tools(),
         watch::watch_tools(),
+        goals::goal_tools(),
         documents::documents_tools(),
         script::script_tools(),
+        rollback::rollback_tools(),
     ]
     .concat()
 }

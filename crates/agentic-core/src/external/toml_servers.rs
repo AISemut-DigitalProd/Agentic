@@ -1,10 +1,12 @@
 use std::collections::BTreeMap;
 
-const SERVER_TABLE_PREFIX: &str = "mcp_servers.";
-const ENV_SUFFIX: &str = ".env";
+use toml::{Table, Value};
+
+const SERVERS_KEY: &str = "mcp_servers";
 const COMMAND_KEY: &str = "command";
 const ARGS_KEY: &str = "args";
 const URL_KEY: &str = "url";
+const ENV_KEY: &str = "env";
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TomlServer {
@@ -15,82 +17,53 @@ pub struct TomlServer {
     pub env: BTreeMap<String, String>,
 }
 
-enum Section {
-    Other,
-    Server(String),
-    Env(String),
-}
-
 pub fn parse_toml_servers(text: &str) -> Vec<TomlServer> {
-    let mut servers: BTreeMap<String, TomlServer> = BTreeMap::new();
-    let mut section = Section::Other;
-    for line in text.lines().map(str::trim) {
-        if line.is_empty() || line.starts_with('#') {
-            continue;
-        }
-        if let Some(header) = line.strip_prefix('[').and_then(|l| l.strip_suffix(']')) {
-            section = classify(header.trim());
-            continue;
-        }
-        let Some((key, value)) = line.split_once('=') else {
-            continue;
-        };
-        apply(&mut servers, &section, key.trim(), value.trim());
-    }
-    servers.into_values().collect()
-}
-
-fn classify(header: &str) -> Section {
-    let Some(rest) = header.strip_prefix(SERVER_TABLE_PREFIX) else {
-        return Section::Other;
+    let Ok(document) = text.parse::<Table>() else {
+        return Vec::new();
     };
-    match rest.strip_suffix(ENV_SUFFIX) {
-        Some(name) => Section::Env(unquote(name)),
-        None => Section::Server(unquote(rest)),
-    }
-}
-
-fn apply(servers: &mut BTreeMap<String, TomlServer>, section: &Section, key: &str, value: &str) {
-    match section {
-        Section::Other => {}
-        Section::Server(name) => {
-            let server = entry(servers, name);
-            match key {
-                COMMAND_KEY => server.command = Some(unquote(value)),
-                URL_KEY => server.url = Some(unquote(value)),
-                ARGS_KEY => server.args = parse_array(value),
-                _ => {}
-            }
-        }
-        Section::Env(name) => {
-            entry(servers, name)
-                .env
-                .insert(unquote(key), unquote(value));
-        }
-    }
-}
-
-fn entry<'a>(servers: &'a mut BTreeMap<String, TomlServer>, name: &str) -> &'a mut TomlServer {
+    let Some(Value::Table(servers)) = document.get(SERVERS_KEY) else {
+        return Vec::new();
+    };
     servers
-        .entry(name.to_string())
-        .or_insert_with(|| TomlServer {
-            name: name.to_string(),
-            ..TomlServer::default()
-        })
-}
-
-fn parse_array(value: &str) -> Vec<String> {
-    let inner = value.trim().trim_start_matches('[').trim_end_matches(']');
-    inner
-        .split(',')
-        .map(str::trim)
-        .filter(|item| !item.is_empty())
-        .map(unquote)
+        .iter()
+        .filter_map(|(name, value)| server_from(name, value.as_table()?))
         .collect()
 }
 
-fn unquote(text: &str) -> String {
-    text.trim()
-        .trim_matches(|c| c == '"' || c == '\'')
-        .to_string()
+fn server_from(name: &str, table: &Table) -> Option<TomlServer> {
+    let command = string_at(table, COMMAND_KEY);
+    let url = string_at(table, URL_KEY);
+    if command.is_none() && url.is_none() {
+        return None;
+    }
+    Some(TomlServer {
+        name: name.to_string(),
+        command,
+        args: strings_at(table, ARGS_KEY),
+        url,
+        env: env_at(table),
+    })
+}
+
+fn string_at(table: &Table, key: &str) -> Option<String> {
+    table.get(key)?.as_str().map(str::to_string)
+}
+
+fn strings_at(table: &Table, key: &str) -> Vec<String> {
+    let Some(Value::Array(items)) = table.get(key) else {
+        return Vec::new();
+    };
+    items
+        .iter()
+        .filter_map(|item| item.as_str().map(str::to_string))
+        .collect()
+}
+
+fn env_at(table: &Table) -> BTreeMap<String, String> {
+    let Some(Value::Table(env)) = table.get(ENV_KEY) else {
+        return BTreeMap::new();
+    };
+    env.iter()
+        .filter_map(|(key, value)| Some((key.clone(), value.as_str()?.to_string())))
+        .collect()
 }
