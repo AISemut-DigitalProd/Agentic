@@ -51,3 +51,14 @@ pub fn tag_skill_markdown(markdown: &str, author: SkillAuthor) -> String {
         .collect();
     format!("{FRONTMATTER_FENCE}\n{tag}\n{}", kept.join("\n"))
 }
+
+pub fn is_agent_made_markdown(markdown: &str) -> bool {
+    let tag = format!("{PROVENANCE_KEY}: {AGENT_MADE}");
+    let Some(rest) = markdown.strip_prefix(FRONTMATTER_FENCE) else {
+        return false;
+    };
+    rest.lines()
+        .skip(1)
+        .take_while(|line| line.trim() != FRONTMATTER_FENCE)
+        .any(|line| line.trim() == tag)
+}

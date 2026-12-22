@@ -219,6 +219,7 @@ Tiruan `agent/context_references.py`. `@file:`, `@folder:`, `@diff`, dan `@url:`
 Tiruan `agent/models_dev.py`, `agent/rate_limit_tracker.py`, dan `agent/fallback_cooldown.py`. Registri models.dev memakai stale-while-revalidate, ETag, dan backoff 5 menit. `llm/breaker.rs` memakai waktu reset dari header rate limit, bukan cooldown tetap, dan model yang ditolak karena hak akses ditandai per sesi.
 
 ### R24. Kurator skill dan memori beku
+- Status: [x] selesai (API saja). Curator idle-trigger (ClockPort), usage sidecar .usage.json, transisi active/stale/archived, arsip ke skills/.archive tanpa hapus, skip pinned, hanya skill agent-made (provenance R19), FrozenMemory snapshot. Gap: belum di-wire ke runtime/app (tick, record_use, FrozenMemory di system prompt), pass konsolidasi LLM dan laporan curator belum diport, view count belum ada.
 Tiruan `agent/curator.py` dan `tools/skill_usage.py`. Dipicu oleh masa diam, bukan cron. Skill diarsipkan, tidak dihapus. Yang dipin dilewati, dan hanya skill buatan agent yang disentuh (R19). Data pemakaian disimpan di sidecar `.usage.json`. Memori diambil sebagai snapshot beku di awal sesi supaya cache tetap stabil. Ini menggantikan L-H9.
 
 ## Fase 5. Besar dan sisa plan lama

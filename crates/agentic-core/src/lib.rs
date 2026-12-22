@@ -6,6 +6,7 @@ pub mod clarify;
 pub mod code;
 pub mod context;
 pub mod context_refs;
+pub mod curator;
 pub mod delegate;
 pub mod diagnostics;
 pub mod estop;

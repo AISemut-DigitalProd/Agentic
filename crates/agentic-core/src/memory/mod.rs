@@ -2,6 +2,7 @@ mod dedupe;
 mod embeddings;
 mod entries;
 mod episodes;
+mod frozen;
 mod page_index;
 mod page_search;
 mod retention;
@@ -12,6 +13,7 @@ mod visit_history;
 pub use dedupe::{DUPLICATE_SIMILARITY, EMBEDDINGS_NOT_CONFIGURED, semantic_duplicate};
 pub use embeddings::{EMBED_SECRET_KEY, EMBED_TIMEOUT, EmbeddingConfig, cosine, embed};
 pub use episodes::EPISODE_LOG_FILE;
+pub use frozen::FrozenMemory;
 pub use page_index::{
     IndexedPage, MAX_INDEXED_PAGES, MAX_PAGE_TEXT_CHARS, MIN_PAGE_TEXT_CHARS, PageChunk, PageIndex,
     is_indexable_url,
