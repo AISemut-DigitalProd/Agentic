@@ -2,6 +2,7 @@ use std::sync::mpsc::Sender;
 use std::time::Instant;
 
 use agentic_core::agent::{CompletionEvent, NO_SESSION_FOR_SKILL};
+use agentic_core::context_files::compose_context;
 use agentic_core::settings::{load_settings, preferred_model_labels};
 
 use serde_json::Value;
@@ -135,7 +136,13 @@ fn start_with_mentions(
     text: &str,
 ) {
     let plan = plan_mentions(app, text);
-    runtime.chat(&plan.system_extra, &plan.task, Instant::now());
+    let paths = &app.state::<AppState>().paths;
+    let extra = compose_context(
+        &paths.workspace_dir(),
+        &paths.config_dir,
+        &plan.system_extra,
+    );
+    runtime.chat(&extra, &plan.task, Instant::now());
     let Some(sender) = completions.filter(|_| runtime.state.running) else {
         return;
     };

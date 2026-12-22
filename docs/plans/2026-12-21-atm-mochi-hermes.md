@@ -237,7 +237,7 @@ Tiruan toolbus di slancar-core. Satu registri bertipe untuk agent, MCP, dan brow
 Perintah opt-in yang hanya membaca, untuk mengimpor skill dari `~/.claude`, `~/.codex`, `~/.gemini`, `~/.hermes`, dan `~/.agents` (seperti `skill_search_dirs` Mochi). Aturan tes `never_reads_other_agent_skill_folders` tetap berlaku untuk pencarian otomatis.
 
 ### M10. Lapisan i18n
-- Status: [x] selesai. `Locale` English/Indonesian, `tr`/`tr_render` dengan fallback English lalu key, `AGENTIC_LOCALE`, 10 tes. Celah: belum ada setting tersimpan, sekitar 236 call site belum dimigrasi, `init_locale_from_env` belum dipanggil saat app start.
+- Status: [x] selesai. `Locale` English/Indonesian, `tr`/`tr_render` dengan fallback English lalu key, `AGENTIC_LOCALE`, 10 tes. Celah: belum ada setting tersimpan, sekitar 236 call site belum dimigrasi. `init_locale_from_env` dipanggil saat app start.
 Tiruan i18n di slancar-core, dibangun di atas modul teks dari A9.
 
 ### Cek kecil dari prompt Mochi
@@ -271,7 +271,7 @@ Masing-masing baru diperinci saat akan dikerjakan:
 - L-H7. Profil pengguna.
   - Status: [x] selesai. `memory::profile` (pengingat rapikan tiap 10 sesi atau 80% anggaran, `ProfileTidier`, izin belajar default mati, belajar situs dan format file favorit dari 5 kunjungan, lihat dan hapus profil). Celah: belum ada UI, belum disambung ke awal/akhir sesi, belum ada tidier berbasis LLM, entri yang dipelajari tidak pernah dihapus otomatis.
 - L-H8. File konteks (sebagian dicakup R13).
-  - Status: [x] selesai. `context_files` (blok AGENTS.md proyek, kepribadian SOUL.md, catatan per situs dengan fallback domain induk). Celah: belum disambung ke prompt builder dan browser, belum ada UI edit.
+  - Status: [x] selesai. `context_files` (blok AGENTS.md proyek, kepribadian SOUL.md, catatan per situs dengan fallback domain induk). AGENTS.md workspace dan SOUL.md config disambung ke prompt chat app lewat `compose_context`. Celah: catatan per situs belum disambung ke browser, belum ada UI edit.
 - L-H10. Format SKILL.md dan hub.
   - Status: [x] selesai. `skills::export` (parse dan render SKILL.md, ekspor ke `<tujuan>/<slug>/SKILL.md`, scrub rahasia, query URL, email, telepon, path home, nilai ketikan). Celah: belum ada klien hub, belum ada impor folder SKILL.md hasil ekspor, scrub berbasis regex, belum ada UI.
 - L-H11. Gateway pesan.
