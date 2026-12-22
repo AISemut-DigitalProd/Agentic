@@ -81,6 +81,18 @@ impl LlmBridge {
         request
     }
 
+    fn side_request(&self, messages: Vec<Value>) -> ChatRequest {
+        let mut request = ChatRequest {
+            messages,
+            tools: Vec::new(),
+            ..self.request_template.clone()
+        };
+        self.prefer_models(&mut request);
+        let hints = self.hints.lock().unwrap_or_else(PoisonError::into_inner);
+        apply_model_hints(&mut request, &hints);
+        request
+    }
+
     pub fn run(&self, messages: Vec<Value>, sink: ReplySlot) -> impl Future<Output = ()> + use<> {
         let client = Arc::clone(&self.client);
         let stream = self.stream_sink();
@@ -138,6 +150,15 @@ impl LlmPort for LlmBridge {
     fn summarize(&self, messages: Vec<Value>, sink: ReplySlot) -> bool {
         let client = Arc::clone(&self.client);
         let request = self.summary_request(messages);
+        self.runtime.spawn(async move {
+            fill_slot(&sink, client.chat(request).await);
+        });
+        true
+    }
+
+    fn ask_side(&self, messages: Vec<Value>, sink: ReplySlot) -> bool {
+        let client = Arc::clone(&self.client);
+        let request = self.side_request(messages);
         self.runtime.spawn(async move {
             fill_slot(&sink, client.chat(request).await);
         });

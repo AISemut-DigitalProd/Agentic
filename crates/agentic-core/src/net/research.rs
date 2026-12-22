@@ -13,19 +13,28 @@ const EXTRACT_CHARS: usize = 8_000;
 const EXTRACT_LINKS: usize = 12;
 const EMPTY_QUERY: &str = "Search query is empty.";
 
-pub async fn web_search(
+pub async fn search_results(
     endpoint: &str,
     query: &str,
     limit: usize,
     policy: &FetchPolicy,
-) -> Result<String, String> {
+) -> Result<Vec<String>, String> {
     let trimmed = query.trim();
     if trimmed.is_empty() {
         return Err(EMPTY_QUERY.into());
     }
     let encoded: String = byte_serialize(trimmed.as_bytes()).collect();
     let page = fetch_text(&format!("{endpoint}?q={encoded}"), policy).await?;
-    let results = parse_ddg_results(&page.body, limit);
+    Ok(parse_ddg_results(&page.body, limit))
+}
+
+pub async fn web_search(
+    endpoint: &str,
+    query: &str,
+    limit: usize,
+    policy: &FetchPolicy,
+) -> Result<String, String> {
+    let results = search_results(endpoint, query, limit, policy).await?;
     if results.is_empty() {
         Ok(format!("No search results for '{query}'."))
     } else {

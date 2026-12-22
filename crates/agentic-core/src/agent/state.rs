@@ -13,6 +13,7 @@ use super::question::Question;
 use super::reply_slot::ReplySlot;
 use super::run_origin::RunOrigin;
 use crate::approval::Grants;
+use crate::files::SubdirHints;
 use crate::guard::{EmptyReplyGuard, RetryBudget, ToolLoopGuard};
 use crate::handoff::HandoffState;
 use crate::llm::ToolCall;
@@ -76,6 +77,7 @@ pub struct AgentState {
     pub pending_summary: Option<PendingSummary>,
     pub empty_replies: EmptyReplyGuard,
     pub review: ReviewTracker,
+    pub subdir_hints: SubdirHints,
 }
 
 impl Default for AgentState {
@@ -135,6 +137,7 @@ impl Default for AgentState {
             pending_summary: None,
             empty_replies: EmptyReplyGuard::default(),
             review: ReviewTracker::default(),
+            subdir_hints: SubdirHints::default(),
         }
     }
 }

@@ -37,6 +37,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if self.approvals.decide(&mut self.state.grants, &request) == GateDecision::Allow {
             return false;
         }
+        if self.smart_allows(name, action, &request) {
+            return false;
+        }
         self.hold(action, request, view);
         true
     }

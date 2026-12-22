@@ -155,18 +155,23 @@ Kolom input dan chip di panel peliharaan untuk mengirim perintah tanpa membuka U
 Tiruan `tools/file_state.py`. Cap baca per agent dan kunci per path, supaya subagent tidak menimpa tulisan yang lebih baru.
 
 ### R9. Persetujuan pintar
+- Status: [x] selesai. `approval/smart.rs` + `AgentRuntime::with_smart_approval`; hanya vonis low-risk eksplisit yang melewati prompt. Opt-in, belum dipakai app.
 Tiruan `tools/approval_smart.py`. Model murah menilai risiko perintah. Komentar shell dibuang dulu, perintah dibungkus XML, dan instruksi di dalamnya diabaikan. Saat ragu, tetap minta izin pengguna.
 
 ### R10. Cek malware OSV
+- Status: [x] selesai. `mcp/osv_guard.rs` di `StdioPool::with_osv_guard`; blok hanya MAL-*, timeout 300 ms, cache disk, fail-open. Opt-in, belum dipakai app.
 Tiruan `tools/osv_check.py`. Cek advisory MAL-* sebelum server MCP npx atau uvx dijalankan. Sekitar 300 ms, cache di disk, dan tetap lanjut kalau layanan tidak bisa dijangkau.
 
 ### R11. Cache hasil web
+- Status: [x] selesai. `net/search_cache.rs` (TTL 20 menit, bucket limit, single-flight) dan `net/extract_cache.rs` (TTL 1 jam). Opt-in lewat `cached_research`.
 Tiruan `tools/web_result_cache.py`. TTL 20 menit, satu panggilan untuk pencarian identik yang sedang berjalan, batas dibulatkan ke 10, 20, 50, atau 100, dan cache ekstrak di disk. Cache hanya dipakai setelah cek keamanan lolos.
 
 ### R12. Pertanyaan sampingan
+- Status: [x] selesai. `AgentRuntime::ask_side_question`, fork tanpa tool, riwayat utama tidak berubah. Belum ada parsing /btw di app.
 Tiruan `agent/side_question.py`. Dijawab lewat fork dengan cache yang sama dan tanpa tool, jadi riwayat utama tidak berubah.
 
 ### R13. Petunjuk subfolder
+- Status: [x] selesai. `files/subdir_hints.rs`; AGENTS.md ditempel ke hasil tool sekali per folder, di dalam jail, symlink ditolak.
 Tiruan `agent/subdirectory_hints.py`. Saat tool menyentuh folder yang punya `AGENTS.md`, isinya ditempel ke hasil tool, bukan ke prompt sistem, supaya cache tetap kena.
 
 ### R14. Tool klarifikasi dan todo bernomor revisi

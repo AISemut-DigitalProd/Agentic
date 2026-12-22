@@ -38,6 +38,7 @@ mod file_readers;
 mod guard_hooks;
 mod handoff_trigger;
 mod harness_hooks;
+mod hint_observation;
 mod history_summary;
 mod image_consent;
 mod knowledge;
@@ -68,7 +69,9 @@ mod run_settings;
 mod runtime;
 mod session_search_format;
 mod session_skill;
+mod side_question;
 mod skill_settle;
+mod smart_consent;
 mod state;
 mod status;
 mod stream_buffer;
@@ -147,6 +150,8 @@ pub use runtime::{
     AgentRuntime, Continuation, STALL_TICK_LIMIT, STREAM_FLUSH_INTERVAL, TICK_INTERVAL,
 };
 pub use session_skill::NO_SESSION_FOR_SKILL;
+pub use side_question::{SIDE_QUESTION_PROMPT, SideAnswer, fork_messages, trim_snapshot_for_fork};
+pub use smart_consent::SmartApproval;
 pub use state::{AgentState, DEFAULT_MAX_STEPS};
 pub use stream_buffer::{STREAM_CHANNEL_KEEP, STREAM_CHANNEL_MAX, StreamBuffer, StreamSink};
 pub use text_reply::{MAX_JSON_RETRIES, NOT_JSON_NUDGE};

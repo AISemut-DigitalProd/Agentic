@@ -4,6 +4,7 @@ use std::sync::Arc;
 use serde_json::Value;
 use tokio::sync::Mutex;
 
+use super::osv_guard::OsvGuard;
 use super::server::McpServer;
 use super::server_requests::{RejectServerRequests, ServerRequestHandler};
 use super::stdio::{REQUEST_TIMEOUT, StdioSession};
@@ -16,6 +17,7 @@ struct Entry {
 pub struct StdioPool {
     entries: Mutex<HashMap<String, Entry>>,
     handler: Arc<dyn ServerRequestHandler>,
+    osv: Option<Arc<OsvGuard>>,
 }
 
 impl Default for StdioPool {
@@ -29,7 +31,13 @@ impl StdioPool {
         Self {
             entries: Mutex::new(HashMap::new()),
             handler,
+            osv: None,
         }
+    }
+
+    pub fn with_osv_guard(mut self, guard: Arc<OsvGuard>) -> Self {
+        self.osv = Some(guard);
+        self
     }
 
     pub async fn session(&self, server: &McpServer) -> Result<Arc<StdioSession>, String> {
@@ -42,6 +50,9 @@ impl StdioPool {
         }
         if let Some(stale) = entries.remove(&server.name) {
             stale.session.kill();
+        }
+        if let Some(guard) = &self.osv {
+            guard.check(server).await?;
         }
         let session = StdioSession::spawn(server, self.handler.clone()).await?;
         entries.insert(

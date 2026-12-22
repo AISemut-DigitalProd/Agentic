@@ -9,6 +9,7 @@ use super::harness_hooks::HarnessSetup;
 use super::mcp_runner::McpRunner;
 use super::memory_embedder::MemoryEmbedder;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
+use super::smart_consent::SmartApproval;
 use super::state::AgentState;
 use super::status::set_status;
 use crate::approval::Approvals;
@@ -61,6 +62,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) external: Option<ExternalRunner>,
     pub(super) thread_history: Vec<Value>,
     pub(super) attached_image: Option<String>,
+    pub(super) smart: Option<SmartApproval>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -110,6 +112,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             external: None,
             thread_history: Vec::new(),
             attached_image: None,
+            smart: None,
         }
     }
 

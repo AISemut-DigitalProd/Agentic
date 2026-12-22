@@ -31,6 +31,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         action: &Value,
         out: String,
     ) -> ActionOutcome {
+        let out = self.with_subdir_hints(scope(action), out);
         match name {
             READ_FILE => {
                 self.mark_verified_unless_error(&out);

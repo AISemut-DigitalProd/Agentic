@@ -52,6 +52,10 @@ pub trait LlmPort {
         false
     }
 
+    fn ask_side(&self, _messages: Vec<Value>, _sink: ReplySlot) -> bool {
+        false
+    }
+
     fn page_fingerprint(&self) -> String {
         String::new()
     }

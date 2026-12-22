@@ -47,6 +47,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let content = text(action, "content");
         let agent = self.session_id();
         let out = self.file_output(|files| files.write_file_as(&agent, path, content));
+        let out = self.with_subdir_hints(path, out);
         self.ui
             .log(&ui_text::render(ui_text::WRITE_FILE_LOG, &[("path", path)]));
         ActionOutcome::Continue { observation: out }
@@ -58,6 +59,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let replacement = text(action, "replacement");
         let agent = self.session_id();
         let out = self.file_output(|files| files.patch_file_as(&agent, path, target, replacement));
+        let out = self.with_subdir_hints(path, out);
         self.ui
             .log(&ui_text::render(ui_text::PATCH_FILE_LOG, &[("path", path)]));
         ActionOutcome::Continue { observation: out }
