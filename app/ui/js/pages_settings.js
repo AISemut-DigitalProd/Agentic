@@ -5,6 +5,7 @@ const SETTINGS_EMBED_CARD = { title: 'Embeddings', description: 'Dipakai untuk p
 const SETTINGS_AGENT_CARD = { title: 'Agen', description: 'Cara agent bekerja di komputer Anda.' };
 const SETTINGS_SAFETY_CARD = { title: 'Keamanan', description: 'Lapisan pengaman sebelum agent bertindak.' };
 const SETTINGS_TOGGLES = [
+  { key: 'mixtureEnabled', label: 'Mixture of Agents', hint: 'Beberapa model menjawab bersamaan lalu digabung. Lebih teliti, lebih mahal.', card: SETTINGS_AGENT_CARD },
   { key: 'autoAllow', label: 'Izinkan otomatis tanpa bertanya', hint: 'Agent langsung bertindak tanpa meminta persetujuan. Pakai dengan hati-hati.', card: SETTINGS_AGENT_CARD },
   { key: 'smartApproval', label: 'Persetujuan pintar', hint: 'AI membantu menilai aksi berisiko sebelum menanyakan Anda.', card: SETTINGS_SAFETY_CARD },
   { key: 'mcpOsvCheck', label: 'Cek malware server MCP', hint: 'Periksa paket server MCP terhadap database kerentanan.', card: SETTINGS_SAFETY_CARD },
@@ -28,6 +29,7 @@ const SETTINGS_PAGE = {
   description: 'Model AI, embeddings, sandbox, dan keamanan.',
   title: 'Pengaturan',
   inputs: {},
+  mixture: null,
   toggles: {},
   cards: new Map(),
   setup(view) {
@@ -80,6 +82,8 @@ const SETTINGS_PAGE = {
   values() {
     const form = { sandboxMode: this.sandbox.value };
     SETTINGS_TOGGLES.forEach(toggle => { form[toggle.key] = this.toggles[toggle.key].checked; });
+    form.mixture = { ...this.mixture, enabled: form.mixtureEnabled };
+    delete form.mixtureEnabled;
     SETTINGS_TEXT_FIELDS.forEach(field => { form[field.key] = this.inputs[field.key].value.trim(); });
     return form;
   },
@@ -103,7 +107,9 @@ function settingsFill(settings) {
     return option;
   }));
   SETTINGS_PAGE.sandbox.value = String(settings.sandboxMode ?? '');
+  SETTINGS_PAGE.mixture = settings.mixture || { enabled: false, proposers: [], aggregator: '' };
   SETTINGS_TOGGLES.forEach(toggle => { SETTINGS_PAGE.toggles[toggle.key].checked = Boolean(settings[toggle.key]); });
+  SETTINGS_PAGE.toggles.mixtureEnabled.checked = Boolean(SETTINGS_PAGE.mixture.enabled);
 }
 
 window.settingsRender = function (payload) {
