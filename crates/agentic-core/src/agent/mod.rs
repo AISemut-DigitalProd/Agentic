@@ -1,5 +1,6 @@
 mod advance;
 mod approval_pending;
+mod automation;
 mod background_review;
 mod builtin;
 mod builtin_bookmarks;
@@ -38,8 +39,10 @@ mod consent;
 mod consent_reply;
 mod continuation;
 mod control;
+mod curator_hook;
 mod dispatch;
 mod empty_reply;
+mod estop_control;
 mod evidence;
 mod extract_json;
 mod file_readers;
@@ -49,6 +52,7 @@ mod harness_hooks;
 mod hint_observation;
 mod history_summary;
 mod image_consent;
+mod job_runner;
 mod knowledge;
 mod llm_bridge;
 mod mcp_events;
@@ -81,7 +85,7 @@ mod runtime_builders;
 mod screen_state;
 mod script_bridge;
 mod script_bridge_runtime;
-mod script_host;
+pub(crate) mod script_host;
 mod script_runner;
 mod session_search_format;
 mod session_skill;
@@ -123,7 +127,7 @@ pub use builtin_run::{
     AUTO_CONTINUE_OFF_LOG, AUTO_CONTINUE_OFF_STATUS, EMPTY_QUESTION, EPISODE_SAVE_STAGE,
 };
 pub use builtin_schedule::{NO_SCHEDULES, SCHEDULE_CHECK_SECS, SCHEDULER_UNAVAILABLE};
-pub use builtin_script::SCRIPT_UNAVAILABLE;
+pub use builtin_script::{SCRIPT_LANGUAGES, SCRIPT_UNAVAILABLE};
 pub use builtin_skills::{LIST_LIMIT, SEARCH_LIMIT, SKILLS_UNAVAILABLE};
 pub use builtin_watch::{NO_WATCHES, WATCH_UNAVAILABLE};
 pub use code_events::{PYTHON_ERROR_LOG, PYTHON_LIMIT_STATUS, PYTHON_SUCCESS_LOG, RUN_CODE_LOG};
@@ -131,9 +135,11 @@ pub use code_runner::CodeRunner;
 pub use completion::{ActionOutcome, CompletionEvent};
 pub use consent_reply::{APPROVAL_EXPIRED_LOG, DENIED_LOG};
 pub use control::{PAUSED_LOG, RESUMED_LOG, STOPPED_LOG};
+pub use curator_hook::CURATOR_CHECK_SECS;
 pub use empty_reply::{
     EMPTY_BUDGET_STOP_STATUS, EMPTY_FALLBACK_DELAY, EMPTY_FALLBACK_LOG, EMPTY_NO_FALLBACK_STATUS,
 };
+pub use estop_control::ESTOP_UNAVAILABLE;
 pub use evidence::{
     NO_VISION_MESSAGE, RECALL_CHARS, SCREENSHOT_FAILED, VISUAL_FAILED, recall_observation,
     screenshot_observation, visual_observation,

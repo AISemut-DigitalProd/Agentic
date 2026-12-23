@@ -4,6 +4,7 @@ use std::time::{Duration, Instant};
 
 use serde_json::Value;
 
+use super::automation::Automation;
 use super::code_runner::CodeRunner;
 use super::completion::CompletionEvent;
 pub use super::continuation::Continuation;
@@ -28,7 +29,7 @@ use crate::hot_bookmarks::HotBookmarks;
 use crate::mcp::McpConfig;
 use crate::memory::MemoryStore;
 use crate::output::AgentOutput;
-use crate::scheduler::{ScheduledJobExecutor, Scheduler};
+use crate::scheduler::Scheduler;
 use crate::skills::SkillLibrary;
 use crate::watch::WatchService;
 
@@ -61,7 +62,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) outputs: Vec<AgentOutput>,
     pub(super) harness: Option<HarnessSetup>,
     pub(super) scheduler: Option<Scheduler>,
-    pub(super) job_executor: Option<Arc<dyn ScheduledJobExecutor>>,
+    pub(super) automation: Automation,
     pub(super) last_schedule_check: u64,
     pub(super) delegate: Option<DelegateRunner>,
     pub(super) run_serial: u64,
@@ -104,7 +105,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             outputs: Vec::new(),
             harness: None,
             scheduler: None,
-            job_executor: None,
+            automation: Automation::default(),
             last_schedule_check: 0,
             delegate: None,
             run_serial: 0,
@@ -140,6 +141,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         {
             skills.ensure_default_skills();
         }
+        self.begin_automation_run();
         let mut messages = self.carry_thread(task);
         messages.push(self.task_message(task));
         self.state = AgentState {

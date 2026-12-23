@@ -17,6 +17,8 @@ const MODEL_HANDOFF_DELAY: Duration = Duration::from_secs(3);
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub fn tick(&mut self, now: Instant) {
+        self.collect_job_reports(now);
+        self.keep_idle_clock_fresh();
         self.background_review_layer();
         if let Ok(event) = self.completions.try_recv() {
             match event {
@@ -39,6 +41,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             return;
         }
         if !self.state.running {
+            self.run_curator_check();
             self.run_due_schedule(now);
             return;
         }

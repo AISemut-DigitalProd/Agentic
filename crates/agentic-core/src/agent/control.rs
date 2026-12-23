@@ -122,6 +122,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "pendingArguments": pending.map_or(Value::Null, |p| p.arguments_preview()),
             "canRememberApproval": pending.is_some(),
             "outputs": self.outputs,
+            "estop": self.estop_engaged(),
         })
     }
 

@@ -30,10 +30,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     fn memory_block(&self) -> String {
-        self.memory
-            .as_ref()
-            .map(|memory| memory.prompt_block())
-            .unwrap_or_default()
+        self.frozen_memory_block()
     }
 
     fn orchestration_block(&self) -> String {

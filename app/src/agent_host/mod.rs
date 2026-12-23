@@ -1,4 +1,5 @@
 mod actions;
+mod automation_setup;
 mod cli_models;
 mod delegate_setup;
 mod documents_setup;
@@ -15,6 +16,7 @@ pub(crate) mod ops_bookmarks;
 mod ops_cli_agents;
 mod ops_doctor;
 mod ops_egress;
+mod ops_estop;
 mod ops_goals;
 mod ops_mcp;
 mod ops_mcp_import;

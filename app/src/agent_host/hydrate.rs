@@ -79,5 +79,6 @@ fn idle_payload() -> Value {
         "milestones": [],
         "cycle": FIRST_CYCLE,
         "pending": Value::Null,
+        "estop": false,
     })
 }

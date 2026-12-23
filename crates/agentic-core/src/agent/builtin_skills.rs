@@ -98,6 +98,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if let Some(skills) = self.skills.as_ref() {
             skills.record_use(&entry.name);
         }
+        self.record_skill_use(&entry.name);
         let active = &mut self.state.active_skills;
         if !active
             .iter()

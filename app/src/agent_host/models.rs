@@ -13,7 +13,6 @@ use agentic_core::llm::LlmClient;
 use agentic_core::mcp::{LlmSampler, McpConfig};
 use agentic_core::memory::MemoryStore;
 use agentic_core::prompt::base_prompt;
-use agentic_core::scheduler::Scheduler;
 use agentic_core::settings::{AgentSettings, chat_request_template, home_dir};
 use agentic_core::skills::SkillLibrary;
 use agentic_core::tools::agent_tools;
@@ -23,11 +22,11 @@ use agentic_linux::code::LinuxCodeSandbox;
 use agentic_linux::script::LinuxScriptLauncher;
 use tauri::{AppHandle, Manager};
 
+use super::automation_setup::{attach_automation, automation_scheduler};
 use super::delegate_setup::delegate_runner;
 use super::documents_setup::document_service;
 use super::harness_setup::harness_setup;
 use super::integrations_setup::{external_runner, fibo_runner};
-use super::local_clock::local_clock;
 use super::narration::Narration;
 use super::panel_ui::{emit_log, emit_usage};
 use super::runtime_extras::attach_extras;
@@ -91,7 +90,7 @@ pub(super) fn build_runtime(
         executor = executor.with_narration(Narration::system(paths.clone()));
     }
     let approvals = Approvals::from_paths(paths, settings.agent_auto_allow);
-    let mut runtime = AgentRuntime::new(executor, llm, PanelUi::new(app.clone()), receiver)
+    let runtime = AgentRuntime::new(executor, llm, PanelUi::new(app.clone()), receiver)
         .with_approvals(approvals)
         .with_context_compress(settings.agent_context_compress)
         .with_base_prompt(base_prompt())
@@ -117,11 +116,12 @@ pub(super) fn build_runtime(
         .with_shadow(Arc::new(shadow_checkpoints(paths)))
         .with_goals(goal_board(paths))
         .with_hot_bookmarks(HotBookmarks::at(paths.hot_bookmarks_file()))
-        .with_scheduler(Scheduler::new(paths.schedules_file(), local_clock()))
+        .with_scheduler(automation_scheduler(paths))
         .with_continuation(Continuation {
             auto_continue: settings.agent_auto_continue,
             max_cycles: settings.agent_max_cycles,
         });
+    let mut runtime = attach_automation(runtime, app, paths, settings);
     runtime.state.max_steps = settings.agent_max_steps;
     let runtime = match embedder {
         Some(embedder) => runtime.with_memory_embedder(embedder),
