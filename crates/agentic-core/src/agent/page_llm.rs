@@ -4,10 +4,11 @@ use std::sync::{Arc, Mutex, PoisonError};
 use serde_json::Value;
 
 use super::llm_bridge::LlmBridge;
-use super::page_context::{page_context_message, page_fingerprint};
+use super::page_context::{page_context_message, page_fingerprint, site_note_message};
 use super::ports::{BrowserPort, LlmPort, NO_ACTIVE_TAB};
 use super::reply_slot::ReplySlot;
 use super::screen_state::ScreenState;
+use crate::context_files::SiteNotes;
 use crate::llm::{MixtureStage, ModelHints};
 use crate::safety::injection_log;
 
@@ -20,6 +21,7 @@ pub struct PageAwareLlm {
     last_fingerprint: Arc<Mutex<String>>,
     alert: Option<InjectionAlert>,
     screen: Arc<Mutex<ScreenState>>,
+    site_notes: Option<SiteNotes>,
 }
 
 impl PageAwareLlm {
@@ -31,11 +33,17 @@ impl PageAwareLlm {
             last_fingerprint: Arc::default(),
             alert: None,
             screen: Arc::default(),
+            site_notes: None,
         }
     }
 
     pub fn with_injection_alert(mut self, alert: InjectionAlert) -> Self {
         self.alert = Some(alert);
+        self
+    }
+
+    pub fn with_site_notes(mut self, notes: SiteNotes) -> Self {
+        self.site_notes = Some(notes);
         self
     }
 
@@ -52,6 +60,7 @@ impl LlmPort for PageAwareLlm {
         let fingerprint = Arc::clone(&self.last_fingerprint);
         let alert = self.alert.clone();
         let screen = Arc::clone(&self.screen);
+        let site_notes = self.site_notes.clone();
         self.inner.runtime().spawn(async move {
             let raw = match browser.eval(context_js).await {
                 Ok(Value::String(raw)) => raw,
@@ -66,6 +75,10 @@ impl LlmPort for PageAwareLlm {
                 alert(&injection_log(&signals));
             }
             messages.push(context);
+            let note = site_notes
+                .as_ref()
+                .and_then(|notes| site_note_message(notes, &raw));
+            messages.extend(note);
             let screen_messages = screen
                 .lock()
                 .unwrap_or_else(PoisonError::into_inner)

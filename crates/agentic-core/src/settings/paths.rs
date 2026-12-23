@@ -24,6 +24,7 @@ const SKILL_LEDGER_FILE: &str = "skill_ledger.json";
 const TOKEN_STATS_FILE: &str = "token-stats.json";
 const MCP_FILE: &str = "mcp.json";
 const WORKSPACE_DIR: &str = "workspace";
+const SITE_NOTES_DIR: &str = "site-notes";
 const ARTIFACTS_DIR: &str = "artifacts";
 const SESSION_WORKSPACES_DIR: &str = "workspaces";
 const HARNESS_LIBRARY_FILE: &str = "harness/library.json";
@@ -122,6 +123,10 @@ impl AppPaths {
 
     pub fn workspace_dir(&self) -> PathBuf {
         self.data_dir.join(WORKSPACE_DIR)
+    }
+
+    pub fn site_notes_dir(&self) -> PathBuf {
+        self.data_dir.join(SITE_NOTES_DIR)
     }
 
     pub fn artifacts_dir(&self) -> PathBuf {

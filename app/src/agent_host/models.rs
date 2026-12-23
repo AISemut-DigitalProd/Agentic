@@ -7,6 +7,7 @@ use agentic_core::agent::{
 use agentic_core::approval::Approvals;
 use agentic_core::checkpoint::RunStore;
 use agentic_core::cli_agents::{CliAgentRunner, set_cli_configs};
+use agentic_core::context_files::SiteNotes;
 use agentic_core::files::FileTools;
 use agentic_core::hot_bookmarks::HotBookmarks;
 use agentic_core::llm::{KeyPoolSet, LlmClient, ModelSpec, SavingPolicy};
@@ -106,9 +107,10 @@ pub(super) fn build_runtime(
     bridge.set_mixture_config(settings.agent_mixture.clone());
     let browser = Arc::new(WebviewBrowser::new(app.clone()));
     let alert_app = app.clone();
-    let llm = PageAwareLlm::new(bridge, browser, CONTEXT_JS)
-        .with_injection_alert(Arc::new(move |line: &str| emit_log(&alert_app, line)));
     let paths = &app.state::<AppState>().paths;
+    let llm = PageAwareLlm::new(bridge, browser, CONTEXT_JS)
+        .with_injection_alert(Arc::new(move |line: &str| emit_log(&alert_app, line)))
+        .with_site_notes(SiteNotes::new(paths.site_notes_dir()));
     let mut executor = PageExecutor::new(
         app.clone(),
         completions,

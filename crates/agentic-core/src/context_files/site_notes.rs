@@ -1,7 +1,8 @@
 use std::fs;
+use std::io;
 use std::path::PathBuf;
 
-use crate::approval::host_of_url;
+use crate::approval::{host_of_url, is_web_url};
 use crate::files::cap_hint;
 
 pub const SITE_NOTE_EXTENSION: &str = "md";
@@ -10,6 +11,13 @@ const WWW_PREFIX: &str = "www.";
 const LABEL_SEPARATOR: char = '.';
 const HOST_DASH: char = '-';
 const MIN_DOMAIN_LABELS: usize = 2;
+const DEFAULT_SCHEME: &str = "https://";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SiteNoteEntry {
+    pub host: String,
+    pub text: String,
+}
 
 #[derive(Debug, Clone)]
 pub struct SiteNotes {
@@ -32,6 +40,42 @@ impl SiteNotes {
             .find_map(|candidate| self.read_note(&candidate))
     }
 
+    pub fn list(&self) -> Vec<SiteNoteEntry> {
+        let Ok(entries) = fs::read_dir(&self.directory) else {
+            return Vec::new();
+        };
+        let mut notes: Vec<SiteNoteEntry> = entries
+            .filter_map(Result::ok)
+            .filter_map(|entry| {
+                let path = entry.path();
+                let host = path.file_stem()?.to_str()?.to_string();
+                let is_note = path
+                    .extension()
+                    .is_some_and(|ext| ext == SITE_NOTE_EXTENSION);
+                let text = fs::read_to_string(&path).ok()?;
+                (is_note && normalized_host(&format!("{DEFAULT_SCHEME}{host}")).is_some())
+                    .then_some(SiteNoteEntry { host, text })
+            })
+            .collect();
+        notes.sort_by(|a, b| a.host.cmp(&b.host));
+        notes
+    }
+
+    pub fn save(&self, site: &str, text: &str) -> io::Result<String> {
+        let host = site_host(site).ok_or(io::ErrorKind::InvalidInput)?;
+        fs::create_dir_all(&self.directory)?;
+        fs::write(self.note_path(&host), text.trim())?;
+        Ok(host)
+    }
+
+    pub fn delete(&self, site: &str) -> io::Result<()> {
+        let host = site_host(site).ok_or(io::ErrorKind::InvalidInput)?;
+        match fs::remove_file(self.note_path(&host)) {
+            Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error),
+            _ => Ok(()),
+        }
+    }
+
     fn read_note(&self, host: &str) -> Option<String> {
         let path = self.note_path(host);
         if !path.is_file() {
@@ -45,6 +89,18 @@ impl SiteNotes {
         let capped = cap_hint(content, &note_filename(host));
         Some(format!("{SITE_NOTE_HEADER}{host}]\n{capped}"))
     }
+}
+
+fn site_host(site: &str) -> Option<String> {
+    let site = site.trim();
+    let host = if is_web_url(site) {
+        normalized_host(site)?
+    } else {
+        normalized_host(&format!("{DEFAULT_SCHEME}{site}")).filter(|_| !site.contains('/'))?
+    };
+    host.split(LABEL_SEPARATOR)
+        .all(|label| !label.is_empty())
+        .then_some(host)
 }
 
 fn note_filename(host: &str) -> String {

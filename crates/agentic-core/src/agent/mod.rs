@@ -152,7 +152,7 @@ pub use ocr_fallback::{
     OCR_EMPTY, OCR_FALLBACK_HEADER, image_description_observation, ocr_section,
     screenshot_ocr_observation, visual_ocr_observation,
 };
-pub use page_context::{page_context_message, page_fingerprint};
+pub use page_context::{page_context_message, page_fingerprint, site_note_message};
 pub use page_guards::{GUARD_TTL, MAX_GUARD_EVENTS, PageGuards, upload_page_allowed};
 pub use page_llm::{InjectionAlert, PageAwareLlm};
 pub use parallel_reads::MAX_PARALLEL_READS;

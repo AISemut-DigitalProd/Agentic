@@ -3,6 +3,7 @@ use tauri::{AppHandle, Manager};
 
 use super::AgentHost;
 use super::panel_ui::emit_log;
+use super::profile_session;
 use super::session::save_thread;
 use super::title_flow::upgrade_active_title;
 use crate::state::AppState;
@@ -50,6 +51,9 @@ pub fn persist_first_message(app: &AppHandle) {
         return;
     }
     persist_active_thread(app);
+    if host.session().active_thread().is_some() {
+        profile_session::begin(app);
+    }
 }
 
 pub fn persist_when_stopped(app: &AppHandle) -> bool {
@@ -66,6 +70,9 @@ pub fn persist_when_stopped(app: &AppHandle) -> bool {
 pub fn start_new_thread(app: &AppHandle) {
     persist_active_thread(app);
     let host = app.state::<AgentHost>();
+    if host.session().active_thread().is_some() {
+        profile_session::end(app);
+    }
     if let Some(runtime) = host.runtime().as_mut() {
         runtime.reset_conversation();
     }
