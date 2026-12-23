@@ -1,7 +1,7 @@
 use agentic_core::llm::{CONNECTION_TEST_TIMEOUT, test_connection};
 use agentic_core::settings::{
-    SettingsForm, apply_form, form_model, load_secrets, load_settings, save_secrets, save_settings,
-    settings_view, validate_form,
+    SettingsForm, apply_form, apply_saved_locale, form_model, load_secrets, load_settings,
+    save_secrets, save_settings, settings_view, validate_form,
 };
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
@@ -79,7 +79,9 @@ fn store_form(app: &AppHandle, form: &SettingsForm) -> Result<(), String> {
     let mut secrets = load_secrets(paths);
     apply_form(form, &mut settings, &mut secrets)?;
     save_secrets(paths, &secrets).map_err(|error| error.to_string())?;
-    save_settings(paths, &settings).map_err(|error| error.to_string())
+    save_settings(paths, &settings).map_err(|error| error.to_string())?;
+    apply_saved_locale(&settings);
+    Ok(())
 }
 
 fn reload_models(app: &AppHandle) {

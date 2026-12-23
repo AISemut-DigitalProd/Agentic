@@ -80,6 +80,7 @@ mod parental_hooks;
 mod ports;
 mod question;
 mod question_answer;
+mod registry_audit;
 mod render_outputs;
 mod replay_recorder;
 mod reply_handler;
@@ -93,6 +94,7 @@ mod runtime_builders;
 mod safeguards;
 mod saving_route;
 mod screen_state;
+mod script_approval;
 mod script_bridge;
 mod script_bridge_runtime;
 pub(crate) mod script_host;
@@ -171,6 +173,7 @@ pub use runtime::{
     AgentRuntime, Continuation, STALL_TICK_LIMIT, STREAM_FLUSH_INTERVAL, TICK_INTERVAL,
 };
 pub use safeguards::{HookSetup, WriteGate};
+pub use script_approval::SCRIPT_APPROVAL_TIMEOUT;
 pub use script_runner::ScriptRunner;
 pub use session_skill::NO_SESSION_FOR_SKILL;
 pub use side_question::{

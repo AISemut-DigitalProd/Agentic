@@ -1,9 +1,11 @@
 mod agent_settings;
 mod extra_keys;
 mod form;
+mod form_checks;
 mod form_toggles;
 mod form_voice;
 mod llm_options;
+mod locale_setting;
 mod orchestration;
 mod paths;
 mod paths_llm;
@@ -30,6 +32,10 @@ pub use form::{
 pub use form_toggles::SafetyToggles;
 pub use form_voice::VoiceForm;
 pub use llm_options::{LlmOptionsForm, LlmOptionsView, saving_policy};
+pub use locale_setting::{
+    DEFAULT_LOCALE_CODE, apply_saved_locale, effective_locale, locale_codes, normalize_locale_code,
+    saved_locale,
+};
 pub use orchestration::{ORCHESTRATOR_MODE, SINGLE_MODE, normalize_orchestration_mode};
 pub use paths::{APP_DIR_NAME, AppPaths, home_dir};
 pub use pointer_mode::normalize_pointer_mode;

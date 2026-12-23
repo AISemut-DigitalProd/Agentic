@@ -1,5 +1,6 @@
 use agentic_core::agent::AgentUi;
 use agentic_core::diagnostics::log_error;
+use agentic_core::ui_text::localize;
 use serde::Serialize;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};
@@ -51,6 +52,7 @@ impl AgentUi for PanelUi {
 }
 
 pub fn emit_log(app: &AppHandle, line: &str) {
+    let line = localize(line);
     if line.starts_with(WARNING_MARK) {
         log_error(AGENT_LOG_SOURCE, line);
     }

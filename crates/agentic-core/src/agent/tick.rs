@@ -17,6 +17,7 @@ const MODEL_HANDOFF_DELAY: Duration = Duration::from_secs(3);
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub fn tick(&mut self, now: Instant) {
+        self.expire_script_approval(now);
         self.collect_job_reports(now);
         self.collect_watch_results();
         self.keep_idle_clock_fresh();
@@ -33,6 +34,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 CompletionEvent::Fibo(outcome) => self.accept_fibo(outcome, now),
                 CompletionEvent::PaperBanana(outcome) => self.accept_paperbanana(outcome, now),
                 CompletionEvent::ScriptCall(call) => self.accept_script_call(call),
+                CompletionEvent::ScriptApproval(ask) => self.accept_script_approval(ask, now),
                 CompletionEvent::CliNotice(notice) => self.accept_cli_notice(notice),
             }
             return;

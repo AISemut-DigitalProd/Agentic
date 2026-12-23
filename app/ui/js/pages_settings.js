@@ -5,6 +5,7 @@ const SETTINGS_EMBED_CARD = { title: 'Embeddings', description: 'Dipakai untuk p
 const SETTINGS_AGENT_CARD = { title: 'Agen', description: 'Cara agent bekerja di komputer Anda.' };
 const SETTINGS_SAFETY_CARD = { title: 'Keamanan', description: 'Lapisan pengaman sebelum agent bertindak.' };
 const SETTINGS_VOICE_CARD = { title: 'Suara', description: 'Menyalin suara menjadi teks dan narasi aksi agent.' };
+const SETTINGS_LOCALE_LABELS = { id: 'Bahasa Indonesia', en: 'English' };
 const SETTINGS_TOGGLES = [
   { key: 'mixtureEnabled', label: 'Mixture of Agents', hint: 'Beberapa model menjawab bersamaan lalu digabung. Lebih teliti, lebih mahal.', card: SETTINGS_AGENT_CARD },
   { key: 'autoAllow', label: 'Izinkan otomatis tanpa bertanya', hint: 'Agent langsung bertindak tanpa meminta persetujuan. Pakai dengan hati-hati.', card: SETTINGS_AGENT_CARD },
@@ -43,6 +44,7 @@ const SETTINGS_PAGE = {
       this.addTextField(card, field);
     });
     this.addSandboxField();
+    this.addLocaleField();
     this.addToggles();
     this.addActions();
     view.body.append(this.form);
@@ -57,6 +59,10 @@ const SETTINGS_PAGE = {
   addSandboxField() {
     this.sandbox = pgEl('select', 'pg-input');
     this.cardFor(SETTINGS_AGENT_CARD).append(pgField('Mode sandbox Python', this.sandbox, 'Seberapa terisolasi kode Python yang dijalankan agent.'));
+  },
+  addLocaleField() {
+    this.locale = pgEl('select', 'pg-input');
+    this.cardFor(SETTINGS_AGENT_CARD).append(pgField('Bahasa', this.locale, 'Bahasa antarmuka dan pesan status agent. Variabel AGENTIC_LOCALE tetap menimpa pilihan ini.'));
   },
   addToggles() {
     SETTINGS_TOGGLES.forEach(definition => {
@@ -83,7 +89,7 @@ const SETTINGS_PAGE = {
     card.append(pgField(field.label, input, field.hint));
   },
   values() {
-    const form = { sandboxMode: this.sandbox.value };
+    const form = { sandboxMode: this.sandbox.value, locale: this.locale.value };
     SETTINGS_TOGGLES.forEach(toggle => { form[toggle.key] = this.toggles[toggle.key].checked; });
     form.mixture = { ...this.mixture, enabled: form.mixtureEnabled };
     delete form.mixtureEnabled;
@@ -110,6 +116,13 @@ function settingsFill(settings) {
     return option;
   }));
   SETTINGS_PAGE.sandbox.value = String(settings.sandboxMode ?? '');
+  const locales = Array.isArray(settings.locales) ? settings.locales : [];
+  SETTINGS_PAGE.locale.replaceChildren(...locales.map(code => {
+    const option = pgEl('option', '', SETTINGS_LOCALE_LABELS[code] || code);
+    option.value = code;
+    return option;
+  }));
+  SETTINGS_PAGE.locale.value = String(settings.locale ?? '');
   SETTINGS_PAGE.mixture = settings.mixture || { enabled: false, proposers: [], aggregator: '' };
   SETTINGS_TOGGLES.forEach(toggle => { SETTINGS_PAGE.toggles[toggle.key].checked = Boolean(settings[toggle.key]); });
   SETTINGS_PAGE.toggles.mixtureEnabled.checked = Boolean(SETTINGS_PAGE.mixture.enabled);

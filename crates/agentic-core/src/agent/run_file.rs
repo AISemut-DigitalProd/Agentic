@@ -1,3 +1,4 @@
+use std::mem;
 use std::path::Path;
 use std::time::Instant;
 
@@ -56,6 +57,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         close_dangling_tool_calls(&mut messages, checkpoint.pending.is_some());
         self.state = AgentState {
             max_steps: self.state.max_steps,
+            todos: mem::take(&mut self.state.todos),
             messages,
             task: checkpoint.task,
             step: checkpoint.step,

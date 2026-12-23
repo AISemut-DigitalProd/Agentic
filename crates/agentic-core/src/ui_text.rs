@@ -29,6 +29,10 @@ pub use translate::*;
 pub type Entry = (&'static str, &'static str);
 
 pub fn render(template: &str, values: &[(&str, &str)]) -> String {
+    render_literal(localize(template), values)
+}
+
+fn render_literal(template: &str, values: &[(&str, &str)]) -> String {
     let mut output = String::with_capacity(template.len());
     let mut rest = template;
     while let Some(start) = rest.find('{') {

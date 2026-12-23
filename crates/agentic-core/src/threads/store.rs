@@ -7,6 +7,7 @@ use serde_json::Value;
 use crate::output::AgentOutput;
 use crate::settings::{create_private_dir, write_private};
 use crate::title::TitleSource;
+use crate::todo::TodoItem;
 
 const THREAD_EXTENSION: &str = "json";
 
@@ -22,6 +23,10 @@ pub struct AgentThread {
     pub logs: Vec<String>,
     pub outputs: Vec<AgentOutput>,
     pub messages: Vec<Value>,
+    #[serde(default)]
+    pub todos: Vec<TodoItem>,
+    #[serde(default)]
+    pub todo_revision: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

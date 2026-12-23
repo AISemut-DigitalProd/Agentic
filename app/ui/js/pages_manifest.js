@@ -2,6 +2,8 @@ const PAGES_MANIFEST = [
   'pages_doctor',
   'pages_mcp',
   'pages_mcp_import',
+  'pages_skills_transfer',
+  'pages_skills',
   'pages_export',
   'pages_egress',
   'parental_policy',

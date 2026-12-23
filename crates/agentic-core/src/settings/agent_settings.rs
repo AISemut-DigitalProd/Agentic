@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use super::locale_setting::DEFAULT_LOCALE_CODE;
 use super::orchestration::SINGLE_MODE;
 use crate::agent::DEFAULT_MAX_STEPS;
 use crate::cli_agents::CliAgentConfig;
@@ -49,6 +50,7 @@ pub struct AgentSettings {
     pub agent_saving_local_model: String,
     pub agent_saving_cheap_model: String,
     pub agent_key_pool: KeyPoolConfig,
+    pub agent_locale: String,
 }
 
 impl Default for AgentSettings {
@@ -86,6 +88,7 @@ impl Default for AgentSettings {
             agent_saving_local_model: String::new(),
             agent_saving_cheap_model: String::new(),
             agent_key_pool: KeyPoolConfig::default(),
+            agent_locale: DEFAULT_LOCALE_CODE.into(),
         }
     }
 }

@@ -53,6 +53,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         } else {
             self.ui.log(GRANTED_LOG);
         }
+        if self.answer_script_approval(true) {
+            return;
+        }
         self.state.grants.allow_once = Some((request.tool, request.host));
         self.state.running = true;
         set_status(&mut self.state, &self.ui, RUNNING_STATUS);
@@ -61,6 +64,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     pub fn deny_pending(&mut self, now: Instant) {
+        if self.deny_script_approval() {
+            return;
+        }
         let Some(pending) = self.state.pending_approval.take() else {
             self.state.running = false;
             set_status(&mut self.state, &self.ui, STOPPED_STATUS);

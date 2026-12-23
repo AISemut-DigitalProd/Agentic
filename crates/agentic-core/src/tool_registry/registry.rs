@@ -86,6 +86,16 @@ impl ToolRegistry {
         Admission::Ready { risk, consent }
     }
 
+    pub fn audit_success(&self, approvals: &Approvals, name: &str, risk: Risk) {
+        approvals.audit.record(AuditEntry {
+            tool: name,
+            risk,
+            approved: false,
+            ok: true,
+            elapsed: Duration::ZERO,
+        });
+    }
+
     pub fn audit_rejection(&self, approvals: &Approvals, rejection: &Rejection) {
         let risk = self
             .specs

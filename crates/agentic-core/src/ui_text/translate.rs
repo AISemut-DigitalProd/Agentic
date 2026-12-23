@@ -1,5 +1,5 @@
 use super::locale::{FALLBACK_LOCALE, Locale, active_locale};
-use super::{Entry, english, indonesian, render};
+use super::{Entry, english, indonesian, render_literal};
 
 fn tables(locale: Locale) -> &'static [&'static [Entry]] {
     match locale {
@@ -28,12 +28,24 @@ pub fn tr_in(locale: Locale, key: &str) -> &str {
         .unwrap_or(key)
 }
 
+pub fn localize(text: &str) -> &str {
+    let locale = active_locale();
+    if locale == FALLBACK_LOCALE {
+        return text;
+    }
+    english::TABLES
+        .iter()
+        .flat_map(|table| table.iter())
+        .find(|(_, english_text)| *english_text == text)
+        .map_or(text, |(key, _)| tr_in(locale, key))
+}
+
 pub fn tr(key: &str) -> &str {
     tr_in(active_locale(), key)
 }
 
 pub fn tr_render_in(locale: Locale, key: &str, values: &[(&str, &str)]) -> String {
-    render(tr_in(locale, key), values)
+    render_literal(tr_in(locale, key), values)
 }
 
 pub fn tr_render(key: &str, values: &[(&str, &str)]) -> String {

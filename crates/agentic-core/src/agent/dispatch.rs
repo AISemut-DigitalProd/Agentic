@@ -83,10 +83,20 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if changes_page_state(name) {
             self.state.state_changed = true;
         }
-        if let Admission::Rejected(rejection) = ToolRegistry::builtin().admit(name, action) {
+        let admission = ToolRegistry::builtin().admit(name, action);
+        if let Admission::Rejected(rejection) = admission {
             ToolRegistry::builtin().audit_rejection(&self.approvals, &rejection);
             let observation = rejection.message;
             self.apply_outcome(ActionOutcome::Continue { observation }, now);
+            return false;
+        }
+        if let Some(message) = self.reject_live_mcp_action(name, action) {
+            self.apply_outcome(
+                ActionOutcome::Continue {
+                    observation: message,
+                },
+                now,
+            );
             return false;
         }
         if let Some(refusal) = refuse_credential_entry(name, action) {
@@ -97,7 +107,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if self.parental_refuses(name, action, now) {
             return false;
         }
-        !self.consent_and_hooks_hold(name, action, now)
+        if self.consent_and_hooks_hold(name, action, now) {
+            return false;
+        }
+        self.audit_ungated(name, &admission);
+        true
     }
 
     pub(super) fn apply_outcome(&mut self, outcome: ActionOutcome, now: Instant) {

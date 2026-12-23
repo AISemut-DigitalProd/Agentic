@@ -19,7 +19,7 @@ use super::{
     AgentHost, HostRuntime, ops_accounts, ops_bookmarks, ops_cli_agents, ops_doctor, ops_egress,
     ops_estop, ops_gateway, ops_goals, ops_llm, ops_mcp, ops_mcp_import, ops_memory, ops_pages,
     ops_panel, ops_parental, ops_profiles, ops_recorder, ops_replay, ops_rollback, ops_schedules,
-    ops_site_notes, ops_trajectory, ops_update, ops_user_profile, ops_voice, ops_watch,
+    ops_site_notes, ops_skills, ops_trajectory, ops_update, ops_user_profile, ops_voice, ops_watch,
 };
 use crate::state::AppState;
 use crate::tabs::pin_agent_to_active;
@@ -69,7 +69,8 @@ pub fn agent_op(app: AppHandle, payload: Value) {
                 || ops_user_profile::handle(&app, op, &payload)
                 || ops_accounts::handle(&app, op, &payload)
                 || ops_site_notes::handle(&app, op, &payload)
-                || ops_parental::handle(&app, op, &payload);
+                || ops_parental::handle(&app, op, &payload)
+                || ops_skills::handle(&app, op, &payload);
         }
     }
     sync_running(&app);

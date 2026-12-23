@@ -1,4 +1,4 @@
-use std::sync::mpsc::{Sender, channel};
+use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::time::{Duration, Instant};
 
 use serde_json::Value;
@@ -59,21 +59,27 @@ impl BridgeToolHost {
         self.completions
             .send(CompletionEvent::ScriptCall(call))
             .map_err(|_| RUNTIME_GONE.to_string())?;
-        let deadline = Instant::now() + BRIDGE_TIMEOUT;
-        loop {
-            if self.cancel.is_cancelled() {
-                return Err(CALL_CANCELLED.to_string());
-            }
-            if Instant::now() >= deadline {
-                return Err(CALL_TIMED_OUT.to_string());
-            }
-            match answer.recv_timeout(BRIDGE_POLL) {
-                Ok(result) => return result,
-                Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
-                Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {
-                    return Err(RUNTIME_GONE.to_string());
-                }
-            }
+        await_reply(&answer, &self.cancel, BRIDGE_TIMEOUT)?
+    }
+}
+
+pub(super) fn await_reply<T>(
+    answer: &Receiver<T>,
+    cancel: &CancelFlag,
+    timeout: Duration,
+) -> Result<T, String> {
+    let deadline = Instant::now() + timeout;
+    loop {
+        if cancel.is_cancelled() {
+            return Err(CALL_CANCELLED.to_string());
+        }
+        if Instant::now() >= deadline {
+            return Err(CALL_TIMED_OUT.to_string());
+        }
+        match answer.recv_timeout(BRIDGE_POLL) {
+            Ok(result) => return Ok(result),
+            Err(RecvTimeoutError::Timeout) => {}
+            Err(RecvTimeoutError::Disconnected) => return Err(RUNTIME_GONE.to_string()),
         }
     }
 }

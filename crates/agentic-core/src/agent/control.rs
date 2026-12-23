@@ -1,3 +1,4 @@
+use std::mem;
 use std::time::Instant;
 
 use serde_json::{Value, json};
@@ -104,6 +105,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             self.run_serial = self.run_serial.wrapping_add(1);
             self.state = AgentState {
                 max_steps: self.state.max_steps,
+                todos: mem::take(&mut self.state.todos),
                 ..AgentState::default()
             };
             self.ui.log(STOPPED_LOG);

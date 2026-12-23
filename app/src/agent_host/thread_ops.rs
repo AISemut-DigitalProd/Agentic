@@ -1,4 +1,5 @@
 use agentic_core::threads::{Journal, ThreadStore, ThreadSummary};
+use agentic_core::todo::TodoSnapshot;
 use tauri::{AppHandle, Manager};
 
 use super::AgentHost;
@@ -34,14 +35,17 @@ pub fn recent_prompts(app: &AppHandle) -> Vec<String> {
 
 pub fn persist_active_thread(app: &AppHandle) {
     let host = app.state::<AgentHost>();
-    let conversation = host
-        .runtime()
-        .as_ref()
-        .map(|rt| (rt.thread_messages(), rt.outputs().to_vec()));
-    let Some((messages, outputs)) = conversation else {
+    let conversation = host.runtime().as_ref().map(|rt| {
+        (
+            rt.thread_messages(),
+            rt.outputs().to_vec(),
+            rt.thread_todos(),
+        )
+    });
+    let Some((messages, outputs, todos)) = conversation else {
         return;
     };
-    let thread = host.session().snapshot(messages, outputs);
+    let thread = host.session().snapshot(messages, outputs, todos);
     save_thread(&thread_store(app), thread);
 }
 
@@ -92,6 +96,10 @@ pub fn load_thread(app: &AppHandle, id: &str) {
     persist_active_thread(app);
     if let Some(runtime) = host.runtime().as_mut() {
         runtime.restore_conversation(thread.messages.clone(), thread.outputs.clone());
+        runtime.restore_todos(TodoSnapshot {
+            todos: thread.todos.clone(),
+            revision: thread.todo_revision,
+        });
     }
     host.session().adopt(&thread);
 }

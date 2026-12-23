@@ -14,6 +14,7 @@ use super::observation_store::ObservationStore;
 use super::question::Question;
 use super::reply_slot::ReplySlot;
 use super::run_origin::RunOrigin;
+use super::script_approval::ScriptApprovalWait;
 use super::script_bridge::ScriptReply;
 use crate::approval::Grants;
 use crate::files::SubdirHints;
@@ -42,6 +43,7 @@ pub struct AgentState {
     pub llm_in_flight: bool,
     pub awaiting_completion: bool,
     pub script_reply: Option<Sender<ScriptReply>>,
+    pub script_approval: Option<ScriptApprovalWait>,
     pub collecting: u32,
     pub state_changed: bool,
     pub verified: bool,
@@ -106,6 +108,7 @@ impl Default for AgentState {
             llm_in_flight: false,
             awaiting_completion: false,
             script_reply: None,
+            script_approval: None,
             collecting: 0,
             state_changed: false,
             verified: false,

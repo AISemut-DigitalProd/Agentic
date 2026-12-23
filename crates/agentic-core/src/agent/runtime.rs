@@ -1,3 +1,4 @@
+use std::mem;
 use std::sync::Arc;
 use std::sync::mpsc::Receiver;
 use std::time::{Duration, Instant};
@@ -34,6 +35,7 @@ use crate::output::AgentOutput;
 use crate::replay::FileSnapshot;
 use crate::scheduler::Scheduler;
 use crate::skills::SkillLibrary;
+use crate::tool_registry::LiveTools;
 use crate::watch::WatchService;
 
 pub const TICK_INTERVAL: Duration = Duration::from_millis(500);
@@ -59,6 +61,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) embedder: Option<MemoryEmbedder>,
     pub(super) mcp_config: Option<McpConfig>,
     pub(super) mcp: Option<McpRunner>,
+    pub(super) live_tools: LiveTools,
     pub(super) files: Option<FileTools>,
     pub(super) code: Option<CodeRunner>,
     pub(super) script: Option<ScriptRunner>,
@@ -105,6 +108,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             embedder: None,
             mcp_config: None,
             mcp: None,
+            live_tools: LiveTools::default(),
             files: None,
             code: None,
             script: None,
@@ -133,6 +137,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         }
     }
 
+    pub fn live_tools(&self) -> LiveTools {
+        self.live_tools.clone()
+    }
+
     pub fn llm(&self) -> &L {
         &self.llm
     }
@@ -156,6 +164,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         messages.push(self.task_message(task));
         self.state = AgentState {
             max_steps: self.state.max_steps,
+            todos: mem::take(&mut self.state.todos),
             messages,
             extra_system_context: self.knowledge_context(extra_context, task),
             task: task.to_string(),

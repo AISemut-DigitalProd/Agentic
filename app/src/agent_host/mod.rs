@@ -46,6 +46,7 @@ mod ops_rollback;
 mod ops_runtime;
 mod ops_schedules;
 mod ops_site_notes;
+mod ops_skills;
 mod ops_trajectory;
 mod ops_update;
 mod ops_user_profile;
@@ -154,6 +155,7 @@ impl AgentHost {
         } = prepared;
         if let Some(old) = guard.take() {
             runtime.restore_conversation(old.thread_messages(), old.outputs().to_vec());
+            runtime.restore_todos(old.thread_todos());
         }
         *lock(&self.stream) = Some(runtime.llm().bridge().stream_sink());
         *lock(&self.completions) = Some(completions);

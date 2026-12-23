@@ -4,6 +4,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use agentic_core::output::AgentOutput;
 use agentic_core::threads::{AgentThread, ThreadStore};
 use agentic_core::title::{TitleSource, derive_title};
+use agentic_core::todo::TodoSnapshot;
 use serde_json::Value;
 
 const LOG_BUFFER_LIMIT: usize = 400;
@@ -64,6 +65,7 @@ impl PanelSession {
         &mut self,
         messages: Vec<Value>,
         outputs: Vec<AgentOutput>,
+        todos: TodoSnapshot,
     ) -> Option<AgentThread> {
         if messages.is_empty() && outputs.is_empty() {
             return None;
@@ -85,6 +87,8 @@ impl PanelSession {
             logs: self.logs(),
             outputs,
             messages,
+            todos: todos.todos,
+            todo_revision: todos.revision,
         })
     }
 }

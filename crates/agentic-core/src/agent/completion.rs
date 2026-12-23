@@ -5,6 +5,7 @@ use serde_json::Value;
 use super::mcp_runner::McpOutcome;
 use super::observation_event::Observation;
 use super::question::Question;
+use super::script_approval::ScriptApproval;
 use super::script_bridge::ScriptCall;
 use crate::cli_agents::CliNotice;
 use crate::code::CodeOutcome;
@@ -22,6 +23,7 @@ pub enum CompletionEvent {
     Fibo(FiboOutcome),
     PaperBanana(PaperBananaOutcome),
     ScriptCall(ScriptCall),
+    ScriptApproval(ScriptApproval),
     CliNotice(CliNotice),
 }
 
