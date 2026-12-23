@@ -2,8 +2,10 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
 use super::AgentHost;
+use super::automation_setup::app_estop;
 use super::panel_ui::emit_hydrate;
 use super::thread_ops::{recent_prompts, thread_summaries};
+use crate::state::AppState;
 
 const IDLE_STATUS: &str = "Idle";
 const FIRST_CYCLE: u32 = 1;
@@ -17,7 +19,7 @@ enum Lists {
 fn current_payload(app: &AppHandle, lists: Lists) -> Value {
     let host = app.state::<AgentHost>();
     let runtime_payload = host.runtime().as_ref().map(|rt| rt.hydrate_payload());
-    let mut payload = runtime_payload.unwrap_or_else(idle_payload);
+    let mut payload = runtime_payload.unwrap_or_else(|| idle_payload(app));
     merge_session_fields(app, &mut payload, lists);
     payload
 }
@@ -70,7 +72,7 @@ fn remember(app: &AppHandle, payload: &Value) -> bool {
     true
 }
 
-fn idle_payload() -> Value {
+fn idle_payload(app: &AppHandle) -> Value {
     json!({
         "status": IDLE_STATUS,
         "running": false,
@@ -79,6 +81,6 @@ fn idle_payload() -> Value {
         "milestones": [],
         "cycle": FIRST_CYCLE,
         "pending": Value::Null,
-        "estop": false,
+        "estop": app_estop(&app.state::<AppState>().paths).is_engaged(),
     })
 }

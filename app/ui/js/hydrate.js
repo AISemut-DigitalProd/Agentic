@@ -62,6 +62,7 @@ window.agentHydrate = function (state) {
   if (state.pending) window.agentApproval(state.pending, state.pendingArguments, state.canRememberApproval);
   else window.agentApprovalHide();
   renderRunControls(state);
+  if (typeof state.estop === 'boolean') estopRender(state.estop);
   renderHandoffBanner(state.handoffNotice);
   renderMilestones(state.milestones, state.cycle);
   if (Array.isArray(state.threads)) window.agentThreadsRender(state.threads, state.activeThreadId);

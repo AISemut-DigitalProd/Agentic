@@ -75,6 +75,18 @@ impl Scheduler {
         jobs.len() != before && self.save(&jobs).is_ok()
     }
 
+    pub fn set_enabled(&self, id: &str, enabled: bool) -> bool {
+        let mut jobs = self.list();
+        let Some(job) = jobs.iter_mut().find(|job| job.id == id) else {
+            return false;
+        };
+        job.enabled = enabled;
+        if enabled && let Ok(schedule) = parse_schedule(&job.expr) {
+            job.next_run_at = self.first_run_at(schedule);
+        }
+        self.save(&jobs).is_ok()
+    }
+
     pub fn pop_due(&self) -> Option<ScheduledJob> {
         if self.estop.as_ref().is_some_and(EmergencyStop::is_engaged) {
             return None;

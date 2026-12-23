@@ -2,6 +2,7 @@
 @import "pages_usage.css";
 @import "pages_overlay.css";
 @import "pages_system.css";
+@import "pages_automation.css";
 .pg-pane{background:var(--bg);color:var(--fg)}
 .pg-pane .list{display:flex;flex-direction:column;gap:14px;padding:6px max(24px,calc((100% - var(--page)) / 2)) 48px}
 .pg-pane .list>*{flex-shrink:0;animation:fade-up .22s var(--ease) both}
