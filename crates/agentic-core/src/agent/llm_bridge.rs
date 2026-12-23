@@ -6,25 +6,27 @@ use serde_json::Value;
 use tokio::runtime::Handle;
 
 use super::mixture_caller::MixtureHandle;
-use super::ports::LlmPort;
 use super::reply_slot::{ReplySlot, fill_slot};
+use super::saving_route::SavingHandle;
 use super::stream_buffer::StreamSink;
 use crate::llm::{
-    ChatRequest, LlmClient, MixtureConfig, MixtureStage, ModelHints, apply_model_hints,
+    ChatRequest, LlmClient, MixtureConfig, ModelHints, SavingPolicy, SavingsReport, SavingsTracker,
+    apply_model_hints,
 };
 use crate::settings::{cheap_model_first, priority_first};
 use crate::tools::visible_tools;
 
 #[derive(Clone)]
 pub struct LlmBridge {
-    client: Arc<LlmClient>,
-    runtime: Handle,
-    request_template: ChatRequest,
-    stream_sink: StreamSink,
-    hints: Arc<Mutex<ModelHints>>,
+    pub(super) client: Arc<LlmClient>,
+    pub(super) runtime: Handle,
+    pub(super) request_template: ChatRequest,
+    pub(super) stream_sink: StreamSink,
+    pub(super) hints: Arc<Mutex<ModelHints>>,
     preferred: Arc<Mutex<Vec<String>>>,
-    loaded_tools: Arc<Mutex<HashSet<String>>>,
-    mixture: MixtureHandle,
+    pub(super) loaded_tools: Arc<Mutex<HashSet<String>>>,
+    pub(super) mixture: MixtureHandle,
+    saving: SavingHandle,
 }
 
 impl LlmBridge {
@@ -38,7 +40,25 @@ impl LlmBridge {
             preferred: Arc::default(),
             loaded_tools: Arc::default(),
             mixture: MixtureHandle::default(),
+            saving: SavingHandle::default(),
         }
+    }
+
+    pub fn with_savings_tracker(mut self, tracker: SavingsTracker) -> Self {
+        self.saving = SavingHandle::with_tracker(tracker);
+        self
+    }
+
+    pub fn set_saving_policy(&self, policy: SavingPolicy) {
+        self.saving.set_policy(policy);
+    }
+
+    pub fn savings_report(&self) -> SavingsReport {
+        self.saving.report()
+    }
+
+    pub fn client(&self) -> &Arc<LlmClient> {
+        &self.client
     }
 
     pub fn set_mixture_config(&self, config: MixtureConfig) {
@@ -74,7 +94,7 @@ impl LlmBridge {
         request.priority_count = priority_count;
     }
 
-    fn summary_request(&self, messages: Vec<Value>) -> ChatRequest {
+    pub(super) fn summary_request(&self, messages: Vec<Value>) -> ChatRequest {
         cheap_model_first(ChatRequest {
             messages,
             tools: Vec::new(),
@@ -82,7 +102,7 @@ impl LlmBridge {
         })
     }
 
-    fn side_request(&self, messages: Vec<Value>) -> ChatRequest {
+    pub(super) fn side_request(&self, messages: Vec<Value>) -> ChatRequest {
         let mut request = ChatRequest {
             messages,
             tools: Vec::new(),
@@ -111,6 +131,8 @@ impl LlmBridge {
         let hints = self.hints.lock().unwrap_or_else(PoisonError::into_inner);
         apply_model_hints(&mut request, &hints);
         drop(hints);
+        let route = self.saving.route(&mut request);
+        let saving = self.saving.clone();
         async move {
             let result = client
                 .chat_stream(request, |chunk| {
@@ -120,67 +142,10 @@ impl LlmBridge {
                         .push(chunk);
                 })
                 .await;
+            if let (Some(route), Ok(reply)) = (&route, &result) {
+                saving.record(route, reply);
+            }
             fill_slot(&sink, result);
         }
-    }
-}
-
-impl LlmPort for LlmBridge {
-    fn start(&self, messages: Vec<Value>, sink: ReplySlot) {
-        self.runtime.spawn(self.run(messages, sink));
-    }
-
-    fn begin_step(&self, _step: u32) {
-        self.stream_sink
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clear();
-    }
-
-    fn set_model_hints(&self, hints: ModelHints) {
-        *self.hints.lock().unwrap_or_else(PoisonError::into_inner) = hints;
-    }
-
-    fn has_fallback(&self, skip: &[String]) -> bool {
-        self.request_template
-            .models
-            .iter()
-            .any(|model| !skip.contains(&model.label))
-    }
-
-    fn summarize(&self, messages: Vec<Value>, sink: ReplySlot) -> bool {
-        let client = Arc::clone(&self.client);
-        let request = self.summary_request(messages);
-        self.runtime.spawn(async move {
-            fill_slot(&sink, client.chat(request).await);
-        });
-        true
-    }
-
-    fn ask_side(&self, messages: Vec<Value>, sink: ReplySlot) -> bool {
-        let client = Arc::clone(&self.client);
-        let request = self.side_request(messages);
-        self.runtime.spawn(async move {
-            fill_slot(&sink, client.chat(request).await);
-        });
-        true
-    }
-
-    fn mixture(&self, stage: MixtureStage, messages: Vec<Value>, sink: ReplySlot) -> bool {
-        self.mixture.spawn(
-            &self.runtime,
-            &self.client,
-            &self.request_template,
-            stage,
-            messages,
-            sink,
-        )
-    }
-
-    fn set_loaded_tools(&self, names: HashSet<String>) {
-        *self
-            .loaded_tools
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner) = names;
     }
 }

@@ -2,6 +2,7 @@ use serde_json::Value;
 
 use super::chat_reply::ChatReply;
 use super::error_kind::{ErrorKind, LlmError};
+use super::reply_scrub::scrub_reply;
 use super::tool_call_parse::parse_message_tool_calls;
 use super::usage_counts::UsageCounts;
 
@@ -33,11 +34,8 @@ pub fn parse_completion(status: u16, body: &str, label: &str) -> Result<ChatRepl
     let message = &value["choices"][0]["message"];
     let tool_calls = parse_message_tool_calls(message);
     let content = message["content"].as_str().unwrap_or_default().to_string();
-    if tool_calls.is_empty() && content.is_empty() {
-        return Err(empty_completion_error(&value, body));
-    }
     let usage = UsageCounts::from_usage(&value["usage"]);
-    Ok(ChatReply {
+    let mut reply = ChatReply {
         content,
         reasoning: message["reasoning_content"]
             .as_str()
@@ -49,7 +47,12 @@ pub fn parse_completion(status: u16, body: &str, label: &str) -> Result<ChatRepl
         input_tokens: usage.input,
         output_tokens: usage.output,
         cached_tokens: usage.cached,
-    })
+    };
+    scrub_reply(&mut reply);
+    if reply.tool_calls.is_empty() && reply.content.is_empty() {
+        return Err(empty_completion_error(&value, body));
+    }
+    Ok(reply)
 }
 
 fn empty_completion_error(value: &Value, body: &str) -> LlmError {

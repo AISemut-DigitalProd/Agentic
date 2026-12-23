@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use super::orchestration::SINGLE_MODE;
 use crate::agent::DEFAULT_MAX_STEPS;
 use crate::cli_agents::CliAgentConfig;
-use crate::llm::{MixtureConfig, ModelSpec};
+use crate::llm::{KeyPoolConfig, MixtureConfig, ModelSpec};
 use crate::memory::RETENTION_DISABLED;
 
 pub use crate::ui_text::DEFAULT_MODEL_LABEL;
@@ -44,6 +44,10 @@ pub struct AgentSettings {
     pub agent_mcp_osv_check: bool,
     pub gateway_enabled: bool,
     pub gateway_allowed_chats: Vec<i64>,
+    pub agent_saving_mode: bool,
+    pub agent_saving_local_model: String,
+    pub agent_saving_cheap_model: String,
+    pub agent_key_pool: KeyPoolConfig,
 }
 
 impl Default for AgentSettings {
@@ -76,6 +80,10 @@ impl Default for AgentSettings {
             agent_mcp_osv_check: true,
             gateway_enabled: false,
             gateway_allowed_chats: Vec::new(),
+            agent_saving_mode: false,
+            agent_saving_local_model: String::new(),
+            agent_saving_cheap_model: String::new(),
+            agent_key_pool: KeyPoolConfig::default(),
         }
     }
 }

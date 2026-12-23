@@ -3,7 +3,9 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 
 use super::agent_settings::{AgentSettings, DEFAULT_PYTHON_MODE};
+use super::extra_keys::rekey_extra_keys;
 use super::form_toggles::SafetyToggles;
+use super::llm_options::{LlmOptionsForm, LlmOptionsView};
 use super::secrets::{Secrets, secret_key_for};
 use crate::llm::ModelSpec;
 use crate::memory::EMBED_SECRET_KEY;
@@ -33,6 +35,8 @@ pub struct SettingsForm {
     pub embed_api_key: String,
     #[serde(flatten)]
     pub toggles: SafetyToggles,
+    #[serde(flatten)]
+    pub llm: LlmOptionsForm,
 }
 
 impl fmt::Debug for SettingsForm {
@@ -49,6 +53,7 @@ impl fmt::Debug for SettingsForm {
             .field("embed_model", &self.embed_model)
             .field("embed_api_key", &REDACTED)
             .field("toggles", &self.toggles)
+            .field("llm", &self.llm)
             .finish()
     }
 }
@@ -68,6 +73,8 @@ pub struct SettingsView {
     pub embed_api_key_saved: bool,
     #[serde(flatten)]
     pub toggles: SafetyToggles,
+    #[serde(flatten)]
+    pub llm: LlmOptionsView,
 }
 
 pub fn settings_view(settings: &AgentSettings, secrets: &Secrets) -> SettingsView {
@@ -84,6 +91,7 @@ pub fn settings_view(settings: &AgentSettings, secrets: &Secrets) -> SettingsVie
         embed_model: settings.embed_model.clone(),
         embed_api_key_saved: secrets.get(EMBED_SECRET_KEY).is_some(),
         toggles: SafetyToggles::from_settings(settings),
+        llm: LlmOptionsView::from_settings(settings),
     }
 }
 
@@ -113,10 +121,14 @@ pub fn apply_form(
             .models
             .push(AgentSettings::default().models.remove(0));
     }
+    let previous_label = settings.models[0].display_label().to_string();
     apply_main_model(form, &mut settings.models[0], secrets);
+    let current_label = settings.models[0].display_label().to_string();
+    rekey_extra_keys(settings, &previous_label, &current_label);
     settings.python_mode = form.sandbox_mode.trim().to_string();
     settings.agent_auto_allow = form.auto_allow;
     form.toggles.apply(settings);
+    form.llm.apply(settings);
     settings.embed_base = form.embed_base.trim().to_string();
     settings.embed_model = form.embed_model.trim().to_string();
     let embed_key = form.embed_api_key.trim();

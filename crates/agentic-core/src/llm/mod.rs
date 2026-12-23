@@ -20,6 +20,7 @@ mod key_pool;
 mod key_pool_set;
 mod key_rotation;
 mod key_status;
+mod key_view;
 mod mixture;
 mod model_hints;
 mod model_spec;
@@ -27,6 +28,7 @@ mod payload;
 mod providers;
 mod rate_limit;
 mod reasoning;
+mod reply_scrub;
 mod resolve;
 mod route;
 mod saving;
@@ -57,9 +59,10 @@ pub use entitlement::is_entitlement_rejection;
 pub use error_kind::{ErrorKind, LlmError, classify_error, is_context_or_limit_error};
 pub use header_duration::{parse_header_duration, parse_header_seconds};
 pub use key_pool::{KeyLease, KeyPool, KeyPoolError, QUOTA_COOLDOWN, RATE_LIMIT_COOLDOWN};
-pub use key_pool_set::{KeyPoolConfig, KeyPoolSet};
+pub use key_pool_set::{KeyPoolConfig, KeyPoolSet, PRIMARY_KEY_REFERENCE};
 pub use key_rotation::{KeyFailure, SharedKeyPool, classify_key_failure, lock_pool, with_rotation};
 pub use key_status::{KeyState, KeyStatus, mask_key};
+pub use key_view::KeyView;
 pub use mixture::{
     INACTIVE_ERROR, MAX_PROPOSERS, MIN_PROPOSERS, MixtureCaller, MixtureConfig, MixtureStage,
     NO_DRAFTS_ERROR, run_mixture,
@@ -72,12 +75,13 @@ pub use rate_limit::{
     HeaderPairs, RateLimitBucket, RateLimitState, parse_rate_limit_state, reset_after_from_headers,
 };
 pub use reasoning::{normalize_effort, normalize_global_effort, reasoning_effort};
+pub use reply_scrub::scrub_reply;
 pub use resolve::{configured_models, resolve_models};
 pub use route::{CHARS_PER_TOKEN, MIN_CONTEXT_TOKENS, messages_need_vision, route_models};
 pub use saving::{
-    DEFAULT_MAX_LIGHT_CHARS, DEFAULT_MIN_FREE_RAM_MB, Decision, FixedRam, Price, RamMonitor,
-    Reason, SavingPolicy, SavingsReport, SavingsTracker, Target, TaskKind, classify_task,
-    order_models_for, parse_meminfo_available_mb, route_task, target_label,
+    DEFAULT_MAX_LIGHT_CHARS, DEFAULT_MIN_FREE_RAM_MB, Decision, FixedRam, MeminfoRam, Price,
+    RamMonitor, Reason, SavingPolicy, SavingsReport, SavingsTracker, Target, TaskKind,
+    classify_task, order_models_for, parse_meminfo_available_mb, route_task, target_label,
 };
 pub use sse_accumulator::SseAccumulator;
 pub use stream_diagnostics::{StreamDiagnostics, short_text};

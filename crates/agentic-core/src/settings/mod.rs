@@ -1,8 +1,11 @@
 mod agent_settings;
+mod extra_keys;
 mod form;
 mod form_toggles;
+mod llm_options;
 mod orchestration;
 mod paths;
+mod paths_llm;
 mod pointer_mode;
 mod private_io;
 mod request;
@@ -17,10 +20,14 @@ pub use agent_settings::{
     AgentSettings, DEFAULT_BASE_URL, DEFAULT_PANEL_MODE, DEFAULT_POINTER_MODE, DEFAULT_PYTHON_MODE,
     DEFAULT_SWITCH_MODE, UNLIMITED_CYCLES,
 };
+pub use extra_keys::{
+    add_extra_keys, extra_key_references, rekey_extra_keys, remove_extra_key, replace_extra_keys,
+};
 pub use form::{
     SANDBOX_MODES, SettingsForm, SettingsView, apply_form, form_model, settings_view, validate_form,
 };
 pub use form_toggles::SafetyToggles;
+pub use llm_options::{LlmOptionsForm, LlmOptionsView, saving_policy};
 pub use orchestration::{ORCHESTRATOR_MODE, SINGLE_MODE, normalize_orchestration_mode};
 pub use paths::{APP_DIR_NAME, AppPaths, home_dir};
 pub use pointer_mode::normalize_pointer_mode;

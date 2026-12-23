@@ -10,6 +10,7 @@ pub mod gateway_state;
 mod harness_setup;
 mod hydrate;
 mod integrations_setup;
+mod llm_services;
 mod local_clock;
 pub mod mentions;
 mod models;
@@ -22,6 +23,9 @@ mod ops_egress;
 mod ops_estop;
 mod ops_gateway;
 mod ops_goals;
+mod ops_llm;
+mod ops_llm_catalog;
+mod ops_llm_saving;
 mod ops_mcp;
 mod ops_mcp_import;
 mod ops_memory;
@@ -58,6 +62,7 @@ use std::sync::mpsc::Sender;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use agentic_core::agent::{AgentRuntime, CompletionEvent, PageAwareLlm, StreamSink};
+use llm_services::LlmServices;
 use serde_json::Value;
 use session::PanelSession;
 use side_questions::SideQuestions;
@@ -80,6 +85,7 @@ pub struct AgentHost {
     last_hydrate: Mutex<Value>,
     session: Mutex<PanelSession>,
     side_questions: SideQuestions,
+    llm_services: LlmServices,
 }
 
 impl AgentHost {
@@ -97,6 +103,10 @@ impl AgentHost {
 
     fn side_questions(&self) -> &SideQuestions {
         &self.side_questions
+    }
+
+    pub fn llm_services(&self) -> &LlmServices {
+        &self.llm_services
     }
 
     pub fn completions(&self) -> Option<Sender<CompletionEvent>> {

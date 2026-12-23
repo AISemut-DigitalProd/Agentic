@@ -9,11 +9,11 @@ use agentic_core::checkpoint::RunStore;
 use agentic_core::cli_agents::{CliAgentRunner, set_cli_configs};
 use agentic_core::files::FileTools;
 use agentic_core::hot_bookmarks::HotBookmarks;
-use agentic_core::llm::LlmClient;
+use agentic_core::llm::{KeyPoolSet, LlmClient, ModelSpec, SavingPolicy};
 use agentic_core::mcp::{LlmSampler, McpConfig};
 use agentic_core::memory::MemoryStore;
 use agentic_core::prompt::base_prompt;
-use agentic_core::settings::{AgentSettings, chat_request_template, home_dir};
+use agentic_core::settings::{AgentSettings, chat_request_template, home_dir, load_secrets};
 use agentic_core::skills::SkillLibrary;
 use agentic_core::tools::agent_tools;
 use agentic_core::usage::{TokenStats, UsageListener};
@@ -34,19 +34,29 @@ use super::runtime_services::{goal_board, mcp_runner, memory_embedder};
 use super::shadow_setup::shadow_checkpoints;
 use super::smart_setup::smart_approval;
 use super::title_flow::install_title_sampler;
-use super::{HostRuntime, PageExecutor, PanelUi};
+use super::{AgentHost, HostRuntime, PageExecutor, PanelUi};
 use crate::bridge::{CONTEXT_JS, WebviewBrowser};
 use crate::state::AppState;
 use crate::tabs::install_topic_labeler;
 
+pub(super) struct BuildInputs {
+    pub http: reqwest::Client,
+    pub models: Vec<ModelSpec>,
+    pub policy: SavingPolicy,
+}
+
 pub(super) fn build_runtime(
     app: &AppHandle,
     settings: &AgentSettings,
-    http: reqwest::Client,
-    models: Vec<agentic_core::llm::ModelSpec>,
+    inputs: BuildInputs,
     completions: Sender<CompletionEvent>,
     receiver: Receiver<CompletionEvent>,
 ) -> HostRuntime {
+    let BuildInputs {
+        http,
+        models,
+        policy,
+    } = inputs;
     let embedder = memory_embedder(app, settings, &http, &completions);
     let fibo = fibo_runner(&http, &completions);
     let external = external_runner(&app.state::<AppState>().paths, &completions);
@@ -61,7 +71,16 @@ pub(super) fn build_runtime(
             emit_usage(&usage_app, input, output, cache)
         }),
     );
-    let client = Arc::new(LlmClient::new(http).with_token_stats(stats));
+    let pools = KeyPoolSet::for_models(
+        &settings.agent_key_pool,
+        &load_secrets(&app.state::<AppState>().paths),
+        &template.models,
+    );
+    let client = Arc::new(
+        LlmClient::new(http)
+            .with_token_stats(stats)
+            .with_key_pools(pools),
+    );
     let sampler = LlmSampler::new(client.clone(), template.clone());
     install_topic_labeler(
         app,
@@ -80,7 +99,9 @@ pub(super) fn build_runtime(
     );
     let script = ScriptRunner::new(Arc::new(LinuxScriptLauncher::new()), completions.clone());
     let handle = tauri::async_runtime::handle().inner().clone();
-    let bridge = LlmBridge::new(client, handle, template);
+    let tracker = app.state::<AgentHost>().llm_services().tracker();
+    let bridge = LlmBridge::new(client, handle, template).with_savings_tracker(tracker);
+    bridge.set_saving_policy(policy);
     bridge.set_mixture_config(settings.agent_mixture.clone());
     let browser = Arc::new(WebviewBrowser::new(app.clone()));
     let alert_app = app.clone();

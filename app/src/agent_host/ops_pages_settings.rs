@@ -52,7 +52,7 @@ fn parse_form(payload: &Value) -> Option<SettingsForm> {
     serde_json::from_value(payload[FORM_FIELD].clone()).ok()
 }
 
-fn agent_running(app: &AppHandle) -> bool {
+pub(super) fn agent_running(app: &AppHandle) -> bool {
     app.state::<AgentHost>()
         .runtime()
         .as_ref()
