@@ -32,3 +32,4 @@ body.side-open #cxBackdrop{display:block}
   body.agent-full #cxBackdrop{display:none}
   body.agent-full #sideToggle,body.agent-full #sideCollapse{display:none}
 }
+.cx-thread-rename{width:100%;padding:6px 9px;border-radius:var(--r-sm);border:1px solid var(--active);background:var(--hover);color:var(--fg);font:inherit;font-size:13.5px;outline:none}

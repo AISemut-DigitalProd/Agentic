@@ -88,3 +88,5 @@ pub const MCP_RESOURCE_ERROR_LOG: &str = "MCP resource error: ";
 pub const MCP_RESOURCE_LOG: &str = "🔌 resource {server} {uri}";
 pub const MCP_PROMPT_ERROR_LOG: &str = "MCP prompt error: ";
 pub const MCP_PROMPT_LOG: &str = "🔌 prompt {server} {name}";
+pub const REFS_ATTACHED_LOG: &str = "📎 {count} @-references attached to the prompt.";
+pub const REFS_WARNING_LOG: &str = "⚠ @-reference: {warning}";

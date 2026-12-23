@@ -12,6 +12,7 @@ use super::hydrate::send_hydrate;
 use super::mentions::{collect_live_context, plan_mentions};
 use super::ops_runtime::{set_layout, sync_running, with_runtime};
 use super::panel_ui::emit_log;
+use super::refs_flow::{defer_for_references, join_context, references_context};
 use super::side_questions::handle_chat as handle_side_question;
 use super::thread_ops::{chat_journal, prompt_journal};
 use super::{
@@ -63,9 +64,18 @@ pub fn agent_op(app: AppHandle, payload: Value) {
     send_hydrate(&app);
 }
 
+pub(super) fn resume_chat(app: &AppHandle, payload: &Value) {
+    chat(app, payload);
+    sync_running(app);
+    send_hydrate(app);
+}
+
 fn chat(app: &AppHandle, payload: &Value) {
     let text = payload["text"].as_str().unwrap_or_default();
     if handle_side_question(app, text) {
+        return;
+    }
+    if defer_for_references(app, payload) {
         return;
     }
     record_prompt(app, text);
@@ -76,13 +86,13 @@ fn chat(app: &AppHandle, payload: &Value) {
             return;
         }
         if runtime.awaits_reply() {
-            runtime.chat(NO_EXTRA_CONTEXT, text, Instant::now());
+            runtime.chat(references_context(payload), text, Instant::now());
             return;
         }
         app.state::<AppState>().guards().clear();
         prepare_run(app, runtime, payload);
         pin_agent_to_active(app);
-        start_with_mentions(app, runtime, host.completions(), text);
+        start_with_mentions(app, runtime, host.completions(), payload);
         return;
     }
     drop(guard);
@@ -137,14 +147,15 @@ fn start_with_mentions(
     app: &AppHandle,
     runtime: &mut HostRuntime,
     completions: Option<Sender<CompletionEvent>>,
-    text: &str,
+    payload: &Value,
 ) {
+    let text = payload["text"].as_str().unwrap_or_default();
     let plan = plan_mentions(app, text);
     let paths = &app.state::<AppState>().paths;
     let extra = compose_context(
         &paths.workspace_dir(),
         &paths.config_dir,
-        &plan.system_extra,
+        &join_context(&plan.system_extra, references_context(payload)),
     );
     runtime.chat(&extra, &plan.task, Instant::now());
     let Some(sender) = completions.filter(|_| runtime.state.running) else {

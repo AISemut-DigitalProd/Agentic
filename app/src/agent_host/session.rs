@@ -3,6 +3,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use agentic_core::output::AgentOutput;
 use agentic_core::threads::{AgentThread, ThreadStore};
+use agentic_core::title::{TitleSource, derive_title};
 use serde_json::Value;
 
 const LOG_BUFFER_LIMIT: usize = 400;
@@ -78,6 +79,7 @@ impl PanelSession {
         Some(AgentThread {
             id,
             title: thread_title(&messages),
+            title_source: Some(TitleSource::Derived),
             created_at: self.created_at,
             updated_at: now,
             logs: self.logs(),
@@ -89,7 +91,7 @@ impl PanelSession {
 
 pub fn save_thread(store: &ThreadStore, thread: Option<AgentThread>) {
     if let Some(thread) = thread {
-        store.save(&thread).ok();
+        store.save_keeping_better_title(&thread).ok();
     }
 }
 
@@ -99,7 +101,8 @@ fn thread_title(messages: &[Value]) -> String {
         .find(|message| message["role"] == "user")
         .and_then(|message| message["content"].as_str())
         .unwrap_or(UNTITLED_THREAD);
-    first_user.chars().take(THREAD_TITLE_LIMIT).collect()
+    derive_title(first_user)
+        .unwrap_or_else(|| first_user.chars().take(THREAD_TITLE_LIMIT).collect())
 }
 
 fn now_secs() -> u64 {

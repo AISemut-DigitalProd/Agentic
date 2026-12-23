@@ -6,6 +6,7 @@ use serde_json::Value;
 
 use crate::output::AgentOutput;
 use crate::settings::{create_private_dir, write_private};
+use crate::title::TitleSource;
 
 const THREAD_EXTENSION: &str = "json";
 
@@ -14,6 +15,8 @@ const THREAD_EXTENSION: &str = "json";
 pub struct AgentThread {
     pub id: String,
     pub title: String,
+    #[serde(default)]
+    pub title_source: Option<TitleSource>,
     pub created_at: u64,
     pub updated_at: u64,
     pub logs: Vec<String>,

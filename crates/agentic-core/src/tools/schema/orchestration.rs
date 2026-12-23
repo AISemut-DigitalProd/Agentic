@@ -6,11 +6,25 @@ pub(super) fn orchestration_tools() -> Vec<Value> {
     vec![
         tool(
             "todo",
-            "Manage the task todo list (list, add, done).",
+            "Manage the task todo list (list, add, done, write). write replaces the whole list (or merges by id when merge is true) and returns the list with a revision number; the active list is restored after context compression.",
             json!({
-                "op": { "type": "string", "enum": ["list", "add", "done"] },
+                "op": { "type": "string", "enum": ["list", "add", "done", "write"] },
                 "text": { "type": "string" },
-                "index": { "type": "integer" }
+                "index": { "type": "integer" },
+                "todos": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": { "type": "string" },
+                            "content": { "type": "string" },
+                            "status": { "type": "string", "enum": ["pending", "in_progress", "completed", "cancelled"] },
+                            "parent": { "type": "string" }
+                        },
+                        "required": ["id", "content", "status"]
+                    }
+                },
+                "merge": { "type": "boolean", "description": "With write: update items by id instead of replacing the list." }
             }),
             &["op"],
         ),

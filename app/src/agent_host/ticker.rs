@@ -10,7 +10,7 @@ use super::hydrate::{send_hydrate, send_hydrate_if_changed};
 use super::page_events::deliver_page_events;
 use super::panel_ui::emit_stream;
 use super::side_questions::deliver_finished;
-use super::thread_ops::persist_when_stopped;
+use super::thread_ops::{persist_first_message, persist_when_stopped};
 
 const TICK_STAGE: &str = "ticker.tick";
 
@@ -41,6 +41,7 @@ fn tick(app: &AppHandle) {
         runtime.tick(Instant::now());
         deliver_page_events(app, runtime);
     }
+    persist_first_message(app);
     if persist_when_stopped(app) {
         send_hydrate(app);
     } else {

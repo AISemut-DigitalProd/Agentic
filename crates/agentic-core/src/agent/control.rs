@@ -17,10 +17,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if text.is_empty() && !self.has_attached_image() {
             return;
         }
-        if self.state.question.take().is_some() {
+        if let Some(question) = self.state.question.take() {
             self.state
                 .messages
-                .push(json!({"role": "user", "content": format!("User answer: {text}")}));
+                .push(json!({"role": "user", "content": question.answer_message(text)}));
             self.state.running = true;
             self.state.pending_at = Some(now);
             self.ui

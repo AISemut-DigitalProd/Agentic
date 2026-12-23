@@ -4,6 +4,7 @@ use tauri::{AppHandle, Manager};
 use super::AgentHost;
 use super::panel_ui::emit_log;
 use super::session::save_thread;
+use super::title_flow::upgrade_active_title;
 use crate::state::AppState;
 
 pub const RECENT_PROMPT_LIMIT: usize = 5;
@@ -43,12 +44,21 @@ pub fn persist_active_thread(app: &AppHandle) {
     save_thread(&thread_store(app), thread);
 }
 
+pub fn persist_first_message(app: &AppHandle) {
+    let host = app.state::<AgentHost>();
+    if host.session().active_thread().is_some() {
+        return;
+    }
+    persist_active_thread(app);
+}
+
 pub fn persist_when_stopped(app: &AppHandle) -> bool {
     let host = app.state::<AgentHost>();
     let running = host.runtime().as_ref().is_some_and(|rt| rt.state.running);
     let stopped = host.session().running_stopped(running);
     if stopped {
         persist_active_thread(app);
+        upgrade_active_title(app);
     }
     stopped
 }

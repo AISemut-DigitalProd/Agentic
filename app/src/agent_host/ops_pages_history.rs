@@ -4,6 +4,7 @@ use tauri::AppHandle;
 
 use super::panel_ui::emit;
 use super::thread_ops::{load_thread, prompt_journal, thread_summaries};
+use super::title_flow::rename_thread;
 
 const HISTORY_EVENT: &str = "histRender";
 const PROMPT_FILL_EVENT: &str = "histFillPrompt";
@@ -17,6 +18,7 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
     match op {
         "histPage" => page(app, payload),
         "histOpen" => open(app, payload),
+        "histRename" => rename(app, payload),
         _ => return false,
     }
     true
@@ -65,4 +67,10 @@ fn open(app: &AppHandle, payload: &Value) {
     if let Some(text) = payload["text"].as_str() {
         emit(app, PROMPT_FILL_EVENT, text);
     }
+}
+
+fn rename(app: &AppHandle, payload: &Value) {
+    let id = payload["id"].as_str().unwrap_or_default();
+    let title = payload["title"].as_str().unwrap_or_default();
+    rename_thread(app, id, title);
 }

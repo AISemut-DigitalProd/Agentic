@@ -36,6 +36,7 @@ mod ops_trajectory;
 mod ops_update;
 mod page_events;
 pub(crate) mod panel_ui;
+mod refs_flow;
 mod runtime_extras;
 mod runtime_services;
 mod session;
@@ -45,6 +46,7 @@ mod side_questions;
 mod smart_setup;
 mod thread_ops;
 mod ticker;
+pub(crate) mod title_flow;
 mod watch_setup;
 
 use std::sync::atomic::{AtomicU64, Ordering};

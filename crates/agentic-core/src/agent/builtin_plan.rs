@@ -78,37 +78,6 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         }
     }
 
-    pub(super) fn todo(&mut self, action: &Value) -> ActionOutcome {
-        let observation = match action["op"].as_str().unwrap_or("list") {
-            "add" => {
-                let text = action["text"]
-                    .as_str()
-                    .unwrap_or_default()
-                    .trim()
-                    .to_string();
-                if text.is_empty() {
-                    "ok: todo".to_string()
-                } else {
-                    let milestone = Milestone::new(text.clone(), MilestoneStatus::Pending);
-                    self.state.milestones.push(milestone);
-                    format!("Todo added: {text}")
-                }
-            }
-            "done" => {
-                let index = action["index"].as_u64().unwrap_or_default() as usize;
-                match self.state.milestones.get_mut(index) {
-                    Some(milestone) => {
-                        milestone.status = MilestoneStatus::Done;
-                        format!("Todo #{index} completed: {}", milestone.title)
-                    }
-                    None => format!("Todo #{index} not found."),
-                }
-            }
-            _ => self.todo_list(),
-        };
-        ActionOutcome::Continue { observation }
-    }
-
     pub(super) fn note(&mut self, action: &Value) -> ActionOutcome {
         let fact = action["fact"]
             .as_str()
@@ -133,19 +102,6 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         ActionOutcome::Continue {
             observation: format!("Saved to working memory ({count} facts). Continue next action."),
         }
-    }
-
-    fn todo_list(&self) -> String {
-        if self.state.milestones.is_empty() {
-            return "Todo list is empty.".into();
-        }
-        self.state
-            .milestones
-            .iter()
-            .enumerate()
-            .map(|(i, m)| format!("[{i}] {:?} {}", m.status, m.title))
-            .collect::<Vec<_>>()
-            .join("\n")
     }
 
     pub(super) fn start_next_pending(&mut self) {

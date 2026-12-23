@@ -78,4 +78,6 @@ pub const ENTRIES: &[Entry] = &[
     ("side_answer_log", SIDE_ANSWER_LOG),
     ("side_failed_log", SIDE_FAILED_LOG),
     ("side_no_agent_log", SIDE_NO_AGENT_LOG),
+    ("refs_attached_log", REFS_ATTACHED_LOG),
+    ("refs_warning_log", REFS_WARNING_LOG),
 ];

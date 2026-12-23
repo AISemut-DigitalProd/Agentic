@@ -20,6 +20,7 @@ use crate::files::SubdirHints;
 use crate::guard::{EmptyReplyGuard, RetryBudget, ToolLoopGuard};
 use crate::handoff::HandoffState;
 use crate::llm::ToolCall;
+use crate::todo::TodoStore;
 
 pub const DEFAULT_MAX_STEPS: u32 = 40;
 pub const FIRST_CYCLE: u32 = 1;
@@ -51,6 +52,7 @@ pub struct AgentState {
     pub question: Option<Question>,
     pub question_id: u64,
     pub milestones: Vec<Milestone>,
+    pub todos: TodoStore,
     pub scratchpad: Vec<String>,
     pub verify_nagged: bool,
     pub last_summary: String,
@@ -113,6 +115,7 @@ impl Default for AgentState {
             question: None,
             question_id: 0,
             milestones: Vec::new(),
+            todos: TodoStore::new(),
             scratchpad: Vec::new(),
             verify_nagged: false,
             last_summary: String::new(),

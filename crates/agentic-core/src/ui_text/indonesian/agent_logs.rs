@@ -188,4 +188,9 @@ pub const ENTRIES: &[Entry] = &[
         "side_no_agent_log",
         "💡 Pertanyaan sampingan (/btw) belum bisa dijawab: agent belum siap.",
     ),
+    (
+        "refs_attached_log",
+        "📎 {count} rujukan @ dilampirkan ke prompt.",
+    ),
+    ("refs_warning_log", "⚠ Rujukan @: {warning}"),
 ];

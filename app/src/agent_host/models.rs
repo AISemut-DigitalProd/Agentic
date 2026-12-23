@@ -33,6 +33,7 @@ use super::runtime_extras::attach_extras;
 use super::runtime_services::{goal_board, mcp_runner, memory_embedder};
 use super::shadow_setup::shadow_checkpoints;
 use super::smart_setup::smart_approval;
+use super::title_flow::install_title_sampler;
 use super::{HostRuntime, PageExecutor, PanelUi};
 use crate::bridge::{CONTEXT_JS, WebviewBrowser};
 use crate::state::AppState;
@@ -63,6 +64,10 @@ pub(super) fn build_runtime(
     let client = Arc::new(LlmClient::new(http).with_token_stats(stats));
     let sampler = LlmSampler::new(client.clone(), template.clone());
     install_topic_labeler(
+        app,
+        Arc::new(LlmSampler::new(client.clone(), template.clone())),
+    );
+    install_title_sampler(
         app,
         Arc::new(LlmSampler::new(client.clone(), template.clone())),
     );

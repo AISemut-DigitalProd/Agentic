@@ -20,6 +20,7 @@ function sidebarThreadButton(thread, activeId) {
     resetSessionTokens();
     send({ op: 'agentLoadThread', id: String(thread.id) });
   };
+  btn.ondblclick = () => beginThreadRename(btn, thread);
   return btn;
 }
 

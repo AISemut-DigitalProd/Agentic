@@ -7,6 +7,7 @@ use crate::context::hygiene::{
     KEEP_TAIL_MESSAGES, PINNED_HEAD, collapse_history, deterministic_summary, history_split,
     needs_history_compression, summary_request,
 };
+use crate::todo::reinject_todos;
 use crate::ui_text::{SUMMARY_APPLIED_LOG, SUMMARY_STARTED_LOG};
 
 const TASK_INDEX: usize = 1;
@@ -56,6 +57,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             .filter(|text| !text.is_empty())
             .unwrap_or_else(|| deterministic_summary(&messages[PINNED_HEAD..split]));
         collapse_history(messages, split, &summary);
+        reinject_todos(messages, &self.state.todos);
         self.ui.log(SUMMARY_APPLIED_LOG);
     }
 
@@ -69,6 +71,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if !self.llm.summarize(request, slot.clone()) {
             let summary = deterministic_summary(&messages[PINNED_HEAD..split]);
             collapse_history(&mut self.state.messages, split, &summary);
+            reinject_todos(&mut self.state.messages, &self.state.todos);
             return;
         }
         self.state.pending_summary = Some(PendingSummary {
