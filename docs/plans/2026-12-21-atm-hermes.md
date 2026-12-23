@@ -155,19 +155,19 @@ Kolom input dan chip di panel peliharaan untuk mengirim perintah tanpa membuka U
 Tiruan `tools/file_state.py`. Cap baca per agent dan kunci per path, supaya subagent tidak menimpa tulisan yang lebih baru.
 
 ### R9. Persetujuan pintar
-- Status: [x] selesai. `approval/smart.rs` + `AgentRuntime::with_smart_approval`; hanya vonis low-risk eksplisit yang melewati prompt. Opt-in, belum dipakai app.
+- Status: [x] selesai. `approval/smart.rs` + `AgentRuntime::with_smart_approval`; hanya vonis low-risk eksplisit yang melewati prompt. Opt-in, belum dipakai app. Disambung: setelan `agent_smart_approval` (bawaan mati) dan toggle "Persetujuan pintar" di Pengaturan, juri `approval/model_judge.rs` memakai model bantu dengan batas 30 detik, host sensitif dan risiko External tidak pernah lewat juri.
 Tiruan `tools/approval_smart.py`. Model murah menilai risiko perintah. Komentar shell dibuang dulu, perintah dibungkus XML, dan instruksi di dalamnya diabaikan. Saat ragu, tetap minta izin pengguna.
 
 ### R10. Cek malware OSV
-- Status: [x] selesai. `mcp/osv_guard.rs` di `StdioPool::with_osv_guard`; blok hanya MAL-*, timeout 300 ms, cache disk, fail-open. Opt-in, belum dipakai app.
+- Status: [x] selesai. `mcp/osv_guard.rs` di `StdioPool::with_osv_guard`; blok hanya MAL-*, timeout 300 ms, cache disk, fail-open. Opt-in, belum dipakai app. Disambung: `mcp_runner` memasang `with_osv_guard` lewat `HttpOsvPort` bila `agent_mcp_osv_check` aktif (bawaan nyala), server yang diblokir dicatat di panel.
 Tiruan `tools/osv_check.py`. Cek advisory MAL-* sebelum server MCP npx atau uvx dijalankan. Sekitar 300 ms, cache di disk, dan tetap lanjut kalau layanan tidak bisa dijangkau.
 
 ### R11. Cache hasil web
-- Status: [x] selesai. `net/search_cache.rs` (TTL 20 menit, bucket limit, single-flight) dan `net/extract_cache.rs` (TTL 1 jam). Opt-in lewat `cached_research`.
+- Status: [x] selesai. `net/search_cache.rs` (TTL 20 menit, bucket limit, single-flight) dan `net/extract_cache.rs` (TTL 1 jam). Opt-in lewat `cached_research`. Disambung: `web_search` dan `web_extract` di app lewat `WebCaches` (dipegang `AppState`), cache dipakai setelah cek keamanan, URL yang memuat placeholder vault tidak di-cache.
 Tiruan `tools/web_result_cache.py`. TTL 20 menit, satu panggilan untuk pencarian identik yang sedang berjalan, batas dibulatkan ke 10, 20, 50, atau 100, dan cache ekstrak di disk. Cache hanya dipakai setelah cek keamanan lolos.
 
 ### R12. Pertanyaan sampingan
-- Status: [x] selesai. `AgentRuntime::ask_side_question`, fork tanpa tool, riwayat utama tidak berubah. Belum ada parsing /btw di app.
+- Status: [x] selesai. `AgentRuntime::ask_side_question`, fork tanpa tool, riwayat utama tidak berubah. Belum ada parsing /btw di app. Disambung: pesan berawalan `/btw` dijawab lewat `ask_side_question` tanpa mengubah run, jawaban dipoll ticker (`side_questions.rs`) dan tampil sebagai baris 💡. `PageAwareLlm` kini meneruskan `ask_side`.
 Tiruan `agent/side_question.py`. Dijawab lewat fork dengan cache yang sama dan tanpa tool, jadi riwayat utama tidak berubah.
 
 ### R13. Petunjuk subfolder
@@ -175,7 +175,7 @@ Tiruan `agent/side_question.py`. Dijawab lewat fork dengan cache yang sama dan t
 Tiruan `agent/subdirectory_hints.py`. Saat tool menyentuh folder yang punya `AGENTS.md`, isinya ditempel ke hasil tool, bukan ke prompt sistem, supaya cache tetap kena.
 
 ### R14. Tool klarifikasi dan todo bernomor revisi
-- Status: [x] selesai. Modul clarify dan todo plus reinject setelah kompresi; belum di-wire ke app.
+- Status: [x] selesai. Modul clarify dan todo plus reinject setelah kompresi; belum di-wire ke app. Disambung: tool `todo` memakai `TodoStore` bernomor revisi (`builtin_todo.rs`) dan disuntik ulang setelah kompresi riwayat; jawaban `ask_user` berpilihan dikirim sebagai hasil clarify terstruktur.
 Tiruan `tools/clarify_tool.py` dan `tools/todo_tool.py`. Pertanyaan pilihan ganda terstruktur untuk pengguna. Todo membawa nomor revisi dan disuntik ulang setelah kompresi H2.
 
 ### R15. Delegasi yang lebih kuat
@@ -187,31 +187,31 @@ Tambahan untuk delegate (sekarang `MAX_ACTIVE_WORKERS=2`):
 - Isolasi git worktree, yang hanya dihapus kalau terbukti bersih (`tools/subagent_worktree.py`).
 
 ### R16. Judul otomatis dua tahap
-- Status: [x] selesai. Judul otomatis (Derived < Llm < User); belum di-wire ke threads/store dan app.
+- Status: [x] selesai. Judul otomatis (Derived < Llm < User); belum di-wire ke threads/store dan app. Disambung: judul turunan dipasang saat pesan pertama, judul LLM diminta di latar saat run berhenti (`title_flow.rs`), rename dengan klik ganda di sidebar menandai judul User.
 Tiruan `agent/title_generator.py`. Judul instan dari aturan, lalu ditingkatkan oleh model murah. Prioritasnya turunan, lalu LLM, lalu pengguna, jadi suntingan pengguna tidak pernah tertimpa.
 
 ### R17. Penyaring tag think saat streaming
-- Status: [x] selesai. Think scrubber; belum dipasang di streaming.
+- Status: [x] selesai. Think scrubber; belum dipasang di streaming. Disambung: `SseAccumulator` menyaring konten streaming lewat `ThinkScrubber`. Jalur non-streaming dan model CLI belum disaring.
 Tiruan `agent/think_scrubber.py`. Tag `<think>` yang baru separuh ditahan dulu saat streaming.
 
 ### R18. Tombol darurat
-- Status: [x] selesai. Marker ESTOP dan gate scheduler; gateway belum ada, PauseGate baru API.
+- Status: [x] selesai. Marker ESTOP dan gate scheduler; gateway belum ada, PauseGate baru API. Disambung: marker ESTOP di `config_dir/ESTOP` menahan job terjadwal dan run non-interaktif, ops `agentEstopOn/Off/Status`, status ikut di hydrate. Belum ada tombol UI.
 Tiruan `agent/estop.py`. Satu file penanda menghentikan jadwal dan pekerjaan gateway yang baru.
 
 ### R19. Izin tulis memori dan skill, plus asal-usul
-- Status: [x] selesai. Gate izin tulis dan provenance skill; belum di-wire ke penulis memori/skill.
+- Status: [x] selesai. Gate izin tulis dan provenance skill; belum di-wire ke penulis memori/skill. Disambung: tulisan memori dan skill melewati `write_guard.rs`, ditahan di `PendingStore` bila setelan `agent_memory_write_approval`/`agent_skill_write_approval` aktif (toggle di Pengaturan), disetujui di halaman Izin. Provenance dipasang di create/commit/learn skill.
 Tiruan `tools/write_approval.py` dan `tools/skill_provenance.py`. Tulisan lintas sesi ditahan untuk disetujui. Skill ditandai buatan agent atau permintaan pengguna.
 
 ### R20. Pemindai pola ancaman dan redaksi rahasia
-- Status: [x] selesai. Pustaka pola ancaman dan redaksi 6/4; belum dipasang di konteks, memori, dan hasil tool.
+- Status: [x] selesai. Pustaka pola ancaman dan redaksi 6/4; belum dipasang di konteks, memori, dan hasil tool. Disambung: semua observasi diredaksi di `push_observation`, tulisan memori ditolak bila cocok pola ancaman dan diredaksi bila tidak, isi skill dan file konteks diberi peringatan tanpa dibuang.
 Tiruan `tools/threat_patterns.py` dan `agent/redact.py`. Satu pustaka regex untuk promptware, eksfiltrasi, dan pembajakan peran, yang dipakai di konteks, memori, dan hasil tool. Token pendek disamarkan penuh, token panjang menyisakan 6 karakter awal dan 4 karakter akhir.
 
 ### R21. Hook shell
-- Status: [x] selesai. Hook shell pre/post dengan consent; belum di-wire ke dispatch tool dan app.
+- Status: [x] selesai. Hook shell pre/post dengan consent; belum di-wire ke dispatch tool dan app. Disambung: hook dari `config_dir/shell-hooks.json`, izin pertama lewat kartu izin yang ada, pre-hook di `admit_action` (exit 2 blokir), post-hook setelah outcome. Pre-hook belum bisa mengubah argumen.
 Tiruan `agent/shell_hooks.py`. Hook sebelum dan sesudah tool lewat JSON di stdin dan stdout. Exit code 2 berarti blokir, dan izin diminta saat pertama dipakai.
 
 ### R22. Rujukan @
-- Status: [x] selesai. Ekspansi rujukan @; DiffPort/UrlPort belum punya adapter, belum di-wire ke prompt.
+- Status: [x] selesai. Ekspansi rujukan @; DiffPort/UrlPort belum punya adapter, belum di-wire ke prompt. Disambung: `@file:`, `@folder:`, `@diff`, `@url:` dibentangkan di jalur chat (`refs_flow`) dengan adapter `GitDiffPort` dan `WebUrlPort`, file dijail ke workspace.
 Tiruan `agent/context_references.py`. `@file:`, `@folder:`, `@diff`, dan `@url:` dibentangkan di dalam prompt.
 
 ### R23. Registri model dan reset rate limit
@@ -219,7 +219,7 @@ Tiruan `agent/context_references.py`. `@file:`, `@folder:`, `@diff`, dan `@url:`
 Tiruan `agent/models_dev.py`, `agent/rate_limit_tracker.py`, dan `agent/fallback_cooldown.py`. Registri models.dev memakai stale-while-revalidate, ETag, dan backoff 5 menit. `llm/breaker.rs` memakai waktu reset dari header rate limit, bukan cooldown tetap, dan model yang ditolak karena hak akses ditandai per sesi.
 
 ### R24. Kurator skill dan memori beku
-- Status: [x] selesai (API saja). Curator idle-trigger (ClockPort), usage sidecar .usage.json, transisi active/stale/archived, arsip ke skills/.archive tanpa hapus, skip pinned, hanya skill agent-made (provenance R19), FrozenMemory snapshot. Gap: belum di-wire ke runtime/app (tick, record_use, FrozenMemory di system prompt), pass konsolidasi LLM dan laporan curator belum diport, view count belum ada.
+- Status: [x] selesai (API saja). Curator idle-trigger (ClockPort), usage sidecar .usage.json, transisi active/stale/archived, arsip ke skills/.archive tanpa hapus, skip pinned, hanya skill agent-made (provenance R19), FrozenMemory snapshot. Gap: belum di-wire ke runtime/app (tick, record_use, FrozenMemory di system prompt), pass konsolidasi LLM dan laporan curator belum diport, view count belum ada. Disambung: `use_skill` mencatat pemakaian, kurator dicek tiap 60 detik saat agent diam (hanya mengarsipkan), memori diambil sebagai `FrozenMemory` di awal run. Pass konsolidasi LLM belum ada.
 Tiruan `agent/curator.py` dan `tools/skill_usage.py`. Dipicu oleh masa diam, bukan cron. Skill diarsipkan, tidak dihapus. Yang dipin dilewati, dan hanya skill buatan agent yang disentuh (R19). Data pemakaian disimpan di sidecar `.usage.json`. Memori diambil sebagai snapshot beku di awal sesi supaya cache tetap stabil. Ini menggantikan L-H9.
 
 ## Fase 5. Besar dan sisa plan lama
@@ -257,7 +257,7 @@ Masing-masing baru diperinci saat akan dikerjakan:
 - L-F5. Mengendalikan aplikasi desktop Linux.
   - Status: [x] selesai. Modul `desktop/accessibility` (AT-SPI via python3 gi, filter, fallback, penomoran, `click_mark` desktop), 2 skill desktop. Celah: belum disambung ke tool/dispatch, AT-SPI belum dites di bus nyata, koordinat fallback tanpa offset `ScreenArea`, state ACTIVE di Wayland bisa hilang, mark tidak dibatalkan oleh aksi lain.
 - L-F6. Memantau halaman.
-  - Status: [x] selesai. Modul `watch` (spec, parse angka/kondisi, cek ringan lalu fallback browser, notifier, simpan JSON) dan tool `watch_page` (add/list/stop) via scheduler, maks 10 pantauan, interval min 60 dtk. Celah: belum ada adapter nyata fetch/browser/notifikasi desktop, notifikasi HP belum, app belum membuat `WatchService`, selector hanya bentuk sederhana, teks log belum di i18n.
+  - Status: [x] selesai. Modul `watch` (spec, parse angka/kondisi, cek ringan lalu fallback browser, notifier, simpan JSON) dan tool `watch_page` (add/list/stop) via scheduler, maks 10 pantauan, interval min 60 dtk. Celah: belum ada adapter nyata fetch/browser/notifikasi desktop, notifikasi HP belum, app belum membuat `WatchService`, selector hanya bentuk sederhana, teks log belum di i18n. Disambung: `watch_setup.rs` membuat `WatchService` dengan fetch HTTP publik dan notifier panel + `notify-send`, pengecekan jalan di thread terpisah. Fallback browser belum ada.
 - L-F7. Hemat untuk laptop biasa (memakai pola jeda saat tersembunyi dari M3).
   - Status: [x] selesai. Modul `llm/saving` (klasifikasi tugas, `SavingPolicy`, `route_task` Local/Cheap/Main, `SavingsTracker`) dan `agentic-linux/system/ram` (`ProcMemInfo`), hemat ≥30% pada beban campuran palsu. Celah: belum disambung ke loop agen/klien LLM, belum ada field pengaturan, belum ada UI halaman pemakaian, klasifikasi hanya kata kunci.
 - L-F8. Putar ulang dan batalkan.
@@ -277,7 +277,7 @@ Masing-masing baru diperinci saat akan dikerjakan:
 - L-H11. Gateway pesan.
   - Status: [x] selesai. `gateway` (trait `MessagePlatform`, allowlist chat, tombol Setuju/Tolak, adapter gate dan parental, router dengan voice ke transkripsi, payload dan parser Telegram, token dari vault). Celah: belum ada transport HTTP nyata dan loop polling, belum upload screenshot lokal, belum WhatsApp/Discord, allowlist dan token belum ke pengaturan, alur gate belum memanggil `GateApprovals::request`.
 - L-H12. Jadwal tanpa LLM dan pengiriman hasil.
-  - Status: [x] selesai. `JobKind` Prompt/Script/Skill dan `DeliveryTarget` di job (serde default), `add_no_llm`, `ScriptJobRunner`, `SkillReplayPort` dengan `StepFallback`, `ScheduledJobExecutor`, `DeliveryPort`/`PlatformDelivery`, `AgentRuntime::with_job_executor`. Celah: belum ada executor produksi, app belum menyambung `with_job_executor` dan `PlatformDelivery`, belum ada tes `run_due_schedule` tingkat agen, log job script dan skill menampilkan prompt kosong.
+  - Status: [x] selesai. `JobKind` Prompt/Script/Skill dan `DeliveryTarget` di job (serde default), `add_no_llm`, `ScriptJobRunner`, `SkillReplayPort` dengan `StepFallback`, `ScheduledJobExecutor`, `DeliveryPort`/`PlatformDelivery`, `AgentRuntime::with_job_executor`. Celah: belum ada executor produksi, app belum menyambung `with_job_executor` dan `PlatformDelivery`, belum ada tes `run_due_schedule` tingkat agen, log job script dan skill menampilkan prompt kosong. Disambung: `ProductionJobExecutor` menjalankan job script lewat `LinuxScriptLauncher` di thread terpisah dan mengirim hasil ke panel; job skill memulai run agent terjadwal yang memuat skill. Log job kini menampilkan isi job.
 - L-H13. Tujuan jangka panjang dan Kanban.
   - Status: [x] selesai. Modul `goals` (tipe goal dan kartu Kanban, store dengan file lock, adapter delegasi, status goal otomatis dari kartu, kartu pindah otomatis dari hasil delegasi, validasi id replay, bukti dan outcome), tool `goal_board`, ops app list/create/add card/move card. Celah: `link_evidence` lama masih tanpa validasi, lock hanya advisory dan lokal, belum ada UI, app belum dijalankan, belum ada tes runtime penuh `accept_delegate`.
 - L-H14. Rollback file.
