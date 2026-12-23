@@ -9,10 +9,6 @@ function pgEl(tag, className, text) {
   return node;
 }
 
-function pgIcon(paths, size) {
-  return '<svg width="' + size + '" height="' + size + '" ' + UI_ICON_ATTRIBUTES + '>' + paths + '</svg>';
-}
-
 function pgTime(seconds) {
   return seconds ? new Date(seconds * KIT_MILLIS_PER_SECOND).toLocaleString(KIT_LOCALE) : '';
 }

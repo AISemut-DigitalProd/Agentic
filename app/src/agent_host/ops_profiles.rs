@@ -10,6 +10,7 @@ const SWITCH_OP: &str = "switchProfile";
 const CREATE_OP: &str = "createProfile";
 const RENAME_OP: &str = "renameProfile";
 const DELETE_OP: &str = "deleteProfile";
+const CHANGE_KIND_OP: &str = "changeProfileKind";
 const PROFILES_EVENT: &str = "profiles";
 const ID_KEY: &str = "id";
 const NAME_KEY: &str = "name";
@@ -41,16 +42,27 @@ fn run(store: &AgentProfileStore, op: &str, payload: &Value) -> Option<Result<()
             .map_err(describe),
         CREATE_OP => create(store, id, name, &payload[KIND_KEY]),
         RENAME_OP => store.rename(id, name).map(|_| ()).map_err(describe),
+        CHANGE_KIND_OP => change_kind(store, id, &payload[KIND_KEY]),
         DELETE_OP => store.delete(id).map_err(describe),
         _ => return None,
     };
     Some(outcome)
 }
 
+fn change_kind(store: &AgentProfileStore, id: &str, kind: &Value) -> Result<(), String> {
+    let kind = parse_kind(kind)?;
+    store
+        .change_kind(id, kind, None, NO_SESSION_CLOCK)
+        .map(|_| ())
+        .map_err(describe)
+}
+
+fn parse_kind(kind: &Value) -> Result<AgentProfileKind, String> {
+    serde_json::from_value(kind.clone()).map_err(|_| INVALID_KIND.to_string())
+}
+
 fn create(store: &AgentProfileStore, id: &str, name: &str, kind: &Value) -> Result<(), String> {
-    let kind: AgentProfileKind =
-        serde_json::from_value(kind.clone()).map_err(|_| INVALID_KIND.to_string())?;
-    let profile = AgentProfile::new(id, name, kind).map_err(describe)?;
+    let profile = AgentProfile::new(id, name, parse_kind(kind)?).map_err(describe)?;
     store.create(profile).map(|_| ()).map_err(describe)
 }
 

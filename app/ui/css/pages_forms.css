@@ -45,5 +45,3 @@ select.pg-input{appearance:none;padding-right:34px;background-image:url("data:im
 .cli-head{display:flex;align-items:center;gap:10px}
 .cli-head .pg-title{flex:1;min-width:0}
 .cli-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
-.cli-detected{padding:3px 10px;border-radius:var(--pill);background:var(--danger-soft);color:var(--danger);font-size:12px;font-weight:550}
-.cli-detected.on{background:var(--ok-soft);color:var(--ok)}

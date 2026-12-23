@@ -1,40 +1,35 @@
-const HISTORY_RANGES = [['day', 'Hari ini'], ['week', '7 hari'], ['month', '30 hari'], ['all', 'Semua']];
+const HISTORY_RANGES = [
+  { id: 'day', label: 'Hari ini' },
+  { id: 'week', label: '7 hari' },
+  { id: 'month', label: '30 hari' },
+  { id: 'all', label: 'Semua' }
+];
+const HISTORY_DEFAULT_RANGE = 'week';
+const HISTORY_PROMPT_PREVIEW_LENGTH = 120;
+
 const HISTORY_PAGE = {
   name: 'history',
   group: 'knowledge',
   icon: 'clock',
   description: 'Percakapan dan prompt lama, bisa dicari dan dipakai ulang.',
   title: 'Riwayat',
-  range: 'week',
+  range: HISTORY_DEFAULT_RANGE,
   query: '',
   setup(view) {
     this.view = view;
-    const search = pgSearchBar('Cari percakapan dan prompt…', (q) => { this.query = q; this.open(); });
-    const ranges = pgEl('div', 'pg-tabs');
-    HISTORY_RANGES.forEach(([value, label]) => ranges.append(this.rangeButton(value, label)));
-    search.bar.append(ranges);
+    const search = pgSearchBar('Cari percakapan dan prompt…', query => { this.query = query; this.load(); });
+    this.tabs = pgTabs(HISTORY_RANGES, range => { this.range = range; this.load(); });
+    search.bar.append(this.tabs.bar);
     view.head.after(search.bar);
-    this.ranges = ranges;
   },
-  rangeButton(value, label) {
-    const button = pgEl('button', 'pg-tab', label);
-    button.type = 'button';
-    button.dataset.range = value;
-    button.onclick = () => { this.range = value; this.open(); };
-    return button;
-  },
-  open() {
-    this.ranges.querySelectorAll('.pg-tab').forEach((b) => b.classList.toggle('on', b.dataset.range === this.range));
-    send({ op: 'histPage', range: this.range, q: this.query });
-  }
+  load() { send({ op: 'histPage', range: this.range, q: this.query }); },
+  open() { this.tabs.select(this.range); }
 };
 
 function historyThreadRow(thread) {
-  const row = pgEl('div', 'pg-item pg-click');
-  const text = pgEl('div', 'mem-txt');
-  text.append(pgEl('div', 'pg-title', thread.title || 'Percakapan tanpa judul'));
-  text.append(pgEl('div', 'pg-meta', pgTime(thread.updatedAt) + ' · ' + thread.outputCount + ' output'));
-  row.append(text);
+  const meta = pgTime(thread.updatedAt) + ' · ' + thread.outputCount + ' output';
+  const row = pgRow(thread.title || 'Percakapan tanpa judul', meta, [], 'chat');
+  row.classList.add('pg-click');
   row.onclick = () => {
     send({ op: 'histOpen', id: String(thread.id) });
     window.plPane('agent');
@@ -43,10 +38,18 @@ function historyThreadRow(thread) {
 }
 
 function historyPromptRow(prompt) {
-  const row = pgEl('div', 'pg-item pg-click');
-  row.append(pgEl('div', 'mem-txt', prompt));
+  const preview = prompt.length > HISTORY_PROMPT_PREVIEW_LENGTH ? prompt.slice(0, HISTORY_PROMPT_PREVIEW_LENGTH) + '…' : prompt;
+  const row = pgRow(preview, null, [], 'send');
+  row.classList.add('pg-click');
+  row.title = prompt;
   row.onclick = () => send({ op: 'histOpen', text: prompt });
   return row;
+}
+
+function historyGroup(title, rows) {
+  const card = pgCard();
+  card.append(pgSection(title, rows.length), ...rows);
+  return card;
 }
 
 window.histRender = function (history) {
@@ -54,13 +57,13 @@ window.histRender = function (history) {
   const prompts = Array.isArray(history?.prompts) ? history.prompts : [];
   const body = HISTORY_PAGE.view.body;
   if (!threads.length && !prompts.length) {
-    body.replaceChildren(pgEmpty('Tidak ditemukan', 'Coba rentang waktu atau kata kunci lain.'));
+    body.replaceChildren(pgEmpty('Tidak ditemukan', 'Coba rentang waktu atau kata kunci lain.', 'search'));
     return;
   }
-  body.replaceChildren(
-    pgEl('div', 'pg-section', 'Percakapan'), ...threads.map(historyThreadRow),
-    pgEl('div', 'pg-section', 'Prompt'), ...prompts.map(historyPromptRow)
-  );
+  const groups = [];
+  if (threads.length) groups.push(historyGroup('Percakapan', threads.map(historyThreadRow)));
+  if (prompts.length) groups.push(historyGroup('Prompt', prompts.map(historyPromptRow)));
+  body.replaceChildren(...groups);
 };
 
 window.histFillPrompt = function (text) {

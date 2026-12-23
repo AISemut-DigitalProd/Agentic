@@ -1,20 +1,22 @@
 const SETTINGS_SAVED_PLACEHOLDER = 'tersimpan — ketik untuk mengganti';
 const SETTINGS_EMPTY_KEY_PLACEHOLDER = 'belum ada';
-const SETTINGS_AGENT_SECTION = 'Agen';
-const SETTINGS_SAFETY_SECTION = 'Keamanan';
+const SETTINGS_MODEL_CARD = { title: 'Model utama', description: 'Model AI yang menjalankan agent.' };
+const SETTINGS_EMBED_CARD = { title: 'Embeddings', description: 'Dipakai untuk pencarian memori yang cerdas.' };
+const SETTINGS_AGENT_CARD = { title: 'Agen', description: 'Cara agent bekerja di komputer Anda.' };
+const SETTINGS_SAFETY_CARD = { title: 'Keamanan', description: 'Lapisan pengaman sebelum agent bertindak.' };
 const SETTINGS_TOGGLES = [
-  { key: 'autoAllow', label: 'Izinkan otomatis tanpa bertanya', section: SETTINGS_AGENT_SECTION },
-  { key: 'smartApproval', label: 'Persetujuan pintar', section: SETTINGS_SAFETY_SECTION },
-  { key: 'mcpOsvCheck', label: 'Cek malware server MCP', section: SETTINGS_SAFETY_SECTION },
-  { key: 'memoryWriteApproval', label: 'Setujui tulisan memori', section: SETTINGS_SAFETY_SECTION },
-  { key: 'skillWriteApproval', label: 'Setujui tulisan skill', section: SETTINGS_SAFETY_SECTION }
+  { key: 'autoAllow', label: 'Izinkan otomatis tanpa bertanya', hint: 'Agent langsung bertindak tanpa meminta persetujuan. Pakai dengan hati-hati.', card: SETTINGS_AGENT_CARD },
+  { key: 'smartApproval', label: 'Persetujuan pintar', hint: 'AI membantu menilai aksi berisiko sebelum menanyakan Anda.', card: SETTINGS_SAFETY_CARD },
+  { key: 'mcpOsvCheck', label: 'Cek malware server MCP', hint: 'Periksa paket server MCP terhadap database kerentanan.', card: SETTINGS_SAFETY_CARD },
+  { key: 'memoryWriteApproval', label: 'Setujui tulisan memori', hint: 'Memori baru menunggu persetujuan Anda.', card: SETTINGS_SAFETY_CARD },
+  { key: 'skillWriteApproval', label: 'Setujui tulisan skill', hint: 'Skill baru menunggu persetujuan Anda.', card: SETTINGS_SAFETY_CARD }
 ];
 const SETTINGS_TEXT_FIELDS = [
-  { key: 'label', label: 'Nama model', section: 'Model utama' },
-  { key: 'baseUrl', label: 'URL model' },
-  { key: 'model', label: 'ID model' },
-  { key: 'apiKey', label: 'API key', secret: 'apiKeySaved' },
-  { key: 'embedBase', label: 'URL embeddings', section: 'Embeddings' },
+  { key: 'label', label: 'Nama model', hint: 'Nama yang tampil di pemilih model.', card: SETTINGS_MODEL_CARD },
+  { key: 'baseUrl', label: 'URL model', hint: 'Alamat API yang kompatibel dengan OpenAI.' },
+  { key: 'model', label: 'ID model', hint: 'Contoh: gpt-4o atau nama model di server Anda.' },
+  { key: 'apiKey', label: 'API key', secret: 'apiKeySaved', hint: 'Disimpan aman, tidak ditampilkan lagi.' },
+  { key: 'embedBase', label: 'URL embeddings', card: SETTINGS_EMBED_CARD },
   { key: 'embedModel', label: 'Model embeddings' },
   { key: 'embedApiKey', label: 'API key embeddings', secret: 'embedApiKeySaved' }
 ];
@@ -27,47 +29,42 @@ const SETTINGS_PAGE = {
   title: 'Pengaturan',
   inputs: {},
   toggles: {},
+  cards: new Map(),
   setup(view) {
     this.form = pgEl('div', 'pg-stack-list');
     let card = null;
     SETTINGS_TEXT_FIELDS.forEach(field => {
-      if (field.section) card = this.addCard(field.section);
+      if (field.card) card = this.cardFor(field.card);
       this.addTextField(card, field);
     });
-    this.addAgentCard();
-    this.addSafetyCard();
+    this.addSandboxField();
+    this.addToggles();
     this.addActions();
     view.body.append(this.form);
   },
-  addCard(title) {
-    const card = pgCard(title);
+  cardFor(definition) {
+    if (this.cards.has(definition)) return this.cards.get(definition);
+    const card = pgCard(definition.title, definition.description);
+    this.cards.set(definition, card);
     this.form.append(card);
     return card;
   },
-  addAgentCard() {
-    const card = this.addCard(SETTINGS_AGENT_SECTION);
+  addSandboxField() {
     this.sandbox = pgEl('select', 'pg-input');
-    card.append(pgField('Mode sandbox Python', this.sandbox));
-    this.addToggles(card, SETTINGS_AGENT_SECTION);
+    this.cardFor(SETTINGS_AGENT_CARD).append(pgField('Mode sandbox Python', this.sandbox, 'Seberapa terisolasi kode Python yang dijalankan agent.'));
   },
-  addSafetyCard() {
-    this.addToggles(this.addCard(SETTINGS_SAFETY_SECTION), SETTINGS_SAFETY_SECTION);
-  },
-  addToggles(card, section) {
-    SETTINGS_TOGGLES.filter(toggle => toggle.section === section).forEach(toggle => {
-      const input = pgEl('input', 'pg-switch');
-      input.type = 'checkbox';
-      this.toggles[toggle.key] = input;
-      const row = pgEl('label', 'pg-toggle');
-      row.append(pgEl('span', 'pg-label', toggle.label), input);
-      card.append(row);
+  addToggles() {
+    SETTINGS_TOGGLES.forEach(definition => {
+      const toggle = pgToggle(definition.label, definition.hint);
+      this.toggles[definition.key] = toggle.input;
+      this.cardFor(definition.card).append(toggle.row);
     });
   },
   addActions() {
     const actions = pgEl('div', 'pg-actions');
     actions.append(
-      pgButton('Simpan', 'primary', () => send({ op: 'settingsSave', form: this.values() })),
-      pgButton('Tes koneksi', 'secondary', () => send({ op: 'settingsTest', form: this.values() }))
+      pgButton('Simpan', 'primary', () => send({ op: 'settingsSave', form: this.values() }), 'check'),
+      pgButton('Tes koneksi', 'secondary', () => send({ op: 'settingsTest', form: this.values() }), 'zap')
     );
     this.status = pgEl('div', 'pg-status');
     this.status.hidden = true;
@@ -78,7 +75,7 @@ const SETTINGS_PAGE = {
     input.type = field.secret ? 'password' : 'text';
     input.autocomplete = 'off';
     this.inputs[field.key] = input;
-    card.append(pgField(field.label, input));
+    card.append(pgField(field.label, input, field.hint));
   },
   values() {
     const form = { sandboxMode: this.sandbox.value };

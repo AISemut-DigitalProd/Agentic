@@ -1,3 +1,5 @@
+const MEMORY_SEARCH_DEFAULT_DAYS = 0;
+
 const MEMORY_PAGE = {
   name: 'memsearch',
   group: 'knowledge',
@@ -7,7 +9,7 @@ const MEMORY_PAGE = {
   query: '',
   setup(view) {
     this.view = view;
-    const search = pgSearchBar('Cari memori dan run lama…', (q) => { this.query = q; this.open(); });
+    const search = pgSearchBar('Cari memori dan run lama…', query => { this.query = query; this.open(); });
     view.head.after(search.bar);
     this.detail = pgEl('div', 'pg-detail');
     this.detail.hidden = true;
@@ -15,12 +17,14 @@ const MEMORY_PAGE = {
     view.body.append(this.buildRetention(), this.detail, this.results);
   },
   buildRetention() {
-    const card = pgCard('Masa simpan memori');
+    const card = pgCard('Masa simpan memori', 'Hapus otomatis memori yang lebih lama dari jumlah hari ini. Isi 0 untuk menyimpan selamanya.');
     this.days = pgEl('input', 'pg-input pg-days');
     this.days.type = 'number';
     this.days.min = '0';
-    this.days.title = 'Hapus memori yang lebih lama dari jumlah hari ini (0 = simpan selamanya)';
-    const purge = pgButton('Simpan & bersihkan', 'secondary', () => send({ op: 'memPurge', days: Math.max(0, Number(this.days.value) || 0) }));
+    const purge = pgButton('Simpan & bersihkan', 'secondary', () => {
+      const days = Math.max(0, Number(this.days.value) || MEMORY_SEARCH_DEFAULT_DAYS);
+      pgConfirm('Bersihkan memori lama?', days ? 'Memori lebih dari ' + days + ' hari akan dihapus permanen.' : 'Memori akan disimpan selamanya.', 'Simpan', () => send({ op: 'memPurge', days }));
+    }, 'trash');
     this.status = pgEl('span', 'pg-meta');
     const row = pgEl('div', 'pg-actions');
     row.append(this.days, pgEl('span', 'pg-meta', 'hari'), purge, this.status);
@@ -31,32 +35,34 @@ const MEMORY_PAGE = {
 };
 
 function memoryHitRow(entry) {
-  const row = pgEl('div', 'pg-item pg-click');
-  row.append(pgEl('span', 'subp-badge', entry.target), pgEl('div', 'mem-txt', entry.text));
+  const row = pgRow(entry.text, null, [pgBadge(entry.target, 'acc')], 'brain');
+  row.classList.add('pg-click');
   row.onclick = () => send({ op: 'memOpen', target: entry.target, i: entry.i });
   return row;
 }
 
 function sessionHitRow(hit) {
-  const row = pgEl('div', 'pg-item');
-  const text = pgEl('div', 'mem-txt');
-  text.append(pgEl('div', 'pg-title', hit.task || hit.id), pgEl('div', 'pg-meta', hit.status + ' · ' + hit.snippet));
-  row.append(text);
-  return row;
+  return pgRow(hit.task || hit.id, hit.status + ' · ' + hit.snippet, [], 'play');
+}
+
+function memoryResultCard(title, rows) {
+  const card = pgCard();
+  card.append(pgSection(title, rows.length), ...rows);
+  return card;
 }
 
 window.memSearchRender = function (result) {
   const entries = Array.isArray(result?.entries) ? result.entries : [];
   const sessions = Array.isArray(result?.sessions) ? result.sessions : [];
-  if (document.activeElement !== MEMORY_PAGE.days) MEMORY_PAGE.days.value = String(result?.retentionDays ?? 0);
+  if (document.activeElement !== MEMORY_PAGE.days) MEMORY_PAGE.days.value = String(result?.retentionDays ?? MEMORY_SEARCH_DEFAULT_DAYS);
   if (!entries.length && !sessions.length) {
-    MEMORY_PAGE.results.replaceChildren(pgEmpty('Tidak ada hasil', 'Coba kata kunci lain.'));
+    MEMORY_PAGE.results.replaceChildren(pgEmpty('Tidak ada hasil', 'Coba kata kunci lain.', 'search'));
     return;
   }
-  MEMORY_PAGE.results.replaceChildren(
-    pgEl('div', 'pg-section', 'Memori'), ...entries.map(memoryHitRow),
-    pgEl('div', 'pg-section', 'Run sebelumnya'), ...sessions.map(sessionHitRow)
-  );
+  const cards = [];
+  if (entries.length) cards.push(memoryResultCard('Memori', entries.map(memoryHitRow)));
+  if (sessions.length) cards.push(memoryResultCard('Run sebelumnya', sessions.map(sessionHitRow)));
+  MEMORY_PAGE.results.replaceChildren(...cards);
 };
 
 window.memOpenRender = function (entry) {
