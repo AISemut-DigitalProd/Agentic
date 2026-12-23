@@ -64,6 +64,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             Some(outcome) => outcome,
             None => self.executor.execute(&action),
         };
+        self.record_replay_step(&action, &outcome);
         self.apply_outcome(outcome, now);
         self.run_post_hooks(&name, &action);
     }

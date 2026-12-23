@@ -18,10 +18,12 @@ mod stats_report;
 pub use defaults::DEFAULT_SKILLS;
 pub use evolve::{evolve_skill_file, patch_skill_file};
 pub use example::{
-    DEMONSTRATED_GUIDANCE, DemonstratedSkill, EventKind, LEARN_POLL_MS, LEARN_TIMEOUT_SECS,
-    MAX_RECORDED_EVENTS, MAX_SELECTORS, PASSWORD_FIELD_TYPE, RecordedEvent, Recording,
-    SECRET_PLACEHOLDER, Selector, SelectorKind, SkillVariable, build_messages,
-    demonstrated_markdown, learn_from_recording, parse_skill_answer, rank_selectors, redact_value,
+    ALREADY_RECORDING, DEMONSTRATED_GUIDANCE, DemonstratedSkill, EMPTY_SCRIPT_RESULT, EventKind,
+    LEARN_POLL_MS, LEARN_TIMEOUT_SECS, LearnedExample, MAX_RECORDED_EVENTS, MAX_SELECTORS,
+    NO_RECORDING_RUNNING, PASSWORD_FIELD_TYPE, RecordedEvent, RecorderPhase, RecorderSession,
+    Recording, SECRET_PLACEHOLDER, STILL_LEARNING, Selector, SelectorKind, SkillVariable,
+    build_messages, demonstrated_markdown, learn_example, learn_from_recording,
+    parse_script_result, parse_skill_answer, rank_selectors, redact_value,
 };
 pub use export::{
     EMAIL_MASK, HOME_MASK, PHONE_MASK, SkillDocument, VALUE_MASK, export_document,

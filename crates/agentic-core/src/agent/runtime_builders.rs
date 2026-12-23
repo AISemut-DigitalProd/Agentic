@@ -1,5 +1,6 @@
 use super::continuation::Continuation;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
+use super::replay_recorder::ReplayRecorder;
 use super::runtime::AgentRuntime;
 use crate::checkpoint::RunStore;
 use crate::memory::MemoryStore;
@@ -13,6 +14,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
 
     pub fn with_run_store(mut self, runs: RunStore) -> Self {
         self.runs = Some(runs);
+        self
+    }
+
+    pub fn with_replay(mut self, replay: ReplayRecorder) -> Self {
+        self.replay = Some(replay);
         self
     }
 

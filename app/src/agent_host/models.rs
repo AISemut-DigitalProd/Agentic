@@ -29,6 +29,7 @@ use super::harness_setup::harness_setup;
 use super::integrations_setup::{external_runner, fibo_runner};
 use super::narration::Narration;
 use super::panel_ui::{emit_log, emit_usage};
+use super::replay_setup::replay_recorder;
 use super::runtime_extras::attach_extras;
 use super::runtime_services::{goal_board, mcp_runner, memory_embedder};
 use super::shadow_setup::shadow_checkpoints;
@@ -143,6 +144,7 @@ pub(super) fn build_runtime(
         .with_documents(documents)
         .with_shadow(Arc::new(shadow_checkpoints(paths)))
         .with_goals(goal_board(paths))
+        .with_replay(replay_recorder(app, paths))
         .with_hot_bookmarks(HotBookmarks::at(paths.hot_bookmarks_file()))
         .with_scheduler(automation_scheduler(paths))
         .with_continuation(Continuation {

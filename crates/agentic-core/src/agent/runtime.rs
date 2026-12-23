@@ -12,6 +12,7 @@ use super::harness_hooks::HarnessSetup;
 use super::mcp_runner::McpRunner;
 use super::memory_embedder::MemoryEmbedder;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
+use super::replay_recorder::ReplayRecorder;
 use super::safeguards::Safeguards;
 use super::script_runner::ScriptRunner;
 use super::smart_consent::SmartApproval;
@@ -30,6 +31,7 @@ use crate::hot_bookmarks::HotBookmarks;
 use crate::mcp::McpConfig;
 use crate::memory::MemoryStore;
 use crate::output::AgentOutput;
+use crate::replay::FileSnapshot;
 use crate::scheduler::Scheduler;
 use crate::skills::SkillLibrary;
 use crate::watch::WatchService;
@@ -79,6 +81,8 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) documents: Option<DocumentService>,
     pub(super) shadow: Option<Arc<ShadowCheckpoints>>,
     pub(super) goals: Option<GoalBoard>,
+    pub(super) replay: Option<ReplayRecorder>,
+    pub(super) replay_files: Vec<FileSnapshot>,
     pub(super) safeguards: Safeguards,
 }
 
@@ -123,6 +127,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             documents: None,
             shadow: None,
             goals: None,
+            replay: None,
+            replay_files: Vec::new(),
             safeguards: Safeguards::default(),
         }
     }
@@ -145,6 +151,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             skills.ensure_default_skills();
         }
         self.begin_automation_run();
+        self.begin_replay();
         let mut messages = self.carry_thread(task);
         messages.push(self.task_message(task));
         self.state = AgentState {

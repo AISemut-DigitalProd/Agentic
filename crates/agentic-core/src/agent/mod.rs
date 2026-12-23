@@ -80,6 +80,7 @@ mod ports;
 mod question;
 mod question_answer;
 mod render_outputs;
+mod replay_recorder;
 mod reply_handler;
 mod reply_slot;
 mod review_apply;
@@ -159,6 +160,7 @@ pub use ports::{
     ActionExecutor, AgentUi, BrowserPort, EvalFuture, LlmPort, NO_ACTIVE_TAB, PageView,
 };
 pub use question::{MAX_CHOICE_CHARS, MAX_CHOICES, Question};
+pub use replay_recorder::{MAX_SNAPSHOT_BYTES, ReplayRecorder, StepCapture};
 pub use reply_handler::{REPETITION_TRIMMED_LOG, ReplyEffect, apply_reply};
 pub use reply_slot::{ReplyResult, ReplySlot, fill_slot, take_slot};
 pub use review_apply::{REVIEW_INVALID_LOG, REVIEW_NOTHING_LOG, ReviewDecision, parse_review};

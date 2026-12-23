@@ -191,7 +191,9 @@
     return result;
   };
 
+  const status = () => ({ active, events: session.events.length });
+
   restore();
   attach();
-  window.__agenticRecorder = { start, stop, detach };
+  window.__agenticRecorder = { start, stop, status, detach };
 })();
