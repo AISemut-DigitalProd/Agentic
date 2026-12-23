@@ -74,7 +74,10 @@ fn rust_hello_world_runs_and_compile_errors_stop_early() {
     assert_eq!(result["status"], "success", "{result}");
     assert_eq!(result["stage"], "run");
     assert_eq!(result["stdout"], "Halo, Rust!\n");
-    let broken = sandbox().run(&rust_job("fn main() { let x: u8 = \"no\"; }", ""), &CancelFlag::default());
+    let broken = sandbox().run(
+        &rust_job("fn main() { let x: u8 = \"no\"; }", ""),
+        &CancelFlag::default(),
+    );
     assert_eq!(broken["status"], "error");
     assert_eq!(broken["stage"], "compile");
     assert!(

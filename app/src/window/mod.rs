@@ -1,8 +1,7 @@
 pub mod layout;
 
 use tauri::{
-    AppHandle, Manager, PhysicalPosition, PhysicalSize, Webview, WebviewBuilder, WebviewUrl,
-    Window,
+    AppHandle, Manager, PhysicalPosition, PhysicalSize, Webview, WebviewBuilder, WebviewUrl, Window,
 };
 
 use crate::state::AppState;

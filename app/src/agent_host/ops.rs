@@ -10,6 +10,7 @@ use tauri::{AppHandle, Manager};
 
 use super::hydrate::send_hydrate;
 use super::mentions::{collect_live_context, plan_mentions};
+use super::ops_runtime::{set_layout, sync_running, with_runtime};
 use super::panel_ui::emit_log;
 use super::thread_ops::{chat_journal, prompt_journal};
 use super::{
@@ -18,13 +19,9 @@ use super::{
     ops_trajectory, ops_update,
 };
 use crate::state::AppState;
-use crate::tabs::{pin_agent_to_active, show_only_active};
-use crate::window::layout::PanelMode;
-use crate::window::{MAIN_WINDOW, apply_layout};
+use crate::tabs::pin_agent_to_active;
 
 const MODELS_LOADING: &str = "AI models are still loading — try again in a moment.";
-const FULL_MODE: &str = "full";
-const SPLIT_MODE: &str = "split";
 const NO_EXTRA_CONTEXT: &str = "";
 const SINGLE_MODEL_HINT: &str = "ℹ Hanya 1 model AI terdaftar — tambahkan model cadangan di Settings → AI Models agar otomatis fallback saat 502/timeout.";
 
@@ -150,32 +147,4 @@ fn start_with_mentions(
     };
     runtime.state.collecting = plan.tabs.len() as u32;
     collect_live_context(app, &plan.tabs, sender);
-}
-
-fn sync_running(app: &AppHandle) {
-    let running = app
-        .state::<AgentHost>()
-        .runtime()
-        .as_ref()
-        .is_some_and(|rt| rt.state.running);
-    app.state::<AppState>().set_agent_running(running);
-}
-
-fn with_runtime(app: &AppHandle, action: impl FnOnce(&mut HostRuntime)) {
-    if let Some(runtime) = app.state::<AgentHost>().runtime().as_mut() {
-        action(runtime);
-    }
-}
-
-fn set_layout(app: &AppHandle, mode: &str) {
-    let mode = match mode {
-        FULL_MODE => PanelMode::Full,
-        SPLIT_MODE => PanelMode::Split,
-        _ => PanelMode::Side,
-    };
-    app.state::<AppState>().set_panel_mode(mode);
-    if let Some(window) = app.get_window(MAIN_WINDOW) {
-        let _ = apply_layout(&window, mode);
-    }
-    let _ = show_only_active(app);
 }

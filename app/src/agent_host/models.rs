@@ -2,27 +2,19 @@ use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender};
 
 use agentic_core::agent::{
-    AgentRuntime, CodeRunner, CompletionEvent, Continuation, LlmBridge, McpRunner, MemoryEmbedder,
-    PageAwareLlm, ScriptRunner,
+    AgentRuntime, CodeRunner, CompletionEvent, Continuation, LlmBridge, PageAwareLlm, ScriptRunner,
 };
 use agentic_core::approval::Approvals;
 use agentic_core::checkpoint::RunStore;
 use agentic_core::cli_agents::{CliAgentRunner, set_cli_configs};
 use agentic_core::files::FileTools;
-use agentic_core::goals::{GoalBoard, GoalStore};
 use agentic_core::hot_bookmarks::HotBookmarks;
 use agentic_core::llm::LlmClient;
-use agentic_core::mcp::oauth::TokenStore;
-use agentic_core::mcp::{
-    LlmSampler, McpConfig, McpHub, SamplingHandler, StdioPool, ensure_default_servers,
-};
-use agentic_core::memory::{EmbeddingConfig, MemoryStore};
+use agentic_core::mcp::{LlmSampler, McpConfig};
+use agentic_core::memory::MemoryStore;
 use agentic_core::prompt::base_prompt;
-use agentic_core::replay::ReplayStore;
 use agentic_core::scheduler::Scheduler;
-use agentic_core::settings::{
-    AgentSettings, AppPaths, chat_request_template, home_dir, load_secrets,
-};
+use agentic_core::settings::{AgentSettings, chat_request_template, home_dir};
 use agentic_core::skills::SkillLibrary;
 use agentic_core::tools::agent_tools;
 use agentic_core::usage::{TokenStats, UsageListener};
@@ -38,6 +30,8 @@ use super::integrations_setup::{external_runner, fibo_runner};
 use super::local_clock::local_clock;
 use super::narration::Narration;
 use super::panel_ui::{emit_log, emit_usage};
+use super::runtime_extras::attach_extras;
+use super::runtime_services::{goal_board, mcp_runner, memory_embedder};
 use super::shadow_setup::shadow_checkpoints;
 use super::{HostRuntime, PageExecutor, PanelUi};
 use crate::bridge::{CONTEXT_JS, WebviewBrowser};
@@ -129,48 +123,9 @@ pub(super) fn build_runtime(
             max_cycles: settings.agent_max_cycles,
         });
     runtime.state.max_steps = settings.agent_max_steps;
-    match embedder {
+    let runtime = match embedder {
         Some(embedder) => runtime.with_memory_embedder(embedder),
         None => runtime,
-    }
-}
-
-fn goal_board(paths: &AppPaths) -> GoalBoard {
-    GoalBoard::new(GoalStore::new(paths.goals_file()))
-        .with_replay(ReplayStore::at(paths.replay_dir()))
-}
-
-fn memory_embedder(
-    app: &AppHandle,
-    settings: &AgentSettings,
-    http: &reqwest::Client,
-    completions: &Sender<CompletionEvent>,
-) -> Option<MemoryEmbedder> {
-    let secrets = load_secrets(&app.state::<AppState>().paths);
-    let config = EmbeddingConfig::from_settings(settings, &secrets)?;
-    Some(MemoryEmbedder {
-        http: http.clone(),
-        config,
-        handle: tauri::async_runtime::handle().inner().clone(),
-        completions: completions.clone(),
-    })
-}
-
-fn mcp_runner(
-    app: &AppHandle,
-    completions: &Sender<CompletionEvent>,
-    sampler: LlmSampler,
-) -> McpRunner {
-    let paths = app.state::<AppState>().paths.clone();
-    if let Err(error) = ensure_default_servers(&paths) {
-        emit_log(app, &format!("⚠ {error}"));
-    }
-    let stdio = StdioPool::new(Arc::new(SamplingHandler::new(Arc::new(sampler))));
-    let hub =
-        McpHub::new(McpConfig::new(paths.mcp_file()), TokenStore::new(paths)).with_stdio(stdio);
-    McpRunner {
-        hub: Arc::new(hub),
-        handle: tauri::async_runtime::handle().inner().clone(),
-        completions: completions.clone(),
-    }
+    };
+    attach_extras(app, settings, runtime)
 }
