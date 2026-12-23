@@ -147,6 +147,7 @@ pub(super) fn build_runtime(
         .with_shadow(Arc::new(shadow_checkpoints(paths)))
         .with_goals(goal_board(paths))
         .with_replay(replay_recorder(app, paths))
+        .with_parental(app.state::<AppState>().parental.clone())
         .with_hot_bookmarks(HotBookmarks::at(paths.hot_bookmarks_file()))
         .with_scheduler(automation_scheduler(paths))
         .with_continuation(Continuation {

@@ -14,3 +14,7 @@
   .replay-thumb{width:100%;max-width:none}
   .recorder-btn span{display:none}
 }
+.parental-cats{display:flex;flex-wrap:wrap;gap:8px}
+.parental-cat{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:var(--pill);border:1px solid var(--line-2);background:var(--surface-2);font-size:13px;cursor:pointer}
+.parental-cat:has(input:checked){border-color:var(--danger);background:var(--danger-soft);color:var(--danger)}
+.parental-cat input{accent-color:var(--danger)}

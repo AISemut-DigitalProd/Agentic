@@ -4,12 +4,14 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use agentic_core::agent::PageGuards;
 use agentic_core::net::WebCaches;
+use agentic_core::parental::ParentalService;
 use agentic_core::settings::{AppPaths, write_private};
 use agentic_core::skills::RecorderSession;
 use agentic_core::tabs::TabRegistry;
 use agentic_core::vault::EgressHub;
 use agentic_linux::desktop::DesktopControl;
 
+use crate::agent_host::local_clock::local_clock;
 use crate::window::layout::PanelMode;
 
 pub struct AppState {
@@ -21,6 +23,7 @@ pub struct AppState {
     pub egress: Arc<EgressHub>,
     pub web_caches: Arc<WebCaches>,
     pub recorder: RecorderSession,
+    pub parental: Arc<ParentalService>,
     agent_running: AtomicBool,
     agent_tab: Mutex<Option<u64>>,
 }
@@ -34,6 +37,7 @@ impl AppState {
             egress: Arc::new(EgressHub::for_paths(&paths)),
             web_caches: Arc::new(WebCaches::for_paths(&paths)),
             recorder: RecorderSession::default(),
+            parental: Arc::new(ParentalService::open(&paths, local_clock())),
             paths,
             page_guards: Mutex::default(),
             agent_running: AtomicBool::new(false),

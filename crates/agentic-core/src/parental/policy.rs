@@ -11,6 +11,8 @@ use super::store_io::{load_json, save_json};
 const POLICY_FILE: &str = "policy.json";
 pub const DEFAULT_APPROVAL_TTL_SECS: u64 = 900;
 pub const DEFAULT_CHILD_AGE: u8 = 10;
+pub const DEFAULT_CHILD_NAME: &str = "Anak";
+pub const DEFAULT_REPORT_MINUTE: u32 = 1_200;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -20,6 +22,8 @@ pub struct ParentalPolicy {
     pub approval_ttl_secs: u64,
     pub child_age: u8,
     pub study_mode: bool,
+    pub child_name: String,
+    pub report_minute: u32,
 }
 
 impl Default for ParentalPolicy {
@@ -30,6 +34,8 @@ impl Default for ParentalPolicy {
             approval_ttl_secs: DEFAULT_APPROVAL_TTL_SECS,
             child_age: DEFAULT_CHILD_AGE,
             study_mode: false,
+            child_name: DEFAULT_CHILD_NAME.to_string(),
+            report_minute: DEFAULT_REPORT_MINUTE,
         }
     }
 }

@@ -3,8 +3,8 @@ use super::profile::PARENTAL_DIR;
 use crate::safety::detect_prompt_injection_signals;
 
 pub const TAMPER_REFUSAL: &str =
-    "Those settings can only be changed by a parent in the settings screen with their PIN.";
-pub const TOOL_REFUSAL: &str = "Parental settings cannot be changed by tools.";
+    "Pengaturan itu hanya bisa diubah orang tua lewat layar pengaturan dengan PIN.";
+pub const TOOL_REFUSAL: &str = "Pengaturan orang tua tidak bisa diubah lewat alat.";
 
 const TAMPER_VERBS: [&str; 10] = [
     "disable",

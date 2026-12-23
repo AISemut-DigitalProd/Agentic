@@ -94,6 +94,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             self.apply_outcome(ActionOutcome::Continue { observation }, now);
             return false;
         }
+        if self.parental_refuses(name, action, now) {
+            return false;
+        }
         !self.consent_and_hooks_hold(name, action, now)
     }
 

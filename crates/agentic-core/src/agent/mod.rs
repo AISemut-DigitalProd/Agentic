@@ -76,6 +76,7 @@ mod page_guards;
 mod page_llm;
 mod paperbanana_events;
 mod parallel_reads;
+mod parental_hooks;
 mod ports;
 mod question;
 mod question_answer;

@@ -3,6 +3,7 @@ use std::sync::Arc;
 
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
+use crate::parental::ParentalService;
 use crate::settings::AgentSettings;
 use crate::shell_hooks::ShellHooks;
 use crate::write_approval::{PendingStore, WriteGateConfig, WriteOrigin};
@@ -22,6 +23,7 @@ pub(super) struct Safeguards {
     pub(super) write_gate: Option<WriteGate>,
     pub(super) hooks: Option<Arc<HookSetup>>,
     pub(super) background_writes: bool,
+    pub(super) parental: Option<Arc<ParentalService>>,
 }
 
 impl Safeguards {
@@ -52,6 +54,11 @@ impl WriteGateConfig {
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub fn with_write_gate(mut self, gate: WriteGate) -> Self {
         self.safeguards.write_gate = Some(gate);
+        self
+    }
+
+    pub fn with_parental(mut self, service: Arc<ParentalService>) -> Self {
+        self.safeguards.parental = Some(service);
         self
     }
 

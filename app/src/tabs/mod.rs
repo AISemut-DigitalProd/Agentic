@@ -1,6 +1,7 @@
 mod agent_view;
 pub mod commands;
 mod menu;
+pub mod parental;
 mod topics;
 mod views;
 mod visits;

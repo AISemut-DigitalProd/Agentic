@@ -16,24 +16,31 @@ const URL_KEY: &str = "url";
 const INDEX_KEY: &str = "index";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
-    pub(super) fn held_for_consent(&mut self, name: &str, action: &Value) -> bool {
+    pub(super) fn consent_request(
+        &self,
+        name: &str,
+        action: &Value,
+    ) -> Option<(ConsentRequest, Option<PageView>)> {
         let image_spec = || image_consent_spec(self.files.as_ref(), name, action);
-        let Some(spec) = consent_spec(name, action).or_else(image_spec) else {
-            return false;
-        };
+        let spec = consent_spec(name, action).or_else(image_spec)?;
         let view = self.executor.page_view();
         let page_host = view.as_ref().map(|v| v.host.clone()).unwrap_or_default();
-        let Some(host) = self.resolve_host(&spec, action, &page_host) else {
-            return false;
-        };
+        let host = self.resolve_host(&spec, action, &page_host)?;
         if name == NAVIGATE && host == page_host {
-            return false;
+            return None;
         }
         let risk = self.approvals.accounts.escalate(spec.risk, &host, action);
         let request = ConsentRequest {
             risk,
             tool: spec.tool,
             host,
+        };
+        Some((request, view))
+    }
+
+    pub(super) fn held_for_consent(&mut self, name: &str, action: &Value) -> bool {
+        let Some((request, view)) = self.consent_request(name, action) else {
+            return false;
         };
         if self.approvals.decide(&mut self.state.grants, &request) == GateDecision::Allow {
             return false;

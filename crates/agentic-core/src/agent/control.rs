@@ -34,9 +34,13 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             }
             return;
         }
+        if self.parental_refuses_prompt(text) {
+            return;
+        }
         self.ui
             .log(&ui_text::render(CHAT_ECHO_LOG, &[("text", text)]));
-        self.start(extra_context, text, now);
+        let extra_context = self.parental_context(extra_context);
+        self.start(&extra_context, text, now);
     }
 
     pub fn accepts_question_id(&self, question_id: Option<u64>) -> bool {

@@ -6,6 +6,7 @@ use tauri::{AppHandle, Manager};
 
 use super::AgentHost;
 use super::panel_ui::emit_log;
+use crate::state::AppState;
 
 struct PendingSideAnswer {
     question: String,
@@ -47,6 +48,10 @@ pub fn handle_chat(app: &AppHandle, text: &str) -> bool {
     let Some(question) = parse_side_question(text) else {
         return false;
     };
+    if let Err(message) = app.state::<AppState>().parental.check_prompt(question) {
+        emit_log(app, &message);
+        return true;
+    }
     let host = app.state::<AgentHost>();
     let asked = host
         .runtime()

@@ -9,6 +9,7 @@ use super::AgentHost;
 use super::hydrate::{send_hydrate, send_hydrate_if_changed};
 use super::page_events::deliver_page_events;
 use super::panel_ui::emit_stream;
+use super::parental_tick;
 use super::side_questions::deliver_finished;
 use super::thread_ops::{persist_first_message, persist_when_stopped};
 
@@ -36,6 +37,7 @@ pub fn spawn(app: AppHandle) {
 }
 
 fn tick(app: &AppHandle) {
+    parental_tick::run(app);
     deliver_finished(app);
     if let Some(runtime) = app.state::<AgentHost>().runtime().as_mut() {
         runtime.tick(Instant::now());

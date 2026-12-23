@@ -78,7 +78,7 @@ impl FilterSettings {
             .iter()
             .any(|entry| host_matches(&host, entry))
         {
-            return FilterDecision::blocked(None, format!("{host} is on the blocked list"));
+            return FilterDecision::blocked(None, format!("{host} ada di daftar blokir"));
         }
         let category = self
             .active_categories(study_only)
@@ -90,7 +90,10 @@ impl FilterSettings {
                     .any(|entry| host_matches(&host, entry))
             });
         if let Some(category) = category {
-            let reason = format!("{host} belongs to a blocked category: {}", category.label());
+            let reason = format!(
+                "{host} termasuk kategori yang diblokir: {}",
+                category.label()
+            );
             return FilterDecision::blocked(Some(category), reason);
         }
         if self.strict_allow_only {
@@ -107,7 +110,10 @@ impl FilterSettings {
             .map(|word| word.trim().to_ascii_lowercase())
             .find(|word| !word.is_empty() && lower.contains(word));
         if let Some(word) = custom {
-            return FilterDecision::blocked(None, format!("page contains blocked word: {word}"));
+            return FilterDecision::blocked(
+                None,
+                format!("halaman memuat kata yang diblokir: {word}"),
+            );
         }
         let category = self
             .active_categories(study_only)
@@ -122,7 +128,7 @@ impl FilterSettings {
             });
         match category {
             Some(category) => {
-                let reason = format!("page content looks like {}", category.label());
+                let reason = format!("isi halaman terlihat seperti kategori {}", category.label());
                 FilterDecision::blocked(Some(category), reason)
             }
             None => FilterDecision::Allow,

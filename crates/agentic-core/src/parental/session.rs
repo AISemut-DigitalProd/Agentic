@@ -10,6 +10,10 @@ impl ParentSession {
         Self { expires_at }
     }
 
+    pub fn expires_at(&self) -> u64 {
+        self.expires_at
+    }
+
     pub fn is_valid_at(&self, now: u64) -> bool {
         now < self.expires_at
     }

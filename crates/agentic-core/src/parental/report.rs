@@ -32,13 +32,13 @@ pub struct DailyReport {
 
 impl DailyReport {
     pub fn render(&self) -> String {
-        let mut lines = vec![format!("Daily report, day {}", self.day)];
-        lines.push(format!("Time used: {} minutes", self.usage_minutes));
-        lines.extend(section("Sites visited", &self.sites));
-        lines.extend(section("Questions asked", &self.questions));
-        lines.extend(section("Blocked", &self.blocked));
-        lines.extend(section("Approvals requested", &self.approvals_requested));
-        lines.extend(section("Alerts", &self.alerts));
+        let mut lines = vec![format!("Laporan harian, hari ke-{}", self.day)];
+        lines.push(format!("Waktu pemakaian: {} menit", self.usage_minutes));
+        lines.extend(section("Situs dikunjungi", &self.sites));
+        lines.extend(section("Pertanyaan anak", &self.questions));
+        lines.extend(section("Diblokir", &self.blocked));
+        lines.extend(section("Permintaan izin", &self.approvals_requested));
+        lines.extend(section("Peringatan", &self.alerts));
         lines.join("\n")
     }
 }
@@ -94,13 +94,13 @@ pub fn build_report(
 fn build_alerts(questions: &[String], blocked: &[String]) -> Vec<String> {
     let mut alerts = Vec::new();
     if blocked.len() >= REPEATED_BLOCK_ALERT_COUNT {
-        alerts.push(format!("{} blocked attempts today", blocked.len()));
+        alerts.push(format!("{} percobaan diblokir hari ini", blocked.len()));
     }
     alerts.extend(
         questions
             .iter()
             .filter(|question| is_dangerous_topic(question))
-            .map(|question| format!("Dangerous topic searched: {question}")),
+            .map(|question| format!("Topik berbahaya dicari: {question}")),
     );
     alerts
 }

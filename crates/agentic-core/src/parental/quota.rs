@@ -11,9 +11,10 @@ use super::store_io::{load_json, save_json};
 const SECS_PER_MINUTE: u64 = 60;
 const USAGE_FILE: &str = "usage.json";
 const KEPT_DAYS: usize = 60;
-pub const BEDTIME_MESSAGE: &str = "It is bedtime now. Time to rest, see you tomorrow!";
+pub const BEDTIME_MESSAGE: &str =
+    "Sekarang waktunya tidur. Istirahat dulu ya, sampai ketemu besok!";
 pub const QUOTA_MESSAGE: &str =
-    "You have used all your screen time for today. Great job, see you tomorrow!";
+    "Waktu layar hari ini sudah habis. Kerja bagus, sampai ketemu besok!";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Window {

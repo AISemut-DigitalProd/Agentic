@@ -40,6 +40,10 @@ fn merge_session_fields(app: &AppHandle, payload: &mut Value, lists: Lists) {
     fields.insert("logs".into(), json!(logs));
     fields.insert("activeThreadId".into(), json!(active_thread));
     fields.insert("forceReset".into(), json!(force_reset));
+    fields.insert(
+        "parental".into(),
+        app.state::<AppState>().parental.summary_json(),
+    );
     if lists == Lists::Include {
         fields.insert("recentPrompts".into(), json!(recent_prompts(app)));
         fields.insert("threads".into(), json!(thread_summaries(app)));
