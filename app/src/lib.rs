@@ -14,6 +14,7 @@ use agentic_core::ui_text::init_locale_from_env;
 use tauri::{Manager, WindowEvent};
 
 use agent_host::AgentHost;
+use agent_host::gateway_state::GatewayHost;
 use agent_host::ops::agent_op;
 use bridge::recorder::{recorder_start, recorder_stop};
 use state::AppState;
@@ -33,6 +34,7 @@ pub fn run() {
     tauri::Builder::default()
         .manage(AppState::load(paths))
         .manage(AgentHost::default())
+        .manage(GatewayHost::default())
         .register_uri_scheme_protocol(artifacts::ARTIFACT_SCHEME, artifacts::serve_artifact)
         .invoke_handler(tauri::generate_handler![
             tab_new,

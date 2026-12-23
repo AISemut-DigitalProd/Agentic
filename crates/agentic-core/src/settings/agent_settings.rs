@@ -42,6 +42,8 @@ pub struct AgentSettings {
     pub agent_skill_write_approval: bool,
     pub agent_smart_approval: bool,
     pub agent_mcp_osv_check: bool,
+    pub gateway_enabled: bool,
+    pub gateway_allowed_chats: Vec<i64>,
 }
 
 impl Default for AgentSettings {
@@ -72,6 +74,8 @@ impl Default for AgentSettings {
             agent_skill_write_approval: false,
             agent_smart_approval: false,
             agent_mcp_osv_check: true,
+            gateway_enabled: false,
+            gateway_allowed_chats: Vec::new(),
         }
     }
 }

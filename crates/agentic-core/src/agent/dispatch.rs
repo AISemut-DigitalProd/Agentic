@@ -122,6 +122,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 if self.state.active_tool_call_id.is_some() {
                     push_observation(&mut self.state, format!("ok: done {summary}"));
                 }
+                self.state.final_answer = Some(summary.clone());
                 self.finish_run(DONE_STATUS);
                 self.ui.log(&ui_text::render(
                     DISPATCH_DONE_LOG,

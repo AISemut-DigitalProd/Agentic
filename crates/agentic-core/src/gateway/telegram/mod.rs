@@ -1,8 +1,11 @@
+mod http;
+mod multipart;
 mod parse;
 mod payload;
 mod platform;
 mod token;
 
+pub use http::{ReqwestTransport, TELEGRAM_API_BASE};
 pub use parse::parse_updates;
 pub use payload::{
     answer_callback_payload, get_file_payload, get_updates_payload, send_buttons_payload,

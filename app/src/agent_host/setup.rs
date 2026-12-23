@@ -7,6 +7,7 @@ use tauri::async_runtime::JoinHandle;
 use tauri::{AppHandle, Manager};
 
 use super::cli_models::selectable_models;
+use super::gateway_setup::restart as restart_gateway;
 use super::models::build_runtime;
 use super::{AgentHost, InstallOutcome, PreparedRuntime};
 use crate::state::AppState;
@@ -14,6 +15,7 @@ use crate::state::AppState;
 pub const SETUP_SUPERSEDED: &str = "Pengaturan yang lebih baru sedang dimuat.";
 
 pub fn spawn_setup(app: AppHandle) -> JoinHandle<Result<(), String>> {
+    restart_gateway(&app);
     let generation = app.state::<AgentHost>().begin_setup();
     tauri::async_runtime::spawn(async move {
         let outcome = run_setup(&app, generation).await;

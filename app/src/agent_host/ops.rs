@@ -17,8 +17,8 @@ use super::side_questions::handle_chat as handle_side_question;
 use super::thread_ops::{chat_journal, prompt_journal};
 use super::{
     AgentHost, HostRuntime, ops_bookmarks, ops_cli_agents, ops_doctor, ops_egress, ops_estop,
-    ops_goals, ops_mcp, ops_mcp_import, ops_memory, ops_pages, ops_panel, ops_profiles,
-    ops_rollback, ops_trajectory, ops_update,
+    ops_gateway, ops_goals, ops_mcp, ops_mcp_import, ops_memory, ops_pages, ops_panel,
+    ops_profiles, ops_rollback, ops_trajectory, ops_update,
 };
 use crate::state::AppState;
 use crate::tabs::pin_agent_to_active;
@@ -50,6 +50,7 @@ pub fn agent_op(app: AppHandle, payload: Value) {
                 || ops_egress::handle(&app, op, &payload)
                 || ops_estop::handle(&app, op, &payload)
                 || ops_goals::handle(&app, op, &payload)
+                || ops_gateway::handle(&app, op, &payload)
                 || ops_mcp::handle(&app, op, &payload)
                 || ops_profiles::handle(&app, op, &payload)
                 || ops_rollback::handle(&app, op, &payload)

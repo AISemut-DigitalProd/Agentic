@@ -1,4 +1,8 @@
-#![allow(dead_code)]
+#![allow(dead_code, unused_imports)]
+
+mod driver;
+
+pub use driver::FakeDriver;
 
 use std::sync::Mutex;
 

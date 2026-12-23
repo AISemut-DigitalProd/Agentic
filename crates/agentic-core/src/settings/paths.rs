@@ -37,6 +37,7 @@ const CHAT_LOG_FILE: &str = "agent-chat.jsonl";
 const EGRESS_POLICY_FILE: &str = "egress-policy.json";
 const SHELL_HOOKS_FILE: &str = "shell-hooks.json";
 const PENDING_WRITES_DIR: &str = "write-approval";
+const GATEWAY_INBOX_DIR: &str = "gateway-inbox";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppPaths {
@@ -173,6 +174,10 @@ impl AppPaths {
 
     pub fn pending_writes_dir(&self) -> PathBuf {
         self.data_dir.join(PENDING_WRITES_DIR)
+    }
+
+    pub fn gateway_inbox_dir(&self) -> PathBuf {
+        self.data_dir.join(GATEWAY_INBOX_DIR)
     }
 }
 
