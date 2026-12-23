@@ -12,4 +12,15 @@ impl UiElement {
     pub fn center(&self) -> (i32, i32) {
         ((self.left + self.right) / 2, (self.top + self.bottom) / 2)
     }
+
+    pub fn shifted(&self, dx: i32, dy: i32) -> Self {
+        Self {
+            role: self.role.clone(),
+            name: self.name.clone(),
+            left: self.left + dx,
+            top: self.top + dy,
+            right: self.right + dx,
+            bottom: self.bottom + dy,
+        }
+    }
 }

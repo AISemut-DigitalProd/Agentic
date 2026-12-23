@@ -4,13 +4,13 @@ use agentic_core::gateway::ChatAllowlist;
 use agentic_core::gateway::service::{POLL_RETRY_DELAY, ServiceParts, StatusReport, spawn_service};
 use agentic_core::gateway::telegram::{ReqwestTransport, TelegramPlatform, bot_token};
 use agentic_core::settings::{load_secrets, load_settings};
-use agentic_linux::audio::system_transcriber;
 use tauri::{AppHandle, Manager};
 
 use super::gateway_driver::HostDriver;
 use super::gateway_state::{
     GatewayConfig, GatewayHost, RunningGateway, emit_status, record_report,
 };
+use super::voice::SettingsTranscriber;
 use crate::state::AppState;
 
 pub fn restart(app: &AppHandle) {
@@ -61,7 +61,9 @@ fn start(app: &AppHandle, generation: u64, config: GatewayConfig) -> RunningGate
     let handle = spawn_service(ServiceParts {
         platform: telegram_platform(app, config.token.clone()),
         allowlist: ChatAllowlist::new(config.allowlist.clone()),
-        transcriber: Arc::new(system_transcriber()),
+        transcriber: Arc::new(SettingsTranscriber::new(
+            app.state::<AppState>().paths.clone(),
+        )),
         driver: Arc::new(HostDriver::new(app.clone())),
         report,
         retry_delay: POLL_RETRY_DELAY,

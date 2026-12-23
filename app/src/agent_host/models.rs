@@ -111,15 +111,13 @@ pub(super) fn build_runtime(
     let llm = PageAwareLlm::new(bridge, browser, CONTEXT_JS)
         .with_injection_alert(Arc::new(move |line: &str| emit_log(&alert_app, line)))
         .with_site_notes(SiteNotes::new(paths.site_notes_dir()));
-    let mut executor = PageExecutor::new(
+    let executor = PageExecutor::new(
         app.clone(),
         completions,
         settings.agent_pointer_mode.clone(),
     )
-    .with_vision(has_vision);
-    if settings.agent_voice_narration {
-        executor = executor.with_narration(Narration::system(paths.clone()));
-    }
+    .with_vision(has_vision)
+    .with_narration(Narration::system(paths.clone()));
     let approvals = Approvals::from_paths(paths, settings.agent_auto_allow);
     let runtime = AgentRuntime::new(executor, llm, PanelUi::new(app.clone()), receiver)
         .with_approvals(approvals)
@@ -142,7 +140,7 @@ pub(super) fn build_runtime(
         .with_fibo(fibo)
         .with_external(external)
         .with_cli_agents(cli_agents)
-        .with_transcriber(Arc::new(system_transcriber()))
+        .with_transcriber(Arc::new(system_transcriber(&settings.whisper_model)))
         .with_documents(documents)
         .with_shadow(Arc::new(shadow_checkpoints(paths)))
         .with_goals(goal_board(paths))

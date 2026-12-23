@@ -148,6 +148,7 @@ impl DesktopControl {
     }
 
     async fn settle(&self, result: Result<(), String>) -> Result<(), String> {
+        self.marks().invalidate();
         if let Err(error) = &result {
             self.reset().await;
             return Err(format!("{error}. {SESSION_ENDED}"));

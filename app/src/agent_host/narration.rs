@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
 use agentic_core::parental::{ProfileKind, ProfileStore};
-use agentic_core::settings::AppPaths;
+use agentic_core::settings::{AppPaths, load_settings};
 use agentic_core::tools::{describe_action, tool_name};
 use agentic_linux::audio::{Narrator, SystemClock, TtsPort, system_piper};
 use serde_json::Value;
@@ -22,7 +22,7 @@ impl Narration {
     }
 
     pub fn announce(&self, action: &Value) {
-        if self.child_profile_active() {
+        if !self.enabled() || self.child_profile_active() {
             return;
         }
         let description = format!("{} {}", tool_name(action), describe_action(action));
@@ -38,6 +38,10 @@ impl Narration {
         std::thread::spawn(move || {
             let _ = tts.speak(&sentence);
         });
+    }
+
+    fn enabled(&self) -> bool {
+        load_settings(&self.paths).agent_voice_narration
     }
 
     fn child_profile_active(&self) -> bool {

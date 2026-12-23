@@ -1,8 +1,12 @@
+use super::html_tables::{Segment, has_table, split_segments};
+use crate::table_text::table_to_text;
+
 const SCRIPT_OPEN: &[u8] = b"<script";
 const SCRIPT_CLOSE: &str = "</script";
 const STYLE_OPEN: &[u8] = b"<style";
 const STYLE_CLOSE: &str = "</style";
 const ELLIPSIS: char = '…';
+const JOINER: &str = "\n";
 const ENTITIES: [(&str, &str); 6] = [
     ("&amp;", "&"),
     ("&lt;", "<"),
@@ -13,6 +17,38 @@ const ENTITIES: [(&str, &str); 6] = [
 ];
 
 pub fn html_to_text(html: &str, max_chars: usize) -> String {
+    if !has_table(html) {
+        return flatten_html(html, max_chars);
+    }
+    let mut parts: Vec<String> = Vec::new();
+    let mut used = 0;
+    for segment in split_segments(html) {
+        let remaining = max_chars.saturating_sub(used);
+        if remaining == 0 {
+            break;
+        }
+        let text = match segment {
+            Segment::Text(text) => flatten_html(text, remaining),
+            Segment::Table(grid) => fit(&table_to_text(&grid), remaining),
+        };
+        if !text.is_empty() {
+            used += text.chars().count() + JOINER.len();
+            parts.push(text);
+        }
+    }
+    parts.join(JOINER)
+}
+
+fn fit(text: &str, limit: usize) -> String {
+    if text.chars().count() <= limit {
+        return text.to_string();
+    }
+    let mut cut: String = text.chars().take(limit).collect();
+    cut.push(ELLIPSIS);
+    cut
+}
+
+pub(super) fn flatten_html(html: &str, max_chars: usize) -> String {
     let mut scanner = Scanner {
         html,
         lower: html.to_ascii_lowercase(),

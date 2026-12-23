@@ -4,6 +4,7 @@ pub const EMBED_URL_SCHEME_ERROR: &str = "URL embeddings harus diawali http:// a
 pub const EMBED_PAIR_ERROR: &str =
     "Isi URL dan model embeddings bersamaan, atau kosongkan keduanya.";
 pub const SANDBOX_MODE_ERROR: &str = "Mode sandbox harus auto, bwrap, atau docker.";
+pub const WHISPER_MODEL_ERROR: &str = "Berkas model Whisper tidak ditemukan.";
 pub const DEFAULT_MODEL_LABEL: &str = "Model utama";
 pub const MODEL_NOT_CONFIGURED_ERROR: &str =
     "Model belum diatur. Atur URL model dan nama model di Settings.";

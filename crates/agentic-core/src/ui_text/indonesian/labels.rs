@@ -18,6 +18,10 @@ pub const ENTRIES: &[Entry] = &[
         "sandbox_mode_error",
         "Mode sandbox harus auto, bwrap, atau docker.",
     ),
+    (
+        "whisper_model_error",
+        "Berkas model Whisper tidak ditemukan.",
+    ),
     ("default_model_label", "Model utama"),
     (
         "model_not_configured_error",

@@ -11,6 +11,7 @@ use agentic_core::tabs::TabRegistry;
 use agentic_core::vault::EgressHub;
 use agentic_linux::desktop::DesktopControl;
 
+use crate::agent_host::VoiceInput;
 use crate::agent_host::local_clock::local_clock;
 use crate::window::layout::PanelMode;
 
@@ -20,6 +21,7 @@ pub struct AppState {
     pub paths: AppPaths,
     pub page_guards: Mutex<PageGuards>,
     pub desktop: Arc<DesktopControl>,
+    pub voice: Arc<VoiceInput>,
     pub egress: Arc<EgressHub>,
     pub web_caches: Arc<WebCaches>,
     pub recorder: RecorderSession,
@@ -34,6 +36,7 @@ impl AppState {
             tabs: Mutex::new(TabRegistry::default()),
             panel_mode: Mutex::new(PanelMode::Full),
             desktop: Arc::new(DesktopControl::new(&paths.data_dir)),
+            voice: Arc::new(VoiceInput::new(paths.clone())),
             egress: Arc::new(EgressHub::for_paths(&paths)),
             web_caches: Arc::new(WebCaches::for_paths(&paths)),
             recorder: RecorderSession::default(),

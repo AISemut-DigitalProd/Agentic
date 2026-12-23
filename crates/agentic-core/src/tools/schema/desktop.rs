@@ -65,3 +65,34 @@ pub(super) fn desktop_tools() -> Vec<Value> {
         ),
     ]
 }
+
+pub(super) fn desktop_mark_tools() -> Vec<Value> {
+    vec![
+        tool(
+            "desktop_snapshot",
+            "Number the interactive elements of the focused Linux desktop window (AT-SPI accessibility tree, falling back to OCR and screen regions). Returns a snapshot id and numbered marks; use them with desktop_click_mark and desktop_type_mark. Any other desktop action makes the marks stale, so snapshot again afterwards.",
+            json!({}),
+            &[],
+        ),
+        tool(
+            "desktop_click_mark",
+            "Click a numbered mark from the latest desktop_snapshot. Pass the snapshot id shown with the list.",
+            json!({
+                "mark": { "type": "integer" },
+                "snapshot": { "type": "integer" },
+                "double": { "type": "boolean" }
+            }),
+            &["mark"],
+        ),
+        tool(
+            "desktop_type_mark",
+            "Click a numbered mark from the latest desktop_snapshot, then paste text into it. Pass the snapshot id shown with the list.",
+            json!({
+                "mark": { "type": "integer" },
+                "snapshot": { "type": "integer" },
+                "text": { "type": "string" }
+            }),
+            &["mark", "text"],
+        ),
+    ]
+}

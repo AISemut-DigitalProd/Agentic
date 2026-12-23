@@ -2,6 +2,7 @@ mod agent_settings;
 mod extra_keys;
 mod form;
 mod form_toggles;
+mod form_voice;
 mod llm_options;
 mod orchestration;
 mod paths;
@@ -14,7 +15,7 @@ mod store;
 
 pub use crate::ui_text::{
     BASE_URL_REQUIRED_ERROR, BASE_URL_SCHEME_ERROR, DEFAULT_MODEL_LABEL, EMBED_PAIR_ERROR,
-    EMBED_URL_SCHEME_ERROR, SANDBOX_MODE_ERROR,
+    EMBED_URL_SCHEME_ERROR, SANDBOX_MODE_ERROR, WHISPER_MODEL_ERROR,
 };
 pub use agent_settings::{
     AgentSettings, DEFAULT_BASE_URL, DEFAULT_PANEL_MODE, DEFAULT_POINTER_MODE, DEFAULT_PYTHON_MODE,
@@ -27,6 +28,7 @@ pub use form::{
     SANDBOX_MODES, SettingsForm, SettingsView, apply_form, form_model, settings_view, validate_form,
 };
 pub use form_toggles::SafetyToggles;
+pub use form_voice::VoiceForm;
 pub use llm_options::{LlmOptionsForm, LlmOptionsView, saving_policy};
 pub use orchestration::{ORCHESTRATOR_MODE, SINGLE_MODE, normalize_orchestration_mode};
 pub use paths::{APP_DIR_NAME, AppPaths, home_dir};

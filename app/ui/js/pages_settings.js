@@ -4,13 +4,15 @@ const SETTINGS_MODEL_CARD = { title: 'Model utama', description: 'Model AI yang 
 const SETTINGS_EMBED_CARD = { title: 'Embeddings', description: 'Dipakai untuk pencarian memori yang cerdas.' };
 const SETTINGS_AGENT_CARD = { title: 'Agen', description: 'Cara agent bekerja di komputer Anda.' };
 const SETTINGS_SAFETY_CARD = { title: 'Keamanan', description: 'Lapisan pengaman sebelum agent bertindak.' };
+const SETTINGS_VOICE_CARD = { title: 'Suara', description: 'Menyalin suara menjadi teks dan narasi aksi agent.' };
 const SETTINGS_TOGGLES = [
   { key: 'mixtureEnabled', label: 'Mixture of Agents', hint: 'Beberapa model menjawab bersamaan lalu digabung. Lebih teliti, lebih mahal.', card: SETTINGS_AGENT_CARD },
   { key: 'autoAllow', label: 'Izinkan otomatis tanpa bertanya', hint: 'Agent langsung bertindak tanpa meminta persetujuan. Pakai dengan hati-hati.', card: SETTINGS_AGENT_CARD },
   { key: 'smartApproval', label: 'Persetujuan pintar', hint: 'AI membantu menilai aksi berisiko sebelum menanyakan Anda.', card: SETTINGS_SAFETY_CARD },
   { key: 'mcpOsvCheck', label: 'Cek malware server MCP', hint: 'Periksa paket server MCP terhadap database kerentanan.', card: SETTINGS_SAFETY_CARD },
   { key: 'memoryWriteApproval', label: 'Setujui tulisan memori', hint: 'Memori baru menunggu persetujuan Anda.', card: SETTINGS_SAFETY_CARD },
-  { key: 'skillWriteApproval', label: 'Setujui tulisan skill', hint: 'Skill baru menunggu persetujuan Anda.', card: SETTINGS_SAFETY_CARD }
+  { key: 'skillWriteApproval', label: 'Setujui tulisan skill', hint: 'Skill baru menunggu persetujuan Anda.', card: SETTINGS_SAFETY_CARD },
+  { key: 'voiceNarration', label: 'Narasi suara', hint: 'Agent menyebutkan aksinya dengan suara. Langsung berlaku, tanpa memuat ulang model.', card: SETTINGS_VOICE_CARD }
 ];
 const SETTINGS_TEXT_FIELDS = [
   { key: 'label', label: 'Nama model', hint: 'Nama yang tampil di pemilih model.', card: SETTINGS_MODEL_CARD },
@@ -19,7 +21,8 @@ const SETTINGS_TEXT_FIELDS = [
   { key: 'apiKey', label: 'API key', secret: 'apiKeySaved', hint: 'Disimpan aman, tidak ditampilkan lagi.' },
   { key: 'embedBase', label: 'URL embeddings', card: SETTINGS_EMBED_CARD },
   { key: 'embedModel', label: 'Model embeddings' },
-  { key: 'embedApiKey', label: 'API key embeddings', secret: 'embedApiKeySaved' }
+  { key: 'embedApiKey', label: 'API key embeddings', secret: 'embedApiKeySaved' },
+  { key: 'whisperModel', label: 'Model Whisper', hint: 'Lokasi berkas model ggml whisper.cpp untuk menyalin suara. Variabel AGENTIC_WHISPER_MODEL tetap menimpa isian ini.', card: SETTINGS_VOICE_CARD }
 ];
 
 const SETTINGS_PAGE = {

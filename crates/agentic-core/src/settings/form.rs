@@ -5,11 +5,11 @@ use serde::{Deserialize, Serialize};
 use super::agent_settings::{AgentSettings, DEFAULT_PYTHON_MODE};
 use super::extra_keys::rekey_extra_keys;
 use super::form_toggles::SafetyToggles;
+use super::form_voice::VoiceForm;
 use super::llm_options::{LlmOptionsForm, LlmOptionsView};
 use super::secrets::{Secrets, secret_key_for};
 use crate::llm::ModelSpec;
 use crate::memory::EMBED_SECRET_KEY;
-
 use crate::ui_text::{
     BASE_URL_REQUIRED_ERROR, BASE_URL_SCHEME_ERROR, EMBED_PAIR_ERROR, EMBED_URL_SCHEME_ERROR,
     SANDBOX_MODE_ERROR,
@@ -37,6 +37,8 @@ pub struct SettingsForm {
     pub toggles: SafetyToggles,
     #[serde(flatten)]
     pub llm: LlmOptionsForm,
+    #[serde(flatten)]
+    pub voice: VoiceForm,
 }
 
 impl fmt::Debug for SettingsForm {
@@ -54,6 +56,7 @@ impl fmt::Debug for SettingsForm {
             .field("embed_api_key", &REDACTED)
             .field("toggles", &self.toggles)
             .field("llm", &self.llm)
+            .field("voice", &self.voice)
             .finish()
     }
 }
@@ -75,6 +78,8 @@ pub struct SettingsView {
     pub toggles: SafetyToggles,
     #[serde(flatten)]
     pub llm: LlmOptionsView,
+    #[serde(flatten)]
+    pub voice: VoiceForm,
 }
 
 pub fn settings_view(settings: &AgentSettings, secrets: &Secrets) -> SettingsView {
@@ -92,6 +97,7 @@ pub fn settings_view(settings: &AgentSettings, secrets: &Secrets) -> SettingsVie
         embed_api_key_saved: secrets.get(EMBED_SECRET_KEY).is_some(),
         toggles: SafetyToggles::from_settings(settings),
         llm: LlmOptionsView::from_settings(settings),
+        voice: VoiceForm::from_settings(settings),
     }
 }
 
@@ -106,7 +112,8 @@ pub fn validate_form(form: &SettingsForm) -> Result<(), &'static str> {
     if !SANDBOX_MODES.contains(&form.sandbox_mode.trim()) {
         return Err(SANDBOX_MODE_ERROR);
     }
-    validate_embeddings(form.embed_base.trim(), form.embed_model.trim())
+    validate_embeddings(form.embed_base.trim(), form.embed_model.trim())?;
+    form.voice.validate()
 }
 
 pub fn apply_form(
@@ -129,6 +136,7 @@ pub fn apply_form(
     settings.agent_auto_allow = form.auto_allow;
     form.toggles.apply(settings);
     form.llm.apply(settings);
+    form.voice.apply(settings);
     settings.embed_base = form.embed_base.trim().to_string();
     settings.embed_model = form.embed_model.trim().to_string();
     let embed_key = form.embed_api_key.trim();

@@ -3,6 +3,7 @@ mod apps;
 mod assert;
 mod completion;
 mod desktop;
+mod desktop_marks;
 mod export;
 mod image;
 mod inspect;
@@ -64,6 +65,9 @@ pub fn route(executor: &PageExecutor, action: &Value) -> ActionOutcome {
         "desktop_type" => desktop::desktop_type(executor, action),
         "desktop_key" => desktop::desktop_key(executor, action),
         "desktop_scroll" => desktop::desktop_scroll(executor, action),
+        "desktop_snapshot" => desktop_marks::desktop_snapshot(executor),
+        "desktop_click_mark" => desktop_marks::desktop_click_mark(executor, action),
+        "desktop_type_mark" => desktop_marks::desktop_type_mark(executor, action),
         "export_pdf" => export::export_pdf(executor, action),
         "export_image" => export::export_image(executor, action),
         "screen_text" => screen::screen_text(executor),

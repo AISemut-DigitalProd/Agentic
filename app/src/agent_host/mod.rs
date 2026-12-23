@@ -49,6 +49,7 @@ mod ops_site_notes;
 mod ops_trajectory;
 mod ops_update;
 mod ops_user_profile;
+mod ops_voice;
 mod ops_watch;
 mod page_events;
 pub(crate) mod panel_ui;
@@ -66,6 +67,7 @@ mod smart_setup;
 mod thread_ops;
 mod ticker;
 pub(crate) mod title_flow;
+mod voice;
 mod watch_setup;
 
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -83,6 +85,7 @@ pub use actions::{NAVIGATE_SETTLE, action_wait, is_failed_snippet};
 pub use agentic_core::approval::is_web_url;
 pub use executor::PageExecutor;
 pub use panel_ui::PanelUi;
+pub use voice::VoiceInput;
 
 pub type HostRuntime = AgentRuntime<PageExecutor, PageAwareLlm, PanelUi>;
 

@@ -41,6 +41,19 @@ impl<R: VoiceRecorder, T: AudioTranscriber, S: TtsPort> PushToTalk<R, T, S> {
         })
     }
 
+    pub fn cancel(&self) -> Result<(), String> {
+        if !self.recording.swap(false, Ordering::SeqCst) {
+            return Ok(());
+        }
+        let recording = self.recorder.stop()?;
+        self.recorder.discard(&recording);
+        Ok(())
+    }
+
+    pub fn is_recording(&self) -> bool {
+        self.recording.load(Ordering::SeqCst)
+    }
+
     pub fn release(&self) -> Result<String, String> {
         if !self.recording.swap(false, Ordering::SeqCst) {
             return Err(NO_RECORDING.into());
