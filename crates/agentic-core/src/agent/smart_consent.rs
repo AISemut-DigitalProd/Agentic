@@ -4,9 +4,12 @@ use serde_json::Value;
 
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
-use crate::approval::{ApprovalJudge, ConsentRequest, GateDecision, smart_decision};
+use crate::approval::{
+    ApprovalJudge, ConsentRequest, GateDecision, is_sensitive_host, smart_decision,
+};
 use crate::cli_agents::ASK_CLI_AGENT_TOOL;
 use crate::external::opencli_args;
+use crate::ui_text::{self, SMART_APPROVED_LOG};
 
 const CODE_TOOLS: [&str; 4] = ["execute_python", "execute_rust", "run_code", "run_script"];
 const PROMPT_KEY: &str = "prompt";
@@ -46,6 +49,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let Some(smart) = &self.smart else {
             return false;
         };
+        if is_sensitive_host(&request.host) {
+            return false;
+        }
         let Some(command) = command_text(name, action) else {
             return false;
         };
@@ -57,6 +63,13 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             &description,
             &smart.operator_policy,
         );
-        decision == GateDecision::Allow
+        if decision != GateDecision::Allow {
+            return false;
+        }
+        self.ui.log(&ui_text::render(
+            SMART_APPROVED_LOG,
+            &[("tool", &request.tool)],
+        ));
+        true
     }
 }

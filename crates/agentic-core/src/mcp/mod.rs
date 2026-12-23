@@ -41,7 +41,7 @@ pub use http_session::{HTTP_TIMEOUT, HttpSession, OAUTH_REQUIRED_PREFIX, SESSION
 pub use hub::McpHub;
 pub use install::InstallRequest;
 pub use osv_cache::{OSV_CACHE_TTL, OsvCache, cache_file};
-pub use osv_guard::OsvGuard;
+pub use osv_guard::{BlockListener, OsvGuard};
 pub use osv_package::{Ecosystem, PackageRef, ecosystem_for, extract_package};
 pub use osv_port::{HttpOsvPort, OSV_QUERY_URL, OSV_TIMEOUT, OsvFuture, OsvPort};
 pub use path_env::enriched_path;

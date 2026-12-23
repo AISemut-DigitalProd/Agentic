@@ -12,7 +12,7 @@ use super::stream_buffer::StreamSink;
 use crate::llm::{
     ChatRequest, LlmClient, MixtureConfig, MixtureStage, ModelHints, apply_model_hints,
 };
-use crate::settings::priority_first;
+use crate::settings::{cheap_model_first, priority_first};
 use crate::tools::visible_tools;
 
 #[derive(Clone)]
@@ -75,19 +75,11 @@ impl LlmBridge {
     }
 
     fn summary_request(&self, messages: Vec<Value>) -> ChatRequest {
-        let mut request = ChatRequest {
+        cheap_model_first(ChatRequest {
             messages,
             tools: Vec::new(),
             ..self.request_template.clone()
-        };
-        let cheap = request.auxiliary_label.trim().to_string();
-        if !cheap.is_empty() {
-            let (models, priority_count) =
-                priority_first(std::mem::take(&mut request.models), &[cheap]);
-            request.models = models;
-            request.priority_count = priority_count;
-        }
-        request
+        })
     }
 
     fn side_request(&self, messages: Vec<Value>) -> ChatRequest {

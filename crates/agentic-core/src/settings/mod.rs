@@ -1,5 +1,6 @@
 mod agent_settings;
 mod form;
+mod form_toggles;
 mod orchestration;
 mod paths;
 mod pointer_mode;
@@ -19,11 +20,14 @@ pub use agent_settings::{
 pub use form::{
     SANDBOX_MODES, SettingsForm, SettingsView, apply_form, form_model, settings_view, validate_form,
 };
+pub use form_toggles::SafetyToggles;
 pub use orchestration::{ORCHESTRATOR_MODE, SINGLE_MODE, normalize_orchestration_mode};
 pub use paths::{APP_DIR_NAME, AppPaths, home_dir};
 pub use pointer_mode::normalize_pointer_mode;
 pub use private_io::{create_private_dir, harden_private_dir, write_private};
-pub use request::{chat_request_template, preferred_model_labels, priority_first};
+pub use request::{
+    chat_request_template, cheap_model_first, preferred_model_labels, priority_first,
+};
 pub use secrets::{Secrets, secret_key_for};
 pub use store::{
     API_KEY_ENV, fill_missing_keys, load_secrets, load_settings, save_secrets, save_settings,

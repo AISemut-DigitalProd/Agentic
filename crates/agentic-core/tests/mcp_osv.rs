@@ -148,3 +148,37 @@ async fn pool_refuses_to_launch_a_flagged_package() {
     let error = pool.session(&server("npx", &["evil"])).await.err().unwrap();
     assert!(error.contains("MAL-9"));
 }
+
+#[tokio::test]
+async fn block_listener_hears_every_block_including_cached_ones() {
+    let dir = TempDir::new().unwrap();
+    let port = ScriptedPort::new(Ok(json!({"vulns": [{"id": "MAL-5"}]})));
+    let heard = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let sink = heard.clone();
+    let listener = Arc::new(move |name: &str, message: &str| {
+        sink.lock()
+            .unwrap()
+            .push((name.to_string(), message.to_string()));
+    });
+    let blocking = guard(port, &dir, OSV_CACHE_TTL).with_block_listener(listener);
+    blocking.check(&server("npx", &["evil"])).await.unwrap_err();
+    blocking.check(&server("npx", &["evil"])).await.unwrap_err();
+    let heard = heard.lock().unwrap();
+    assert_eq!(heard.len(), 2);
+    assert_eq!(heard[0].0, "osv");
+    assert!(heard[0].1.contains("MAL-5"));
+}
+
+#[tokio::test]
+async fn block_listener_stays_silent_for_clean_packages() {
+    let dir = TempDir::new().unwrap();
+    let port = ScriptedPort::new(Ok(json!({"vulns": []})));
+    let count = Arc::new(AtomicUsize::new(0));
+    let counter = count.clone();
+    let listener = Arc::new(move |_: &str, _: &str| {
+        counter.fetch_add(1, Ordering::SeqCst);
+    });
+    let clean = guard(port, &dir, OSV_CACHE_TTL).with_block_listener(listener);
+    assert!(clean.check(&server("uvx", &["tool"])).await.is_ok());
+    assert_eq!(count.load(Ordering::SeqCst), 0);
+}

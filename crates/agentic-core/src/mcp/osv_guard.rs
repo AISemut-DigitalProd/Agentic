@@ -11,9 +11,12 @@ const MALWARE_PREFIX: &str = "MAL-";
 const MAX_LISTED_ADVISORIES: usize = 3;
 const SUMMARY_CHARS: usize = 100;
 
+pub type BlockListener = Arc<dyn Fn(&str, &str) + Send + Sync>;
+
 pub struct OsvGuard {
     port: Arc<dyn OsvPort>,
     cache: OsvCache,
+    on_block: Option<BlockListener>,
 }
 
 fn cache_key(package: &PackageRef) -> String {
@@ -71,7 +74,26 @@ fn malware_verdict(package: &PackageRef, response: &Value) -> Option<String> {
 
 impl OsvGuard {
     pub fn new(port: Arc<dyn OsvPort>, cache: OsvCache) -> Self {
-        Self { port, cache }
+        Self {
+            port,
+            cache,
+            on_block: None,
+        }
+    }
+
+    pub fn with_block_listener(mut self, listener: BlockListener) -> Self {
+        self.on_block = Some(listener);
+        self
+    }
+
+    fn settle(&self, server: &McpServer, verdict: Option<String>) -> Result<(), String> {
+        let Some(message) = verdict else {
+            return Ok(());
+        };
+        if let Some(listener) = &self.on_block {
+            listener(&server.name, &message);
+        }
+        Err(message)
     }
 
     pub async fn check(&self, server: &McpServer) -> Result<(), String> {
@@ -83,13 +105,13 @@ impl OsvGuard {
         };
         let key = cache_key(&package);
         if let Some(cached) = self.cache.get(&key) {
-            return cached.map_or(Ok(()), Err);
+            return self.settle(server, cached);
         }
         let Ok(response) = self.port.query(&request_body(&package)).await else {
             return Ok(());
         };
         let verdict = malware_verdict(&package, &response);
         self.cache.put(&key, verdict.as_deref());
-        verdict.map_or(Ok(()), Err)
+        self.settle(server, verdict)
     }
 }

@@ -32,6 +32,7 @@ use super::panel_ui::{emit_log, emit_usage};
 use super::runtime_extras::attach_extras;
 use super::runtime_services::{goal_board, mcp_runner, memory_embedder};
 use super::shadow_setup::shadow_checkpoints;
+use super::smart_setup::smart_approval;
 use super::{HostRuntime, PageExecutor, PanelUi};
 use crate::bridge::{CONTEXT_JS, WebviewBrowser};
 use crate::state::AppState;
@@ -65,7 +66,8 @@ pub(super) fn build_runtime(
         app,
         Arc::new(LlmSampler::new(client.clone(), template.clone())),
     );
-    let mcp = mcp_runner(app, &completions, sampler);
+    let mcp = mcp_runner(app, settings, &completions, sampler);
+    let smart = smart_approval(settings, &client, &template);
     let delegate = delegate_runner(settings, client.clone(), &template, &completions);
     let code = CodeRunner::new(
         Arc::new(LinuxCodeSandbox::new(&settings.python_mode)),
@@ -125,6 +127,10 @@ pub(super) fn build_runtime(
     runtime.state.max_steps = settings.agent_max_steps;
     let runtime = match embedder {
         Some(embedder) => runtime.with_memory_embedder(embedder),
+        None => runtime,
+    };
+    let runtime = match smart {
+        Some(smart) => runtime.with_smart_approval(smart),
         None => runtime,
     };
     attach_extras(app, settings, runtime)

@@ -1,6 +1,14 @@
 const SETTINGS_SAVED_PLACEHOLDER = 'tersimpan — ketik untuk mengganti';
 const SETTINGS_EMPTY_KEY_PLACEHOLDER = 'belum ada';
 const SETTINGS_AGENT_SECTION = 'Agen';
+const SETTINGS_SAFETY_SECTION = 'Keamanan';
+const SETTINGS_TOGGLES = [
+  { key: 'autoAllow', label: 'Izinkan otomatis tanpa bertanya', section: SETTINGS_AGENT_SECTION },
+  { key: 'smartApproval', label: 'Persetujuan pintar', section: SETTINGS_SAFETY_SECTION },
+  { key: 'mcpOsvCheck', label: 'Cek malware server MCP', section: SETTINGS_SAFETY_SECTION },
+  { key: 'memoryWriteApproval', label: 'Setujui tulisan memori', section: SETTINGS_SAFETY_SECTION },
+  { key: 'skillWriteApproval', label: 'Setujui tulisan skill', section: SETTINGS_SAFETY_SECTION }
+];
 const SETTINGS_TEXT_FIELDS = [
   { key: 'label', label: 'Nama model', section: 'Model utama' },
   { key: 'baseUrl', label: 'URL model' },
@@ -15,6 +23,7 @@ const SETTINGS_PAGE = {
   name: 'settings',
   title: 'Pengaturan',
   inputs: {},
+  toggles: {},
   setup(view) {
     this.form = pgEl('div', 'pg-stack-list');
     let card = null;
@@ -23,6 +32,7 @@ const SETTINGS_PAGE = {
       this.addTextField(card, field);
     });
     this.addAgentCard();
+    this.addSafetyCard();
     this.addActions();
     view.body.append(this.form);
   },
@@ -34,11 +44,21 @@ const SETTINGS_PAGE = {
   addAgentCard() {
     const card = this.addCard(SETTINGS_AGENT_SECTION);
     this.sandbox = pgEl('select', 'pg-input');
-    this.autoAllow = pgEl('input', 'pg-switch');
-    this.autoAllow.type = 'checkbox';
-    const toggle = pgEl('label', 'pg-toggle');
-    toggle.append(pgEl('span', 'pg-label', 'Izinkan otomatis tanpa bertanya'), this.autoAllow);
-    card.append(pgField('Mode sandbox Python', this.sandbox), toggle);
+    card.append(pgField('Mode sandbox Python', this.sandbox));
+    this.addToggles(card, SETTINGS_AGENT_SECTION);
+  },
+  addSafetyCard() {
+    this.addToggles(this.addCard(SETTINGS_SAFETY_SECTION), SETTINGS_SAFETY_SECTION);
+  },
+  addToggles(card, section) {
+    SETTINGS_TOGGLES.filter(toggle => toggle.section === section).forEach(toggle => {
+      const input = pgEl('input', 'pg-switch');
+      input.type = 'checkbox';
+      this.toggles[toggle.key] = input;
+      const row = pgEl('label', 'pg-toggle');
+      row.append(pgEl('span', 'pg-label', toggle.label), input);
+      card.append(row);
+    });
   },
   addActions() {
     const actions = pgEl('div', 'pg-actions');
@@ -58,7 +78,8 @@ const SETTINGS_PAGE = {
     card.append(pgField(field.label, input));
   },
   values() {
-    const form = { sandboxMode: this.sandbox.value, autoAllow: this.autoAllow.checked };
+    const form = { sandboxMode: this.sandbox.value };
+    SETTINGS_TOGGLES.forEach(toggle => { form[toggle.key] = this.toggles[toggle.key].checked; });
     SETTINGS_TEXT_FIELDS.forEach(field => { form[field.key] = this.inputs[field.key].value.trim(); });
     return form;
   },
@@ -82,7 +103,7 @@ function settingsFill(settings) {
     return option;
   }));
   SETTINGS_PAGE.sandbox.value = String(settings.sandboxMode ?? '');
-  SETTINGS_PAGE.autoAllow.checked = Boolean(settings.autoAllow);
+  SETTINGS_TOGGLES.forEach(toggle => { SETTINGS_PAGE.toggles[toggle.key].checked = Boolean(settings[toggle.key]); });
 }
 
 window.settingsRender = function (payload) {

@@ -42,6 +42,7 @@ mod session;
 mod setup;
 mod shadow_setup;
 mod side_questions;
+mod smart_setup;
 mod thread_ops;
 mod ticker;
 mod watch_setup;

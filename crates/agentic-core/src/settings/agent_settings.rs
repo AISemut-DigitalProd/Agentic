@@ -40,6 +40,8 @@ pub struct AgentSettings {
     pub agent_cli_agents: Vec<CliAgentConfig>,
     pub agent_memory_write_approval: bool,
     pub agent_skill_write_approval: bool,
+    pub agent_smart_approval: bool,
+    pub agent_mcp_osv_check: bool,
 }
 
 impl Default for AgentSettings {
@@ -68,6 +70,8 @@ impl Default for AgentSettings {
             agent_cli_agents: Vec::new(),
             agent_memory_write_approval: false,
             agent_skill_write_approval: false,
+            agent_smart_approval: false,
+            agent_mcp_osv_check: true,
         }
     }
 }
