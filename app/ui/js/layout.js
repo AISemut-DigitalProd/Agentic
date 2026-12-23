@@ -5,7 +5,7 @@ const LAYOUT_BUTTON_LABELS = { [LAYOUT_SIDE]: 'Full Tab', [LAYOUT_SPLIT]: 'Full 
 const SPLIT_BUTTON_LABELS = { [LAYOUT_SIDE]: 'Split', [LAYOUT_SPLIT]: 'Side', [LAYOUT_FULL]: 'Split' };
 const FULL_LAYOUT_BODY_CLASS = 'agent-full';
 
-let panelLayout = LAYOUT_SIDE;
+let panelLayout = LAYOUT_FULL;
 
 function renderLayout() {
   document.getElementById('agentLayout').textContent = LAYOUT_BUTTON_LABELS[panelLayout];
@@ -31,3 +31,5 @@ document.getElementById('agentLayout').onclick = function () {
 document.getElementById('agentSplit').onclick = function () {
   window.setPanelLayout(panelLayout === LAYOUT_SPLIT ? LAYOUT_SIDE : LAYOUT_SPLIT);
 };
+
+renderLayout();

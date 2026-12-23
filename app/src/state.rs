@@ -7,7 +7,6 @@ use agentic_core::settings::{AppPaths, write_private};
 use agentic_core::tabs::TabRegistry;
 use agentic_core::vault::EgressHub;
 use agentic_linux::desktop::DesktopControl;
-use serde_json::Value;
 
 use crate::window::layout::PanelMode;
 
@@ -24,13 +23,9 @@ pub struct AppState {
 
 impl AppState {
     pub fn load(paths: AppPaths) -> Self {
-        let session = fs::read_to_string(paths.session_file())
-            .ok()
-            .and_then(|text| serde_json::from_str::<Value>(&text).ok())
-            .unwrap_or(Value::Null);
         Self {
-            tabs: Mutex::new(TabRegistry::from_session(&session)),
-            panel_mode: Mutex::new(PanelMode::default()),
+            tabs: Mutex::new(TabRegistry::default()),
+            panel_mode: Mutex::new(PanelMode::Full),
             desktop: Arc::new(DesktopControl::new(&paths.data_dir)),
             egress: Arc::new(EgressHub::for_paths(&paths)),
             paths,

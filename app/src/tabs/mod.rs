@@ -51,17 +51,9 @@ pub fn close_tab(app: &AppHandle, id: u64) -> tauri::Result<()> {
     tabs_changed(app)
 }
 
-pub fn restore_tabs(app: &AppHandle) -> tauri::Result<()> {
-    let tabs = app.state::<AppState>().registry().tabs().to_vec();
-    if tabs.is_empty() {
-        open_tab(app, BLANK_URL)?;
-        return Ok(());
-    }
-    for tab in tabs {
-        create_tab_webview(app, tab.id, &tab.url)?;
-    }
-    show_only_active(app)?;
-    tabs_changed(app)
+pub fn open_start_tab(app: &AppHandle) -> tauri::Result<()> {
+    open_tab(app, BLANK_URL)?;
+    Ok(())
 }
 
 pub fn tab_snapshot(app: &AppHandle) -> Value {

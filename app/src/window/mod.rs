@@ -1,8 +1,11 @@
 pub mod layout;
 
 use tauri::{
-    AppHandle, PhysicalPosition, PhysicalSize, Webview, WebviewBuilder, WebviewUrl, Window,
+    AppHandle, Manager, PhysicalPosition, PhysicalSize, Webview, WebviewBuilder, WebviewUrl,
+    Window,
 };
+
+use crate::state::AppState;
 
 use layout::{PanelMode, Rect, ShellLayout, compute_layout};
 
@@ -21,7 +24,7 @@ pub fn build_main_window(app: &AppHandle) -> tauri::Result<Window> {
         .title(WINDOW_TITLE)
         .inner_size(WINDOW_WIDTH, WINDOW_HEIGHT)
         .build()?;
-    let layout = current_layout(&window, PanelMode::Side)?;
+    let layout = current_layout(&window, app.state::<AppState>().panel_mode())?;
     add_shell_child(&window, TAB_STRIP_LABEL, TAB_STRIP_PAGE, layout.tab_strip)?;
     add_shell_child(&window, AGENT_LABEL, AGENT_PAGE, layout.panel)?;
     Ok(window)

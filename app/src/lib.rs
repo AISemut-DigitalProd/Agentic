@@ -1,7 +1,6 @@
 pub mod agent_host;
 pub mod artifacts;
 pub mod bridge;
-pub mod pet;
 pub mod selftest;
 pub mod startup_failure;
 pub mod state;
@@ -17,12 +16,6 @@ use tauri::{Manager, WindowEvent};
 use agent_host::AgentHost;
 use agent_host::ops::agent_op;
 use bridge::recorder::{recorder_start, recorder_stop};
-use pet::PetHost;
-use pet::ask::pet_ask;
-use pet::commands::{
-    pet_action, pet_can_interrupt, pet_drag_begin, pet_drag_end, pet_drag_move, pet_hide,
-    pet_preference, pet_ready, pet_rename, pet_resize,
-};
 use state::AppState;
 use tabs::commands::{tab_close, tab_list, tab_menu, tab_new, tab_select};
 use window::{MAIN_WINDOW, apply_layout, build_main_window};
@@ -37,11 +30,9 @@ pub fn run() {
     };
     prepare_private_dirs(&paths);
     let _ = ensure_default_profile(&paths);
-    let pet_host = PetHost::load(&paths);
     tauri::Builder::default()
         .manage(AppState::load(paths))
         .manage(AgentHost::default())
-        .manage(pet_host)
         .register_uri_scheme_protocol(artifacts::ARTIFACT_SCHEME, artifacts::serve_artifact)
         .invoke_handler(tauri::generate_handler![
             tab_new,
@@ -51,27 +42,15 @@ pub fn run() {
             tab_menu,
             agent_op,
             recorder_start,
-            recorder_stop,
-            pet_ready,
-            pet_resize,
-            pet_drag_begin,
-            pet_drag_move,
-            pet_drag_end,
-            pet_action,
-            pet_preference,
-            pet_hide,
-            pet_can_interrupt,
-            pet_rename,
-            pet_ask
+            recorder_stop
         ])
         .setup(move |app| {
             build_main_window(app.handle())?;
-            tabs::restore_tabs(app.handle())?;
+            tabs::open_start_tab(app.handle())?;
             if self_test {
                 selftest::spawn(app.handle().clone());
             } else {
                 agent_host::start(app.handle());
-                pet::start(app.handle());
             }
             Ok(())
         })

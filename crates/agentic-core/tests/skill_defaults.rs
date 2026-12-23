@@ -5,7 +5,7 @@ use agentic_core::settings::AppPaths;
 use agentic_core::skills::{DEFAULT_SKILLS, SkillLibrary};
 use tempfile::TempDir;
 
-const DEFAULT_SKILL_COUNT: usize = 37;
+const DEFAULT_SKILL_COUNT: usize = 36;
 const PROMPT_SKILL_LIST_MARKER: &str = "Default skills available (";
 
 fn library() -> (TempDir, SkillLibrary) {

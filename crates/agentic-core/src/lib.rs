@@ -32,7 +32,6 @@ pub mod net;
 pub mod openui;
 pub mod output;
 pub mod parental;
-pub mod pet;
 pub mod profiles;
 pub mod prompt;
 pub mod replay;

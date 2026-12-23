@@ -24,9 +24,12 @@ use std::time::Duration;
 
 use agentic_core::settings::{APP_DIR_NAME, AppPaths};
 use serde_json::json;
-use tauri::{AppHandle, Webview};
+use tauri::{AppHandle, Manager, Webview};
 
 use crate::bridge::eval;
+use crate::state::AppState;
+use crate::window::layout::PanelMode;
+use crate::window::{AGENT_LABEL, MAIN_WINDOW, apply_layout};
 pub use report::{Report, expect_value};
 
 pub const SELF_TEST_FLAG: &str = "--self-test";
@@ -54,6 +57,7 @@ fn scratch_root() -> PathBuf {
 pub fn spawn(app: AppHandle) {
     tauri::async_runtime::spawn(async move {
         let mut report = Report::default();
+        start_in_side_layout(&app).await;
         tab_cases::run(&app, &mut report).await;
         eval_cases::run(&app, &mut report).await;
         snapshot_cases::run(&app, &mut report).await;
@@ -71,6 +75,21 @@ pub fn spawn(app: AppHandle) {
         let _ = std::fs::remove_dir_all(scratch_root());
         app.exit(report.exit_code());
     });
+}
+
+const SIDE_LAYOUT_JS: &str = "panelLayout = LAYOUT_SIDE; renderLayout();";
+
+async fn start_in_side_layout(app: &AppHandle) {
+    app.state::<AppState>().set_panel_mode(PanelMode::Side);
+    if let Some(window) = app.get_window(MAIN_WINDOW) {
+        let _ = apply_layout(&window, PanelMode::Side);
+    }
+    let Some(panel) = app.get_webview(AGENT_LABEL) else {
+        return;
+    };
+    if wait_until_ready(&panel).await.is_ok() {
+        let _ = panel.eval(SIDE_LAYOUT_JS);
+    }
 }
 
 pub async fn wait_until_ready(webview: &Webview) -> Result<(), String> {
