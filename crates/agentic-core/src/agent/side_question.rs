@@ -10,8 +10,18 @@ pub const EMPTY_SIDE_QUESTION: &str = "Side question is empty.";
 pub const SIDE_QUESTION_UNAVAILABLE: &str = "Side questions are not available with this model.";
 pub const EMPTY_SIDE_ANSWER: &str = "The model returned an empty answer.";
 
+pub const SIDE_QUESTION_COMMAND: &str = "/btw";
+
 const ASSISTANT_ROLE: &str = "assistant";
 const TOOL_CALLS_KEY: &str = "tool_calls";
+
+pub fn parse_side_question(text: &str) -> Option<&str> {
+    let rest = text.trim().strip_prefix(SIDE_QUESTION_COMMAND)?;
+    if !rest.is_empty() && !rest.starts_with(char::is_whitespace) {
+        return None;
+    }
+    Some(rest.trim())
+}
 
 fn is_completed_assistant_text(message: &Value) -> bool {
     if message["role"] != ASSISTANT_ROLE {

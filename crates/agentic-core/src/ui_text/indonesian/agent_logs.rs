@@ -176,4 +176,16 @@ pub const ENTRIES: &[Entry] = &[
     ("mcp_resource_log", "🔌 resource {server} {uri}"),
     ("mcp_prompt_error_log", "Galat prompt MCP:"),
     ("mcp_prompt_log", "🔌 prompt {server} {name}"),
+    (
+        "side_answer_log",
+        "💡 Jawaban sampingan (/btw) untuk \"{question}\":\n{answer}",
+    ),
+    (
+        "side_failed_log",
+        "💡 Pertanyaan sampingan (/btw) gagal: {error}",
+    ),
+    (
+        "side_no_agent_log",
+        "💡 Pertanyaan sampingan (/btw) belum bisa dijawab: agent belum siap.",
+    ),
 ];

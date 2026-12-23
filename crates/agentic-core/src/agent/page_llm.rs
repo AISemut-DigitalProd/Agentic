@@ -103,6 +103,10 @@ impl LlmPort for PageAwareLlm {
         self.inner.mixture(stage, messages, sink)
     }
 
+    fn ask_side(&self, messages: Vec<Value>, sink: ReplySlot) -> bool {
+        self.inner.ask_side(messages, sink)
+    }
+
     fn page_fingerprint(&self) -> String {
         self.last_fingerprint
             .lock()

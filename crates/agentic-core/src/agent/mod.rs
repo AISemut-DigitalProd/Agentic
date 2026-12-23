@@ -173,7 +173,10 @@ pub use runtime::{
 };
 pub use script_runner::ScriptRunner;
 pub use session_skill::NO_SESSION_FOR_SKILL;
-pub use side_question::{SIDE_QUESTION_PROMPT, SideAnswer, fork_messages, trim_snapshot_for_fork};
+pub use side_question::{
+    SIDE_QUESTION_COMMAND, SIDE_QUESTION_PROMPT, SideAnswer, fork_messages, parse_side_question,
+    trim_snapshot_for_fork,
+};
 pub use smart_consent::SmartApproval;
 pub use state::{AgentState, DEFAULT_MAX_STEPS};
 pub use stream_buffer::{STREAM_CHANNEL_KEEP, STREAM_CHANNEL_MAX, StreamBuffer, StreamSink};

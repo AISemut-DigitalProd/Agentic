@@ -12,6 +12,7 @@ use super::hydrate::send_hydrate;
 use super::mentions::{collect_live_context, plan_mentions};
 use super::ops_runtime::{set_layout, sync_running, with_runtime};
 use super::panel_ui::emit_log;
+use super::side_questions::handle_chat as handle_side_question;
 use super::thread_ops::{chat_journal, prompt_journal};
 use super::{
     AgentHost, HostRuntime, ops_bookmarks, ops_cli_agents, ops_doctor, ops_egress, ops_goals,
@@ -63,6 +64,9 @@ pub fn agent_op(app: AppHandle, payload: Value) {
 
 fn chat(app: &AppHandle, payload: &Value) {
     let text = payload["text"].as_str().unwrap_or_default();
+    if handle_side_question(app, text) {
+        return;
+    }
     record_prompt(app, text);
     let host = app.state::<AgentHost>();
     let mut guard = host.runtime();

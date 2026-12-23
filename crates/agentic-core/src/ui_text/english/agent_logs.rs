@@ -75,4 +75,7 @@ pub const ENTRIES: &[Entry] = &[
     ("mcp_resource_log", MCP_RESOURCE_LOG),
     ("mcp_prompt_error_log", MCP_PROMPT_ERROR_LOG),
     ("mcp_prompt_log", MCP_PROMPT_LOG),
+    ("side_answer_log", SIDE_ANSWER_LOG),
+    ("side_failed_log", SIDE_FAILED_LOG),
+    ("side_no_agent_log", SIDE_NO_AGENT_LOG),
 ];

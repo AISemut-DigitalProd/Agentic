@@ -16,6 +16,10 @@ pub const SUMMARY_STARTED_LOG: &str = "🗜 Meringkas riwayat lama dengan model 
 pub const SUMMARY_APPLIED_LOG: &str = "🗜 Riwayat lama diganti ringkasan.";
 pub const NEAR_LIMIT_LOG: &str =
     "⏱ Mendekati batas siklus — sinyal isNearLimit aktif di system prompt.";
+pub const SIDE_ANSWER_LOG: &str = "💡 Jawaban sampingan (/btw) untuk \"{question}\":\n{answer}";
+pub const SIDE_FAILED_LOG: &str = "💡 Pertanyaan sampingan (/btw) gagal: {error}";
+pub const SIDE_NO_AGENT_LOG: &str =
+    "💡 Pertanyaan sampingan (/btw) belum bisa dijawab: agent belum siap.";
 pub const NOTHING_TO_RESUME_LOG: &str = "No agent task to resume.";
 pub const RESUMING_LOG: &str = "↻ Resuming agent run";
 pub const RUST_STARTED_LOG: &str = "Running a local Rust helper…";

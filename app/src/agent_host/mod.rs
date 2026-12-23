@@ -39,6 +39,7 @@ mod runtime_services;
 mod session;
 mod setup;
 mod shadow_setup;
+mod side_questions;
 mod thread_ops;
 mod ticker;
 
@@ -49,6 +50,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use agentic_core::agent::{AgentRuntime, CompletionEvent, PageAwareLlm, StreamSink};
 use serde_json::Value;
 use session::PanelSession;
+use side_questions::SideQuestions;
 use tauri::AppHandle;
 
 pub use actions::{NAVIGATE_SETTLE, action_wait, is_failed_snippet};
@@ -67,6 +69,7 @@ pub struct AgentHost {
     setup_generation: AtomicU64,
     last_hydrate: Mutex<Value>,
     session: Mutex<PanelSession>,
+    side_questions: SideQuestions,
 }
 
 impl AgentHost {
@@ -80,6 +83,10 @@ impl AgentHost {
 
     pub fn session(&self) -> MutexGuard<'_, PanelSession> {
         lock(&self.session)
+    }
+
+    fn side_questions(&self) -> &SideQuestions {
+        &self.side_questions
     }
 
     pub fn completions(&self) -> Option<Sender<CompletionEvent>> {
