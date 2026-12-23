@@ -11,7 +11,7 @@ const GATEWAY_PAGE = {
   status: null,
   setup(view) {
     this.view = view;
-    this.summary = pgEl('div', 'pg-grid');
+    this.summary = pgEl('div', 'pg-stats');
     view.body.append(this.summary, this.buildForm(), this.buildGuide());
   },
   open() { send({ op: 'gatewayStatus' }); },

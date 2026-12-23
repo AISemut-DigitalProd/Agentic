@@ -59,7 +59,7 @@ function rollbackStepRow(run, entry) {
 
 function rollbackReportCard(report) {
   const card = pgCard('Hasil pemulihan', 'Langkah ' + report.step);
-  const stats = pgEl('div', 'pg-grid');
+  const stats = pgEl('div', 'pg-stats');
   stats.append(
     pgStat('Dipulihkan', report.report.restored.length, 'ok'),
     pgStat('Dihapus', report.report.removed.length),

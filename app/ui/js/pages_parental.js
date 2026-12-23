@@ -11,7 +11,7 @@ const PARENTAL_PAGE = {
   status: null,
   setup(view) {
     this.view = view;
-    this.summary = pgEl('div', 'pg-grid');
+    this.summary = pgEl('div', 'pg-stats');
     this.gate = pgEl('div', 'pg-stack-list');
     this.parent = pgEl('div', 'pg-stack-list');
     view.body.append(this.summary, this.gate, this.parent);

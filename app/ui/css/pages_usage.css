@@ -4,6 +4,9 @@
 .pg-stat.acc .pg-stat-value{color:var(--acc)}
 .pg-stat.ok .pg-stat-value{color:var(--ok)}
 .pg-stat.warn .pg-stat-value{color:var(--warn)}
+.pg-stat.danger .pg-stat-value{color:var(--danger)}
+.pg-stat.info .pg-stat-value{color:var(--info)}
+.pg-stats>.pg-item{grid-column:1/-1}
 .pg-chart{display:flex;align-items:flex-end;gap:6px;height:160px}
 .pg-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;min-width:0}
 .pg-stack{flex:1;width:100%;display:flex;flex-direction:column-reverse;border-radius:6px 6px 0 0;overflow:hidden;background:var(--surface-2)}

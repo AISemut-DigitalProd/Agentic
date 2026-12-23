@@ -58,7 +58,7 @@ const LLM_PAGE = {
     llmFillSelect(this.localModel, payload.models, payload.localModel);
     llmFillSelect(this.cheapModel, payload.models, payload.cheapModel);
     const report = payload.report || {};
-    const stats = pgEl('div', 'pg-grid');
+    const stats = pgEl('div', 'pg-stats');
     stats.append(
       pgStat('Tugas sesi ini', String(report.total_tasks || 0)),
       pgStat('Ke model lokal/murah', String((report.local_tasks || 0) + (report.cheap_tasks || 0))),
