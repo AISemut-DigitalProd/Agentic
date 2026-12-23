@@ -1,19 +1,4 @@
-#cxSidebar{display:none}
 body.agent-full .app{flex-direction:row}
-body.agent-full #cxSidebar{display:flex;flex:0 0 260px;width:260px;flex-direction:column;gap:10px;padding:14px 10px 12px;background:#111319;border-right:1px solid #222633;min-height:0}
-.cx-brand{display:flex;align-items:center;gap:8px;padding:2px 6px 6px;font-size:13px;color:var(--fg)}
-.cx-dot{width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,#4c9aff,#a46bff);box-shadow:0 0 8px rgba(76,154,255,.6)}
-.cx-new{all:unset;display:flex;align-items:center;gap:6px;padding:9px 12px;border-radius:10px;background:#1b1f2a;border:1px solid #2b3142;color:#e6ebf4;font-size:12.5px;font-weight:500;cursor:pointer;transition:background .12s,border-color .12s}
-.cx-new:hover{background:#222838;border-color:#4c9aff}
-.cx-sec{padding:6px 6px 0;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--dim)}
-.cx-threads{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
-.cx-thread{all:unset;padding:7px 10px;border-radius:8px;font-size:12px;color:#c7cfdf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:background .12s,color .12s}
-.cx-thread:hover{background:#1b1f2a;color:#fff}
-.cx-thread.active{background:#232b3a;color:#fff}
-.cx-empty-th{padding:7px 10px;font-size:11.5px;color:var(--dim)}
-.cx-foot{border-top:1px solid #222633;padding-top:8px}
-.cx-nav{all:unset;display:block;padding:7px 10px;border-radius:8px;font-size:12px;color:#b4b8c2;cursor:pointer}
-.cx-nav:hover{background:#1b1f2a;color:#fff}
 body.agent-full #pane-agent{background:radial-gradient(ellipse at top,#1a2030 0%,var(--bg) 60%)}
 body.agent-full .chat{padding:24px max(24px,calc((100% - 760px)/2)) 16px;gap:14px}
 body.agent-full .msg{font-size:13.5px}
@@ -27,9 +12,5 @@ body.agent-full .ag-hero h3{font-size:28px;font-weight:700;letter-spacing:-.02em
 body.agent-full .ag-hero p{font-size:13.5px}
 body.agent-full .cx-chips{justify-content:center}
 body.agent-full .ag-recents{width:100%;max-width:520px;text-align:left}
-body.agent-full .composer{max-width:760px;width:calc(100% - 48px);margin:0 auto 18px;border:1px solid #2c3140;border-radius:16px;background:#1a1e28;box-shadow:0 14px 40px rgba(0,0,0,.38);padding:12px 14px}
-body.agent-full .composer textarea{background:transparent;border:0;box-shadow:none;padding:4px 2px}
-body.agent-full .sendbtn{width:32px;height:32px;border-radius:50%}
-body.agent-full .thumbstrip{background:transparent}
+body.agent-full .composer{max-width:760px;width:calc(100% - 48px);margin:0 auto 18px}
 body.agent-full #approval,body.agent-full #agentQuestion,body.agent-full #handoffBanner,body.agent-full #milestoneBox{width:calc(100% - 48px);max-width:760px;margin-left:auto;margin-right:auto;margin-bottom:10px}
-@media (max-width:760px){body.agent-full #cxSidebar{display:none}}

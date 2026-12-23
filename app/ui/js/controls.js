@@ -1,3 +1,6 @@
+const RUN_BUTTON_PAUSE_CLASS = 'run-btn warn';
+const RUN_BUTTON_RESUME_CLASS = 'run-btn on';
+
 document.getElementById('agentStop').onclick = () => send({ op: 'agentStop' });
 document.getElementById('agentPause').onclick = () => send({ op: 'agentPauseToggle' });
 
@@ -8,11 +11,11 @@ function renderRunControls(state) {
     if (state.running) {
       pBtn.hidden = false;
       pBtn.textContent = '⏸ Pause';
-      pBtn.className = 'ag-pill warn';
+      pBtn.className = RUN_BUTTON_PAUSE_CLASS;
     } else if (state.paused) {
       pBtn.hidden = false;
       pBtn.textContent = '▶ Resume';
-      pBtn.className = 'ag-pill on';
+      pBtn.className = RUN_BUTTON_RESUME_CLASS;
     } else {
       pBtn.hidden = true;
     }

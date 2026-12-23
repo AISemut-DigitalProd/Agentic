@@ -3,7 +3,7 @@ const USAGE_DATE_SUFFIX_START = 5;
 const PERCENT = 100;
 const USAGE_PAGE = {
   name: 'usage',
-  title: 'Token usage',
+  title: 'Pemakaian token',
   setup(view) { this.view = view; },
   open() { send({ op: 'usagePage' }); }
 };

@@ -7,7 +7,7 @@ const APPROVAL_ARGS_INDENT = 2;
 window.agentApproval = function (detail, args, remember) {
   document.getElementById('apprAlways').hidden = !remember;
   document.getElementById('apprScope').hidden = !remember;
-  document.getElementById('apprText').textContent = 'Waiting for permission: ' + detail;
+  document.getElementById('apprText').textContent = 'Menunggu izin: ' + detail;
   const preview = document.getElementById('apprArgs');
   preview.hidden = args == null;
   preview.textContent = args == null ? '' : JSON.stringify(args, null, APPROVAL_ARGS_INDENT);

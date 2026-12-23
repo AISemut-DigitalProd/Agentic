@@ -1,6 +1,6 @@
 const RUNS_PAGE = {
   name: 'runs',
-  title: 'Runs',
+  title: 'Riwayat run',
   setup(view) { this.view = view; },
   open() { send({ op: 'agentRuns' }); }
 };

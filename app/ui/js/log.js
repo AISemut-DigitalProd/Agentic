@@ -26,8 +26,8 @@ function logConversationLine(message) {
   if (!question) outgoingImage = null;
   if (question) {
     const label = document.createElement('strong');
+    label.className = 'msg-question-label';
     label.textContent = 'Agent needs your input';
-    label.style.cssText = 'display:block;font-size:11px;color:var(--dim);margin-bottom:4px';
     item.prepend(label);
   }
 }

@@ -1,9 +1,9 @@
-const MENTION_ITEM_STYLE = 'display:block;width:100%;text-align:left;padding:6px 10px;background:none;border:0;color:var(--fg);font:inherit;cursor:pointer';
+const MENTION_ITEM_CLASS = 'mention-item';
 
 function mentionButton(box, label, insertText) {
   const b = document.createElement('button');
   b.textContent = label;
-  b.style.cssText = MENTION_ITEM_STYLE;
+  b.className = MENTION_ITEM_CLASS;
   b.onclick = () => {
     box.hidden = true;
     const p = document.getElementById('prompt');

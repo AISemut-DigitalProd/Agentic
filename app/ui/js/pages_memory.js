@@ -1,6 +1,6 @@
 const MEMORY_PAGE = {
   name: 'memsearch',
-  title: 'Memory search',
+  title: 'Cari memori',
   query: '',
   setup(view) {
     this.view = view;

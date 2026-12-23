@@ -1,5 +1,5 @@
 const SIDEBAR_THREAD_LIMIT = 30;
-const SIDEBAR_EMPTY_TEXT = 'No threads yet';
+const SIDEBAR_EMPTY_TEXT = 'Belum ada riwayat';
 
 function sidebarThreadButton(thread, activeId) {
   const btn = document.createElement('button');
@@ -31,15 +31,8 @@ function renderSidebarThreads(threads, activeId) {
   threads.slice(0, SIDEBAR_THREAD_LIMIT).forEach(t => target.appendChild(sidebarThreadButton(t, activeId)));
 }
 
-function forwardClick(sourceId, targetId, beforeClick) {
-  const source = document.getElementById(sourceId);
-  if (!source) return;
-  source.onclick = function () {
-    if (beforeClick) beforeClick();
-    document.getElementById(targetId).click();
-  };
-}
-
-forwardClick('cxNewThread', 'agentNew', () => window.plPane('agent'));
-forwardClick('cxMemory', 'agentMem');
+document.getElementById('cxNewThread').onclick = function () {
+  window.plPane('agent');
+  document.getElementById('agentNew').click();
+};
 renderSidebarThreads([], null);

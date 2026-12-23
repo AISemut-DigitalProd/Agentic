@@ -73,7 +73,7 @@ function hbBuildPane() {
   pane.hidden = true;
   const head = hbElement('div', 'subp-head');
   const left = hbElement('div', 'subp-l');
-  const back = hbElement('button', 'subp-back', '‹ Agent');
+  const back = hbElement('button', 'subp-back', '‹ Kembali');
   back.onclick = () => window.plPane('agent');
   const count = hbElement('span', 'subp-badge', '0');
   count.id = 'hbCount';

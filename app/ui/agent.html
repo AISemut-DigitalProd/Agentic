@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="css/chat.css" />
     <link rel="stylesheet" href="css/steps.css" />
     <link rel="stylesheet" href="css/approval.css" />
+    <link rel="stylesheet" href="css/sidebar.css" />
     <link rel="stylesheet" href="css/composer.css" />
     <link rel="stylesheet" href="css/output.css" />
     <link rel="stylesheet" href="css/result.css" />
@@ -18,35 +19,45 @@
   </head>
   <body>
 <div class="app">
+ <div id="cxBackdrop"></div>
  <aside id="cxSidebar">
-  <div class="cx-brand"><span class="cx-dot"></span><b>AISemut_Agentic</b></div>
-  <button type="button" class="cx-new" id="cxNewThread">+ New thread</button>
-  <div class="cx-sec">Recent Threads</div>
+  <div class="cx-brand"><span class="cx-dot"></span><b>AISemut Agentic</b></div>
+  <button type="button" class="cx-new" id="cxNewThread">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    <span>Chat baru</span>
+  </button>
+  <div class="cx-sec">Riwayat</div>
   <div class="cx-threads" id="cxThreads"></div>
-  <div class="cx-tokens">
-    <div class="cx-tokens-title">Token</div>
+  <nav class="cx-nav" id="cxNav">
+    <button type="button" class="cx-navrow" id="agentMem" title="Memori">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-7-4-7 4z"/></svg>
+      <span>Memori</span>
+    </button>
+    <button type="button" class="cx-navrow" id="agentSaveSkill" title="Simpan sesi sebagai skill">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z"/></svg>
+      <span>Simpan sebagai skill</span>
+    </button>
+  </nav>
+  <div class="cx-tokens" title="Token sesi ini">
     <div class="cx-tok"><span>In</span><b id="tokIn">0</b></div>
     <div class="cx-tok"><span>Out</span><b id="tokOut">0</b></div>
     <div class="cx-tok"><span>Cache</span><b id="tokCache">0</b></div>
     <div class="cx-tok"><span>Total</span><b id="tokTotal">0</b></div>
   </div>
-  <div class="cx-foot">
-    <button type="button" class="cx-nav" id="cxMemory">Memory &amp; History</button>
-  </div>
  </aside>
  <div class="pane" id="pane-memory" hidden>
   <div class="subp-head">
     <div class="subp-l">
-      <button class="subp-back" id="memBack">‹ Agent</button>
-      <b>Memory &amp; History</b>
+      <button class="subp-back" id="memBack">‹ Kembali</button>
+      <b>Memori</b>
       <span class="subp-badge" id="memCount">0</span>
     </div>
-    <button class="subp-danger" id="memClear">Clear all</button>
+    <button class="subp-danger" id="memClear">Hapus semua</button>
   </div>
   <div class="subp-searchbar">
     <div class="dl-search-wrap">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-      <input class="dl-search" id="memSearch" type="search" placeholder="Filter saved memories…">
+      <input class="dl-search" id="memSearch" type="search" placeholder="Cari memori tersimpan…">
     </div>
   </div>
   <div class="list" id="memList"></div>
@@ -54,36 +65,27 @@
  <div class="pane" id="pane-agent">
   <div class="ag-head">
     <div class="ag-title">
-      <b>AISemut_Agentic</b>
+      <button class="ag-ico" id="sideToggle" title="Menu" aria-label="Menu">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <b>AISemut Agentic</b>
       <span class="cli-badge" id="cliBadge" hidden></span>
       <span class="ag-badge" id="agentBadge"><span class="dot"></span><span id="agentState">Idle</span></span>
     </div>
     <div class="ag-actions">
-      <button class="ag-ico" id="agentNew" title="New chat">
+      <button class="ag-ico" id="agentNew" title="Chat baru">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       </button>
-      <button class="ag-ico" id="agentSaveSkill" title="Save session as skill">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z"/></svg>
-      </button>
-      <button class="ag-ico" id="agentMem" title="Memory &amp; History">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-      </button>
-    </div>
-  </div>
-  <div class="ag-subbar">
-    <div class="ag-ctrl">
-      <button class="ag-pill warn" id="agentPause" title="Pause / Resume" hidden>⏸ Pause</button>
-      <button class="ag-pill danger" id="agentStop" title="Stop agent" hidden>■ Stop</button>
-    </div>
-    <div class="ag-ctrl">
-      <button class="ag-pill" id="agentSplit" title="Toggle split view">Split</button>
-      <button class="ag-pill" id="agentLayout" title="Toggle panel layout">Full Tab</button>
+      <div class="ag-seg">
+        <button class="ag-seg-btn" id="agentSplit" title="Toggle split view">Split</button>
+        <button class="ag-seg-btn" id="agentLayout" title="Toggle panel layout">Full Tab</button>
+      </div>
     </div>
   </div>
   <div id="handoffBanner" class="ag-handoff" hidden></div>
   <div id="milestoneBox" class="ag-milestones" hidden>
-    <div id="milestoneHead" style="font-size:10.5px;color:var(--dim);font-weight:600;margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px">Milestones</div>
-    <div id="milestoneList" style="display:flex;flex-direction:column;gap:3px"></div>
+    <div id="milestoneHead" class="ms-head">Milestones</div>
+    <div id="milestoneList" class="ms-list"></div>
   </div>
   <div class="ag-live" id="liveStrip" hidden>
     <span class="ag-live-label">Live</span>
@@ -91,32 +93,36 @@
     <span class="ag-live-counts" id="liveCounts"></span>
   </div>
   <div class="chat" id="chat"></div>
-  <div class="histpanel" id="histPanel" style="display:none"></div>
-  <div id="agentQuestion" hidden aria-live="polite" style="padding:9px 11px;border:1px solid var(--line);border-radius:10px">
-    <div id="agentReplyHint" style="color:var(--dim);font-size:11px"></div>
-    <div id="agentChoices" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:3px"></div>
+  <div class="histpanel" id="histPanel"></div>
+  <div id="agentQuestion" class="ag-question" hidden aria-live="polite">
+    <div id="agentReplyHint" class="ag-question-hint"></div>
+    <div id="agentChoices" class="ag-question-choices"></div>
   </div>
-  <div id="approval" hidden style="padding:10px 12px;border:1px solid #5a3a3a;background:#2a1c1e;border-radius:10px">
-    <div id="apprText" style="font-size:11.5px;color:#ffd9d9;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere"></div>
-    <pre id="apprArgs" hidden style="margin:6px 0;max-height:110px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px"></pre>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
-      <button class="hbtn" id="apprAllow">Allow once</button>
-      <button class="hbtn" id="apprAlways" hidden>Always allow</button>
-      <button class="hbtn" id="apprDeny">Deny</button>
+  <div id="approval" class="appr-card" hidden>
+    <div id="apprText" class="appr-text"></div>
+    <pre id="apprArgs" class="appr-args" hidden></pre>
+    <div class="appr-actions">
+      <button class="appr-btn primary" id="apprAllow">Izinkan sekali</button>
+      <button class="appr-btn secondary" id="apprAlways" hidden>Selalu izinkan</button>
+      <button class="appr-btn ghost" id="apprDeny">Tolak</button>
     </div>
-    <div id="apprScope" hidden style="margin-top:6px;font-size:11px;color:#ffd9d9">Browser actions are remembered per site; files, apps, Python and MCP apply until this run stops. Persistent auto-allow is in Settings → AI.</div>
+    <div id="apprScope" class="appr-scope" hidden>Aksi browser diingat per situs; file, aplikasi, Python, dan MCP berlaku sampai run ini berhenti. Izin otomatis permanen ada di Pengaturan → AI.</div>
   </div>
   <div class="composer">
     <div class="modelmenu" id="modelMenu"></div>
-    <div id="mentionMenu" hidden style="max-height:160px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:#171a1f"></div>
-    <textarea id="prompt" rows="2" placeholder="Ask the agent…"></textarea>
+    <div id="mentionMenu" class="mention-menu" hidden></div>
+    <textarea id="prompt" rows="2" placeholder="Minta agent mengerjakan sesuatu…"></textarea>
     <div class="crow">
       <button class="iconbtn" id="mention" title="Mention tab (@)">@</button>
-      <button class="iconbtn" id="attach" title="Attach image">+</button>
-      <button class="iconbtn" id="modelBtn" title="Choose model">◆</button>
-      <span class="modelNow" id="modelNow">auto</span>
-      <span style="flex:1"></span>
-      <button class="sendbtn" id="send" title="Send">→</button>
+      <button class="iconbtn" id="attach" title="Lampirkan gambar">+</button>
+      <button class="modelpill" id="modelBtn" title="Pilih model">
+        <span class="modelNow" id="modelNow">auto</span>
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <span class="crow-gap"></span>
+      <button class="run-btn warn" id="agentPause" title="Pause / Resume" hidden>⏸ Pause</button>
+      <button class="run-btn danger" id="agentStop" title="Stop agent" hidden>■ Stop</button>
+      <button class="sendbtn" id="send" title="Kirim">→</button>
     </div>
     <input id="file" type="file" accept="image/*" hidden>
     <div id="thumb" class="thumbstrip"></div>
@@ -137,6 +143,7 @@
     <script src="js/ipc.js"></script>
     <script src="js/markdown.js"></script>
     <script src="js/suggestions.js"></script>
+    <script src="js/setup_card.js"></script>
     <script src="js/bubbles.js"></script>
     <script src="js/result_card.js"></script>
     <script src="js/step_parse.js"></script>
@@ -150,9 +157,11 @@
     <script src="js/approval.js"></script>
     <script src="js/question.js"></script>
     <script src="js/sidebar.js"></script>
+    <script src="js/sidebar_drawer.js"></script>
     <script src="js/threads.js"></script>
     <script src="js/memory.js"></script>
     <script src="js/hot_bookmarks.js"></script>
+    <script src="js/nav_icons.js"></script>
     <script src="js/pages_core.js"></script>
     <script src="js/pages_runs.js"></script>
     <script src="js/pages_memory.js"></script>

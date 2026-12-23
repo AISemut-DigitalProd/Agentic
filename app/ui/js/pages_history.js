@@ -1,7 +1,7 @@
 const HISTORY_RANGES = [['day', 'Today'], ['week', '7 days'], ['month', '30 days'], ['all', 'All']];
 const HISTORY_PAGE = {
   name: 'history',
-  title: 'History',
+  title: 'Riwayat',
   range: 'week',
   query: '',
   setup(view) {

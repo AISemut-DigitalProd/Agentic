@@ -66,6 +66,7 @@ function renderModels(list) {
   search.onclick = e => e.stopPropagation();
   rebuildModelRows(menu, rows, list);
   window.__models = list || [];
+  setupCardSync(window.__models);
   positionModelMenu();
 }
 
@@ -87,6 +88,7 @@ document.getElementById('modelBtn').onclick = function (e) {
   requestAnimationFrame(positionModelMenu);
 };
 window.addEventListener('resize', positionModelMenu);
+send({ op: 'agentModels' });
 document.getElementById('modelMenu').addEventListener('wheel', function (e) { e.stopPropagation(); }, { passive: true });
 document.addEventListener('click', e => {
   if (!e.target.closest || !e.target.closest('.composer')) {

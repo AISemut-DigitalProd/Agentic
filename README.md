@@ -50,11 +50,11 @@ Fiturnya sama dengan mode dev, hanya lebih cepat dan lebih kecil.
 ## Pemakaian pertama
 
 1. Buka aplikasinya.
-2. Klik ikon menu ☰ di header agent, lalu pilih **Pengaturan**.
+2. Buka sidebar lewat tombol ☰ di kiri header (di layout Full sidebar sudah tampil), lalu pilih **Pengaturan**.
 3. Isi URL model, nama model, dan kunci API. Klik **Tes koneksi** sampai berhasil, lalu simpan.
 4. Ketik tugas di kotak chat agent.
 
-Untuk memakai agent CLI, buka menu ☰ lalu **CLI Agents**. Centang agent yang terpasang, klik **Test**, lalu pilih modelnya di pemilih model.
+Untuk memakai agent CLI, pilih **CLI Agents** di sidebar. Centang agent yang terpasang, klik **Test**, lalu pilih modelnya di pemilih model.
 
 ## Tempat data disimpan
 

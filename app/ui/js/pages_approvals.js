@@ -1,6 +1,6 @@
 const APPROVALS_PAGE = {
   name: 'permissions',
-  title: 'Permissions',
+  title: 'Izin',
   setup(view) {
     this.view = view;
     const reset = pgEl('button', 'subp-danger', 'Forget all');

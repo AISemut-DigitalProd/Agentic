@@ -1,11 +1,12 @@
 function welcomeHtml() {
   return '<div class="ag-welcome" id="agentWelcome">' +
-    '<div class="ag-hero"><h3>AISemut_Agentic</h3>' +
-    '<p>Give a task — the agent plans milestones and works directly in the active tab.</p></div>' +
+    '<div class="ag-hero"><h3>Mau dikerjakan apa?</h3>' +
+    '<p>Beri tugas, agen menyusun langkah dan mengerjakannya langsung di tab aktif.</p></div>' +
+    setupCardHtml() +
     suggestionChipsHtml() +
     '<div class="ag-recents" id="recentChats" hidden>' +
-      '<div class="ag-rec-title">Last 5 chats</div>' +
-      '<div id="recentChatsList" style="display:flex;flex-direction:column;gap:5px"></div>' +
+      '<div class="ag-rec-title">5 chat terakhir</div>' +
+      '<div id="recentChatsList" class="ag-rec-list"></div>' +
     '</div>' +
   '</div>';
 }
@@ -53,7 +54,9 @@ function bubble(kind, text, img) {
 
 function resetWelcomeView() {
   const chat = document.getElementById('chat');
-  if (chat) chat.innerHTML = welcomeHtml();
+  if (!chat) return;
+  chat.innerHTML = welcomeHtml();
+  setupCardSync(window.__models);
 }
 
 function removeLiveLine() {

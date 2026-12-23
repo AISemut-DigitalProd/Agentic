@@ -1,8 +1,8 @@
 const SUGGESTION_PROMPTS = [
-  'Summarize the active tab',
-  'Extract key links and data',
-  'Research this topic in depth',
-  'Build a tool or extension'
+  'Ringkas halaman ini',
+  'Cari info di web',
+  'Isi form di tab ini',
+  'Rapikan file di folder'
 ];
 
 function suggestionChipsHtml() {

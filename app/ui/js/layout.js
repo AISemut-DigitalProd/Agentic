@@ -11,6 +11,7 @@ function renderLayout() {
   document.getElementById('agentLayout').textContent = LAYOUT_BUTTON_LABELS[panelLayout];
   document.getElementById('agentSplit').textContent = SPLIT_BUTTON_LABELS[panelLayout];
   document.body.classList.toggle(FULL_LAYOUT_BODY_CLASS, panelLayout === LAYOUT_FULL);
+  setSidebarOpen(false);
 }
 
 window.setPanelLayout = function (mode) {
