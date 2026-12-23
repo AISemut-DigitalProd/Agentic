@@ -45,7 +45,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         true
     }
 
-    fn hold(&mut self, action: &Value, request: ConsentRequest, view: Option<PageView>) {
+    pub(super) fn hold(&mut self, action: &Value, request: ConsentRequest, view: Option<PageView>) {
         let view = view.filter(|_| is_view_bound(&request.tool));
         let pending = PendingApproval {
             action: action.clone(),

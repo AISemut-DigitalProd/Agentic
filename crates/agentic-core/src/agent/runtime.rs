@@ -12,6 +12,7 @@ use super::harness_hooks::HarnessSetup;
 use super::mcp_runner::McpRunner;
 use super::memory_embedder::MemoryEmbedder;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
+use super::safeguards::Safeguards;
 use super::script_runner::ScriptRunner;
 use super::smart_consent::SmartApproval;
 use super::state::AgentState;
@@ -78,6 +79,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) documents: Option<DocumentService>,
     pub(super) shadow: Option<Arc<ShadowCheckpoints>>,
     pub(super) goals: Option<GoalBoard>,
+    pub(super) safeguards: Safeguards,
 }
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
@@ -121,6 +123,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             documents: None,
             shadow: None,
             goals: None,
+            safeguards: Safeguards::default(),
         }
     }
 

@@ -10,6 +10,7 @@ mod labels;
 mod locale;
 #[cfg(test)]
 mod locale_tests;
+mod safety_logs;
 mod tool_logs;
 mod translate;
 
@@ -21,6 +22,7 @@ pub use app_status::*;
 pub use automation_logs::*;
 pub use labels::*;
 pub use locale::*;
+pub use safety_logs::*;
 pub use tool_logs::*;
 pub use translate::*;
 

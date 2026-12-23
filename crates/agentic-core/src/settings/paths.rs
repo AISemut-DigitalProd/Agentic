@@ -34,6 +34,8 @@ const THREADS_DIR: &str = "agent-threads";
 const PROMPT_HISTORY_FILE: &str = "agent-history.jsonl";
 const CHAT_LOG_FILE: &str = "agent-chat.jsonl";
 const EGRESS_POLICY_FILE: &str = "egress-policy.json";
+const SHELL_HOOKS_FILE: &str = "shell-hooks.json";
+const PENDING_WRITES_DIR: &str = "write-approval";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppPaths {
@@ -158,6 +160,14 @@ impl AppPaths {
 
     pub fn egress_policy_file(&self) -> PathBuf {
         self.data_dir.join(EGRESS_POLICY_FILE)
+    }
+
+    pub fn shell_hooks_file(&self) -> PathBuf {
+        self.config_dir.join(SHELL_HOOKS_FILE)
+    }
+
+    pub fn pending_writes_dir(&self) -> PathBuf {
+        self.data_dir.join(PENDING_WRITES_DIR)
     }
 }
 

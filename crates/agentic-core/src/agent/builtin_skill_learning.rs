@@ -4,8 +4,10 @@ use super::builtin_skills::SKILLS_UNAVAILABLE;
 use super::completion::ActionOutcome;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
+use super::skill_provenance::tag_skill_file;
 use crate::skills::{LearnedSkill, evolve_skill_file, patch_skill_file};
 use crate::ui_text;
+use crate::write_approval::SkillAuthor;
 
 const NOTE_TARGET_CHARS: usize = 80;
 const NOTE_LESSON_CHARS: usize = 120;
@@ -28,6 +30,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         };
         match skills.crystallize(&name, &skill) {
             Ok(path) => {
+                tag_skill_file(&path, SkillAuthor::AgentMade);
                 let slug = path.file_stem().and_then(|s| s.to_str()).unwrap_or(&name);
                 skills.record_revision(slug, "learned");
                 self.state.skill_touched = true;

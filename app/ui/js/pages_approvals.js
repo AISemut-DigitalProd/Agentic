@@ -28,6 +28,24 @@ function approvalRuleRow(rule) {
   return row;
 }
 
+function pendingWriteRow(write) {
+  const row = pgEl('div', 'pg-item');
+  const text = pgEl('div', 'mem-txt');
+  const origin = write.background ? 'tinjauan latar belakang' : 'saat agent berjalan';
+  text.append(pgEl('div', 'pg-title', write.summary), pgEl('div', 'pg-meta', write.subsystem + ' · ' + origin));
+  const approve = pgEl('button', 'subp-danger', 'Setujui');
+  approve.type = 'button';
+  approve.onclick = () => send({ op: 'apprWriteApprove', id: write.id, subsystem: write.subsystem });
+  const discard = pgEl('button', 'mem-del');
+  discard.type = 'button';
+  discard.innerHTML = pgIcon(REMOVE_ICON, REMOVE_ICON_SIZE);
+  discard.title = 'Buang';
+  discard.setAttribute('aria-label', 'Buang');
+  discard.onclick = () => send({ op: 'apprWriteDiscard', id: write.id, subsystem: write.subsystem });
+  row.append(text, approve, discard);
+  return row;
+}
+
 function approvalAuditRow(entry) {
   const verdict = entry.approved ? (entry.ok ? 'berhasil' : 'gagal') : 'ditolak';
   const line = pgTime(entry.at) + ' · ' + entry.tool + ' · ' + entry.risk + ' · ' + verdict + ' · ' + entry.ms + ' ms';
@@ -44,8 +62,13 @@ function approvalAuditCard(audit) {
 window.apprRender = function (page) {
   const rules = Array.isArray(page?.rules) ? page.rules : [];
   const audit = Array.isArray(page?.audit) ? page.audit : [];
+  const pending = Array.isArray(page?.pending) ? page.pending : [];
   const parts = [];
   if (page?.status) parts.push(pgEl('div', 'pg-status', page.status));
+  if (pending.length) {
+    parts.push(pgEl('div', 'pg-section', 'Menunggu persetujuan'));
+    parts.push(...pending.map(pendingWriteRow));
+  }
   parts.push(pgEl('div', 'pg-section', 'Izin tersimpan'));
   parts.push(...(rules.length ? rules.map(approvalRuleRow) : [pgEmpty('Belum ada izin tersimpan', 'Agent bertanya dulu sebelum aksi berisiko.')]));
   parts.push(approvalAuditCard(audit));

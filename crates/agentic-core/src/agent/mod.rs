@@ -44,6 +44,7 @@ mod dispatch;
 mod empty_reply;
 mod estop_control;
 mod evidence;
+mod expectation;
 mod extract_json;
 mod file_readers;
 mod guard_hooks;
@@ -51,6 +52,7 @@ mod handoff_trigger;
 mod harness_hooks;
 mod hint_observation;
 mod history_summary;
+mod hook_gate;
 mod image_consent;
 mod job_runner;
 mod knowledge;
@@ -82,6 +84,7 @@ mod run_origin;
 mod run_settings;
 mod runtime;
 mod runtime_builders;
+mod safeguards;
 mod screen_state;
 mod script_bridge;
 mod script_bridge_runtime;
@@ -90,6 +93,7 @@ mod script_runner;
 mod session_search_format;
 mod session_skill;
 mod side_question;
+mod skill_provenance;
 mod skill_settle;
 mod smart_consent;
 mod state;
@@ -101,6 +105,9 @@ mod thread;
 mod tick;
 mod tool_loop_hooks;
 mod web_observation;
+mod write_guard;
+mod write_pending;
+mod write_summary;
 
 pub use approval_pending::PendingApproval;
 pub use background_review::{
@@ -177,6 +184,7 @@ pub use run_origin::RunOrigin;
 pub use runtime::{
     AgentRuntime, Continuation, STALL_TICK_LIMIT, STREAM_FLUSH_INTERVAL, TICK_INTERVAL,
 };
+pub use safeguards::{HookSetup, WriteGate};
 pub use script_runner::ScriptRunner;
 pub use session_skill::NO_SESSION_FOR_SKILL;
 pub use side_question::{

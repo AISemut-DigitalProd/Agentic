@@ -38,6 +38,8 @@ pub struct AgentSettings {
     pub agent_mixture: MixtureConfig,
     pub agent_voice_narration: bool,
     pub agent_cli_agents: Vec<CliAgentConfig>,
+    pub agent_memory_write_approval: bool,
+    pub agent_skill_write_approval: bool,
 }
 
 impl Default for AgentSettings {
@@ -64,6 +66,8 @@ impl Default for AgentSettings {
             agent_mixture: MixtureConfig::default(),
             agent_voice_narration: false,
             agent_cli_agents: Vec::new(),
+            agent_memory_write_approval: false,
+            agent_skill_write_approval: false,
         }
     }
 }
