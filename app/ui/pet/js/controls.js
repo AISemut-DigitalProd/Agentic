@@ -1,12 +1,12 @@
 const FOCUS_ACTIONS = { start: 'focus_start', stop: 'focus_stop' };
-const UNAVAILABLE_TOAST = 'Mochi could not do that right now.';
+const UNAVAILABLE_TOAST = 'AISemut could not do that right now.';
 
 const runAction = async name => {
   try {
     const reply = await petInvoke('action', { name });
     renderView(reply.view);
     if (reply.message) showToast(reply.message);
-    if (reply.animation) MochiAnimator.playOnce(reply.animation);
+    if (reply.animation) PetAnimator.playOnce(reply.animation);
   } catch {
     showToast(UNAVAILABLE_TOAST);
   }

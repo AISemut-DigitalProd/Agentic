@@ -1,5 +1,5 @@
 var POINTER_HOST_ID = '__agentic_pointer_host';
-var POINTER_LABEL = 'Mochi';
+var POINTER_LABEL = 'AISemut';
 var POINTER_COLOR = '#22d3ee';
 var POINTER_HIDE_MS = 2500;
 var POINTER_RING_REMOVE_MS = 320;

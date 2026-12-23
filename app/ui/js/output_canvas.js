@@ -1,7 +1,7 @@
 const IMAGE_OUTPUT_KIND = 'image';
 const IMAGE_FILE_URL = /\.(png|jpe?g|webp|gif|svg)(\?|$)/i;
 const MINI_IMAGE_CLASS = 'is-img';
-const MINI_PREVIEW_HINT = 'Click to open the full view in the side panel';
+const MINI_PREVIEW_HINT = 'Klik untuk membuka tampilan penuh di panel samping';
 
 function isImageOutput(info) {
   return info.kind === IMAGE_OUTPUT_KIND || IMAGE_FILE_URL.test(info.freshUrl);
@@ -11,7 +11,7 @@ function buildMiniImage(item, freshUrl, open) {
   const img = document.createElement('img');
   img.className = 'ag-out-img';
   img.loading = 'lazy';
-  img.alt = String(item.title || 'Output image');
+  img.alt = String(item.title || 'Gambar output');
   img.src = freshUrl;
   img.onclick = function (e) { e.stopPropagation(); open(); };
   return img;
@@ -22,7 +22,7 @@ function buildMiniFrame(item, freshUrl) {
   iframe.className = 'ag-out-iframe';
   iframe.loading = 'lazy';
   iframe.setAttribute('sandbox', 'allow-scripts');
-  iframe.title = String(item.title || 'Preview');
+  iframe.title = String(item.title || 'Pratinjau');
   iframe.src = freshUrl;
   return iframe;
 }

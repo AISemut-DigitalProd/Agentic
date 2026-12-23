@@ -11,6 +11,7 @@ function toggleSidebar() {
 }
 
 document.getElementById('sideToggle').onclick = toggleSidebar;
+document.getElementById('sideCollapse').onclick = () => setSidebarOpen(false);
 document.getElementById('cxBackdrop').onclick = () => setSidebarOpen(false);
 document.addEventListener('keydown', event => {
   if (event.key === ESCAPE_KEY) setSidebarOpen(false);

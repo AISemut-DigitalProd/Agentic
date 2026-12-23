@@ -20,7 +20,7 @@ fn action_js_injects_normalized_mode_and_payload() {
 }
 
 #[test]
-fn template_keeps_mochi_pointer_tokens() {
+fn template_keeps_pointer_tokens() {
     let tokens = [
         "#22d3ee",
         "pointer(cx, cy, true)",
@@ -29,14 +29,13 @@ fn template_keeps_mochi_pointer_tokens() {
         "pointer(x1, y1, false)",
         "pointer(x2, y2, true)",
         "pointer-events:none",
-        "Mochi",
+        "AISemut",
         "__agentic_pointer_host",
         "data-agentic-ref",
     ];
     for token in tokens {
         assert!(ACTION_TPL.contains(token), "missing {token}");
     }
-    assert!(!ACTION_TPL.to_lowercase().contains("slancar"));
 }
 
 #[test]

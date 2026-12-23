@@ -1,8 +1,8 @@
 const ASK_PENDING_TEXT = 'One moment, checking…';
 const ASK_PENDING_EXPRESSION = 'wink';
 const ASK_PENDING_BUBBLE_MS = 9000;
-const GREET_ASLEEP_TEXT = 'Shh… Mochi is asleep.';
-const GREET_BUSY_TEXT = 'Mochi will say hi after the session.';
+const GREET_ASLEEP_TEXT = 'Shh… AISemut is asleep.';
+const GREET_BUSY_TEXT = 'AISemut will say hi after the session.';
 const GREET_DEFAULT_CALL = 'hello';
 
 const aiInputEl = byId('aiInput');
@@ -27,7 +27,7 @@ const submitAsk = () => {
   syncSendState();
 };
 
-const greetMochi = async () => {
+const greetPet = async () => {
   if (!(await canInterrupt())) {
     showToast(petUi.state?.sleeping ? GREET_ASLEEP_TEXT : GREET_BUSY_TEXT);
     return;
@@ -37,7 +37,7 @@ const greetMochi = async () => {
 };
 
 const onChipClick = chip => {
-  if (chip.dataset.greet) return greetMochi();
+  if (chip.dataset.greet) return greetPet();
   sendAsk(chip.dataset.ask);
 };
 

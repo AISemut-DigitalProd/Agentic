@@ -1,22 +1,20 @@
 const MILESTONE_ICONS = {
-  done: '✓',
-  in_progress: '●',
-  failed: '✕'
+  done: CHAT_ICONS.check,
+  in_progress: CHAT_ICONS.spinner,
+  failed: CHAT_ICONS.cross
 };
-const MILESTONE_PENDING_ICON = '○';
 const FIRST_JOB_CYCLE = 1;
 
 function milestoneRow(m) {
   const row = document.createElement('div');
-  row.className = 'ms-row';
-  const ic = document.createElement('span');
-  ic.className = 'ms-icon ms-' + m.status;
-  ic.textContent = MILESTONE_ICONS[m.status] || MILESTONE_PENDING_ICON;
-  const tx = document.createElement('span');
-  tx.className = 'ms-text ms-' + m.status;
-  tx.textContent = m.title + (m.note ? ' — ' + m.note : '');
-  row.appendChild(ic);
-  row.appendChild(tx);
+  row.className = 'ms-row ms-' + m.status;
+  const icon = document.createElement('span');
+  icon.className = 'ms-icon';
+  icon.innerHTML = MILESTONE_ICONS[m.status] || CHAT_ICONS.circle;
+  const text = document.createElement('span');
+  text.className = 'ms-text';
+  text.textContent = m.title + (m.note ? ' — ' + m.note : '');
+  row.append(icon, text);
   return row;
 }
 
@@ -31,8 +29,8 @@ function renderMilestones(milestones, cycle) {
     return;
   }
   const doneCount = ms.filter(x => x.status === 'done').length;
-  const jobTag = (cycle && cycle > FIRST_JOB_CYCLE) ? (' · Job #' + cycle) : '';
-  mHead.textContent = 'Milestones · ' + doneCount + '/' + ms.length + jobTag;
+  const jobTag = (cycle && cycle > FIRST_JOB_CYCLE) ? (' · Pekerjaan #' + cycle) : '';
+  mHead.textContent = 'Tonggak · ' + doneCount + '/' + ms.length + jobTag;
   mList.replaceChildren(...ms.map(milestoneRow));
   mBox.hidden = false;
 }

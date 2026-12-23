@@ -1,16 +1,4 @@
 body.agent-full .app{flex-direction:row}
-body.agent-full #pane-agent{background:radial-gradient(ellipse at top,#1a2030 0%,var(--bg) 60%)}
-body.agent-full .chat{padding:24px max(24px,calc((100% - 760px)/2)) 16px;gap:14px}
-body.agent-full .msg{font-size:13.5px}
-body.agent-full .msg.user{max-width:75%;border-radius:16px 16px 4px 16px}
-body.agent-full .msg.bot{max-width:100%;background:transparent;border:0;padding:4px 2px}
+body.agent-full #pane-agent{flex:1 1 0}
+body.agent-full .topbar{padding:12px 20px}
 body.agent-full .ag-out-mini:not(.is-img){height:420px}
-body.agent-full .stepbody{max-height:460px}
-body.agent-full .ag-welcome{flex:1;align-items:center;justify-content:center;text-align:center;padding:40px 0}
-body.agent-full .ag-hero{align-items:center}
-body.agent-full .ag-hero h3{font-size:28px;font-weight:700;letter-spacing:-.02em;background:linear-gradient(135deg,#fff,#9cc7ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-body.agent-full .ag-hero p{font-size:13.5px}
-body.agent-full .cx-chips{justify-content:center}
-body.agent-full .ag-recents{width:100%;max-width:520px;text-align:left}
-body.agent-full .composer{max-width:760px;width:calc(100% - 48px);margin:0 auto 18px}
-body.agent-full #approval,body.agent-full #agentQuestion,body.agent-full #handoffBanner,body.agent-full #milestoneBox{width:calc(100% - 48px);max-width:760px;margin-left:auto;margin-right:auto;margin-bottom:10px}

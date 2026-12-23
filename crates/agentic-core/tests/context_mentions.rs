@@ -55,7 +55,7 @@ fn referenced_list_names_tabs_for_the_system_prompt() {
 }
 
 #[test]
-fn live_context_message_uses_mochi_wording_inside_a_fence() {
+fn live_context_message_uses_agent_wording_inside_a_fence() {
     let payload = json!({"title": "Dua", "url": "https://b.dev", "text": "isi"}).to_string();
     let message = live_context_message(1, &payload).unwrap();
     assert_eq!(

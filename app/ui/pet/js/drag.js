@@ -19,7 +19,7 @@ const beginDrag = () => {
   dragMoved = true;
   petUi.dragging = true;
   petWrapEl.classList.add(DRAGGING_CLASS);
-  MochiAnimator.refreshPlayback();
+  PetAnimator.refreshPlayback();
   petInvoke('drag_begin');
 };
 
@@ -32,7 +32,7 @@ const finishDrag = () => {
   if (!wasMoved) return;
   petUi.dragging = false;
   petWrapEl.classList.remove(DRAGGING_CLASS);
-  MochiAnimator.refreshPlayback();
+  PetAnimator.refreshPlayback();
   petInvoke('drag_end');
 };
 
@@ -58,7 +58,7 @@ const onPointerUp = () => {
   if (!dragMoved) {
     dragStart = null;
     setPanel(!petUi.panelOpen);
-    MochiAnimator.playOnce(CLICK_EXPRESSION);
+    PetAnimator.playOnce(CLICK_EXPRESSION);
     return;
   }
   finishDrag();

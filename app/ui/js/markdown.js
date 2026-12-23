@@ -2,7 +2,7 @@ function renderInlineMd(raw) {
   const codes = [];
   let s = String(raw || '').replace(/`([^`\n]+)`/g, (_, code) => {
     const idx = codes.length;
-    codes.push('<code class="md-code">' + escHtml(code) + '</code>');
+    codes.push('<code class="prose-code">' + escHtml(code) + '</code>');
     return '\u0000CODE' + idx + '\u0000';
   });
   const links = [];
@@ -10,7 +10,7 @@ function renderInlineMd(raw) {
     const safe = /^(https?:\/\/|mailto:)/i.test(href) ? href : '';
     if (!safe) return full;
     const idx = links.length;
-    links.push('<a class="md-link" href="' + escHtml(safe) + '" target="_blank" rel="noopener noreferrer">' + escHtml(label) + '</a>');
+    links.push('<a class="prose-link" href="' + escHtml(safe) + '" target="_blank" rel="noopener noreferrer">' + escHtml(label) + '</a>');
     return '\u0000LINK' + idx + '\u0000';
   });
   s = escHtml(s);
@@ -24,6 +24,14 @@ function renderInlineMd(raw) {
   return s;
 }
 
+const CODE_LANG_FALLBACK = 'teks';
+
+function codeBlockHtml(lang, code) {
+  return '<div class="code-block"><div class="code-head"><span class="code-lang">' + escHtml(lang || CODE_LANG_FALLBACK) + '</span>' +
+    '<button type="button" class="code-copy" title="Salin kode">' + CHAT_ICONS.copy + '<span class="code-copy-label">' + COPY_LABELS.idle + '</span></button></div>' +
+    '<pre class="code-pre"><code>' + escHtml(code) + '</code></pre></div>';
+}
+
 function renderAgentMarkdown(raw) {
   const text = String(raw || '').replace(/\r\n?/g, '\n').trim();
   if (!text) return '';
@@ -31,8 +39,7 @@ function renderAgentMarkdown(raw) {
   let src = text.replace(/```([a-zA-Z0-9_+-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
     const idx = blocks.length;
     const cleanCode = code.replace(/\n$/, '');
-    const head = lang ? '<div class="md-pre-lang">' + escHtml(lang) + '</div>' : '';
-    blocks.push('<div class="md-pre-wrap">' + head + '<pre class="md-pre"><code>' + escHtml(cleanCode) + '</code></pre></div>');
+    blocks.push(codeBlockHtml(lang, cleanCode));
     return '\n\u0000BLK' + idx + '\u0000\n';
   });
 
@@ -55,7 +62,7 @@ function renderAgentMarkdown(raw) {
     }
 
     if (/^([-*_])\1{2,}$/.test(trimmed)) {
-      out.push('<hr class="md-hr">');
+      out.push('<hr class="prose-hr">');
       i++;
       continue;
     }
@@ -63,7 +70,7 @@ function renderAgentMarkdown(raw) {
     const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
     if (hMatch) {
       const lvl = hMatch[1].length;
-      out.push('<h' + lvl + ' class="md-h">' + renderInlineMd(hMatch[2]) + '</h' + lvl + '>');
+      out.push('<h' + lvl + ' class="prose-h">' + renderInlineMd(hMatch[2]) + '</h' + lvl + '>');
       i++;
       continue;
     }
@@ -76,7 +83,7 @@ function renderAgentMarkdown(raw) {
         rows.push(splitRow(lines[i]));
         i++;
       }
-      let tHtml = '<div class="md-table-wrap"><table class="md-table"><thead><tr>' +
+      let tHtml = '<div class="table-wrap"><table class="prose-table"><thead><tr>' +
         headers.map(h => '<th>' + renderInlineMd(h) + '</th>').join('') +
         '</tr></thead><tbody>';
       for (const r of rows) {
@@ -93,7 +100,7 @@ function renderAgentMarkdown(raw) {
         qLines.push(renderInlineMd(lines[i].trim().replace(/^>\s?/, '')));
         i++;
       }
-      out.push('<blockquote class="md-quote">' + qLines.join('<br>') + '</blockquote>');
+      out.push('<blockquote class="prose-quote">' + qLines.join('<br>') + '</blockquote>');
       continue;
     }
 
@@ -103,7 +110,7 @@ function renderAgentMarkdown(raw) {
         items.push('<li>' + renderInlineMd(lines[i].replace(/^\s*[-*•]\s+/, '')) + '</li>');
         i++;
       }
-      out.push('<ul class="md-list">' + items.join('') + '</ul>');
+      out.push('<ul class="prose-list">' + items.join('') + '</ul>');
       continue;
     }
 
@@ -113,7 +120,7 @@ function renderAgentMarkdown(raw) {
         items.push('<li>' + renderInlineMd(lines[i].replace(/^\s*\d+[.)]\s+/, '')) + '</li>');
         i++;
       }
-      out.push('<ol class="md-list">' + items.join('') + '</ol>');
+      out.push('<ol class="prose-list">' + items.join('') + '</ol>');
       continue;
     }
 
@@ -130,7 +137,7 @@ function renderAgentMarkdown(raw) {
       pLines.push(renderInlineMd(ct));
       i++;
     }
-    if (pLines.length) out.push('<p class="md-p">' + pLines.join('<br>') + '</p>');
+    if (pLines.length) out.push('<p class="prose-p">' + pLines.join('<br>') + '</p>');
   }
-  return '<div class="md-body">' + out.join('') + '</div>';
+  return '<div class="prose">' + out.join('') + '</div>';
 }

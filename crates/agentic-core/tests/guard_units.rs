@@ -1,7 +1,7 @@
 use agentic_core::guard::{FailureKind, RetryBudget, RetryDecision, classify_failure};
 
 #[test]
-fn failures_are_classified_like_mochi() {
+fn failures_are_classified_by_kind() {
     let cases = [
         ("Connection timeout after 30s", FailureKind::Timeout),
         ("503 service unavailable", FailureKind::NetworkTransient),

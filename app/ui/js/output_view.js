@@ -1,6 +1,6 @@
 const OUTPUT_PANE_MIN = 340;
 const OUTPUT_PANE_MAX_SHARE = 0.7;
-const OUTPUT_VIEW_LABELS = { html: 'HTML', openui: 'OpenUI', '3d': '3D' };
+const OUTPUT_VIEW_LABELS = { html: 'HTML', openui: 'OpenUI', '3d': '3D', diagram: 'Diagram', image: 'Gambar' };
 
 function outputViewLabel(kind) {
   return OUTPUT_VIEW_LABELS[String(kind || 'file').toLowerCase()] || 'File';

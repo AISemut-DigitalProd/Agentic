@@ -7,7 +7,7 @@ use super::motion::{frame_of, place};
 
 pub const PET_LABEL: &str = "pet";
 const PET_PAGE: &str = "pet/pet.html";
-const PET_TITLE: &str = "Mochi";
+const PET_TITLE: &str = "AISemut";
 
 pub fn open(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     let (mode, prefs) = {

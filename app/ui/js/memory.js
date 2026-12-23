@@ -1,12 +1,13 @@
-const MEMORY_EMPTY_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
-const MEMORY_ROW_ICON = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+const MEMORY_EMPTY_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-4 10.5V16h8v-2.5A6 6 0 0 0 12 3z"/><path d="M9 20h6"/></svg>';
+const MEMORY_ROW_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-7-4-7 4z"/></svg>';
+const MEMORY_DELETE_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
 
 let memItems = [];
 let memQuery = '';
 
 function renderMemEmpty(box) {
-  const title = memItems.length ? 'No matching memories' : 'No memories yet';
-  const sub = memItems.length ? 'Try another search keyword.' : 'Ask Agent to remember preferences, notes, or facts.';
+  const title = memItems.length ? 'Tidak ada memori yang cocok' : 'Belum ada memori';
+  const sub = memItems.length ? 'Coba kata kunci lain.' : 'Minta Agent mengingat preferensi, catatan, atau fakta.';
   box.innerHTML = '<div class="dl-empty"><div class="dl-empty-ico">' + MEMORY_EMPTY_ICON + '</div><b>' + title + '</b><span>' + sub + '</span></div>';
 }
 
@@ -15,7 +16,7 @@ function memoryRow(item) {
   row.className = 'mem-card';
   row.innerHTML = '<div class="mem-ico">' + MEMORY_ROW_ICON + '</div>' +
     '<div class="mem-txt"></div>' +
-    '<button class="mem-del" title="Delete memory" aria-label="Delete">✕</button>';
+    '<button type="button" class="mem-del" title="Hapus memori" aria-label="Hapus memori">' + MEMORY_DELETE_ICON + '</button>';
   row.querySelector('.mem-txt').textContent = item.m;
   row.querySelector('.mem-del').onclick = () => send({ op: 'memDel', i: item.i });
   return row;

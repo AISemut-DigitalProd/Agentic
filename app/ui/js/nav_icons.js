@@ -1,4 +1,4 @@
-const NAV_ICON_ATTRIBUTES = 'width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"';
+const NAV_ICON_ATTRIBUTES = 'width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
 const NAV_DEFAULT_ICON_PATH = '<circle cx="12" cy="12" r="3"/>';
 const NAV_ICON_PATHS = {
   runs: '<path d="M7 4l13 8-13 8z"/>',

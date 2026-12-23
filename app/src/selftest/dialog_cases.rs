@@ -124,7 +124,7 @@ async fn prompt(
 ) -> Result<(), String> {
     queue_dialog(driver, true)?;
     let (out, events) = click_and_read(app, webview, driver, "#prompt-btn").await?;
-    check(out == json!("Mochi"), &format!("out {out}"))?;
+    check(out == json!("AISemut"), &format!("out {out}"))?;
     let expected = "Prompt dialog 'Name?' answered OK".to_string();
     check(events == [expected], &format!("events {events:?}"))
 }

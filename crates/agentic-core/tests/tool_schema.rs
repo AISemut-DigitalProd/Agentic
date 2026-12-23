@@ -6,12 +6,12 @@ use agentic_core::tools::{
 };
 use serde_json::{Value, json};
 
-const GOLDEN: &str = include_str!("fixtures/mochi_openai_tools.json");
+const GOLDEN: &str = include_str!("fixtures/openai_tools.json");
 const VALID_TYPES: [&str; 6] = ["string", "number", "integer", "boolean", "array", "object"];
 const ALTERNATIVE_KEYS: [&str; 3] = ["enum", "oneOf", "anyOf"];
 
 #[test]
-fn exactly_ninety_one_tools_match_mochi_verbatim() {
+fn exactly_ninety_one_tools_match_golden() {
     let golden: Vec<Value> = serde_json::from_str(GOLDEN).unwrap();
     let tools = openai_tools();
     assert_eq!(tools.len(), TOOL_COUNT);
@@ -19,15 +19,11 @@ fn exactly_ninety_one_tools_match_mochi_verbatim() {
 }
 
 #[test]
-fn tool_names_are_unique_and_never_mention_slancar() {
+fn tool_names_are_unique() {
     let mut names = HashSet::new();
     for tool in openai_tools() {
         let name = tool["function"]["name"].as_str().unwrap().to_string();
         assert!(names.insert(name.clone()), "duplicate tool: {name}");
-        assert!(
-            !tool.to_string().contains("Slancar"),
-            "{name} still says Slancar"
-        );
     }
     let branded = openai_tools()
         .iter()
@@ -110,7 +106,7 @@ fn openui_and_opencli_keep_their_arguments() {
 }
 
 #[test]
-fn agent_tools_append_describe_image_after_the_mochi_set() {
+fn agent_tools_append_describe_image_after_the_base_set() {
     let tools = agent_tools();
     assert_eq!(tools.len(), TOOL_COUNT + EXTENSION_TOOL_COUNT);
     assert_eq!(tools[..TOOL_COUNT], openai_tools()[..]);

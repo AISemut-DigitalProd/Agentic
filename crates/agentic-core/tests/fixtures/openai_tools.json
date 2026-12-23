@@ -600,7 +600,7 @@
   },
   {
     "function": {
-      "description": "Save standalone HTML and show it as a clickable inline output card in Mochi Agent (previewed in the right-side Output Pane, no new tab).",
+      "description": "Save standalone HTML and show it as a clickable inline output card in AISemut (previewed in the right-side Output Pane, no new tab).",
       "name": "render_html",
       "parameters": {
         "additionalProperties": true,
@@ -631,7 +631,7 @@
   },
   {
     "function": {
-      "description": "Render a declarative OpenUI spec (hero, kpi_grid/stats, card, table, chart, tabs, timeline, callout, code, list, grid) as a self-contained HTML artifact with zero CDN assets, shown in Mochi Agent's Output Pane.",
+      "description": "Render a declarative OpenUI spec (hero, kpi_grid/stats, card, table, chart, tabs, timeline, callout, code, list, grid) as a self-contained HTML artifact with zero CDN assets, shown in AISemut's Output Pane.",
       "name": "render_openui",
       "parameters": {
         "additionalProperties": true,
@@ -694,7 +694,7 @@
   },
   {
     "function": {
-      "description": "Generate publication-quality academic diagrams and plots with the PaperBanana 5-agent workflow (Retriever, Planner, Stylist, Visualizer, Critic). Runs the local dwzhu-pku/PaperBanana runner for PNG candidates in the right-side Output Pane; when the repo is not installed it returns an install hint so the agent can fall back to Mochi's built-in 5-stage vector SVG pipeline via render_html.",
+      "description": "Generate publication-quality academic diagrams and plots with the PaperBanana 5-agent workflow (Retriever, Planner, Stylist, Visualizer, Critic). Runs the local dwzhu-pku/PaperBanana runner for PNG candidates in the right-side Output Pane; when the repo is not installed it returns an install hint so the agent can fall back to AISemut's built-in 5-stage vector SVG pipeline via render_html.",
       "name": "paperbanana",
       "parameters": {
         "additionalProperties": true,

@@ -6,7 +6,7 @@ pub(super) fn render_tools() -> Vec<Value> {
     vec![
         tool(
             "render_html",
-            "Save standalone HTML and show it as a clickable inline output card in Mochi Agent (previewed in the right-side Output Pane, no new tab).",
+            "Save standalone HTML and show it as a clickable inline output card in AISemut (previewed in the right-side Output Pane, no new tab).",
             json!({
                 "name": { "type": "string" },
                 "html": { "type": "string" },
@@ -20,7 +20,7 @@ pub(super) fn render_tools() -> Vec<Value> {
         ),
         tool(
             "render_openui",
-            "Render a declarative OpenUI spec (hero, kpi_grid/stats, card, table, chart, tabs, timeline, callout, code, list, grid) as a self-contained HTML artifact with zero CDN assets, shown in Mochi Agent's Output Pane.",
+            "Render a declarative OpenUI spec (hero, kpi_grid/stats, card, table, chart, tabs, timeline, callout, code, list, grid) as a self-contained HTML artifact with zero CDN assets, shown in AISemut's Output Pane.",
             json!({
                 "title": { "type": "string" },
                 "subtitle": { "type": "string" },

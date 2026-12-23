@@ -1,5 +1,9 @@
 const RUN_BUTTON_PAUSE_CLASS = 'run-btn warn';
 const RUN_BUTTON_RESUME_CLASS = 'run-btn on';
+const ICON_ATTRIBUTES = 'width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"';
+const PAUSE_BUTTON_HTML = '<svg ' + ICON_ATTRIBUTES + ' fill="none"><path d="M8 5v14M16 5v14"/></svg><span>Jeda</span>';
+const RESUME_BUTTON_HTML = '<svg ' + ICON_ATTRIBUTES + '><path d="M7 4l13 8-13 8z"/></svg><span>Lanjut</span>';
+const HANDOFF_ICON_HTML = '<svg ' + ICON_ATTRIBUTES + ' fill="none"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
 
 document.getElementById('agentStop').onclick = () => send({ op: 'agentStop' });
 document.getElementById('agentPause').onclick = () => send({ op: 'agentPauseToggle' });
@@ -10,11 +14,11 @@ function renderRunControls(state) {
   if (pBtn) {
     if (state.running) {
       pBtn.hidden = false;
-      pBtn.textContent = '⏸ Pause';
+      pBtn.innerHTML = PAUSE_BUTTON_HTML;
       pBtn.className = RUN_BUTTON_PAUSE_CLASS;
     } else if (state.paused) {
       pBtn.hidden = false;
-      pBtn.textContent = '▶ Resume';
+      pBtn.innerHTML = RESUME_BUTTON_HTML;
       pBtn.className = RUN_BUTTON_RESUME_CLASS;
     } else {
       pBtn.hidden = true;
@@ -27,5 +31,5 @@ function renderHandoffBanner(notice) {
   const hb = document.getElementById('handoffBanner');
   if (!hb) return;
   hb.hidden = !notice;
-  if (notice) hb.textContent = '↻ ' + notice;
+  if (notice) hb.innerHTML = HANDOFF_ICON_HTML + '<span>' + escHtml(notice) + '</span>';
 }

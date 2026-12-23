@@ -1,8 +1,6 @@
 const RESULT_TITLE = 'Ringkasan Hasil';
 const RESULT_MODES = { full: 'Luas', brief: 'Ringkas' };
 const BRIEF_BULLET_LINES = 3;
-const MAX_SOURCES = 20;
-const CIRCLED_DIGIT_BASE = 0x2460;
 const URL_PATTERN = /https?:\/\/[^\s<>"'`)\]]+/g;
 const TRAILING_PUNCTUATION = /[.,;:!?]+$/;
 const ACTION_LINE = /^\s*(→ (?!back\b)|🔌 mcp )/;
@@ -49,10 +47,6 @@ function sourceHost(url) {
   }
 }
 
-function circledNumber(index) {
-  return index < MAX_SOURCES ? String.fromCharCode(CIRCLED_DIGIT_BASE + index) : String(index + 1);
-}
-
 function briefMarkdown(markdown) {
   const blocks = String(markdown || '').split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
   const block = blocks.find(b => !HEADING_LINE.test(b.split('\n')[0])) || blocks[0] || '';
@@ -61,31 +55,32 @@ function briefMarkdown(markdown) {
 }
 
 function resultCounts(stats) {
-  return stats.steps + ' langkah · ' + stats.actions + ' aksi · ' + stats.outputs + ' output';
+  return [stats.steps + ' langkah', stats.actions + ' aksi', stats.outputs + ' output'].join(' · ');
 }
 
-function sourceChip(url, index) {
+function sourcePill(url) {
   const chip = document.createElement('a');
-  chip.className = 'ag-res-chip';
+  chip.className = 'source-pill';
   chip.href = url;
   chip.target = '_blank';
   chip.rel = 'noopener noreferrer';
   chip.title = url;
-  chip.textContent = circledNumber(index) + ' ' + sourceHost(url);
+  chip.innerHTML = CHAT_ICONS.link;
+  chip.appendChild(document.createTextNode(sourceHost(url)));
   return chip;
 }
 
 function resultSources(urls) {
   if (!urls.length) return null;
   const row = document.createElement('div');
-  row.className = 'ag-res-sources';
-  urls.forEach((url, index) => row.appendChild(sourceChip(url, index)));
+  row.className = 'answer-sources';
+  urls.forEach(url => row.appendChild(sourcePill(url)));
   return row;
 }
 
 function resultToggle(onChange) {
   const group = document.createElement('div');
-  group.className = 'ag-res-toggle';
+  group.className = 'answer-toggle';
   const buttons = Object.keys(RESULT_MODES).map(mode => {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -103,13 +98,13 @@ function resultToggle(onChange) {
 
 function resultHeader(stats, onChange) {
   const head = document.createElement('div');
-  head.className = 'ag-res-head';
+  head.className = 'answer-head';
   const text = document.createElement('div');
   const title = document.createElement('b');
-  title.className = 'ag-res-title';
+  title.className = 'answer-title';
   title.textContent = RESULT_TITLE;
   const counts = document.createElement('div');
-  counts.className = 'ag-res-counts';
+  counts.className = 'answer-meta';
   counts.textContent = resultCounts(stats);
   text.appendChild(title);
   text.appendChild(counts);
@@ -124,9 +119,9 @@ function buildResultCard(markdown) {
   noteRunSources(markdown);
   const stats = runStats;
   const card = document.createElement('div');
-  card.className = 'ag-result';
+  card.className = 'answer';
   const body = document.createElement('div');
-  body.className = 'ag-res-body md-rendered';
+  body.className = 'answer-body';
   const showMode = mode => {
     body.innerHTML = renderAgentMarkdown(mode === 'brief' ? briefMarkdown(markdown) : markdown);
   };

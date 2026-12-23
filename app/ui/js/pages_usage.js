@@ -1,4 +1,5 @@
 const USAGE_SERIES = ['input', 'output', 'cache'];
+const USAGE_SERIES_LABELS = { input: 'Input', output: 'Output', cache: 'Cache' };
 const USAGE_DATE_SUFFIX_START = 5;
 const PERCENT = 100;
 const USAGE_PAGE = {
@@ -13,12 +14,12 @@ function usageTotal(counter) {
 }
 
 function usageNumber(value) {
-  return (Number(value) || 0).toLocaleString();
+  return (Number(value) || 0).toLocaleString('id-ID');
 }
 
 function usageBar(day, peak) {
   const column = pgEl('div', 'pg-col');
-  column.title = day.date + ': ' + usageNumber(usageTotal(day)) + ' tokens, ' + usageNumber(day.calls) + ' calls';
+  column.title = day.date + ': ' + usageNumber(usageTotal(day)) + ' token, ' + usageNumber(day.calls) + ' panggilan';
   const stack = pgEl('div', 'pg-stack');
   USAGE_SERIES.forEach((key) => {
     const part = pgEl('div', 'pg-seg pg-s-' + key);
@@ -34,8 +35,10 @@ function usageChart(days) {
   const chart = pgEl('div', 'pg-chart');
   chart.append(...days.map((day) => usageBar(day, peak)));
   const legend = pgEl('div', 'pg-legend');
-  USAGE_SERIES.forEach((key) => legend.append(pgEl('span', 'pg-key pg-s-' + key, key)));
-  return [chart, legend];
+  USAGE_SERIES.forEach((key) => legend.append(pgEl('span', 'pg-key pg-s-' + key, USAGE_SERIES_LABELS[key])));
+  const card = pgCard('Pemakaian ' + days.length + ' hari terakhir');
+  card.append(chart, legend);
+  return card;
 }
 
 function usageCacheHit(counter) {
@@ -55,12 +58,33 @@ function usageRow(cells, tag) {
   return row;
 }
 
+function usageStat(label, value) {
+  const tile = pgEl('div', 'pg-stat');
+  tile.append(pgEl('span', 'pg-meta', label), pgEl('b', 'pg-stat-value', value));
+  return tile;
+}
+
+function usageStats(total) {
+  const grid = pgEl('div', 'pg-stats');
+  grid.append(
+    usageStat('Total token', usageNumber(usageTotal(total))),
+    usageStat('Input', usageNumber(total?.input)),
+    usageStat('Output', usageNumber(total?.output)),
+    usageStat('Panggilan', usageNumber(total?.calls))
+  );
+  return grid;
+}
+
 function usageTable(models, total) {
   const table = pgEl('table', 'pg-table');
-  table.append(usageRow(['Model', 'Input', 'Output', 'Cache', 'Cache hit', 'Calls'], 'th'));
+  table.append(usageRow(['Model', 'Input', 'Output', 'Cache', 'Cache hit', 'Panggilan'], 'th'));
   models.forEach((m) => table.append(usageRow(usageCells(m.model, m), 'td')));
   table.append(usageRow(usageCells('Total', total), 'th'));
-  return table;
+  const card = pgCard('Per model');
+  const scroller = pgEl('div', 'pg-table-wrap');
+  scroller.append(table);
+  card.append(scroller);
+  return card;
 }
 
 window.usageRender = function (report) {
@@ -68,13 +92,10 @@ window.usageRender = function (report) {
   const models = Array.isArray(report?.models) ? report.models : [];
   const body = USAGE_PAGE.view.body;
   if (!models.length) {
-    body.replaceChildren(pgEmpty('No token usage yet', 'Usage appears after the agent calls a model.'));
+    body.replaceChildren(pgEmpty('Belum ada pemakaian token', 'Pemakaian muncul setelah agent memanggil model.'));
     return;
   }
-  body.replaceChildren(
-    pgEl('div', 'pg-section', 'Last ' + days.length + ' days'), ...usageChart(days),
-    pgEl('div', 'pg-section', 'By model'), usageTable(models, report.total)
-  );
+  body.replaceChildren(usageStats(report.total), usageChart(days), usageTable(models, report.total));
 };
 
 pgRegister(USAGE_PAGE);

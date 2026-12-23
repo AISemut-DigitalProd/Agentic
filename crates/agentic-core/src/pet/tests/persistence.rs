@@ -5,7 +5,7 @@ use crate::pet::PetState;
 fn corrupt_json_recovers_safely() {
     let pet = PetState::parse_and_validate("{not valid json!!");
     assert_eq!(pet, PetState::default());
-    assert_eq!(pet.name, "Mochi");
+    assert_eq!(pet.name, "AISemut");
     assert_eq!(pet.level, 1);
     assert_eq!(pet.fullness, 65);
 }
@@ -20,7 +20,7 @@ fn wrong_shape_json_recovers_safely() {
 fn sanitize_clamps_out_of_range_values() {
     let raw = r#"{"name":"   ","fullness":500,"energy":-4,"xp":250,"level":0,"carrySecs":1300}"#;
     let pet = PetState::parse_and_validate(raw);
-    assert_eq!(pet.name, "Mochi");
+    assert_eq!(pet.name, "AISemut");
     assert_eq!(pet.fullness, 100);
     assert_eq!(pet.energy, 0);
     assert_eq!(pet.level, 3);

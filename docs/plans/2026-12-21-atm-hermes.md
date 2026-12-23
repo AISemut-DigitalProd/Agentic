@@ -1,8 +1,8 @@
-# Plan ATM Mochi dan Hermes ke Agentic AISemut
+# Plan ATM dan Hermes ke Agentic AISemut
 
 ## Arah
 
-Plan ini menggantikan plan 2026-12-18. Isinya hasil riset tiga hal: Mochi di Slancar, kode Hermes Agent di `~/.hermes/hermes-agent`, dan audit Agentic sendiri. H1, H2, dan H3 dari plan lama sudah selesai (commit 8bccbc0, fe13f78, f6f0de6), jadi tidak diulang di sini.
+Plan ini menggantikan plan 2026-12-18. Isinya hasil riset tiga hal: fitur peliharaan, kode Hermes Agent di `~/.hermes/hermes-agent`, dan audit Agentic sendiri. H1, H2, dan H3 dari plan lama sudah selesai (commit 8bccbc0, fe13f78, f6f0de6), jadi tidak diulang di sini.
 
 Cara kerja:
 - Satu item dikerjakan satu subagent, lalu diperiksa dan di-commit sebelum lanjut ke item berikutnya.
@@ -10,7 +10,7 @@ Cara kerja:
 - Setiap item yang selesai diberi baris `- Status: [x] selesai. ...` tepat di bawah judulnya.
 - Aturan proyek tetap berlaku: tanpa komentar, setiap file kode di bawah 200 baris, konstanta bernama, tes untuk jalur penting.
 
-Kode item: `A` perbaikan Agentic, `R` tiruan Hermes, `M` tiruan Mochi, `L` sisa plan lama.
+Kode item: `A` perbaikan Agentic, `R` tiruan Hermes, `M` fitur peliharaan, `L` sisa plan lama.
 
 ## Urutan
 
@@ -19,7 +19,7 @@ Kode item: `A` perbaikan Agentic, `R` tiruan Hermes, `M` tiruan Mochi, `L` sisa 
 | 0 | A1 sampai A6 | Rusak atau berisiko, harus beres dulu |
 | 1 | R1 sampai R7 | Murah dan nilainya tinggi untuk mutu agent |
 | 2 | A7 sampai A14 | Kerapian dan ketahanan |
-| 3 | M1 sampai M6 | Fitur yang terlihat pengguna dari Mochi |
+| 3 | M1 sampai M6 | Fitur yang terlihat pengguna dari peliharaan |
 | 4 | R8 sampai R24 | Tiruan Hermes lanjutan |
 | 5 | M7 sampai M10, L | Fitur besar dan sisa plan lama |
 
@@ -113,11 +113,11 @@ Bereskan 3 peringatan clippy: `memory/retention.rs:57` (`&PathBuf` jadi `&Path`)
 - Status: [x] selesai. Jam lokal (local_clock) dipasang di app untuk scheduler; FixedOffsetClock untuk tes; tes jadwal harian +7 jam.
 `scheduler/clock.rs:6-8` memakai offset UTC 0 sebagai bawaan. Pastikan app selalu memasang `local_clock`, dan tambahkan tes supaya jadwal harian tidak jalan di jam UTC.
 
-## Fase 3. Mochi, yang terlihat pengguna
+## Fase 3. Peliharaan, yang terlihat pengguna
 
 ### M1. Mesin status peliharaan
 - Status: [x] selesai. Modul pet (state, tick, aksi, mood, tahap, hadiah harian, persistensi aman) plus utilitas catch_up umum; 25 tes.
-Port `slancar-core/src/pet.rs`, Rust murni:
+Port modul peliharaan, Rust murni:
 - Stat: kenyang, energi, senang, ikatan, serta XP dan level (100 XP per level).
 - Tick 600 detik. Kejar-ketinggalan saat offline dibatasi 8 jam, dan sisa detiknya dibawa ke tick berikutnya.
 - Tidur mengisi energi dan bangun sendiri di 100. Saat tidur hanya bangun, hadiah harian, dan fokus yang diterima.
@@ -130,11 +130,11 @@ Pola kejar-ketinggalan yang dibatasi dijadikan utilitas umum supaya bisa dipakai
 
 ### M2. Log agent jadi gelembung status
 - Status: [x] selesai. Modul pet::bubble memetakan baris log agent ke gelembung berekspresi (awalan, frasa khusus, buang baris berisik, potong 220 karakter); 8 tes.
-Tiruan `format_agent_bubble` (`Slancar/src/mochi.rs:118`). Awalan log dipetakan ke ekspresi: ✓ lompat, ❓ kaget, ✕ gugup, ▶ kedip, 💬 senyum, ⏸ lelah, menjalankan helper menjadi coding, dan tanpa model menjadi sedih. Baris berisik dibuang, dan gelembung dipotong di 220 karakter. Berguna sebagai tampilan status tenang walaupun tanpa peliharaan.
+Tiruan `format_agent_bubble`. Awalan log dipetakan ke ekspresi: ✓ lompat, ❓ kaget, ✕ gugup, ▶ kedip, 💬 senyum, ⏸ lelah, menjalankan helper menjadi coding, dan tanpa model menjadi sedih. Baris berisik dibuang, dan gelembung dipotong di 220 karakter. Berguna sebagai tampilan status tenang walaupun tanpa peliharaan.
 
 ### M3. Jendela peliharaan
-- Status: [x] selesai. Jendela pet transparan dan bisa diseret (app/src/pet, app/ui/pet) dengan 20 Lottie dan 3 suara dari Slancar, posisi rumah ternormalisasi, mode ukuran, berkeliaran, dipulihkan saat buka, jeda saat tersembunyi; log agent menggerakkan gelembung. Belum dicek visual.
-Jendela mengambang yang bisa diseret, dengan 20 ekspresi Lottie dan suara dari `Slancar/assets/mochi`. HTML dan JS-nya diambil dari `mochi.rs:629-1160` sebagai satu sumber. Posisi rumah disimpan dalam koordinat ternormalisasi, ada mode ukuran, berkeliaran di dekat rumah, dan dipulihkan saat app dibuka. Animasi dan suara berhenti saat jendela tersembunyi (`visibilitychange`).
+- Status: [x] selesai. Jendela pet transparan dan bisa diseret (app/src/pet, app/ui/pet) dengan 20 Lottie dan 3 suara, posisi rumah ternormalisasi, mode ukuran, berkeliaran, dipulihkan saat buka, jeda saat tersembunyi; log agent menggerakkan gelembung. Belum dicek visual.
+Jendela mengambang yang bisa diseret, dengan 20 ekspresi Lottie dan suara. HTML dan JS-nya berasal dari satu sumber. Posisi rumah disimpan dalam koordinat ternormalisasi, ada mode ukuran, berkeliaran di dekat rumah, dan dipulihkan saat app dibuka. Animasi dan suara berhenti saat jendela tersembunyi (`visibilitychange`).
 
 ### M4. Mode fokus dan satu predikat tenang
 - Status: [x] selesai. `should_interrupt` di core, dipakai gelembung agent dan pengingat perawatan. Fokus 25 menit.
@@ -142,11 +142,11 @@ Jendela mengambang yang bisa diseret, dengan 20 ekspresi Lottie dan suara dari `
 
 ### M5. Pengingat perawatan
 - Status: [x] selesai. `care_need` di core (lapar ≤ 30, main ≤ 35), dikirim ke JS sebagai `careNeed`.
-Tiruan `careNeed` dan `maybeRequestCare` (`mochi.rs:826-844`). Minta perawatan secara berkala, tetapi tidak saat pengguna sedang menyeret, panel atau gelembung terbuka, tab tersembunyi, atau `should_interrupt()` bilang jangan.
+Tiruan `careNeed` dan `maybeRequestCare`. Minta perawatan secara berkala, tetapi tidak saat pengguna sedang menyeret, panel atau gelembung terbuka, tab tersembunyi, atau `should_interrupt()` bilang jangan.
 
 ### M6. Tanya cepat dari peliharaan
 - Status: [x] selesai. Chip dan input tanya cepat di panel, perintah pet_ask meneruskan ke agentChat tanpa membuka jendela utama.
-Kolom input dan chip di panel peliharaan untuk mengirim perintah tanpa membuka UI utama (`mochi.rs:~1130`).
+Kolom input dan chip di panel peliharaan untuk mengirim perintah tanpa membuka UI utama.
 
 ## Fase 4. Hermes lanjutan
 
@@ -226,23 +226,23 @@ Tiruan `agent/curator.py` dan `tools/skill_usage.py`. Dipicu oleh masa diam, buk
 
 ### M7. Brankas kunci di keyring OS
 - Status: [x] selesai. Modul `vault` (keyring Secret Service + fallback file 0600, migrasi otomatis dari secrets.json), 7 tes. Celah: belum ada tes keyring live, teks di `memory/dedupe.rs` dan `embeddings.rs` masih menyebut secrets.json, belum ada penjaga penulis bersamaan.
-Tiruan keychain di slancar-core. Pakai Secret Service lewat crate `keyring`, dengan cadangan file 0600. `secrets.json` dipindahkan ke sini.
+Keychain. Pakai Secret Service lewat crate `keyring`, dengan cadangan file 0600. `secrets.json` dipindahkan ke sini.
 
 ### M8. Registri tool terpadu
 - Status: [x] selesai. Modul `tool_registry` (spec, validasi skema, risiko dari consent_spec, audit penolakan), dispatch memakai `ToolRegistry::builtin().admit`, 11 tes. Celah: validasi baru untuk tool `mcp`, consent masih jalur lama, executor browser/desktop dan runner MCP belum lewat registri, tool MCP/WebMCP live belum didaftarkan, panggilan read-only sukses belum diaudit.
-Tiruan toolbus di slancar-core. Satu registri bertipe untuk agent, MCP, dan browser, dengan validasi argumen, tingkat risiko per tool, dan audit di satu tempat. Sekarang `approval/risk.rs` dan `audit.rs` dipasang terpisah di setiap jalur.
+Toolbus. Satu registri bertipe untuk agent, MCP, dan browser, dengan validasi argumen, tingkat risiko per tool, dan audit di satu tempat. Sekarang `approval/risk.rs` dan `audit.rs` dipasang terpisah di setiap jalur.
 
 ### M9. Impor skill dari agent lain
 - Status: [x] selesai. Modul `skills::import` (scan sumber agent lain, batas 256 KiB, provenance `imported`), 5 tes. Celah: belum ada command Tauri, skill bersarang diratakan tanpa file pendukung, nama sama dari dua agent dianggap konflik.
-Perintah opt-in yang hanya membaca, untuk mengimpor skill dari `~/.claude`, `~/.codex`, `~/.gemini`, `~/.hermes`, dan `~/.agents` (seperti `skill_search_dirs` Mochi). Aturan tes `never_reads_other_agent_skill_folders` tetap berlaku untuk pencarian otomatis.
+Perintah opt-in yang hanya membaca, untuk mengimpor skill dari `~/.claude`, `~/.codex`, `~/.gemini`, `~/.hermes`, dan `~/.agents`. Aturan tes `never_reads_other_agent_skill_folders` tetap berlaku untuk pencarian otomatis.
 
 ### M10. Lapisan i18n
 - Status: [x] selesai. `Locale` English/Indonesian, `tr`/`tr_render` dengan fallback English lalu key, `AGENTIC_LOCALE`, 10 tes. Celah: belum ada setting tersimpan, sekitar 236 call site belum dimigrasi. `init_locale_from_env` dipanggil saat app start.
-Tiruan i18n di slancar-core, dibangun di atas modul teks dari A9.
+I18n, dibangun di atas modul teks dari A9.
 
-### Cek kecil dari prompt Mochi
+### Cek kecil dari prompt
 - Status: [x] selesai. Kedua aturan sudah ada di `assets/prompts/system.md` baris 63-64, tidak perlu perubahan.
-Pastikan `system.md` memuat dua aturan Mochi: berhenti minta lanjut setelah dua kali lanjut tanpa kemajuan, dan jangan memasukkan `inspect_visual`, `wait_for`, atau `navigate` ke dalam batch. Tambahkan kalau belum ada.
+Pastikan `system.md` memuat dua aturan: berhenti minta lanjut setelah dua kali lanjut tanpa kemajuan, dan jangan memasukkan `inspect_visual`, `wait_for`, atau `navigate` ke dalam batch. Tambahkan kalau belum ada.
 
 ### L. Sisa plan lama yang belum dikerjakan
 Masing-masing baru diperinci saat akan dikerjakan:
@@ -301,4 +301,4 @@ Masing-masing baru diperinci saat akan dikerjakan:
 
 ## Tidak diambil
 
-- Mashup canvas, mesin userscript, dan penemuan node LAN dari Slancar. Ketiganya fitur peramban Slancar, bukan fitur agent.
+- Mashup canvas, mesin userscript, dan penemuan node LAN. Ketiganya fitur peramban, bukan fitur agent.

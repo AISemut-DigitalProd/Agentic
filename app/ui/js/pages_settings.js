@@ -1,5 +1,6 @@
 const SETTINGS_SAVED_PLACEHOLDER = 'tersimpan — ketik untuk mengganti';
 const SETTINGS_EMPTY_KEY_PLACEHOLDER = 'belum ada';
+const SETTINGS_AGENT_SECTION = 'Agen';
 const SETTINGS_TEXT_FIELDS = [
   { key: 'label', label: 'Nama model', section: 'Model utama' },
   { key: 'baseUrl', label: 'URL model' },
@@ -15,32 +16,46 @@ const SETTINGS_PAGE = {
   title: 'Pengaturan',
   inputs: {},
   setup(view) {
-    this.form = pgEl('div', 'pg-form');
-    SETTINGS_TEXT_FIELDS.forEach(field => this.addTextField(field));
-    this.form.append(pgEl('div', 'pg-section', 'Agen'));
-    this.sandbox = pgEl('select', 'dl-search pg-input');
-    this.form.append(settingsRow('Mode sandbox Python', this.sandbox));
-    this.autoAllow = pgEl('input');
+    this.form = pgEl('div', 'pg-stack-list');
+    let card = null;
+    SETTINGS_TEXT_FIELDS.forEach(field => {
+      if (field.section) card = this.addCard(field.section);
+      this.addTextField(card, field);
+    });
+    this.addAgentCard();
+    this.addActions();
+    view.body.append(this.form);
+  },
+  addCard(title) {
+    const card = pgCard(title);
+    this.form.append(card);
+    return card;
+  },
+  addAgentCard() {
+    const card = this.addCard(SETTINGS_AGENT_SECTION);
+    this.sandbox = pgEl('select', 'pg-input');
+    this.autoAllow = pgEl('input', 'pg-switch');
     this.autoAllow.type = 'checkbox';
-    this.form.append(settingsRow('Izinkan otomatis tanpa bertanya', this.autoAllow));
-    const actions = pgEl('div', 'pg-tabs');
-    const save = pgEl('button', 'hbtn', 'Simpan');
-    save.onclick = () => send({ op: 'settingsSave', form: this.values() });
-    const test = pgEl('button', 'hbtn', 'Tes koneksi');
-    test.onclick = () => send({ op: 'settingsTest', form: this.values() });
-    actions.append(save, test);
+    const toggle = pgEl('label', 'pg-toggle');
+    toggle.append(pgEl('span', 'pg-label', 'Izinkan otomatis tanpa bertanya'), this.autoAllow);
+    card.append(pgField('Mode sandbox Python', this.sandbox), toggle);
+  },
+  addActions() {
+    const actions = pgEl('div', 'pg-actions');
+    actions.append(
+      pgButton('Simpan', 'primary', () => send({ op: 'settingsSave', form: this.values() })),
+      pgButton('Tes koneksi', 'secondary', () => send({ op: 'settingsTest', form: this.values() }))
+    );
     this.status = pgEl('div', 'pg-status');
     this.status.hidden = true;
     this.form.append(actions, this.status);
-    view.body.append(this.form);
   },
-  addTextField(field) {
-    if (field.section) this.form.append(pgEl('div', 'pg-section', field.section));
-    const input = pgEl('input', 'dl-search pg-input');
+  addTextField(card, field) {
+    const input = pgEl('input', 'pg-input');
     input.type = field.secret ? 'password' : 'text';
     input.autocomplete = 'off';
     this.inputs[field.key] = input;
-    this.form.append(settingsRow(field.label, input));
+    card.append(pgField(field.label, input));
   },
   values() {
     const form = { sandboxMode: this.sandbox.value, autoAllow: this.autoAllow.checked };
@@ -49,12 +64,6 @@ const SETTINGS_PAGE = {
   },
   open() { send({ op: 'settingsPage' }); }
 };
-
-function settingsRow(label, control) {
-  const row = pgEl('label', 'pg-field');
-  row.append(pgEl('span', 'pg-meta', label), control);
-  return row;
-}
 
 function settingsFill(settings) {
   SETTINGS_TEXT_FIELDS.forEach(field => {

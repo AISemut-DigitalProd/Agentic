@@ -5,6 +5,7 @@ const MODEL_MENU_MIN_HEIGHT = 140;
 const MODEL_MENU_EDGE = 8;
 const MODEL_MENU_GAP = 6;
 const AUTO_MODEL_LABEL = 'auto';
+const MODEL_LABEL_IDS = ['modelNow', 'topModelNow'];
 
 let chosenModel = '';
 let modelFilter = '';
@@ -21,6 +22,10 @@ function positionModelMenu() {
   menu.style.maxHeight = Math.min(MODEL_MENU_MAX_HEIGHT, Math.max(MODEL_MENU_MIN_HEIGHT, r.top - 2 * MODEL_MENU_EDGE)) + 'px';
 }
 
+function setModelLabel(value) {
+  MODEL_LABEL_IDS.forEach(id => { document.getElementById(id).textContent = value || AUTO_MODEL_LABEL; });
+}
+
 function modelRow(menu, list, label, value) {
   const d = document.createElement('div');
   d.className = 'mi' + (value === chosenModel ? ' on' : '');
@@ -28,7 +33,7 @@ function modelRow(menu, list, label, value) {
   d.title = label;
   d.onclick = () => {
     chosenModel = value;
-    document.getElementById('modelNow').textContent = value || AUTO_MODEL_LABEL;
+    setModelLabel(value);
     window.cliBadgeRefresh();
     menu.classList.remove('open');
     renderModels(list);
@@ -39,13 +44,13 @@ function modelRow(menu, list, label, value) {
 function rebuildModelRows(menu, rows, list) {
   rows.innerHTML = '';
   const q = modelFilter.trim().toLowerCase();
-  rows.appendChild(modelRow(menu, list, 'Auto — round-robin', ''));
+  rows.appendChild(modelRow(menu, list, 'Otomatis (bergiliran)', ''));
   const shown = (list || []).filter(m => !q || String(m).toLowerCase().includes(q));
   shown.forEach(m => rows.appendChild(modelRow(menu, list, m, m)));
   if (!shown.length && q) {
     const empty = document.createElement('div');
     empty.className = 'mempty';
-    empty.textContent = 'No model matches “' + modelFilter + '”.';
+    empty.textContent = 'Tidak ada model yang cocok dengan “' + modelFilter + '”.';
     rows.appendChild(empty);
   }
 }
@@ -57,7 +62,7 @@ function renderModels(list) {
   const search = document.createElement('input');
   search.className = 'msearch';
   search.type = 'search';
-  search.placeholder = 'Search ' + ((list || []).length) + ' models…';
+  search.placeholder = 'Cari ' + ((list || []).length) + ' model…';
   search.value = modelFilter;
   const rows = document.createElement('div');
   menu.appendChild(search);
@@ -86,6 +91,10 @@ document.getElementById('modelBtn').onclick = function (e) {
   if (window.__models) renderModels(window.__models);
   send({ op: 'agentModels' });
   requestAnimationFrame(positionModelMenu);
+};
+document.getElementById('topModelBtn').onclick = function (e) {
+  e.stopPropagation();
+  document.getElementById('modelBtn').click();
 };
 window.addEventListener('resize', positionModelMenu);
 send({ op: 'agentModels' });

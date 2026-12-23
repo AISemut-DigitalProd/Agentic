@@ -26,7 +26,7 @@ fn read_only_tools_need_no_consent() {
 }
 
 #[test]
-fn page_actions_follow_mochi_levels() {
+fn page_actions_follow_levels() {
     assert_eq!(risk_of("scroll", json!({})), Some(Risk::Read));
     assert_eq!(risk_of("hover", json!({"ref":"e1"})), Some(Risk::Read));
     assert_eq!(risk_of("click", json!({"ref":"e1"})), Some(Risk::Write));

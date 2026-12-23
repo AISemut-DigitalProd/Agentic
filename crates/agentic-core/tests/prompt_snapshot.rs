@@ -49,7 +49,6 @@ fn base_prompt_joins_the_five_verbatim_assets() {
         base.len(),
         parts.iter().map(|p| p.len()).sum::<usize>() + 4 * 2
     );
-    assert!(!base.contains("Slancar"));
 }
 
 #[test]

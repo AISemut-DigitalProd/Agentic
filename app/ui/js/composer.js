@@ -1,5 +1,5 @@
-const PROMPT_RESET_HEIGHT = '58px';
-const PROMPT_MAX_HEIGHT = 88;
+const PROMPT_RESET_HEIGHT = '';
+const PROMPT_MAX_HEIGHT = 200;
 
 function clearAttachment() {
   attached = null;

@@ -35,7 +35,7 @@ const showToast = text => {
 const showBubble = (text, expression, careCall, durationMs) => {
   if (!text) return;
   if (petUi.panelOpen) return showToast(text);
-  const name = petUi.state?.name || 'Mochi';
+  const name = petUi.state?.name || 'AISemut';
   bubbleTitleEl.textContent = careCall ? name : name + AGENT_TITLE_SUFFIX;
   bubbleTextEl.textContent = text;
   bubbleCareEl.hidden = !careCall;
@@ -44,5 +44,5 @@ const showBubble = (text, expression, careCall, durationMs) => {
   syncWindowSize();
   clearTimeout(bubbleTimer);
   bubbleTimer = setTimeout(hideBubble, durationMs || bubbleDuration(text));
-  if (expression) MochiAnimator.playOnce(expression);
+  if (expression) PetAnimator.playOnce(expression);
 };

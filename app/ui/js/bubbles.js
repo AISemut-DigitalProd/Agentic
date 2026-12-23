@@ -1,15 +1,8 @@
 function welcomeHtml() {
-  return '<div class="ag-welcome" id="agentWelcome">' +
-    '<div class="ag-hero"><h3>Mau dikerjakan apa?</h3>' +
-    '<p>Beri tugas, agen menyusun langkah dan mengerjakannya langsung di tab aktif.</p></div>' +
-    setupCardHtml() +
-    suggestionChipsHtml() +
-    '<div class="ag-recents" id="recentChats" hidden>' +
-      '<div class="ag-rec-title">5 chat terakhir</div>' +
-      '<div id="recentChatsList" class="ag-rec-list"></div>' +
-    '</div>' +
-  '</div>';
+  return '<div id="agentWelcome" hidden></div>';
 }
+
+const QUESTION_LABEL = 'Agen butuh jawabanmu';
 
 let attached = null;
 let outgoingImage = null;
@@ -33,23 +26,60 @@ function scrollChatToEnd() {
   if (chat) chat.scrollTop = chat.scrollHeight;
 }
 
+function userTurn(text, img) {
+  const turn = document.createElement('div');
+  turn.className = 'turn turn-user';
+  const bubbleEl = document.createElement('div');
+  bubbleEl.className = 'turn-bubble';
+  if (img) {
+    const image = document.createElement('img');
+    image.src = img;
+    bubbleEl.appendChild(image);
+  }
+  if (text) bubbleEl.appendChild(document.createTextNode(text));
+  turn.appendChild(bubbleEl);
+  return turn;
+}
+
+function assistantTurn(kind, text) {
+  const turn = document.createElement('div');
+  turn.className = 'turn turn-bot' + (kind === 'question' ? ' turn-question' : '');
+  const avatar = document.createElement('span');
+  avatar.className = 'avatar';
+  avatar.innerHTML = CHAT_ICONS.avatar;
+  const body = document.createElement('div');
+  body.className = 'turn-body';
+  if (kind === 'question') {
+    const label = document.createElement('span');
+    label.className = 'turn-label';
+    label.textContent = QUESTION_LABEL;
+    body.appendChild(label);
+  }
+  body.insertAdjacentHTML('beforeend', renderAgentMarkdown(text));
+  turn.append(avatar, body);
+  return turn;
+}
+
+function noteTurn(text) {
+  const turn = document.createElement('div');
+  turn.className = 'turn turn-note';
+  turn.textContent = text;
+  return turn;
+}
+
+function buildTurn(kind, text, img) {
+  if (kind === 'user') return userTurn(text, img);
+  if (kind === 'sys') return noteTurn(text);
+  return assistantTurn(kind, text);
+}
+
 function bubble(kind, text, img) {
   hideWelcome();
   const chat = document.getElementById('chat');
-  const d = document.createElement('div');
-  const useMd = (kind === 'bot' || kind === 'question') && Boolean(text);
-  d.className = 'msg ' + kind + (useMd ? ' md-rendered' : '');
-  if (img) { const i = document.createElement('img'); i.src = img; d.appendChild(i); }
-  if (text) {
-    if (useMd) {
-      d.insertAdjacentHTML('beforeend', renderAgentMarkdown(text));
-    } else {
-      d.appendChild(document.createTextNode(text));
-    }
-  }
-  chat.appendChild(d);
+  const turn = buildTurn(kind, text, img);
+  chat.appendChild(turn);
   chat.scrollTop = chat.scrollHeight;
-  return d;
+  return turn;
 }
 
 function resetWelcomeView() {
@@ -61,7 +91,7 @@ function resetWelcomeView() {
 
 function removeLiveLine() {
   if (!stepGroup) return;
-  const live = stepGroup.querySelector('.sline.live');
+  const live = stepGroup.querySelector('.step-row.live');
   if (live) live.remove();
 }
 

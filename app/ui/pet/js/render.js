@@ -58,6 +58,6 @@ const renderView = view => {
   renderStats(view);
   renderActions(view);
   renderPreferences(view);
-  MochiAnimator.setMood(view.mood, view.focusRemaining > 0);
+  PetAnimator.setMood(view.mood, view.focusRemaining > 0);
   syncWindowSize();
 };

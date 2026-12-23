@@ -30,7 +30,7 @@ pub const DEFAULT_SKILLS: &[(&str, &str)] = &[
     default_skill!("canva-mcp-slides"),
     default_skill!("canva-credit-safe-slides"),
     default_skill!("premium-slide-art-direction"),
-    default_skill!("mochi-digital-pet"),
+    default_skill!("digital-pet"),
     default_skill!("premium-art-direction"),
     default_skill!("ai-mentor-upskill"),
     default_skill!("opuscar-3d-animation"),

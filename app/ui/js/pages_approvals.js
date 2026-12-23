@@ -1,9 +1,12 @@
+const REMOVE_ICON = '<path d="M18 6 6 18M6 6l12 12"/>';
+const REMOVE_ICON_SIZE = 14;
 const APPROVALS_PAGE = {
   name: 'permissions',
   title: 'Izin',
   setup(view) {
     this.view = view;
-    const reset = pgEl('button', 'subp-danger', 'Forget all');
+    const reset = pgEl('button', 'subp-danger', 'Lupakan semua');
+    reset.type = 'button';
     reset.onclick = () => send({ op: 'apprForgetAll' });
     view.head.append(reset);
   },
@@ -11,20 +14,31 @@ const APPROVALS_PAGE = {
 };
 
 function approvalRuleRow(rule) {
-  const row = pgEl('div', 'mem-card pg-row');
+  const row = pgEl('div', 'pg-item');
   const text = pgEl('div', 'mem-txt');
-  text.append(pgEl('div', 'pg-title', rule.tool), pgEl('div', 'pg-meta', (rule.host || 'any site') + ' · ' + (rule.allow ? 'always allow' : 'always deny')));
-  const remove = pgEl('button', 'mem-del', '✕');
-  remove.title = 'Ask every time';
+  const verdict = rule.allow ? 'selalu izinkan' : 'selalu tolak';
+  text.append(pgEl('div', 'pg-title', rule.tool), pgEl('div', 'pg-meta', (rule.host || 'semua situs') + ' · ' + verdict));
+  const remove = pgEl('button', 'mem-del');
+  remove.type = 'button';
+  remove.innerHTML = pgIcon(REMOVE_ICON, REMOVE_ICON_SIZE);
+  remove.title = 'Tanya setiap kali';
+  remove.setAttribute('aria-label', 'Tanya setiap kali');
   remove.onclick = () => send({ op: 'apprRemove', tool: rule.tool, host: rule.host });
   row.append(text, remove);
   return row;
 }
 
 function approvalAuditRow(entry) {
-  const verdict = entry.approved ? (entry.ok ? 'ok' : 'failed') : 'denied';
+  const verdict = entry.approved ? (entry.ok ? 'berhasil' : 'gagal') : 'ditolak';
   const line = pgTime(entry.at) + ' · ' + entry.tool + ' · ' + entry.risk + ' · ' + verdict + ' · ' + entry.ms + ' ms';
   return pgEl('div', 'pg-audit', line);
+}
+
+function approvalAuditCard(audit) {
+  const card = pgCard('Aksi terbaru');
+  if (!audit.length) card.append(pgEl('span', 'pg-meta', 'Belum ada aksi tercatat.'));
+  else card.append(...audit.map(approvalAuditRow));
+  return card;
 }
 
 window.apprRender = function (page) {
@@ -32,9 +46,9 @@ window.apprRender = function (page) {
   const audit = Array.isArray(page?.audit) ? page.audit : [];
   const parts = [];
   if (page?.status) parts.push(pgEl('div', 'pg-status', page.status));
-  parts.push(pgEl('div', 'pg-section', 'Saved permissions'));
-  parts.push(...(rules.length ? rules.map(approvalRuleRow) : [pgEmpty('No saved permissions', 'Agent asks before risky actions.')]));
-  parts.push(pgEl('div', 'pg-section', 'Recent actions'), ...audit.map(approvalAuditRow));
+  parts.push(pgEl('div', 'pg-section', 'Izin tersimpan'));
+  parts.push(...(rules.length ? rules.map(approvalRuleRow) : [pgEmpty('Belum ada izin tersimpan', 'Agent bertanya dulu sebelum aksi berisiko.')]));
+  parts.push(approvalAuditCard(audit));
   APPROVALS_PAGE.view.body.replaceChildren(...parts);
 };
 

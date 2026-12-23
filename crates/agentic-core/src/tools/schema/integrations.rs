@@ -20,7 +20,7 @@ pub(super) fn integration_tools() -> Vec<Value> {
         ),
         tool(
             "paperbanana",
-            "Generate publication-quality academic diagrams and plots with the PaperBanana 5-agent workflow (Retriever, Planner, Stylist, Visualizer, Critic). Runs the local dwzhu-pku/PaperBanana runner for PNG candidates in the right-side Output Pane; when the repo is not installed it returns an install hint so the agent can fall back to Mochi's built-in 5-stage vector SVG pipeline via render_html.",
+            "Generate publication-quality academic diagrams and plots with the PaperBanana 5-agent workflow (Retriever, Planner, Stylist, Visualizer, Critic). Runs the local dwzhu-pku/PaperBanana runner for PNG candidates in the right-side Output Pane; when the repo is not installed it returns an install hint so the agent can fall back to AISemut's built-in 5-stage vector SVG pipeline via render_html.",
             json!({
                 "content": { "type": "string", "description": "Methodology text to turn into a figure" },
                 "caption": { "type": "string", "description": "Figure caption / visual intent, e.g. 'Figure 1: Overview of the proposed pipeline'" },

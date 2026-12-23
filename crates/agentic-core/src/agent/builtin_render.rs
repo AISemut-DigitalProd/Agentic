@@ -77,7 +77,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             &[("path", &file.display().to_string())],
         ));
         let mut observation = format!(
-            "render_html OK: card '{name}' is revision v{revision} ({}). The output card is displayed inline in Mochi Agent (no new browser tab was opened); reusing the same name updates this same card in place.",
+            "render_html OK: card '{name}' is revision v{revision} ({}). The output card is displayed inline in AISemut (no new browser tab was opened); reusing the same name updates this same card in place.",
             file.display()
         );
         if let Some(hint) = repair_hint {
@@ -136,7 +136,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             &[("title", &title)],
         ));
         let mut observation = format!(
-            "render_openui OK: '{title}' is displayed as an interactive OpenUI card (revision v{revision}) in Mochi Agent main view (no new browser tab was opened). Revising with the same title updates this same card in place."
+            "render_openui OK: '{title}' is displayed as an interactive OpenUI card (revision v{revision}) in AISemut main view (no new browser tab was opened). Revising with the same title updates this same card in place."
         );
         if let Some(hint) = repair_hint {
             observation.push_str(&format!("{SELF_JUDGE_LABEL}{hint}"));

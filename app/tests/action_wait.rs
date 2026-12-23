@@ -17,7 +17,7 @@ fn batch_wait_scales_with_steps_and_is_capped() {
 }
 
 #[test]
-fn per_action_waits_match_mochi() {
+fn per_action_waits_match_spec() {
     assert_eq!(millis("eval_js", json!({})), Duration::from_millis(600));
     assert_eq!(millis("hover", json!({})), Duration::from_millis(600));
     assert_eq!(millis("scroll", json!({})), Duration::from_millis(600));

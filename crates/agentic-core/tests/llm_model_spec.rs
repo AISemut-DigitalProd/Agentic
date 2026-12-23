@@ -12,7 +12,7 @@ fn spec_with_model(model: &str) -> ModelSpec {
 }
 
 #[test]
-fn providers_match_mochi() {
+fn providers_match_spec() {
     let ids: Vec<_> = PROVIDERS.iter().map(|p| p.id).collect();
     assert_eq!(
         ids,

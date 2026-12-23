@@ -9,11 +9,11 @@ function renderAgentQuestion(question) {
   if (id === null) return;
   const options = Array.isArray(question.choices) ? question.choices : [];
   document.getElementById('agentReplyHint').textContent = options.length
-    ? 'Choose an answer or type your own.' : 'Type your reply to Agent.';
+    ? 'Pilih jawaban atau ketik sendiri.' : 'Ketik balasanmu untuk agen.';
   for (const choice of options) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'hbtn';
+    button.className = 'choice-btn';
     button.textContent = choice;
     button.onclick = () => submitPrompt(choice);
     choices.appendChild(button);

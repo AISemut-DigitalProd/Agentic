@@ -80,7 +80,7 @@ fn stored_secret_wins_over_env_key() {
 }
 
 #[test]
-fn pointer_mode_normalizes_like_mochi() {
+fn pointer_mode_normalizes_known_values() {
     assert_eq!(normalize_pointer_mode(" ALWAYS "), "always");
     assert_eq!(normalize_pointer_mode("Off"), "off");
     assert_eq!(normalize_pointer_mode("on_action"), "on_action");

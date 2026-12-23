@@ -3,7 +3,7 @@ use std::time::{Duration, Instant};
 use agentic_core::llm::{CircuitBreaker, ErrorKind, classify_error, is_context_or_limit_error};
 
 #[test]
-fn classifies_like_mochi() {
+fn classifies_known_errors() {
     assert_eq!(classify_error(413, ""), ErrorKind::ContextLimit);
     assert_eq!(
         classify_error(400, "maximum context length exceeded"),

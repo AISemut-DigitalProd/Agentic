@@ -1,5 +1,10 @@
-const OUTPUT_KIND_LABELS = { html: 'HTML', openui: 'OpenUI', '3d': '3D', diagram: 'Diagram', image: 'Image' };
+const OUTPUT_KIND_LABELS = { html: 'HTML', openui: 'OpenUI', '3d': '3D', diagram: 'Diagram', image: 'Gambar' };
 const OUTPUT_DEFAULT_LABEL = 'File';
+const OUTPUT_ICON_ATTRIBUTES = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+const OUTPUT_ICON_EXPAND = '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>';
+const OUTPUT_ICON_TRASH = '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>';
+const OUTPUT_ICON_SIZE = 14;
+const OUTPUT_DELETE_LABEL = 'Hapus output';
 const FIRST_REVISION = 1;
 const LOOPBACK_URL = /^(http:\/\/127\.0\.0\.1:\d+|agentic-artifact:\/\/localhost)(\/|$)/;
 
@@ -20,8 +25,12 @@ function describeOutput(item) {
   };
 }
 
+function outputIcon(paths) {
+  return '<svg width="' + OUTPUT_ICON_SIZE + '" height="' + OUTPUT_ICON_SIZE + '" ' + OUTPUT_ICON_ATTRIBUTES + '>' + paths + '</svg>';
+}
+
 function fullButtonLabel() {
-  return window.openAgentOutput ? 'Lihat Penuh →' : 'Lihat Penuh (Full Tab) →';
+  return window.openAgentOutput ? 'Buka di panel' : 'Buka di tab penuh';
 }
 
 function outputOpener(card, item, info) {
@@ -38,7 +47,7 @@ function outputOpener(card, item, info) {
 function bindOutputCard(card, open) {
   const fullBtn = card.querySelector('.ag-out-fullbtn');
   if (fullBtn) {
-    fullBtn.textContent = fullButtonLabel();
+    fullBtn.innerHTML = outputIcon(OUTPUT_ICON_EXPAND) + '<span>' + fullButtonLabel() + '</span>';
     fullBtn.onclick = function (e) { e.stopPropagation(); open(); };
   }
   card.onclick = open;
@@ -58,9 +67,9 @@ function outputDeleteButton(id) {
   const del = document.createElement('button');
   del.className = 'ag-out-del';
   del.type = 'button';
-  del.title = 'Delete output';
-  del.setAttribute('aria-label', 'Delete output');
-  del.textContent = '×';
+  del.title = OUTPUT_DELETE_LABEL;
+  del.setAttribute('aria-label', OUTPUT_DELETE_LABEL);
+  del.innerHTML = outputIcon(OUTPUT_ICON_TRASH);
   del.onclick = function (e) {
     e.stopPropagation();
     send({ op: 'agentDeleteOutput', id: id });

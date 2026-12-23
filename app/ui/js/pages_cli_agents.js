@@ -1,18 +1,16 @@
 const CLI_DETECTED_LABEL = 'Ditemukan';
 const CLI_MISSING_LABEL = 'Tidak ditemukan';
-const CLI_COMMAND_PLACEHOLDER = 'perintah (kosong = bawaan)';
-const CLI_ARGS_PLACEHOLDER = 'argumen tambahan';
+const CLI_COMMAND_PLACEHOLDER = 'kosong = perintah bawaan';
+const CLI_ARGS_PLACEHOLDER = 'mis. --model terbaik';
 
 const CLI_AGENTS_PAGE = {
   name: 'cliAgents',
   title: 'CLI Agents',
   rows: [],
   setup(view) {
-    this.list = pgEl('div', 'pg-form');
-    const actions = pgEl('div', 'pg-tabs');
-    const save = pgEl('button', 'hbtn', 'Simpan');
-    save.onclick = () => send({ op: 'cliAgentsSave', configs: this.configs() });
-    actions.append(save);
+    this.list = pgEl('div', 'pg-stack-list');
+    const actions = pgEl('div', 'pg-actions');
+    actions.append(pgButton('Simpan', 'primary', () => send({ op: 'cliAgentsSave', configs: this.configs() })));
     this.status = pgEl('div', 'pg-status');
     this.status.hidden = true;
     view.body.append(this.list, actions, this.status);
@@ -28,27 +26,33 @@ const CLI_AGENTS_PAGE = {
   open() { send({ op: 'cliAgentsPage' }); }
 };
 
-function cliAgentRow(agent) {
-  const row = { id: agent.id };
-  const box = pgEl('div', 'cli-row');
+function cliAgentHead(agent, row) {
   const head = pgEl('div', 'cli-head');
   const dot = pgEl('span', 'cli-dot');
   dot.style.background = agent.color;
-  row.enabled = pgEl('input');
+  row.enabled = pgEl('input', 'pg-switch');
   row.enabled.type = 'checkbox';
   row.enabled.checked = Boolean(agent.enabled);
   const detected = pgEl('span', 'cli-detected' + (agent.detected ? ' on' : ''),
     agent.detected ? CLI_DETECTED_LABEL : CLI_MISSING_LABEL);
   head.append(dot, pgEl('b', 'pg-title', agent.label), detected, row.enabled);
-  row.command = pgEl('input', 'dl-search pg-input');
+  return head;
+}
+
+function cliAgentRow(agent) {
+  const row = { id: agent.id };
+  const box = pgEl('section', 'pg-card cli-row');
+  row.command = pgEl('input', 'pg-input');
   row.command.placeholder = CLI_COMMAND_PLACEHOLDER;
   row.command.value = agent.command ?? '';
-  row.extraArgs = pgEl('input', 'dl-search pg-input');
+  row.extraArgs = pgEl('input', 'pg-input');
   row.extraArgs.placeholder = CLI_ARGS_PLACEHOLDER;
   row.extraArgs.value = agent.extraArgs ?? '';
-  const test = pgEl('button', 'hbtn', 'Test');
-  test.onclick = () => send({ op: 'cliAgentsTest', agent: agent.id, command: row.command.value.trim() });
-  box.append(head, pgEl('div', 'pg-meta', agent.hint), row.command, row.extraArgs, test);
+  const test = pgButton('Tes', 'secondary', () => send({ op: 'cliAgentsTest', agent: agent.id, command: row.command.value.trim() }));
+  const actions = pgEl('div', 'pg-actions');
+  actions.append(test);
+  box.append(cliAgentHead(agent, row), pgEl('div', 'pg-meta', agent.hint),
+    pgField('Perintah', row.command), pgField('Argumen tambahan', row.extraArgs), actions);
   return { row, box };
 }
 

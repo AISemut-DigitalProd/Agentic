@@ -15,7 +15,7 @@ const MOOD_CLIPS = {
   idle: 'idle'
 };
 
-const MochiAnimator = (() => {
+const PetAnimator = (() => {
   const cache = {};
   const box = byId('lottieBox');
   const fallback = byId('fallbackSvg');

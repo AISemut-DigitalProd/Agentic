@@ -14,6 +14,6 @@ function setupCardSync(models) {
   card.hidden = !Array.isArray(models) || models.length > 0;
 }
 
-document.getElementById('chat').addEventListener('click', function (e) {
+document.getElementById('pane-agent').addEventListener('click', function (e) {
   if (e.target.closest('#setupCardOpen')) pgOpen(SETTINGS_PAGE);
 });

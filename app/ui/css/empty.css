@@ -1,0 +1,22 @@
+#pane-agent{position:relative}
+#handoffBanner,#milestoneBox,#liveStrip{width:calc(100% - 32px);max-width:var(--col);margin-left:auto;margin-right:auto}
+#chat{padding-left:max(16px,calc((100% - var(--col)) / 2));padding-right:max(16px,calc((100% - var(--col)) / 2))}
+.empty{display:none;flex-direction:column;align-items:center;gap:8px;padding:24px 16px 20px;margin-top:auto;text-align:center;flex-shrink:0}
+.empty-logo{width:44px;height:44px;border-radius:var(--r-lg);background:var(--surface);display:grid;place-items:center;color:var(--fg);margin-bottom:10px}
+.empty-title{font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.25}
+.empty-sub{max-width:460px;color:var(--dim);font-size:14px}
+.empty-chips{display:none;flex-direction:column;align-items:center;gap:16px;padding:6px 16px 32px;margin-bottom:auto;flex-shrink:0}
+.cx-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:var(--col)}
+.cx-chip{padding:7px 14px;border-radius:var(--pill);border:1px solid var(--line-2);color:var(--fg-2);font-size:13px;transition:background .12s,color .12s}
+.cx-chip:hover{background:var(--hover);color:var(--fg)}
+.recent-prompts{display:flex;flex-direction:column;width:100%;max-width:var(--col)}
+.recent-prompt{padding:7px 12px;border-radius:var(--r-sm);color:var(--dim);font-size:13px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:background .12s,color .12s}
+.recent-prompt:hover{background:var(--hover);color:var(--fg)}
+.cx-setup{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:420px;padding:16px 20px;margin-top:8px;border-radius:var(--r-lg);background:var(--surface-2);border:1px solid var(--line-2);color:var(--fg-2);font-size:13px}
+.cx-setup b{color:var(--fg);font-size:14px}
+#agentWelcome{display:none}
+#pane-agent.is-empty{overflow-y:auto}
+#pane-agent.is-empty .empty,#pane-agent.is-empty .empty-chips{display:flex}
+#pane-agent.is-empty #chat{display:none}
+#pane-agent.is-empty .dock{padding-bottom:0}
+#pane-agent.is-empty .dock-hint{display:none}

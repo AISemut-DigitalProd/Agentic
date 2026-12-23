@@ -10,7 +10,7 @@ function finishStepGroup(label) {
 function logConversationLine(message) {
   const final = message.startsWith('✅ ');
   if (stepGroup && final) collapseFinishedStep(stepGroup, 'Completed');
-  else if (stepGroup) stepGroup.querySelector('.stxt').textContent = 'Activity';
+  else if (stepGroup) settleStepGroup(stepGroup, null);
   stepGroup = null;
   const question = message.startsWith('❓ ');
   if (message.startsWith('▶ ')) {
@@ -22,27 +22,20 @@ function logConversationLine(message) {
     buildResultCard(message.slice(2));
     return;
   }
-  const item = bubble(question ? 'question' : 'user', message.slice(2), question ? null : outgoingImage);
+  bubble(question ? 'question' : 'user', message.slice(2), question ? null : outgoingImage);
   if (!question) outgoingImage = null;
-  if (question) {
-    const label = document.createElement('strong');
-    label.className = 'msg-question-label';
-    label.textContent = 'Agent needs your input';
-    item.prepend(label);
-  }
 }
 
 function logStepLine(line, message) {
   if (!stepGroup) stepGroup = beginStepGroup();
   noteRunStepLine(line);
-  const body = stepGroup.querySelector('.stepbody');
+  const body = stepGroup.querySelector('.think-body');
   const now = Date.now();
   const prev = Number(stepGroup.dataset.lastTs || now);
   const elapsedSec = Math.floor((now - prev) / MS_PER_SECOND);
   stepGroup.dataset.lastTs = String(now);
   body.appendChild(buildStepRow(line, elapsedSec));
-  const n = body.children.length;
-  stepGroup.querySelector('.scount').textContent = n + (n === 1 ? ' step' : ' steps');
+  updateStepTitle(stepGroup);
   if (/^(■|⚠)/.test(message)) hideLiveStrip();
   if (/^(✅|■|⚠)/.test(message)) finishStepGroup(message.startsWith('■') ? 'Stopped' : 'Completed');
 }

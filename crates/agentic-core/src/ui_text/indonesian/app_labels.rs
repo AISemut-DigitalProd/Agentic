@@ -12,7 +12,7 @@ pub const ENTRIES: &[Entry] = &[
     ("hot_bookmarks_label", "Bookmark Favorit"),
     ("empty_categories_label", "Belum ada kategori"),
     ("manage_hot_bookmarks_label", "Kelola Bookmark Favorit…"),
-    ("upload_prompt", "Izinkan Mochi memilih berkas ini?"),
+    ("upload_prompt", "Izinkan AISemut memilih berkas ini?"),
     ("cancel_button", "Batal"),
     ("upload_allow_button", "Izinkan Satu Unggahan"),
     ("upload_details", "{path}\n\nSitus web: {origin}"),

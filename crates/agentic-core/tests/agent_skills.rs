@@ -152,7 +152,7 @@ fn start_prompt_lists_guide_and_relevant_skills() {
 }
 
 #[test]
-fn run_start_seeds_mochi_default_skills_only_when_enabled() {
+fn run_start_seeds_default_skills_only_when_enabled() {
     let (_seeded_dir, seeded) = library();
     let lib = seeded.clone();
     run_configured(vec![text_reply("ok")], TICKS, |rt| {

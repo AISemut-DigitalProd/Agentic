@@ -11,7 +11,7 @@ use crate::state::AppState;
 use crate::tabs::agent_webview;
 use crate::window::MAIN_WINDOW;
 
-const UPLOAD_PROMPT: &str = "Allow Mochi to select this file?";
+const UPLOAD_PROMPT: &str = "Allow AISemut to select this file?";
 const CANCEL_BUTTON: &str = "Cancel";
 const ALLOW_BUTTON: &str = "Allow One Upload";
 const APPROVED: &str = "File approved for the next picker on this page within 45 seconds.";

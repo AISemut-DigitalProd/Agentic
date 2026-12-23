@@ -42,7 +42,7 @@ fn schema_tools_are_never_treated_as_keys() {
 }
 
 #[test]
-fn page_action_risk_follows_mochi() {
+fn page_action_risk_follows_levels() {
     assert_eq!(page_action_risk("scroll", &json!({})), Risk::Read);
     assert_eq!(page_action_risk("hover", &json!({})), Risk::Read);
     assert_eq!(page_action_risk("eval_js", &json!({})), Risk::External);

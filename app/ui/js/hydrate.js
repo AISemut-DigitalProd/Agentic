@@ -24,7 +24,7 @@ function renderEmptyThread(chat, state, outputs) {
 }
 
 function replayLogs(chat, logs, outputs) {
-  if ((window.__agentRenderedCount || 0) >= logs.length && chat.querySelector('.step,.msg')) {
+  if ((window.__agentRenderedCount || 0) >= logs.length && chat.querySelector('.think,.turn')) {
     renderHydratedOutputs(outputs);
     return;
   }
@@ -36,7 +36,7 @@ function replayLogs(chat, logs, outputs) {
 
 function collapseIdleSteps(chat, state) {
   if (state.running || state.paused) return;
-  chat.querySelectorAll('.step').forEach(wrap => {
+  chat.querySelectorAll('.think').forEach(wrap => {
     if (stepUserToggled(wrap)) return;
     collapseFinishedStep(wrap, wrap.classList.contains('done') ? null : 'Finished');
   });

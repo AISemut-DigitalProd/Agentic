@@ -1,0 +1,30 @@
+.prose{display:flex;flex-direction:column;gap:14px;min-width:0;color:var(--fg);font-size:15px;line-height:1.75;overflow-wrap:anywhere}
+.prose > :first-child{margin-top:0}
+.prose-p{margin:0}
+.prose strong{font-weight:600;color:var(--fg)}
+.prose-h{margin:10px 0 0;color:var(--fg);font-weight:600;line-height:1.4;letter-spacing:-.01em}
+h1.prose-h{font-size:21px}
+h2.prose-h{font-size:18px}
+h3.prose-h{font-size:16px}
+h4.prose-h{font-size:15px;color:var(--fg-2)}
+.prose-list{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:6px}
+.prose-list li::marker{color:var(--dim)}
+.prose-code{padding:2px 6px;border-radius:6px;background:var(--surface);color:var(--fg);font:13px var(--mono)}
+.prose-link{color:var(--acc);text-decoration:none;border-bottom:1px solid var(--acc-line)}
+.prose-link:hover{color:var(--acc-hover);border-bottom-color:var(--acc-hover)}
+.prose-quote{margin:0;padding:2px 0 2px 16px;border-left:3px solid var(--line-2);color:var(--fg-2)}
+.prose-hr{margin:6px 0;border:0;border-top:1px solid var(--line)}
+.code-block{border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
+.code-lang{color:var(--dim);font:12px var(--mono)}
+.code-copy{appearance:none;display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--dim);font:inherit;font-size:12px;cursor:pointer}
+.code-copy:hover{background:var(--hover);color:var(--fg)}
+.code-copy:focus-visible{outline:2px solid var(--acc-line)}
+.code-copy[data-state="done"]{color:var(--ok)}
+.code-copy[data-state="failed"]{color:var(--danger)}
+.code-pre{margin:0;padding:14px 16px;overflow-x:auto;color:var(--fg);font:13px/1.6 var(--mono);white-space:pre}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+.prose-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.55}
+.prose-table th,.prose-table td{padding:9px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.prose-table th{background:var(--surface-2);color:var(--fg);font-weight:600}
+.prose-table tr:last-child td{border-bottom:0}

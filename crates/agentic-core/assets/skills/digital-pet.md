@@ -1,19 +1,19 @@
 ---
-name: mochi-digital-pet
-description: Integrate Mochi as an interactive virtual pet in browser applications with transparent Lottie animations, emotions, care, progression, and optional reminders.
+name: digital-pet
+description: Integrate AISemut as an interactive virtual pet in browser applications with transparent Lottie animations, emotions, care, progression, and optional reminders.
 ---
 
-# Mochi Digital Pet
+# Digital Pet
 
 ## Goal
 
-Implement an original digital companion shaped like a small chubby monster, cute, minimalist, with a semi-3D look. The pet exists as a floating widget that does not interfere with user activity. Use the provided Mochi assets, not random external images.
+Implement an original digital companion shaped like a small chubby monster, cute, minimalist, with a semi-3D look. The pet exists as a floating widget that does not interfere with user activity. Use the provided AISemut assets, not random external images.
 
 ## Integration instructions
 
 1. Inspect the project structure, framework, build system, and available dependencies before changing code.
 2. Use UI components and storage that fit the application architecture. If the project is a Chrome/Chromium extension, use Manifest V3, a content script or extension panel as needed, and `chrome.storage.local`. For a regular web app use LocalStorage or IndexedDB.
-3. Extract the `Mochi_Digital_Pet_Lottie.zip` package into the project assets directory. Find the JSON or dotLottie files by expression name below; do not assume the ZIP structure without inspecting it.
+3. Extract the `Digital_Pet_Lottie.zip` package into the project assets directory. Find the JSON or dotLottie files by expression name below; do not assume the ZIP structure without inspecting it.
 4. Use a compatible Lottie player. Prefer vector JSON via `lottie-web` or use a dotLottie player for `.lottie` files. Bundle dependencies locally for extensions; do not run remote CDN code.
 5. Create one reusable pet component, one state manager, and one animation manager. Do not override existing application features.
 6. Run the available build and tests; report actual results, file changes, and limitations.
@@ -23,7 +23,7 @@ Implement an original digital companion shaped like a small chubby monster, cute
 - Initial position bottom right, with character size around 112–160 px and a transparent character background.
 - The character can be dragged, minimized, hidden, and shown again.
 - Clicking the character opens a small panel for status and actions; clicking outside closes the panel.
-- Use Mochi as the default name, editable by the user.
+- Use AISemut as the default name, editable by the user.
 - Do not capture keyboard focus without user interaction. Buttons must have accessible labels. Respect `prefers-reduced-motion`.
 - For extensions, isolate CSS with Shadow DOM when possible. Do not interfere with host page inputs, buttons, or layout.
 
@@ -51,7 +51,7 @@ Use a transparent background, 1:1 ratio, and source resolution 512 × 512 if ava
 ```json
 {
   "version": 1,
-  "name": "Mochi",
+  "name": "AISemut",
   "satiety": 65,
   "energy": 80,
   "happiness": 75,
