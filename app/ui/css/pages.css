@@ -1,6 +1,7 @@
 @import "pages_forms.css";
 @import "pages_usage.css";
 @import "pages_overlay.css";
+@import "pages_replay.css";
 @import "pages_system.css";
 @import "pages_automation.css";
 .pg-pane{background:var(--bg);color:var(--fg)}

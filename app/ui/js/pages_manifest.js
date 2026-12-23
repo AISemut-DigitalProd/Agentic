@@ -18,6 +18,8 @@ const PAGES_MANIFEST = [
   'schedules',
   'watch_pages',
   'pages_rollback',
+  'pages_replay',
+  'recorder_button',
   'pages_runs',
   'pages_memory',
   'pages_history',
