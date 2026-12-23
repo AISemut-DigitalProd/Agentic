@@ -2,7 +2,7 @@ use super::cache_key::{bucket_limit, search_key};
 use super::extract_cache::ExtractCache;
 use super::policy::FetchPolicy;
 use super::preflight::policy_allows;
-use super::research::{search_results, web_extract};
+use super::research::{search_results, search_results_text, web_extract};
 use super::search_cache::SearchCache;
 
 pub async fn cached_search_results(
@@ -19,6 +19,22 @@ pub async fn cached_search_results(
         .get_or_fetch(&key, || search_results(endpoint, query, bucket, policy))
         .await?;
     Ok(results.into_iter().take(limit).collect())
+}
+
+pub async fn cached_web_search_report(
+    cache: &SearchCache,
+    endpoint: &str,
+    query: &str,
+    limit: usize,
+    policy: &FetchPolicy,
+) -> String {
+    match cached_search_results(cache, endpoint, query, limit, policy).await {
+        Ok(results) => format!(
+            "web_search '{query}':\n{}",
+            search_results_text(query, &results)
+        ),
+        Err(error) => format!("web_search '{query}' error: {error}"),
+    }
 }
 
 pub async fn cached_web_extract(

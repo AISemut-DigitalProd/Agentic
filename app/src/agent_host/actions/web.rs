@@ -3,9 +3,9 @@ use std::time::Instant;
 use agentic_core::agent::{ActionOutcome, web_observation};
 use agentic_core::net::{
     DDG_SEARCH_ENDPOINT, DEFAULT_SEARCH_LIMIT, EMPTY_SEARCH_QUERY, FetchPolicy,
-    INVALID_EXTRACT_URL, valid_extract_url, web_search_report,
+    INVALID_EXTRACT_URL, cached_web_search_report, valid_extract_url,
 };
-use agentic_core::vault::guarded_web_extract;
+use agentic_core::vault::guarded_cached_web_extract;
 use serde_json::Value;
 use tauri::Manager;
 
@@ -29,8 +29,15 @@ pub fn web_search(executor: &PageExecutor, action: &Value) -> ActionOutcome {
     executor.log(&format!("🌐 web_search (background): {query}"));
     let app = executor.app.clone();
     send_when_ready(executor.completions.clone(), async move {
-        let policy = FetchPolicy::public();
-        let report = web_search_report(DDG_SEARCH_ENDPOINT, &query, limit, &policy).await;
+        let caches = app.state::<AppState>().web_caches.clone();
+        let report = cached_web_search_report(
+            &caches.search,
+            DDG_SEARCH_ENDPOINT,
+            &query,
+            limit,
+            &FetchPolicy::public(),
+        )
+        .await;
         emit_log(&app, FETCH_DONE_LOG);
         web_observation(report, Instant::now())
     });
@@ -49,8 +56,12 @@ pub fn web_extract(executor: &PageExecutor, action: &Value) -> ActionOutcome {
     executor.log(&format!("📄 web_extract (background): {url}"));
     let app = executor.app.clone();
     send_when_ready(executor.completions.clone(), async move {
-        let swapper = app.state::<AppState>().egress.swapper();
-        let report = guarded_web_extract(&swapper, &url, &FetchPolicy::public()).await;
+        let state = app.state::<AppState>();
+        let swapper = state.egress.swapper();
+        let caches = state.web_caches.clone();
+        let report =
+            guarded_cached_web_extract(&swapper, &caches.extract, &url, &FetchPolicy::public())
+                .await;
         emit_log(&app, FETCH_DONE_LOG);
         web_observation(report, Instant::now())
     });

@@ -44,6 +44,7 @@ mod shadow_setup;
 mod side_questions;
 mod thread_ops;
 mod ticker;
+mod watch_setup;
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::Sender;

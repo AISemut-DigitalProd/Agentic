@@ -7,8 +7,8 @@ use super::ports::NotifierPort;
 use super::spec::{WatchSpec, WatchTarget};
 use super::store::WatchStore;
 use crate::scheduler::{ScheduledJob, Scheduler};
+use crate::ui_text::WATCH_NOTIFY_TITLE;
 
-const NOTIFY_TITLE: &str = "Page watch triggered";
 const UNKNOWN_WATCH: &str = "No watch with that id.";
 const EVERY_SECONDS_EXPR: &str = "every:";
 
@@ -94,7 +94,7 @@ impl WatchService {
                 spec.condition.describe(),
                 result.value
             );
-            self.notifier.notify(NOTIFY_TITLE, &body);
+            self.notifier.notify(WATCH_NOTIFY_TITLE, &body);
         }
         Ok(result)
     }

@@ -8,10 +8,16 @@ use crate::curator::Curator;
 use crate::estop::{EmergencyStop, PauseGate};
 use crate::memory::FrozenMemory;
 use crate::scheduler::{ClockPort, JobReport, ScheduledJob, ScheduledJobExecutor};
+use crate::watch::WatchResult;
 
 pub(super) struct JobOutcome {
     pub job: ScheduledJob,
     pub report: JobReport,
+}
+
+pub(super) struct WatchOutcome {
+    pub id: String,
+    pub result: Result<WatchResult, String>,
 }
 
 pub(super) struct Automation {
@@ -20,18 +26,23 @@ pub(super) struct Automation {
     pub job_executor: Option<Arc<dyn ScheduledJobExecutor>>,
     pub job_sender: Sender<JobOutcome>,
     pub job_reports: Receiver<JobOutcome>,
+    pub watch_sender: Sender<WatchOutcome>,
+    pub watch_results: Receiver<WatchOutcome>,
     pub frozen_memory: Option<FrozenMemory>,
 }
 
 impl Default for Automation {
     fn default() -> Self {
         let (job_sender, job_reports) = channel();
+        let (watch_sender, watch_results) = channel();
         Self {
             curator: None,
             gate: None,
             job_executor: None,
             job_sender,
             job_reports,
+            watch_sender,
+            watch_results,
             frozen_memory: None,
         }
     }

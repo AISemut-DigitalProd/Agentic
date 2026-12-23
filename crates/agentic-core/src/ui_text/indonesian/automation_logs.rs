@@ -14,4 +14,9 @@ pub const ENTRIES: &[Entry] = &[
     ("schedule_skill_agent_log", SCHEDULE_SKILL_AGENT_LOG),
     ("schedule_skill_busy_log", SCHEDULE_SKILL_BUSY_LOG),
     ("delivery_panel_log", DELIVERY_PANEL_LOG),
+    ("watch_op_log", WATCH_OP_LOG),
+    ("watch_check_log", WATCH_CHECK_LOG),
+    ("watch_check_failed_log", WATCH_CHECK_FAILED_LOG),
+    ("watch_notify_title", WATCH_NOTIFY_TITLE),
+    ("watch_notify_log", WATCH_NOTIFY_LOG),
 ];

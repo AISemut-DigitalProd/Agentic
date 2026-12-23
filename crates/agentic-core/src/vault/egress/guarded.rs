@@ -2,7 +2,7 @@ use std::future::Future;
 
 use super::error::EgressError;
 use super::swapper::EgressSwapper;
-use crate::net::{FetchPolicy, web_extract};
+use crate::net::{ExtractCache, FetchPolicy, cached_web_extract, web_extract};
 
 const REPORT_LABEL: &str = "web_extract";
 
@@ -13,6 +13,22 @@ pub async fn guarded_web_extract(
 ) -> String {
     guarded_report(swapper, url, |target| async move {
         web_extract(&target, policy).await
+    })
+    .await
+}
+
+pub async fn guarded_cached_web_extract(
+    swapper: &EgressSwapper,
+    cache: &ExtractCache,
+    url: &str,
+    policy: &FetchPolicy,
+) -> String {
+    let original = url.to_string();
+    guarded_report(swapper, url, |target| async move {
+        if target != original {
+            return web_extract(&target, policy).await;
+        }
+        cached_web_extract(cache, &target, policy).await
     })
     .await
 }

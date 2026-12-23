@@ -1,9 +1,13 @@
+use std::thread;
+
 use serde_json::Value;
 
+use super::automation::WatchOutcome;
 use super::completion::ActionOutcome;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use crate::scheduler::ScheduledJob;
+use crate::ui_text;
 use crate::watch::{
     DEFAULT_WATCH_INTERVAL_SECS, WatchRequest, WatchService, WatchSpec, is_watch_job,
 };
@@ -14,9 +18,6 @@ const OP_ADD: &str = "add";
 const OP_LIST: &str = "list";
 const OP_STOP: &str = "stop";
 const UNKNOWN_OP: &str = "Unknown watch op. Use add, list or stop.";
-const WATCH_OP_LOG: &str = "Page watch: ";
-const WATCH_CHECK_LOG: &str = "Page watch check: ";
-const WATCH_CHECK_FAILED_LOG: &str = "Page watch check failed: ";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub fn with_watch(mut self, watch: WatchService) -> Self {
@@ -30,8 +31,25 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             Some(service) => watch_op(service, op, action),
             None => WATCH_UNAVAILABLE.to_string(),
         };
-        self.ui.log(&format!("{WATCH_OP_LOG}{op}"));
+        self.ui
+            .log(&ui_text::render(ui_text::WATCH_OP_LOG, &[("op", op)]));
         ActionOutcome::Continue { observation }
+    }
+
+    pub(super) fn collect_watch_results(&mut self) {
+        while let Ok(outcome) = self.automation.watch_results.try_recv() {
+            let line = match outcome.result {
+                Ok(result) => ui_text::render(
+                    ui_text::WATCH_CHECK_LOG,
+                    &[("id", &outcome.id), ("value", &result.value)],
+                ),
+                Err(error) => ui_text::render(
+                    ui_text::WATCH_CHECK_FAILED_LOG,
+                    &[("id", &outcome.id), ("error", &error)],
+                ),
+            };
+            self.ui.log(&line);
+        }
     }
 
     pub(super) fn try_run_watch_job(&mut self, job: &ScheduledJob) -> bool {
@@ -41,14 +59,12 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let Some(service) = self.watch.clone() else {
             return false;
         };
-        match service.run_due(job) {
-            Ok(result) => self
-                .ui
-                .log(&format!("{WATCH_CHECK_LOG}{} {}", job.id, result.value)),
-            Err(error) => self
-                .ui
-                .log(&format!("{WATCH_CHECK_FAILED_LOG}{} {error}", job.id)),
-        }
+        let sender = self.automation.watch_sender.clone();
+        let job = job.clone();
+        thread::spawn(move || {
+            let result = service.run_due(&job);
+            let _ = sender.send(WatchOutcome { id: job.id, result });
+        });
         true
     }
 }

@@ -46,4 +46,12 @@ pub const ENTRIES: &[Entry] = &[
         "delivery_panel_log",
         "📨 Schedule result ({platform}): {text}",
     ),
+    ("watch_op_log", "👁 watch_page({op})"),
+    ("watch_check_log", "👁 Watch [{id}] checked: {value}"),
+    (
+        "watch_check_failed_log",
+        "✕ Watch [{id}] check failed: {error}",
+    ),
+    ("watch_notify_title", "Page watch triggered"),
+    ("watch_notify_log", "🔔 {title}: {body}"),
 ];

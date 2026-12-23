@@ -3,6 +3,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use agentic_core::agent::PageGuards;
+use agentic_core::net::WebCaches;
 use agentic_core::settings::{AppPaths, write_private};
 use agentic_core::tabs::TabRegistry;
 use agentic_core::vault::EgressHub;
@@ -17,6 +18,7 @@ pub struct AppState {
     pub page_guards: Mutex<PageGuards>,
     pub desktop: Arc<DesktopControl>,
     pub egress: Arc<EgressHub>,
+    pub web_caches: Arc<WebCaches>,
     agent_running: AtomicBool,
     agent_tab: Mutex<Option<u64>>,
 }
@@ -28,6 +30,7 @@ impl AppState {
             panel_mode: Mutex::new(PanelMode::Full),
             desktop: Arc::new(DesktopControl::new(&paths.data_dir)),
             egress: Arc::new(EgressHub::for_paths(&paths)),
+            web_caches: Arc::new(WebCaches::for_paths(&paths)),
             paths,
             page_guards: Mutex::default(),
             agent_running: AtomicBool::new(false),
