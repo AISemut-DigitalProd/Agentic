@@ -1,5 +1,8 @@
 const RUNS_PAGE = {
   name: 'runs',
+  group: 'automation',
+  icon: 'play',
+  description: 'Run agent yang tersimpan, lanjutkan yang belum selesai.',
   title: 'Riwayat run',
   setup(view) { this.view = view; },
   open() { send({ op: 'agentRuns' }); }

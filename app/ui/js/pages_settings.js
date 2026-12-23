@@ -21,6 +21,9 @@ const SETTINGS_TEXT_FIELDS = [
 
 const SETTINGS_PAGE = {
   name: 'settings',
+  group: 'system',
+  icon: 'cog',
+  description: 'Model AI, embeddings, sandbox, dan keamanan.',
   title: 'Pengaturan',
   inputs: {},
   toggles: {},

@@ -5,6 +5,9 @@ const CLI_ARGS_PLACEHOLDER = 'mis. --model terbaik';
 
 const CLI_AGENTS_PAGE = {
   name: 'cliAgents',
+  group: 'system',
+  icon: 'terminal',
+  description: 'Agen CLI lain yang bisa dipanggil AISemut.',
   title: 'CLI Agents',
   rows: [],
   setup(view) {

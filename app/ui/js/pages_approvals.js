@@ -2,13 +2,15 @@ const REMOVE_ICON = '<path d="M18 6 6 18M6 6l12 12"/>';
 const REMOVE_ICON_SIZE = 14;
 const APPROVALS_PAGE = {
   name: 'permissions',
-  title: 'Izin',
+  group: 'safety',
+  icon: 'shield',
+  description: 'Izin yang diingat, tulisan yang menunggu, dan log audit.',
+  title: 'Persetujuan',
   setup(view) {
     this.view = view;
-    const reset = pgEl('button', 'subp-danger', 'Lupakan semua');
-    reset.type = 'button';
-    reset.onclick = () => send({ op: 'apprForgetAll' });
-    view.head.append(reset);
+    view.actions.append(pgButton('Lupakan semua', 'danger small', () => {
+      pgConfirm('Lupakan semua izin?', 'Agent akan bertanya lagi untuk setiap aksi berisiko.', 'Lupakan', () => send({ op: 'apprForgetAll' }));
+    }, 'trash'));
   },
   open() { send({ op: 'apprPage' }); }
 };

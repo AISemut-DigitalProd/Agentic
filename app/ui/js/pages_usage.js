@@ -4,6 +4,9 @@ const USAGE_DATE_SUFFIX_START = 5;
 const PERCENT = 100;
 const USAGE_PAGE = {
   name: 'usage',
+  group: 'system',
+  icon: 'chart',
+  description: 'Pemakaian token per hari dan per model.',
   title: 'Pemakaian token',
   setup(view) { this.view = view; },
   open() { send({ op: 'usagePage' }); }

@@ -1,8 +1,0 @@
-.mem-card{align-items:flex-start}
-.mem-ico{display:grid;place-items:center;width:28px;height:28px;margin-top:1px;border-radius:var(--r-sm);background:var(--acc-soft);color:var(--acc);flex-shrink:0}
-.mem-txt{flex:1;min-width:0;font-size:14px;line-height:1.55;color:var(--fg);overflow-wrap:anywhere}
-.pg-item .mem-txt{display:flex;flex-direction:column;gap:2px}
-.mem-del{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--dim);cursor:pointer;opacity:.6;flex-shrink:0;transition:background .12s,color .12s,opacity .12s}
-.mem-card:hover .mem-del,.pg-item:hover .mem-del{opacity:1}
-.mem-del:hover{background:var(--danger-soft);color:var(--danger)}
-.mem-del:focus-visible{outline:2px solid var(--acc-line)}

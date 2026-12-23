@@ -1,6 +1,9 @@
 const HISTORY_RANGES = [['day', 'Hari ini'], ['week', '7 hari'], ['month', '30 hari'], ['all', 'Semua']];
 const HISTORY_PAGE = {
   name: 'history',
+  group: 'knowledge',
+  icon: 'clock',
+  description: 'Percakapan dan prompt lama, bisa dicari dan dipakai ulang.',
   title: 'Riwayat',
   range: 'week',
   query: '',

@@ -1,5 +1,8 @@
 const MEMORY_PAGE = {
   name: 'memsearch',
+  group: 'knowledge',
+  icon: 'search',
+  description: 'Cari di memori dan run lama, atur masa simpan.',
   title: 'Cari memori',
   query: '',
   setup(view) {
