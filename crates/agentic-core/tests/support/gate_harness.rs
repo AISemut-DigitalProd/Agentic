@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use std::collections::VecDeque;
 use std::path::Path;
 use std::sync::mpsc::channel;

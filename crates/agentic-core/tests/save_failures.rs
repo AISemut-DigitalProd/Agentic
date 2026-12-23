@@ -1,13 +1,9 @@
-#[allow(dead_code)]
 #[path = "support/recording_ui.rs"]
 mod recording_ui;
-#[allow(dead_code)]
 #[path = "support/replies.rs"]
 mod replies;
-#[allow(dead_code)]
 #[path = "support/stub_ports.rs"]
 mod stub_ports;
-#[allow(dead_code)]
 #[path = "support/stub_runtime.rs"]
 mod stub_runtime;
 

@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use agentic_core::agent::{BrowserPort, EvalFuture};
 use serde_json::Value;
 

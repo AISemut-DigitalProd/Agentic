@@ -10,7 +10,7 @@ cd "$REPO_ROOT"
 list_project_files() {
   local extension="$1"
   find . -type f -name "*.${extension}" \
-    -not -path './target/*' -not -path './docs/*' -not -path './.git/*'
+    -not -path './target/*' -not -path './docs/*' -not -path './.git/*' -not -path './.claude/*'
 }
 
 check_line_limit() {

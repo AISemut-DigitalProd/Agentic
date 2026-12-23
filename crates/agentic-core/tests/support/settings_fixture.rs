@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use agentic_core::settings::{Secrets, SettingsForm};
 
 pub const OLD_KEY: &str = "kb-old-secret";

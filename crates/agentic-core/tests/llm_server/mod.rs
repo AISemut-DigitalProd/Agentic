@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use agentic_core::llm::{ChatRequest, ModelSpec, SwitchMode};
 use serde_json::json;
 use wiremock::matchers::{method, path};

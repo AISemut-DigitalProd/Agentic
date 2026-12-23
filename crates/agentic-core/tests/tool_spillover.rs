@@ -27,10 +27,11 @@ fn big_text(chars: usize) -> String {
 }
 
 fn state_with_run_file(runs_dir: Option<&Path>) -> AgentState {
-    let mut state = AgentState::default();
-    state.run_file = runs_dir.map(|dir| dir.join(RUN_FILE_NAME));
-    state.active_tool_call_id = Some(TOOL_CALL_ID.to_string());
-    state
+    AgentState {
+        run_file: runs_dir.map(|dir| dir.join(RUN_FILE_NAME)),
+        active_tool_call_id: Some(TOOL_CALL_ID.to_string()),
+        ..AgentState::default()
+    }
 }
 
 fn last_content(state: &AgentState) -> String {

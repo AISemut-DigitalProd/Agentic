@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use agentic_core::llm::{ChatReply, ToolCall};
 use serde_json::{Value, json};
 

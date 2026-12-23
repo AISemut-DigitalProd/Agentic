@@ -110,6 +110,7 @@ const VERB_TABLE: &[(&str, &str)] = &[
     ("done", "menyelesaikan tugas"),
     ("tool_search", "mencari alat"),
     ("browser_diagnostics", "memeriksa peramban"),
+    ("ask_cli_agent", "bertanya ke agen CLI"),
 ];
 
 pub fn verb_for(key: &str) -> Option<&'static str> {

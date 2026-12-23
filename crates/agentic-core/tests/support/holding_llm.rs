@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use std::sync::{Arc, Mutex};
 
 use agentic_core::agent::{LlmPort, ReplySlot};

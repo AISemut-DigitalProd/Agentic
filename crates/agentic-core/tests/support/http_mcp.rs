@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use serde_json::{Value, json};
 use wiremock::matchers::{body_partial_json, header, method};
 use wiremock::{Mock, MockServer, ResponseTemplate};
