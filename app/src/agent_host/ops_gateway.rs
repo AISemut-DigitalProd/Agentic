@@ -31,11 +31,14 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
 
 fn save(app: &AppHandle, payload: &Value) {
     let outcome = apply_save(app, payload);
-    if outcome.is_ok() {
+    let saved = outcome.is_ok();
+    if saved {
         restart(app);
     }
     emit_result(app, SAVE_RESULT, outcome.map(|()| None));
-    emit_status(app);
+    if saved {
+        emit_status(app);
+    }
 }
 
 fn apply_save(app: &AppHandle, payload: &Value) -> Result<(), String> {

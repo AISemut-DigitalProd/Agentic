@@ -1,5 +1,8 @@
 const GATEWAY_TOKEN_SAVED = 'Token tersimpan, ketik untuk mengganti';
 const GATEWAY_TOKEN_EMPTY = 'Tempel token dari @BotFather';
+const GATEWAY_CHAT_ID_PATTERN = /^-?\d+$/;
+const GATEWAY_CHAT_SEPARATOR = /[\s,]+/;
+const GATEWAY_BAD_CHAT_PREFIX = 'ID chat harus berupa angka: ';
 const GATEWAY_STATE_LABELS = { connected: 'Terhubung', running: 'Menyambung…', off: 'Mati', error: 'Gangguan' };
 
 const GATEWAY_PAGE = {
@@ -45,13 +48,14 @@ const GATEWAY_PAGE = {
     return card;
   },
   save() {
+    const invalid = gatewayInvalidChats(this.allowlist.value);
+    if (invalid.length) return pgToast(GATEWAY_BAD_CHAT_PREFIX + invalid.join(', '), 'danger');
     send({
       op: 'gatewaySave',
       enabled: this.enabled.input.checked,
       token: this.token.value.trim(),
       allowlist: this.allowlist.value
     });
-    this.token.value = '';
   },
   clearToken() {
     pgConfirm('Hapus token bot?', 'Gateway akan berhenti sampai token baru disimpan.', 'Hapus', () => {
@@ -72,6 +76,10 @@ const GATEWAY_PAGE = {
   }
 };
 
+function gatewayInvalidChats(text) {
+  return text.split(GATEWAY_CHAT_SEPARATOR).filter(part => part && !GATEWAY_CHAT_ID_PATTERN.test(part));
+}
+
 function gatewayState(status) {
   if (status.error) return 'error';
   if (status.connected) return 'connected';
@@ -87,5 +95,6 @@ pgListen('gatewayStatus', payload => { if (payload && payload.ok !== false) GATE
 pgListen('gatewayResult', payload => {
   if (!payload) return;
   if (!payload.ok) return pgToast(payload.error || 'Gagal', 'danger');
+  if (payload.op === 'save') GATEWAY_PAGE.token.value = '';
   pgToast(payload.op === 'test' ? 'Token valid: @' + payload.bot : 'Pengaturan Telegram disimpan', 'ok');
 });
