@@ -6,6 +6,9 @@ const LLM_KEY_STATES = {
 };
 const LLM_PRIMARY_REFERENCE = 'primary';
 const LLM_PERCENT_ROUNDING = 100;
+const LLM_SAVING_NEEDS_MODEL = 'Pilih model lokal atau model murah dulu.';
+const LLM_SAVING_SAVED = 'Mode hemat disimpan.';
+const LLM_EMPTY_KEY_MESSAGE = 'Tempel kunci API cadangan dulu.';
 
 const LLM_PAGE = {
   name: 'llm',
@@ -33,16 +36,22 @@ const LLM_PAGE = {
     this.cheapModel = pgEl('select', 'pg-input');
     const grid = pgEl('div', 'pg-grid');
     grid.append(pgField('Model lokal', this.localModel, 'Untuk tugas sangat ringan.'), pgField('Model murah', this.cheapModel, 'Untuk tugas sedang.'));
-    const save = pgButton('Simpan mode hemat', 'primary', () => send({
-      op: 'llmSavingSave',
-      savingMode: this.savingToggle.input.checked,
-      savingLocalModel: this.localModel.value,
-      savingCheapModel: this.cheapModel.value
-    }), 'check');
+    const save = pgButton('Simpan mode hemat', 'primary', () => this.saveSaving(), 'check');
     const actions = pgEl('div', 'pg-actions');
     actions.append(save);
     card.append(this.savingToggle.row, grid, actions, this.saving);
     return card;
+  },
+  saveSaving() {
+    const enabled = this.savingToggle.input.checked;
+    if (enabled && !this.localModel.value && !this.cheapModel.value) return pgToast(LLM_SAVING_NEEDS_MODEL, 'danger');
+    this.savingPending = true;
+    send({
+      op: 'llmSavingSave',
+      savingMode: enabled,
+      savingLocalModel: this.localModel.value,
+      savingCheapModel: this.cheapModel.value
+    });
   },
   renderKeys(payload) {
     if (payload.error) pgToast(payload.error, payload.ok ? '' : 'danger');
@@ -101,7 +110,7 @@ function llmModelCard(model) {
   form.onsubmit = event => {
     event.preventDefault();
     const key = input.value.trim();
-    if (!key) return;
+    if (!key) return pgToast(LLM_EMPTY_KEY_MESSAGE, 'danger');
     send({ op: 'llmKeysSave', label: model.label, keys: [key] });
     input.value = '';
   };
@@ -113,6 +122,9 @@ pgRegister(LLM_PAGE);
 pgListen('llmKeys', payload => { if (payload) LLM_PAGE.renderKeys(payload); });
 pgListen('llmSaving', payload => {
   if (!payload) return;
+  const wasSaving = LLM_PAGE.savingPending;
+  LLM_PAGE.savingPending = false;
   if (payload.ok === false) return pgToast(payload.error || 'Gagal', 'danger');
+  if (wasSaving) pgToast(LLM_SAVING_SAVED, 'ok');
   LLM_PAGE.renderSaving(payload);
 });

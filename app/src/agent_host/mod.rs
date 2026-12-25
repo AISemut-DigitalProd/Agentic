@@ -55,6 +55,7 @@ mod ops_watch;
 mod page_events;
 pub(crate) mod panel_ui;
 mod parental_tick;
+mod primary_key;
 mod profile_session;
 mod refs_flow;
 pub mod replay_setup;

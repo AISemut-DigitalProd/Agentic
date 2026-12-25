@@ -1,5 +1,5 @@
 use agentic_core::doctor::{CheckResult, CheckStatus, DoctorReport};
-use agentic_core::llm::{KeyState, KeyStatus, PRIMARY_KEY_REFERENCE, mask_key};
+use agentic_core::llm::KeyStatus;
 use agentic_core::settings::AgentSettings;
 use agentic_core::settings::{load_secrets, load_settings};
 use agentic_linux::doctor::run_local_doctor;
@@ -8,6 +8,7 @@ use tauri::{AppHandle, Manager};
 
 use super::ops_llm::key_statuses;
 use super::panel_ui::emit;
+use super::primary_key::primary_key_status;
 use crate::state::AppState;
 
 const DOCTOR_OP: &str = "doctorRun";
@@ -49,15 +50,8 @@ fn primary_keys_without_pool(
     settings
         .models
         .iter()
-        .filter(|model| !model.api_key.is_empty() && !has_pool(model.display_label()))
-        .map(|model| KeyStatus {
-            reference: format!("{PRIMARY_KEY_REFERENCE}:{}", model.display_label()),
-            masked: mask_key(&model.api_key),
-            state: KeyState::Ready,
-            retry_in: None,
-            quota: None,
-            uses: 0,
-        })
+        .filter(|model| !has_pool(model.display_label()))
+        .filter_map(primary_key_status)
         .collect()
 }
 

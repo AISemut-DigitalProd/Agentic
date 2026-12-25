@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 use std::time::Instant;
 
-use agentic_core::llm::{KeyPoolSet, KeyStatus, KeyView};
+use agentic_core::llm::{KeyPoolSet, KeyStatus, KeyView, ModelSpec};
 use agentic_core::settings::{
     AgentSettings, Secrets, add_extra_keys, load_secrets, load_settings, remove_extra_key,
     replace_extra_keys, save_secrets, save_settings,
@@ -11,6 +11,7 @@ use tauri::{AppHandle, Manager};
 
 use super::ops_pages_settings::agent_running;
 use super::panel_ui::emit;
+use super::primary_key::primary_key_status;
 use super::setup::spawn_setup;
 use super::{AgentHost, ops_llm_catalog, ops_llm_saving};
 use crate::state::AppState;
@@ -42,7 +43,7 @@ fn emit_keys(app: &AppHandle, error: Option<&str>) {
     let models: Vec<Value> = settings
         .models
         .iter()
-        .map(|model| model_entry(model.display_label(), &views))
+        .map(|model| model_entry(model, &views))
         .collect();
     emit(
         app,
@@ -51,13 +52,15 @@ fn emit_keys(app: &AppHandle, error: Option<&str>) {
     );
 }
 
-fn model_entry(label: &str, views: &BTreeMap<String, Vec<KeyView>>) -> Value {
-    let keys = views.get(label);
-    json!({
-        "label": label,
-        "hasPool": keys.is_some(),
-        "keys": keys.cloned().unwrap_or_default(),
-    })
+fn model_entry(model: &ModelSpec, views: &BTreeMap<String, Vec<KeyView>>) -> Value {
+    let label = model.display_label();
+    let pooled = views.get(label);
+    let keys = pooled.cloned().unwrap_or_else(|| {
+        primary_key_status(model)
+            .map(|status| vec![KeyView::from(&status)])
+            .unwrap_or_default()
+    });
+    json!({ "label": label, "hasPool": pooled.is_some(), "keys": keys })
 }
 
 fn key_views(
