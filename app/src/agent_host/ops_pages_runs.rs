@@ -37,6 +37,9 @@ fn resume(app: &AppHandle, path: &str) {
         .as_mut()
         .is_some_and(|rt| rt.resume_run_file(Path::new(path), Instant::now()));
     if resumed {
+        let task = RunStore::load(Path::new(path)).map(|checkpoint| checkpoint.task);
+        host.session()
+            .set_title_hint(task.filter(|task| !task.trim().is_empty()));
         app.state::<AppState>().guards().clear();
         pin_agent_to_active(app);
     }

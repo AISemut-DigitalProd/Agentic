@@ -9,6 +9,7 @@ use tauri::{AppHandle, Manager};
 use super::AgentHost;
 use super::panel_ui::emit;
 use super::shadow_setup::shadow_checkpoints;
+use super::thread_ops::start_new_thread;
 use crate::state::AppState;
 use crate::tabs::pin_agent_to_active;
 
@@ -146,16 +147,17 @@ fn resume(app: &AppHandle, run: &str, step: u32, payload: &Value) -> Value {
         return json!({"ok": false, "error": RESUME_SAVE_FAILED});
     }
     let host = app.state::<AgentHost>();
-    let mut guard = host.runtime();
-    let Some(runtime) = guard.as_mut() else {
-        return json!({"ok": false, "error": NO_RUNTIME});
-    };
-    if runtime.state.running {
-        return json!({"ok": false, "error": AGENT_BUSY});
+    if let Some(error) = agent_unavailable(&host) {
+        return json!({"ok": false, "error": error});
     }
+    start_new_thread(app);
     state.guards().clear();
     pin_agent_to_active(app);
-    if !runtime.resume_run_file(&path, Instant::now()) {
+    let resumed = host
+        .runtime()
+        .as_mut()
+        .is_some_and(|runtime| runtime.resume_run_file(&path, Instant::now()));
+    if !resumed {
         return json!({"ok": false, "error": RESUME_REFUSED});
     }
     host.session().set_title_hint(original_task);
@@ -166,4 +168,12 @@ fn resume(app: &AppHandle, run: &str, step: u32, payload: &Value) -> Value {
         "url": plan.url,
         "replayed_irreversible": plan.replayed_irreversible,
     })
+}
+
+fn agent_unavailable(host: &AgentHost) -> Option<&'static str> {
+    match host.runtime().as_ref() {
+        None => Some(NO_RUNTIME),
+        Some(runtime) if runtime.state.running => Some(AGENT_BUSY),
+        Some(_) => None,
+    }
 }
