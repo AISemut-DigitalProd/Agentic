@@ -15,6 +15,7 @@ const HYDRATE_EVENT: &str = "agentHydrate";
 const USAGE_EVENT: &str = "agentUsage";
 const OUTPUT_EVENT: &str = "agentOutput";
 const OUTPUT_REMOVE_EVENT: &str = "agentOutputRemove";
+const SETUP_BLOCKED_EVENT: &str = "agentSetupBlocked";
 const WARNING_MARK: &str = "⚠";
 const AGENT_LOG_SOURCE: &str = "agent";
 
@@ -60,6 +61,14 @@ pub fn emit_log(app: &AppHandle, line: &str) {
         host.session().record_log(line);
     }
     emit(app, LOG_EVENT, line);
+}
+
+pub fn emit_setup_blocked(app: &AppHandle, text: &str, reason: &str) {
+    emit(
+        app,
+        SETUP_BLOCKED_EVENT,
+        json!({"text": text, "reason": localize(reason)}),
+    );
 }
 
 pub fn emit_stream(app: &AppHandle, think: &str, content: &str) {

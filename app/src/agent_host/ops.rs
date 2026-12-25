@@ -11,7 +11,7 @@ use tauri::{AppHandle, Manager};
 use super::hydrate::send_hydrate;
 use super::mentions::{collect_live_context, plan_mentions};
 use super::ops_runtime::{set_layout, sync_running, with_runtime};
-use super::panel_ui::emit_log;
+use super::panel_ui::{emit_log, emit_setup_blocked};
 use super::refs_flow::{defer_for_references, join_context, references_context};
 use super::side_questions::handle_chat as handle_side_question;
 use super::thread_ops::{chat_journal, prompt_journal};
@@ -109,10 +109,10 @@ fn chat(app: &AppHandle, payload: &Value) {
         return;
     }
     drop(guard);
-    let message = host
+    let reason = host
         .setup_error()
         .unwrap_or_else(|| MODELS_LOADING.to_string());
-    emit_log(app, &message);
+    emit_setup_blocked(app, text, &reason);
 }
 
 fn save_session_skill(app: &AppHandle) {

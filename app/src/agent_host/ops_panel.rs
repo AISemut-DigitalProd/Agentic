@@ -1,3 +1,4 @@
+use agentic_core::llm::ModelSpec;
 use agentic_core::settings::load_settings;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
@@ -32,6 +33,7 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
 fn model_labels(app: &AppHandle) -> Vec<String> {
     selectable_models(&load_settings(&app.state::<AppState>().paths))
         .into_iter()
+        .filter(ModelSpec::is_configured)
         .map(|model| model.label)
         .collect()
 }

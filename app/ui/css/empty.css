@@ -15,6 +15,7 @@
 .recent-prompt:hover{background:var(--hover);color:var(--fg)}
 .cx-setup{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:420px;padding:16px 20px;margin-top:8px;border-radius:var(--r-lg);background:var(--surface-2);border:1px solid var(--line-2);color:var(--fg-2);font-size:13px}
 .cx-setup b{color:var(--fg);font-size:14px}
+.turn-body .setup-open{margin-top:8px}
 #agentWelcome{display:none}
 #pane-agent.is-empty{overflow-y:auto}
 #pane-agent.is-empty .empty,#pane-agent.is-empty .empty-chips{display:flex}
