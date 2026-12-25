@@ -11,10 +11,10 @@ use crate::state::AppState;
 
 const APPROVALS_EVENT: &str = "apprRender";
 const AUDIT_LIMIT: usize = 40;
-const RULE_REMOVED: &str = "Agent will ask every time for this permission.";
-const RULES_RESET: &str = "All saved permissions were reset.";
-const RESET_FAILED: &str = "Could not reset saved permissions. Try again.";
-const REMOVE_FAILED: &str = "Could not remove this permission. Try again.";
+const RULE_REMOVED: &str = "Izin dilupakan. Agen akan bertanya lagi untuk aksi ini.";
+const RULES_RESET: &str = "Semua izin tersimpan sudah dilupakan.";
+const RESET_FAILED: &str = "Izin tersimpan gagal dilupakan. Coba lagi.";
+const REMOVE_FAILED: &str = "Izin ini gagal dihapus. Coba lagi.";
 const WRITE_APPROVED: &str = "Tulisan disetujui dan disimpan.";
 const WRITE_DISCARDED: &str = "Tulisan dibuang.";
 const WRITE_FAILED: &str = "Tulisan tertunda tidak ditemukan atau agent belum siap.";
