@@ -19,6 +19,7 @@ pub struct PanelSession {
     created_at: u64,
     force_reset: bool,
     was_running: bool,
+    title_hint: Option<String>,
 }
 
 impl PanelSession {
@@ -52,6 +53,11 @@ impl PanelSession {
         self.active_thread = None;
         self.created_at = 0;
         self.force_reset = true;
+        self.title_hint = None;
+    }
+
+    pub fn set_title_hint(&mut self, title: Option<String>) {
+        self.title_hint = title;
     }
 
     pub fn adopt(&mut self, thread: &AgentThread) {
@@ -59,6 +65,7 @@ impl PanelSession {
         self.active_thread = Some(thread.id.clone());
         self.created_at = thread.created_at;
         self.force_reset = true;
+        self.title_hint = None;
     }
 
     pub fn snapshot(
@@ -80,7 +87,10 @@ impl PanelSession {
         }
         Some(AgentThread {
             id,
-            title: thread_title(&messages),
+            title: self
+                .title_hint
+                .clone()
+                .unwrap_or_else(|| thread_title(&messages)),
             title_source: Some(TitleSource::Derived),
             created_at: self.created_at,
             updated_at: now,

@@ -1,3 +1,4 @@
+use std::path::Path;
 use std::time::Instant;
 
 use agentic_core::checkpoint::{RollbackService, RunStore, unix_seconds};
@@ -78,12 +79,7 @@ fn list(app: &AppHandle) -> Value {
     let items: Vec<Value> = runs
         .iter()
         .map(|run| {
-            let task = RunStore::load(
-                &runs_dir
-                    .join(&run.run_id)
-                    .with_extension(RUN_FILE_EXTENSION),
-            )
-            .map(|checkpoint| checkpoint.task);
+            let task = run_task(&runs_dir, &run.run_id);
             json!({
                 "run_id": run.run_id,
                 "bytes": run.bytes,
@@ -94,6 +90,12 @@ fn list(app: &AppHandle) -> Value {
         })
         .collect();
     json!({"ok": true, "runs": items})
+}
+
+fn run_task(runs_dir: &Path, run: &str) -> Option<String> {
+    RunStore::load(&runs_dir.join(run).with_extension(RUN_FILE_EXTENSION))
+        .map(|checkpoint| checkpoint.task)
+        .filter(|task| !task.trim().is_empty())
 }
 
 fn steps(app: &AppHandle, run: &str) -> Value {
@@ -128,9 +130,16 @@ fn resume(app: &AppHandle, run: &str, step: u32, payload: &Value) -> Value {
         .filter(|text| !text.trim().is_empty())
         .unwrap_or(DEFAULT_INSTRUCTION);
     let state = app.state::<AppState>();
-    let Some(plan) = resume_from_step(&store(app), run, step, instruction, unix_seconds()) else {
+    let Some(mut plan) = resume_from_step(&store(app), run, step, instruction, unix_seconds())
+    else {
         return json!({"ok": false, "error": UNKNOWN_STEP});
     };
+    let original_task = run_task(&state.paths.runs_dir(), run);
+    if instruction == DEFAULT_INSTRUCTION {
+        if let Some(task) = &original_task {
+            plan.checkpoint.task.clone_from(task);
+        }
+    }
     let runs = RunStore::at(state.paths.runs_dir());
     let path = runs.new_run_file();
     if runs.save(&path, &plan.checkpoint).is_err() {
@@ -149,6 +158,7 @@ fn resume(app: &AppHandle, run: &str, step: u32, payload: &Value) -> Value {
     if !runtime.resume_run_file(&path, Instant::now()) {
         return json!({"ok": false, "error": RESUME_REFUSED});
     }
+    host.session().set_title_hint(original_task);
     json!({
         "ok": true,
         "run_id": run,

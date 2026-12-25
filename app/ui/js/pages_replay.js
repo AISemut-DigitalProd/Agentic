@@ -1,6 +1,8 @@
 const REPLAY_BYTES_PER_MB = 1048576;
 const REPLAY_MB_DECIMALS = 1;
 const REPLAY_PREVIEW_CHARS = 160;
+const REPLAY_UNTITLED = 'Run tanpa judul';
+const REPLAY_UNDO_NOTE = 'Membatalkan hanya memulihkan file; aksi di web tidak bisa dibatalkan.';
 
 const REPLAY_PAGE = {
   name: 'replay',
@@ -9,15 +11,19 @@ const REPLAY_PAGE = {
   title: 'Putar ulang',
   description: 'Lihat setiap langkah agent, batalkan perubahan file, atau lanjutkan dari langkah tertentu.',
   runId: null,
+  runs: [],
   setup(view) {
     this.view = view;
-    view.actions.append(pgButton('Semua run', 'ghost small', () => this.open(), 'back'));
+    this.backButton = pgButton('Semua run', 'ghost small', () => this.open(), 'back');
+    view.actions.append(this.backButton);
   },
   open() {
     this.runId = null;
+    this.backButton.hidden = true;
     send({ op: 'replayList' });
   },
   renderRuns(runs) {
+    this.runs = runs;
     if (!runs.length) {
       this.view.body.replaceChildren(pgEmpty('Belum ada rekaman', 'Langkah agent direkam otomatis saat menjalankan tugas.', 'rewind'));
       return;
@@ -26,8 +32,10 @@ const REPLAY_PAGE = {
   },
   renderSteps(payload) {
     this.runId = payload.run_id;
+    this.backButton.hidden = false;
     const steps = payload.steps || [];
-    const head = pgCard('Run ' + payload.run_id, steps.length + ' langkah terekam. Membatalkan hanya memulihkan file; aksi di web tidak bisa dibatalkan.');
+    const run = this.runs.find(item => item.run_id === payload.run_id);
+    const head = pgCard((run && run.task) || REPLAY_UNTITLED, steps.length + ' langkah terekam. ' + REPLAY_UNDO_NOTE);
     this.view.body.replaceChildren(head, ...steps.map(step => replayStepCard(payload.run_id, step)));
   }
 };
@@ -36,7 +44,7 @@ function replayRunRow(run) {
   const size = (run.bytes / REPLAY_BYTES_PER_MB).toFixed(REPLAY_MB_DECIMALS) + ' MB';
   const meta = pgTime(run.newest_at) + ' · ' + run.step_count + ' langkah · ' + size;
   const open = pgButton('Lihat', 'secondary small', () => send({ op: 'replaySteps', runId: run.run_id }), 'eye');
-  return pgRow(run.task || 'Run tanpa judul', meta, [open], 'play');
+  return pgRow(run.task || REPLAY_UNTITLED, meta, [open], 'play');
 }
 
 function replayStepActions(runId, step) {
