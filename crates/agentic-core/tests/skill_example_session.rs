@@ -148,3 +148,50 @@ fn learning_uses_the_side_channel_instead_of_the_agent_stream() {
         "login-dashboard"
     );
 }
+
+fn page_result(url: &str, label: &str) -> Value {
+    let page = json!({
+        "url": url,
+        "events": [
+            {"kind": "click", "selectors": [{"kind": "id", "value": label}],
+             "label": label, "url": url}
+        ]
+    });
+    Value::String(page.to_string())
+}
+
+#[test]
+fn events_carried_across_a_navigation_join_the_final_page() {
+    let session = RecorderSession::default();
+    session.begin().unwrap();
+    session.carry_page_events(&page_result("https://first.test/", "Learn more"));
+    session.note_navigation("https://second.test/docs");
+    let recording = session
+        .finish_recording(&page_result("https://second.test/docs", "Docs"))
+        .unwrap();
+    assert_eq!(recording.start_url, "https://first.test/");
+    let labels: Vec<_> = recording.events.iter().map(|e| e.kind.label()).collect();
+    assert_eq!(labels, ["click", "navigate", "click"]);
+}
+
+#[test]
+fn a_navigation_alone_still_makes_a_usable_recording() {
+    let session = RecorderSession::default();
+    session.begin().unwrap();
+    session.note_navigation("https://second.test/docs");
+    let empty_page = Value::String(json!({"url": "", "events": []}).to_string());
+    let recording = session.finish_recording(&empty_page).unwrap();
+    assert_eq!(recording.events.len(), 1);
+    assert_eq!(recording.events[0].value, "https://second.test/docs");
+}
+
+#[test]
+fn carried_events_are_ignored_outside_a_recording() {
+    let session = RecorderSession::default();
+    session.note_navigation("https://second.test/docs");
+    session.begin().unwrap();
+    assert_eq!(
+        session.finish_recording(&Value::Null).unwrap_err(),
+        EMPTY_SCRIPT_RESULT
+    );
+}

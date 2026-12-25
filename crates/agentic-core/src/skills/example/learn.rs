@@ -13,6 +13,8 @@ use crate::skills::library::SkillLibrary;
 
 pub const LEARN_TIMEOUT_SECS: u64 = 180;
 pub const LEARN_POLL_MS: u64 = 50;
+const LEARN_TIMED_OUT: &str =
+    "Model AI tidak menjawab tepat waktu. Coba lagi atau pilih model lain.";
 
 pub fn learn_from_recording<L: LlmPort + ?Sized>(
     llm: &L,
@@ -40,5 +42,5 @@ fn wait_for_reply(slot: &ReplySlot) -> Result<String, String> {
         }
         sleep(Duration::from_millis(LEARN_POLL_MS));
     }
-    Err("The model did not answer in time".into())
+    Err(LEARN_TIMED_OUT.into())
 }

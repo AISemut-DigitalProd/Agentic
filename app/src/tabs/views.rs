@@ -6,7 +6,9 @@ use tauri::{
 use super::parental::{guard_loaded_page, navigation_allowed};
 use super::visits::note_visit;
 use crate::bridge::recorder::RECORDER_JS;
-use crate::bridge::{DIAGNOSTICS_JS, WEBMCP_JS, dialog, upload, webmcp_consent};
+use crate::bridge::{
+    DIAGNOSTICS_JS, WEBMCP_JS, dialog, follow_navigation, resume_after_load, upload, webmcp_consent,
+};
 use crate::state::AppState;
 use crate::window::layout::PanelMode;
 use crate::window::{MAIN_WINDOW, TAB_LABEL_PREFIX, current_layout};
@@ -26,7 +28,13 @@ pub fn create_tab_webview(app: &AppHandle, id: u64, url: &str) -> tauri::Result<
     let parsed = Url::parse(url).map_err(tauri::Error::InvalidUrl)?;
     let navigation_app = app.clone();
     let builder = WebviewBuilder::new(tab_label(id), WebviewUrl::External(parsed))
-        .on_navigation(move |url| navigation_allowed(&navigation_app, id, url))
+        .on_navigation(move |url| {
+            let allowed = navigation_allowed(&navigation_app, id, url);
+            if allowed {
+                follow_navigation(&navigation_app, id, url);
+            }
+            allowed
+        })
         .initialization_script(WEBMCP_JS)
         .initialization_script(DIAGNOSTICS_JS)
         .initialization_script(RECORDER_JS)
@@ -34,6 +42,7 @@ pub fn create_tab_webview(app: &AppHandle, id: u64, url: &str) -> tauri::Result<
             if payload.event() == PageLoadEvent::Finished {
                 record_page(&webview, Some(payload.url().as_str()), None);
                 guard_loaded_page(&webview);
+                resume_after_load(&webview);
             }
         })
         .on_document_title_changed(|webview, title| record_page(&webview, None, Some(&title)));

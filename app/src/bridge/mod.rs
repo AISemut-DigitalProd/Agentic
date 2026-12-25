@@ -7,6 +7,7 @@ mod eval;
 mod eval_async;
 mod print_pdf;
 pub mod recorder;
+mod recorder_follow;
 mod snapshot_image;
 mod snapshot_text;
 pub mod upload;
@@ -19,6 +20,7 @@ pub use context_js::CONTEXT_JS;
 pub use eval::{EVAL_TIMED_OUT, EVAL_TIMEOUT, eval, eval_with_timeout};
 pub use eval_async::eval_async;
 pub use print_pdf::print_pdf;
+pub use recorder_follow::{follow_navigation, resume_after_load};
 pub use snapshot_image::{snapshot_jpeg, snapshot_png};
 pub use snapshot_text::snapshot_text_js;
 

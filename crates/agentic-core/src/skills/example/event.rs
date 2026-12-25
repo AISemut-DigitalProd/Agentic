@@ -4,6 +4,8 @@ use super::redact::redact_value;
 use super::selector::{Selector, rank_selectors};
 
 pub const MAX_RECORDED_EVENTS: usize = 200;
+const NO_EVENTS: &str = "Rekaman tidak berisi langkah";
+const NO_USABLE_EVENTS: &str = "Rekaman belum berisi langkah yang bisa dipelajari. Klik atau ketik sesuatu di halaman sebelum berhenti merekam.";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EventKind {
@@ -54,14 +56,14 @@ pub struct Recording {
 
 impl Recording {
     pub fn from_json(raw: &Value) -> Result<Self, String> {
-        let list = raw["events"].as_array().ok_or("Recording has no events")?;
+        let list = raw["events"].as_array().ok_or(NO_EVENTS)?;
         let events: Vec<RecordedEvent> = list
             .iter()
             .filter_map(RecordedEvent::from_json)
             .take(MAX_RECORDED_EVENTS)
             .collect();
         if events.is_empty() {
-            return Err("Recording has no usable events".into());
+            return Err(NO_USABLE_EVENTS.into());
         }
         Ok(Self {
             start_url: text(&raw["url"]),

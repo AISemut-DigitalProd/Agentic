@@ -4,15 +4,16 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use serde::Serialize;
 use serde_json::Value;
 
+use super::carry::CarriedEvents;
 use super::event::Recording;
 use super::learn::learn_from_recording;
 use crate::agent::LlmPort;
 use crate::skills::library::SkillLibrary;
 
-pub const ALREADY_RECORDING: &str = "A recording is already running";
-pub const STILL_LEARNING: &str = "The previous recording is still being learned";
-pub const NO_RECORDING_RUNNING: &str = "No recording is running";
-pub const EMPTY_SCRIPT_RESULT: &str = "The page returned no recording";
+pub const ALREADY_RECORDING: &str = "Perekaman contoh sedang berjalan";
+pub const STILL_LEARNING: &str = "Rekaman sebelumnya masih dipelajari";
+pub const NO_RECORDING_RUNNING: &str = "Tidak ada perekaman yang berjalan";
+pub const EMPTY_SCRIPT_RESULT: &str = "Halaman tidak mengembalikan rekaman";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -31,12 +32,14 @@ pub struct LearnedExample {
 #[derive(Debug)]
 pub struct RecorderSession {
     phase: Mutex<RecorderPhase>,
+    carried: CarriedEvents,
 }
 
 impl Default for RecorderSession {
     fn default() -> Self {
         Self {
             phase: Mutex::new(RecorderPhase::Idle),
+            carried: CarriedEvents::default(),
         }
     }
 }
@@ -51,6 +54,7 @@ impl RecorderSession {
         match *phase {
             RecorderPhase::Idle => {
                 *phase = RecorderPhase::Recording;
+                self.carried.clear();
                 Ok(())
             }
             RecorderPhase::Recording => Err(ALREADY_RECORDING.to_string()),
@@ -63,7 +67,9 @@ impl RecorderSession {
         if *phase != RecorderPhase::Recording {
             return Err(NO_RECORDING_RUNNING.to_string());
         }
-        match parse_script_result(raw) {
+        let merged = self.carried.merged_with(raw);
+        self.carried.clear();
+        match parse_script_result(&merged) {
             Ok(recording) => {
                 *phase = RecorderPhase::Learning;
                 Ok(recording)
@@ -77,6 +83,19 @@ impl RecorderSession {
 
     pub fn abort(&self) {
         *self.lock() = RecorderPhase::Idle;
+        self.carried.clear();
+    }
+
+    pub fn carry_page_events(&self, raw: &Value) {
+        if self.phase() == RecorderPhase::Recording {
+            self.carried.absorb_script_result(raw);
+        }
+    }
+
+    pub fn note_navigation(&self, url: &str) {
+        if self.phase() == RecorderPhase::Recording {
+            self.carried.push_navigation(url);
+        }
     }
 
     fn lock(&self) -> MutexGuard<'_, RecorderPhase> {
