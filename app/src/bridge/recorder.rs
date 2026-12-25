@@ -9,7 +9,7 @@ use super::eval;
 use crate::agent_host::AgentHost;
 use crate::agent_host::panel_ui::{emit, emit_log};
 use crate::state::AppState;
-use crate::tabs::agent_webview;
+use crate::tabs::{agent_webview, pin_agent_to_active};
 
 pub const RECORDER_JS: &str = include_str!("../../assets/js/recorder.js");
 
@@ -84,6 +84,7 @@ pub async fn current_status(app: &AppHandle) -> Value {
 }
 
 async fn begin_in_page(app: &AppHandle) -> Result<(), String> {
+    pin_agent_to_active(app);
     let webview = agent_webview(app).ok_or(NO_PAGE)?;
     eval(&webview, RECORDER_JS).await?;
     eval(&webview, START_RECORDING_JS).await?;

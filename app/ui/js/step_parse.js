@@ -3,7 +3,8 @@ const STEP_PILL_CUT_CHARS = 74;
 const NAVIGATE_PREFIX = '→ navigate ';
 const BROWSER_TAG = 'Browser';
 const LEADING_GLYPH = /^\S+\s*/;
-const ERROR_PATTERN = /error:|failed/i;
+const ERROR_PATTERN = /error:|failed|^gagal\s/i;
+const LEADING_FAILURE_WORD = /^gagal\s+/i;
 
 const ACTION_VERBS = {
   click: ['Mengeklik', 'browser'],
@@ -90,7 +91,7 @@ function parseNavigation(out, s) {
 function parseFailure(out, s) {
   out.kind = 'err';
   out.verb = s.startsWith('■ ') ? 'Dihentikan' : 'Gagal';
-  out.desc = s.replace(/^[✕■]\s*/, '');
+  out.desc = s.replace(/^[✕■]\s*/, '').replace(LEADING_FAILURE_WORD, '');
 }
 
 function parseWarning(out, s) {
