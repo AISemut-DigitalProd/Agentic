@@ -31,7 +31,7 @@ fn context<'a>(milestones: &'a [Milestone], step: u32, limit: u32) -> PromptCont
 #[test]
 fn base_prompt_joins_the_five_verbatim_assets() {
     let base = base_prompt();
-    assert!(base.starts_with("LANGUAGE: Respond in English by default."));
+    assert!(base.starts_with("LANGUAGE: Respond in the language the user writes in"));
     assert!(SYSTEM_PROMPT.contains("PLAN → ACT → REFLECT → VERIFY"));
     assert!(PYTHON_PROMPT.contains("=== PYTHON CODE INTERPRETER (SESSION LOCAL) ==="));
     assert!(VERIFY_PROMPT.contains("=== VERIFICATION PROTOCOL (REQUIRED) ==="));
