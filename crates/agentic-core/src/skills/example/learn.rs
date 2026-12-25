@@ -3,6 +3,8 @@ use std::sync::{Arc, Mutex};
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
+use serde_json::Value;
+
 use super::event::Recording;
 use super::parse::parse_skill_answer;
 use super::prompt::build_messages;
@@ -18,10 +20,16 @@ pub fn learn_from_recording<L: LlmPort + ?Sized>(
     recording: &Recording,
 ) -> Result<PathBuf, String> {
     let slot: ReplySlot = Arc::new(Mutex::new(None));
-    llm.start(build_messages(recording), slot.clone());
+    request_answer(llm, build_messages(recording), &slot);
     let reply = wait_for_reply(&slot)?;
     let demonstrated = parse_skill_answer(&reply)?;
     library.save_demonstrated(&demonstrated)
+}
+
+fn request_answer<L: LlmPort + ?Sized>(llm: &L, messages: Vec<Value>, slot: &ReplySlot) {
+    if !llm.ask_side(messages.clone(), slot.clone()) {
+        llm.start(messages, slot.clone());
+    }
 }
 
 fn wait_for_reply(slot: &ReplySlot) -> Result<String, String> {

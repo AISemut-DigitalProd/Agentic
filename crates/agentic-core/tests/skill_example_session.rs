@@ -23,6 +23,21 @@ impl LlmPort for FakeLlm {
     }
 }
 
+struct SideChannelLlm(Mutex<Option<ReplyResult>>);
+
+impl LlmPort for SideChannelLlm {
+    fn start(&self, _messages: Vec<Value>, _sink: ReplySlot) {
+        panic!("learning must not stream into the agent panel");
+    }
+
+    fn ask_side(&self, _messages: Vec<Value>, sink: ReplySlot) -> bool {
+        if let Some(result) = self.0.lock().unwrap().take() {
+            fill_slot(&sink, result);
+        }
+        true
+    }
+}
+
 fn llm_answering(result: ReplyResult) -> FakeLlm {
     FakeLlm(Mutex::new(Some(result)))
 }
@@ -117,5 +132,19 @@ fn learning_failures_surface_the_error() {
     assert_eq!(
         learn_example(&llm, &lib, &recording).unwrap_err(),
         "offline"
+    );
+}
+
+#[test]
+fn learning_uses_the_side_channel_instead_of_the_agent_stream() {
+    let (_dir, lib) = library();
+    let recording = parse_script_result(&script_result()).unwrap();
+    let llm = SideChannelLlm(Mutex::new(Some(Ok(ChatReply {
+        content: SKILL_ANSWER.into(),
+        ..ChatReply::default()
+    }))));
+    assert_eq!(
+        learn_example(&llm, &lib, &recording).unwrap().name,
+        "login-dashboard"
     );
 }
