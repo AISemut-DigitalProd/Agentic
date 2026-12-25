@@ -1,3 +1,6 @@
+const APPROVAL_PARENTAL_PREFIX = 'parental.';
+const APPROVAL_RISK_LABELS = { read: 'baca', write: 'ubah', external: 'eksternal' };
+
 const APPROVALS_PAGE = {
   name: 'permissions',
   group: 'safety',
@@ -28,10 +31,21 @@ function pendingWriteRow(write) {
   return pgRow(write.summary, write.subsystem + ' · ' + origin, [approve, discard], 'note');
 }
 
+function approvalAgentVerdict(entry) {
+  if (entry.approved) return entry.ok ? ['Disetujui', 'ok'] : ['Gagal', 'danger'];
+  return entry.ok ? ['Otomatis', 'ok'] : ['Ditahan', 'warn'];
+}
+
+function approvalParentalVerdict(entry) {
+  if (!entry.ok) return ['Gagal', 'danger'];
+  return entry.approved ? ['Diizinkan', 'ok'] : ['Diblokir', 'warn'];
+}
+
 function approvalAuditRow(entry) {
-  const tone = entry.approved ? (entry.ok ? 'ok' : 'danger') : 'warn';
-  const verdict = entry.approved ? (entry.ok ? 'Berhasil' : 'Gagal') : 'Ditolak';
-  const meta = pgTime(entry.at) + ' · ' + entry.risk + ' · ' + entry.ms + ' ms';
+  const parental = String(entry.tool).startsWith(APPROVAL_PARENTAL_PREFIX);
+  const [verdict, tone] = parental ? approvalParentalVerdict(entry) : approvalAgentVerdict(entry);
+  const risk = APPROVAL_RISK_LABELS[entry.risk] || entry.risk;
+  const meta = pgTime(entry.at) + ' · ' + risk + ' · ' + entry.ms + ' ms';
   return pgRow(entry.tool, meta, [pgBadge(verdict, tone)], 'clock');
 }
 
