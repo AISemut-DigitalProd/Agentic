@@ -44,4 +44,4 @@ select.pg-input{appearance:none;padding-right:34px;background-image:url("data:im
 .hb-cat-head .pg-section{padding:0}
 .cli-head{display:flex;align-items:center;gap:10px}
 .cli-head .pg-title{flex:1;min-width:0}
-.cli-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.cli-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 2px var(--line-2)}
