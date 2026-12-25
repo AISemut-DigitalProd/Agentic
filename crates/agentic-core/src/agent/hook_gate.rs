@@ -71,7 +71,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         action: &Value,
         now: Instant,
     ) -> bool {
-        self.hook_consent_held(name, action)
+        self.refuses_repeated_denial(name, action, now)
+            || self.hook_consent_held(name, action)
             || self.held_for_consent(name, action)
             || self.pre_hook_blocks(name, action, now)
     }

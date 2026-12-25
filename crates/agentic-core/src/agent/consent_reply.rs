@@ -72,6 +72,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         };
         let name = pending.action[ACTION_KEY].as_str().unwrap_or_default();
         self.ui.log(DENIED_LOG);
+        self.remember_denial(&pending.action);
         let (result, skipped) = match name {
             "mcp" => (MCP_DECLINED.to_string(), MCP_SKIPPED),
             "execute_rust" => (

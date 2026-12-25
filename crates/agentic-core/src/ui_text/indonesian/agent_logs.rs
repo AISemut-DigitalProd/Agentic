@@ -69,28 +69,6 @@ pub const ENTRIES: &[Entry] = &[
         "↻ Percobaan ulang {attempt} untuk {action_key} ({kind}) dalam {backoff_ms} ms — sisa {remaining_run} di eksekusi ini.",
     ),
     ("guard_pause_log", "⏸ {summary}"),
-    (
-        "consent_wait_log",
-        "⏸ Menunggu izin: {detail}. Gunakan Izinkan/Tolak di panel Agent.",
-    ),
-    (
-        "approval_expired_log",
-        "Persetujuan kedaluwarsa karena tab atau situs tujuan berubah.",
-    ),
-    ("denied_log", "✕ Aksi ditolak pengguna."),
-    ("granted_log", "✔ Izin diberikan untuk aksi ini."),
-    (
-        "save_failed_log",
-        "Izin gagal disimpan. Coba lagi atau pilih Izinkan sekali.",
-    ),
-    (
-        "run_always_log",
-        "✔ Selalu diizinkan selama eksekusi agent ini. Hentikan eksekusi untuk mengatur ulang; gunakan Pengaturan → AI untuk izin otomatis permanen.",
-    ),
-    (
-        "always_allowed_log",
-        "✔ {tool} selalu diizinkan di {host}. Ubah di Permissions & Audit.",
-    ),
     ("dispatch_why_log", "💭 {why}"),
     ("dispatch_done_log", "✅ {summary}"),
     ("dispatch_stop_log", "⏹ {reason}"),

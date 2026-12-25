@@ -38,6 +38,7 @@ pub const CONSENT_WAIT_LOG: &str =
     "⏸ Waiting for permission: {detail}. Use Allow/Deny in the Agent panel.";
 pub const APPROVAL_EXPIRED_LOG: &str = "Approval expired because the target tab or site changed.";
 pub const DENIED_LOG: &str = "✕ Action denied by user.";
+pub const REPEAT_DENIED_LOG: &str = "✕ Skipped an action the user already denied.";
 pub const GRANTED_LOG: &str = "✔ Permission granted for this action.";
 pub const SAVE_FAILED_LOG: &str = "Could not save permission. Retry or choose Allow once.";
 pub const RUN_ALWAYS_LOG: &str = "✔ Always allowed for this agent run. Stop the run to reset; use Settings → AI for persistent auto-allow.";
@@ -62,6 +63,7 @@ pub const CONTEXT_LIMIT_LOG: &str =
     "⚠ Limit API/konteks terdeteksi ({error}) — memicu Auto-Handoff…";
 pub const MODEL_RETRY_LOG: &str = "⚠ {error} — retrying in {wait_secs}s ({attempt}/{max_retries})";
 pub const MODEL_PAUSED_LOG: &str = "⚠ {error} — agent paused";
+pub const QUOTA_EXHAUSTED_LOG: &str = "⛔ Model quota is used up ({error}). Add credits at the provider or pick another model in System → AI Model, then continue.";
 pub const PAPERBANANA_LOG: &str = "🍌 paperbanana {path}";
 pub const REPETITION_TRIMMED_LOG: &str =
     "✂ Balasan model berulang — pengulangan dipotong sebelum disimpan.";

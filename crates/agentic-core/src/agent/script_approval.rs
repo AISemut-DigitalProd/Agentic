@@ -113,6 +113,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     pub(super) fn deny_script_approval(&mut self) -> bool {
+        if self.state.script_approval.is_none() {
+            return false;
+        }
         self.ui.log(DENIED_LOG);
         self.answer_script_approval(false)
     }

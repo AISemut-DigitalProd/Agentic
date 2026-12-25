@@ -56,7 +56,10 @@ pub use connection_test::{CONNECTION_TEST_TIMEOUT, test_connection};
 pub use effort_ladder::{effort_ladder, reasoning_char_limit};
 pub use endpoint_slots::{DEFAULT_ENDPOINT_SLOTS, EndpointSlots};
 pub use entitlement::is_entitlement_rejection;
-pub use error_kind::{ErrorKind, LlmError, classify_error, is_context_or_limit_error};
+pub use error_kind::{
+    ErrorKind, LlmError, classify_error, is_context_or_limit_error, is_quota_exhausted,
+    is_rate_limit_error,
+};
 pub use header_duration::{parse_header_duration, parse_header_seconds};
 pub use key_pool::{KeyLease, KeyPool, KeyPoolError, QUOTA_COOLDOWN, RATE_LIMIT_COOLDOWN};
 pub use key_pool_set::{KeyPoolConfig, KeyPoolSet, PRIMARY_KEY_REFERENCE};

@@ -4,6 +4,7 @@ mod app_actions;
 mod app_labels;
 mod app_status;
 mod automation_logs;
+mod consent_logs;
 mod labels;
 mod tool_logs;
 
@@ -16,6 +17,7 @@ pub const TABLES: &[&[Entry]] = &[
     app_labels::ENTRIES,
     app_status::ENTRIES,
     automation_logs::ENTRIES,
+    consent_logs::ENTRIES,
     labels::ENTRIES,
     tool_logs::ENTRIES,
 ];

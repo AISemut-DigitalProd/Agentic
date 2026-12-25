@@ -42,6 +42,7 @@ mod consent_reply;
 mod continuation;
 mod control;
 mod curator_hook;
+mod denied_repeat;
 mod dispatch;
 mod empty_reply;
 mod estop_control;
