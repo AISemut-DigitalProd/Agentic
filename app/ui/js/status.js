@@ -19,7 +19,7 @@ function badgeClassFor(lower, finished) {
 window.agentStatus = function (text) {
   const el = document.getElementById('agentState');
   const badge = document.getElementById('agentBadge');
-  const t = String(text || 'Idle');
+  const t = String(text || 'Siap');
   const l = t.trim().toLowerCase();
   const finished = DONE_STATUS_WORDS.includes(l) || STOPPED_STATUS_WORDS.includes(l);
   if (finished) hideLiveStrip();

@@ -7,7 +7,7 @@ use super::panel_ui::emit_hydrate;
 use super::thread_ops::{recent_prompts, thread_summaries};
 use crate::state::AppState;
 
-const IDLE_STATUS: &str = "Idle";
+const IDLE_STATUS: &str = "Siap";
 const FIRST_CYCLE: u32 = 1;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
