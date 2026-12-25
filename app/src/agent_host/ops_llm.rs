@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 use std::time::Instant;
 
-use agentic_core::llm::{KeyPoolSet, KeyView};
+use agentic_core::llm::{KeyPoolSet, KeyStatus, KeyView};
 use agentic_core::settings::{
     AgentSettings, Secrets, add_extra_keys, load_secrets, load_settings, remove_extra_key,
     replace_extra_keys, save_secrets, save_settings,
@@ -65,6 +65,17 @@ fn key_views(
     settings: &AgentSettings,
     secrets: &Secrets,
 ) -> BTreeMap<String, Vec<KeyView>> {
+    key_statuses(app, settings, secrets)
+        .into_iter()
+        .map(|(label, statuses)| (label, statuses.iter().map(KeyView::from).collect()))
+        .collect()
+}
+
+pub fn key_statuses(
+    app: &AppHandle,
+    settings: &AgentSettings,
+    secrets: &Secrets,
+) -> BTreeMap<String, Vec<KeyStatus>> {
     let host = app.state::<AgentHost>();
     if let Some(runtime) = host.runtime().as_ref() {
         return runtime
@@ -72,9 +83,10 @@ fn key_views(
             .bridge()
             .client()
             .key_pools()
-            .view(Instant::now());
+            .quota_view(Instant::now());
     }
-    KeyPoolSet::for_models(&settings.agent_key_pool, secrets, &settings.models).view(Instant::now())
+    KeyPoolSet::for_models(&settings.agent_key_pool, secrets, &settings.models)
+        .quota_view(Instant::now())
 }
 
 fn text_list(value: &Value) -> Vec<String> {
