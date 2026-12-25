@@ -9,6 +9,7 @@ const PROFILES_PAGE = {
   title: 'Profil',
   description: 'Pisahkan memori, skill, dan pengaturan untuk pribadi, kerja, atau anak.',
   editing: null,
+  creating: false,
   setup(view) {
     this.view = view;
     this.list = pgEl('div', 'pg-stack-list');
@@ -59,8 +60,8 @@ const PROFILES_PAGE = {
     if (this.editing) return this.saveEdit(name);
     const id = this.idInput.value.trim();
     if (!id) return pgToast('Isi ID profil dulu.', 'danger');
+    this.creating = true;
     send({ op: 'createProfile', id, name, kind: this.kindSelect.value });
-    this.startCreate();
   },
   saveEdit(name) {
     const { id, display_name: current, kind } = this.editing;
@@ -90,10 +91,13 @@ function profilesRow(profile, active) {
 }
 
 function profilesRender(result) {
+  const wasCreating = PROFILES_PAGE.creating;
+  PROFILES_PAGE.creating = false;
   if (!result || result.ok === false) {
     pgToast(String(result?.error || 'Gagal memproses profil.'), 'danger');
     return;
   }
+  if (wasCreating) PROFILES_PAGE.startCreate();
   if (!result.profiles.length) {
     PROFILES_PAGE.list.replaceChildren(pgEmpty('Belum ada profil', 'Buat profil pertama di bawah.', 'users'));
     return;
