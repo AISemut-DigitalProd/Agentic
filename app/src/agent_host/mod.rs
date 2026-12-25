@@ -1,5 +1,6 @@
 mod actions;
 mod automation_setup;
+mod bookmark_errors;
 mod cli_models;
 mod delegate_setup;
 mod documents_setup;

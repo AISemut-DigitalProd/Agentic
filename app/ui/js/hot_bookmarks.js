@@ -66,4 +66,5 @@ pgListen('hbSet', payload => {
   HOT_BOOKMARKS_PAGE.data = payload || { categories: [] };
   HOT_BOOKMARKS_PAGE.render();
 });
+pgListen('hbError', payload => { if (payload?.message) pgToast(payload.message, 'danger'); });
 pgListen('hbOpen', () => pgOpen(HOT_BOOKMARKS_PAGE));
