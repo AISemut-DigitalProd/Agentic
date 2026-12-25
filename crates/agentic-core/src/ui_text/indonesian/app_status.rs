@@ -9,7 +9,7 @@ pub const ENTRIES: &[Entry] = &[
     ),
     (
         "single_model_hint",
-        "ℹ Hanya 1 model AI terdaftar — tambahkan model cadangan di Settings → AI Models agar otomatis fallback saat 502/timeout.",
+        "ℹ Hanya 1 model AI terdaftar — tambahkan model cadangan di Sistem → Model AI agar otomatis fallback saat 502/timeout.",
     ),
     (
         "output_open_failed",

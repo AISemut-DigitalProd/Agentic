@@ -26,7 +26,7 @@ use crate::tabs::pin_agent_to_active;
 
 const MODELS_LOADING: &str = "AI models are still loading — try again in a moment.";
 const NO_EXTRA_CONTEXT: &str = "";
-const SINGLE_MODEL_HINT: &str = "ℹ Hanya 1 model AI terdaftar — tambahkan model cadangan di Settings → AI Models agar otomatis fallback saat 502/timeout.";
+const SINGLE_MODEL_HINT: &str = "ℹ Hanya 1 model AI terdaftar — tambahkan model cadangan di Sistem → Model AI agar otomatis fallback saat 502/timeout.";
 
 #[tauri::command]
 pub fn agent_op(app: AppHandle, payload: Value) {

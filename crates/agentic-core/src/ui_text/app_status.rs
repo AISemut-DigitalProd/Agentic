@@ -1,7 +1,7 @@
 pub const WARNING_ERROR_LOG: &str = "⚠ {error}";
 pub const PAGE_EVENT_LOG: &str = "🪟 {event}";
 pub const MODELS_LOADING: &str = "AI models are still loading — try again in a moment.";
-pub const SINGLE_MODEL_HINT: &str = "ℹ Hanya 1 model AI terdaftar — tambahkan model cadangan di Settings → AI Models agar otomatis fallback saat 502/timeout.";
+pub const SINGLE_MODEL_HINT: &str = "ℹ Hanya 1 model AI terdaftar — tambahkan model cadangan di Sistem → Model AI agar otomatis fallback saat 502/timeout.";
 pub const OUTPUT_OPEN_FAILED: &str = "⚠ Could not open that output in a tab.";
 pub const RESUME_WHILE_RUNNING: &str = "Stop the running agent before resuming another run.";
 pub const SWITCH_WHILE_RUNNING: &str = "Stop the running agent before switching threads.";

@@ -29,7 +29,7 @@ pub const ENTRIES: &[Entry] = &[
     ),
     (
         "no_models_error",
-        "Belum ada model AI yang diatur. Buka Settings → Model AI.",
+        "Belum ada model AI yang diatur. Buka Sistem → Model AI.",
     ),
     (
         "connection_timeout_error",

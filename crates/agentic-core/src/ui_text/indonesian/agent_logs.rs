@@ -85,7 +85,7 @@ pub const ENTRIES: &[Entry] = &[
     ),
     (
         "run_always_log",
-        "✔ Selalu diizinkan selama eksekusi agent ini. Hentikan eksekusi untuk mengatur ulang; gunakan Settings → AI untuk izin otomatis permanen.",
+        "✔ Selalu diizinkan selama eksekusi agent ini. Hentikan eksekusi untuk mengatur ulang; gunakan Pengaturan → AI untuk izin otomatis permanen.",
     ),
     (
         "always_allowed_log",
