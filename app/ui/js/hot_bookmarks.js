@@ -19,7 +19,7 @@ const HOT_BOOKMARKS_PAGE = {
     const categories = this.data.categories || [];
     const total = categories.reduce((sum, category) => sum + category.items.length, 0);
     const blocks = categories.map(hbCategoryBlock);
-    if (!total) blocks.unshift(pgEmpty('Belum ada bookmark', HB_EMPTY_TEXT, 'flame'));
+    if (!total) blocks.push(pgEmpty('Belum ada bookmark', HB_EMPTY_TEXT, 'flame'));
     this.view.body.replaceChildren(...blocks);
   }
 };
