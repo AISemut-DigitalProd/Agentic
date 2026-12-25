@@ -139,6 +139,7 @@ window.settingsStatus = function (payload) {
   SETTINGS_PAGE.status.hidden = !text;
   SETTINGS_PAGE.status.textContent = text;
   SETTINGS_PAGE.status.classList.toggle('pg-error', payload?.ok === false);
+  if (text) SETTINGS_PAGE.status.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 };
 
 pgRegister(SETTINGS_PAGE);

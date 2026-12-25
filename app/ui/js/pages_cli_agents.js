@@ -14,9 +14,7 @@ const CLI_AGENTS_PAGE = {
     this.list = pgEl('div', 'pg-stack-list');
     const actions = pgEl('div', 'pg-actions');
     actions.append(pgButton('Simpan', 'primary', () => send({ op: 'cliAgentsSave', configs: this.configs() }), 'check'));
-    this.status = pgEl('div', 'pg-status');
-    this.status.hidden = true;
-    view.body.append(this.list, actions, this.status);
+    view.body.append(this.list, actions);
   },
   configs() {
     return this.rows.map(row => ({
@@ -71,9 +69,7 @@ window.cliAgentsRender = function (payload) {
 
 window.cliAgentsStatus = function (payload) {
   const text = String(payload?.text ?? '');
-  CLI_AGENTS_PAGE.status.hidden = !text;
-  CLI_AGENTS_PAGE.status.textContent = text;
-  CLI_AGENTS_PAGE.status.classList.toggle('pg-error', payload?.ok === false);
+  if (text) pgToast(text, payload?.ok === false ? 'danger' : 'ok');
   if (payload?.ok) send({ op: 'agentModels' });
 };
 
