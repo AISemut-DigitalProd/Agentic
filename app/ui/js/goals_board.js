@@ -6,6 +6,9 @@ const GOALS_COLUMNS = [
 ];
 const GOALS_DRAG_TYPE = 'text/plain';
 const GOALS_STATUS_LABELS = { completed: 'Selesai', archived: 'Diarsipkan' };
+const GOALS_TITLE_REQUIRED = 'Isi judul goal dulu.';
+const GOALS_CARD_TITLE_REQUIRED = 'Isi judul kartu dulu.';
+const GOALS_REMOVE_BODY = 'Goal ini beserta semua kartunya akan dihapus dan tidak bisa dikembalikan.';
 
 const GOALS_PAGE = {
   name: 'goals',
@@ -37,7 +40,7 @@ function goalsCreateForm() {
   const description = autoTextarea('Jelaskan tujuannya (opsional)');
   const card = pgCard('Goal baru', 'Tulis tujuan besar, lalu tambahkan kartu tugasnya.');
   card.append(autoForm([pgField('Judul', title), pgField('Deskripsi', description)], 'Buat goal', () => {
-    if (!title.value.trim()) return;
+    if (!title.value.trim()) return pgToast(GOALS_TITLE_REQUIRED, 'danger');
     send({ op: 'createGoal', title: title.value.trim(), description: description.value.trim() });
     GOALS_PAGE.formOpen = false;
   }));
@@ -102,10 +105,19 @@ function goalsAddCardForm(goal) {
   form.append(title, button);
   form.onsubmit = event => {
     event.preventDefault();
-    if (!title.value.trim()) return;
+    if (!title.value.trim()) return pgToast(GOALS_CARD_TITLE_REQUIRED, 'danger');
     send({ op: 'addGoalCard', goal_id: goal.id, title: title.value.trim(), detail: '' });
   };
   return form;
+}
+
+function goalsRemoveButton(goal) {
+  return pgIconButton('trash', 'Hapus goal', () => pgConfirm(
+    'Hapus goal ' + goal.title + '?',
+    GOALS_REMOVE_BODY,
+    'Hapus',
+    () => send({ op: 'removeGoal', goal_id: goal.id })
+  ), 'danger');
 }
 
 function goalsBoard(goal) {
@@ -115,6 +127,7 @@ function goalsBoard(goal) {
   const complete = finished > 0 && finished === goal.cards.length;
   head.append(pgBadge(finished + '/' + goal.cards.length + ' selesai', complete ? 'ok' : 'info'));
   if (GOALS_STATUS_LABELS[goal.status]) head.append(pgBadge(GOALS_STATUS_LABELS[goal.status], 'acc'));
+  head.append(goalsRemoveButton(goal));
   const columns = pgEl('div', 'goals-cols');
   columns.append(...GOALS_COLUMNS.map(column => goalsColumnNode(goal, column)));
   card.append(head, columns, goalsAddCardForm(goal));

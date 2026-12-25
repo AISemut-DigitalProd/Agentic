@@ -1,5 +1,6 @@
 .auto-form{display:flex;flex-direction:column;gap:14px}
-.goals-meta{display:flex;flex-wrap:wrap;gap:8px}
+.goals-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.goals-meta .pg-icon-btn:last-child{margin-left:auto}
 .goals-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 .goals-col{display:flex;flex-direction:column;gap:8px;min-height:90px;padding:10px;border-radius:var(--r);background:var(--surface-2);border:1px dashed var(--line);transition:border-color .12s,background .12s}
 .goals-col.over{border-color:var(--acc-line);background:var(--acc-soft)}
