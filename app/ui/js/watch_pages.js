@@ -18,6 +18,9 @@ const WATCH_KIND_LABELS = {
   number_above: value => 'Angka di atas ' + value
 };
 const WATCH_SECONDS_PER_MINUTE = 60;
+const WATCH_URL_REQUIRED = 'Isi alamat halaman dulu.';
+const WATCH_SELECTOR_REQUIRED = 'Isi bagian halaman (selector CSS) dulu.';
+const WATCH_VALUE_REQUIRED = 'Isi kata atau angka untuk kondisinya.';
 
 const WATCH_PAGE = {
   name: 'watch',
@@ -59,6 +62,14 @@ function watchBuildCondition(kind, value) {
   return option.needsValue ? kind + ' ' + value : kind;
 }
 
+function watchMissingField(url, selector, kind, value) {
+  if (!url.value.trim()) return WATCH_URL_REQUIRED;
+  if (!selector.value.trim()) return WATCH_SELECTOR_REQUIRED;
+  const needsValue = WATCH_CONDITIONS.find(item => item.value === kind.value).needsValue;
+  if (needsValue && !value.value.trim()) return WATCH_VALUE_REQUIRED;
+  return '';
+}
+
 function watchForm() {
   const url = pgInput('url', 'https://contoh.com/produk');
   const selector = pgInput('text', 'Contoh: .harga atau #stok');
@@ -73,6 +84,8 @@ function watchForm() {
     pgField('Nilai', value),
     pgField('Seberapa sering', interval)
   ], 'Mulai pantau', () => {
+    const missing = watchMissingField(url, selector, kind, value);
+    if (missing) return pgToast(missing, 'danger');
     send({
       op: 'watchAdd',
       url: url.value.trim(),

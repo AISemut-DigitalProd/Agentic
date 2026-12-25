@@ -4,6 +4,7 @@ use tauri::{AppHandle, Manager};
 
 use super::automation_setup::automation_scheduler;
 use super::panel_ui::emit;
+use super::watch_errors::localize_watch_error;
 use super::watch_setup::watch_service;
 use crate::state::AppState;
 
@@ -55,7 +56,9 @@ fn publish(app: &AppHandle, outcome: Result<(), String>) {
     let watches = watches_json(app);
     let payload = match outcome {
         Ok(()) => json!({"ok": true, "watches": watches}),
-        Err(error) => json!({"ok": false, "error": error, "watches": watches}),
+        Err(error) => {
+            json!({"ok": false, "error": localize_watch_error(error), "watches": watches})
+        }
     };
     emit(app, WATCHES_EVENT, payload);
 }
@@ -103,6 +106,6 @@ fn check(app: &AppHandle, id: &str) -> Value {
             "value": result.value,
             "triggered": result.triggered,
         }),
-        Err(error) => json!({"id": id, "ok": false, "error": error}),
+        Err(error) => json!({"id": id, "ok": false, "error": localize_watch_error(error)}),
     }
 }

@@ -70,6 +70,7 @@ mod thread_ops;
 mod ticker;
 pub(crate) mod title_flow;
 mod voice;
+mod watch_errors;
 mod watch_setup;
 
 use std::sync::atomic::{AtomicU64, Ordering};
