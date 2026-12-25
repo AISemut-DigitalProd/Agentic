@@ -11,6 +11,7 @@ const SCHED_FREQUENCIES = [
 ];
 const SCHED_DEFAULT_INTERVAL = 30;
 const SCHED_DEFAULT_TIME = '09:00';
+const SCHED_PROMPT_REQUIRED = 'Isi perintah untuk agent dulu.';
 
 const SCHED_PAGE = {
   name: 'schedules',
@@ -60,14 +61,16 @@ function schedForm() {
     pgField('Jumlah', interval),
     pgField('Jam', time)
   ], 'Simpan jadwal', () => {
-    if (!prompt.value.trim()) return;
+    if (!prompt.value.trim()) return pgToast(SCHED_PROMPT_REQUIRED, 'danger');
     const expr = schedBuildExpr(frequency.value, interval.value, time.value);
     send({ op: 'schedAdd', expr, prompt: prompt.value.trim() });
   }));
   const syncVisibility = () => {
     const daily = frequency.value === 'daily';
     interval.parentElement.hidden = daily;
+    interval.disabled = daily;
     time.parentElement.hidden = !daily;
+    time.disabled = !daily;
   };
   frequency.onchange = syncVisibility;
   syncVisibility();

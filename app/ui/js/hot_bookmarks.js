@@ -1,4 +1,5 @@
 const HB_EMPTY_TEXT = 'Klik kanan tab lalu pilih Hot Bookmarks, atau buat kategori di atas lalu tambahkan URL.';
+const HB_INPUT_REQUIRED = 'Isi kolomnya dulu.';
 
 const HOT_BOOKMARKS_PAGE = {
   name: 'hotbm',
@@ -32,7 +33,7 @@ function hbInputRow(placeholder, buttonLabel, onSubmit) {
   row.onsubmit = event => {
     event.preventDefault();
     const value = input.value.trim();
-    if (!value) return;
+    if (!value) return pgToast(HB_INPUT_REQUIRED, 'danger');
     onSubmit(value);
     input.value = '';
   };

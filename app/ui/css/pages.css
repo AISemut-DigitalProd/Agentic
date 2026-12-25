@@ -30,6 +30,7 @@
 .pg-item:hover{border-color:var(--line-2)}
 .pg-item-ico{display:grid;place-items:center;width:32px;height:32px;border-radius:var(--r-sm);background:var(--acc-soft);color:var(--acc);flex-shrink:0}
 .pg-item-text{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.5;color:var(--fg);overflow-wrap:anywhere}
+.pg-item-text>.pg-badge{align-self:flex-start}
 .pg-item-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;margin-left:auto}
 .pg-click{cursor:pointer}
 .pg-title{font-weight:600;color:var(--fg);overflow:hidden;text-overflow:ellipsis}
