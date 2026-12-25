@@ -24,9 +24,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let Some(pending) = self.state.pending_approval.take() else {
             return;
         };
-        if pending.is_view_bound()
-            && (pending.view.is_none() || pending.view != self.executor.page_view())
-        {
+        if pending.is_view_bound() && pending.view != self.executor.page_view() {
             self.ui.log(APPROVAL_EXPIRED_LOG);
             set_status(&mut self.state, &self.ui, STOPPED_STATUS);
             return;

@@ -8,7 +8,7 @@ mod replies;
 use agentic_core::agent::{APPROVAL_EXPIRED_LOG, DENIED_LOG};
 use agentic_core::approval::Approvals;
 use agentic_core::settings::AppPaths;
-use gate_harness::{PAGE_HOST, gate_run, tool_messages};
+use gate_harness::{PAGE_HOST, ViewExecutor, gate_run, gate_run_with, tool_messages};
 use replies::{reply_with_call, reply_with_calls, text_reply};
 use serde_json::json;
 use tempfile::tempdir;
@@ -114,6 +114,18 @@ fn approval_expires_when_the_page_changes() {
             .any(|line| line == APPROVAL_EXPIRED_LOG)
     );
     assert!(gate.rt.state.pending_approval.is_none());
+}
+
+#[test]
+fn approval_on_a_blank_tab_still_runs_when_nothing_changed() {
+    let dir = tempdir().unwrap();
+    let blank_tab = ViewExecutor::default();
+    *blank_tab.view.lock().unwrap() = None;
+    let navigate = reply_with_call("navigate", json!({"url":"https://example.test/"}));
+    let mut gate = gate_run_with(dir.path(), vec![navigate], blank_tab);
+    assert!(gate.rt.state.pending_approval.is_some());
+    gate.rt.allow_pending(false, gate.now);
+    assert_eq!(gate.executor.names(), ["navigate"]);
 }
 
 #[test]

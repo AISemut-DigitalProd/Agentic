@@ -86,11 +86,11 @@ pub struct Gate {
 }
 
 pub fn gate_run(root: &Path, replies: Vec<ChatReply>) -> Gate {
-    let (executor, ui, llm) = (
-        ViewExecutor::default(),
-        RecordingUi::default(),
-        ScriptLlm::default(),
-    );
+    gate_run_with(root, replies, ViewExecutor::default())
+}
+
+pub fn gate_run_with(root: &Path, replies: Vec<ChatReply>, executor: ViewExecutor) -> Gate {
+    let (ui, llm) = (RecordingUi::default(), ScriptLlm::default());
     llm.0.lock().unwrap().extend(replies);
     let (_sender, receiver) = channel();
     let approvals = Approvals::from_paths(&AppPaths::at(root), false);
