@@ -3,6 +3,7 @@ use std::time::Instant;
 use serde_json::json;
 
 use super::extract_json::extract_json;
+use super::final_answer::normalize_final_answer;
 use super::ports::AgentUi;
 use super::reply_handler::ReplyEffect;
 use super::state::AgentState;
@@ -25,7 +26,7 @@ pub fn apply_text_reply(
         .messages
         .push(json!({"role": "assistant", "content": content}));
     state.active_tool_call_id = None;
-    ReplyEffect::ExecuteAction(action)
+    ReplyEffect::ExecuteAction(normalize_final_answer(action))
 }
 
 fn nudge_for_json(state: &mut AgentState, now: Instant, ui: &dyn AgentUi) -> ReplyEffect {

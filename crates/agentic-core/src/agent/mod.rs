@@ -49,6 +49,7 @@ mod evidence;
 mod expectation;
 mod extract_json;
 mod file_readers;
+mod final_answer;
 mod guard_hooks;
 mod handoff_trigger;
 mod harness_hooks;
