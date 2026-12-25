@@ -1,4 +1,5 @@
 const STEP_TITLE_RUNNING = 'Berpikir…';
+const STEP_TITLE_PAUSED = 'Dijeda';
 const STEP_TITLES = { done: 'Selesai berpikir', stopped: 'Dihentikan' };
 const STOPPED_LABEL = 'Stopped';
 const USER_TOGGLED_FLAG = '1';
@@ -16,7 +17,7 @@ function updateStepTitle(wrap) {
   const state = wrap.dataset.state;
   const title = wrap.querySelector('.think-title');
   if (state === 'running') {
-    title.textContent = STEP_TITLE_RUNNING;
+    title.textContent = wrap.classList.contains('paused') ? STEP_TITLE_PAUSED : STEP_TITLE_RUNNING;
     return;
   }
   title.textContent = STEP_TITLES[state] + ' (' + stepCount(wrap) + ' langkah)';
@@ -67,4 +68,11 @@ function beginStepGroup() {
   chat.appendChild(wrap);
   chat.scrollTop = chat.scrollHeight;
   return wrap;
+}
+
+function markRunningStepsPaused(paused) {
+  document.querySelectorAll('.think[data-state="running"]').forEach(wrap => {
+    wrap.classList.toggle('paused', paused);
+    updateStepTitle(wrap);
+  });
 }
