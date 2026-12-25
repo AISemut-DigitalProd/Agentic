@@ -3,7 +3,7 @@ const RESULT_MODES = { full: 'Luas', brief: 'Ringkas' };
 const BRIEF_BULLET_LINES = 3;
 const URL_PATTERN = /https?:\/\/[^\s<>"'`)\]]+/g;
 const TRAILING_PUNCTUATION = /[.,;:!?]+$/;
-const ACTION_LINE = /^\s*(→ (?!back\b)|🔌 mcp )/;
+const ACTION_LINE = /^\s*(→ (?!back\b)|🔌 mcp |🌐 web_search|📄 web_extract)/;
 const BULLET_LINE = /^\s*([-*•]|\d+[.)])\s+/;
 const HEADING_LINE = /^\s*#{1,6}\s/;
 const WWW_PREFIX = /^www\./;
@@ -12,10 +12,6 @@ let runStats = null;
 
 function resetRunStats() {
   runStats = { steps: 0, actions: 0, outputs: 0, sources: [] };
-}
-
-function noteRunStep() {
-  if (runStats) runStats.steps += 1;
 }
 
 function noteRunOutput() {
@@ -35,6 +31,7 @@ function noteRunSources(text) {
 
 function noteRunStepLine(line) {
   if (!runStats) return;
+  runStats.steps += 1;
   if (ACTION_LINE.test(line)) runStats.actions += 1;
   noteRunSources(line);
 }
@@ -65,6 +62,10 @@ function sourcePill(url) {
   chip.target = '_blank';
   chip.rel = 'noopener noreferrer';
   chip.title = url;
+  chip.onclick = event => {
+    event.preventDefault();
+    send({ op: 'agentOpenOutput', url });
+  };
   chip.innerHTML = CHAT_ICONS.link;
   chip.appendChild(document.createTextNode(sourceHost(url)));
   return chip;

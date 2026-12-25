@@ -56,7 +56,6 @@ function collapseFinishedStep(wrap, label) {
 
 function beginStepGroup() {
   hideWelcome();
-  noteRunStep();
   addLiveSegment();
   const chat = document.getElementById('chat');
   const wrap = document.createElement('div');
