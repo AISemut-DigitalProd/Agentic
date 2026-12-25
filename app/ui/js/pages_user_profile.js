@@ -1,3 +1,6 @@
+const USER_PROFILE_TIDIED = 'Profil sudah dirapikan.';
+const USER_PROFILE_NOTHING_TO_TIDY = 'Profil masih kosong, tidak ada yang perlu dirapikan.';
+
 const USER_PROFILE_PAGE = {
   name: 'userprofile',
   group: 'knowledge',
@@ -17,8 +20,21 @@ const USER_PROFILE_PAGE = {
     card.append(toggle.row);
     return card;
   },
+  tidyPending: false,
   open() { send({ op: 'userProfileList' }); }
 };
+
+function userProfileTidy() {
+  USER_PROFILE_PAGE.tidyPending = true;
+  send({ op: 'userProfileTidy' });
+}
+
+function userProfileReportTidy(result) {
+  const pending = USER_PROFILE_PAGE.tidyPending;
+  USER_PROFILE_PAGE.tidyPending = false;
+  if (!pending || result?.ok === false) return;
+  pgToast((result?.entries || []).length ? USER_PROFILE_TIDIED : USER_PROFILE_NOTHING_TO_TIDY, 'ok');
+}
 
 function userProfileRow(entry) {
   const remove = pgIconButton('trash', 'Hapus entri', () => pgConfirm(
@@ -37,7 +53,7 @@ function userProfileStatus(result) {
   actions.append(
     pgStat('Karakter', result.chars + ' / ' + result.budget),
     badge,
-    pgButton('Rapikan sekarang', 'secondary', () => send({ op: 'userProfileTidy' }), 'refresh'),
+    pgButton('Rapikan sekarang', 'secondary', userProfileTidy, 'refresh'),
     pgButton('Hapus semua', 'ghost', () => pgConfirm(
       'Hapus seluruh profil?',
       'Semua entri profil terhapus dan tidak bisa dikembalikan.',
@@ -51,6 +67,7 @@ function userProfileStatus(result) {
 
 function userProfileRender(result) {
   if (result?.ok === false) pgToast(String(result.error || 'Gagal memproses profil.'), 'danger');
+  userProfileReportTidy(result);
   USER_PROFILE_PAGE.learning.checked = Boolean(result?.learning);
   USER_PROFILE_PAGE.status.replaceChildren(userProfileStatus(result));
   const entries = result?.entries || [];
