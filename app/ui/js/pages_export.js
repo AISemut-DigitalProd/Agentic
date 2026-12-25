@@ -25,7 +25,7 @@ const EXPORT_PAGE = {
     this.images = pgToggle('Sertakan gambar pesan', 'Gambar yang Anda lampirkan di chat.');
     this.force = pgToggle('Timpa berkas yang sudah ada', 'Matikan agar berkas lama aman.');
     card.append(
-      pgField('Lokasi berkas', this.out, 'Contoh: /home/nama/ekspor.jsonl'),
+      pgField('Lokasi berkas', this.out, 'Nama saja disimpan di folder rumah. Contoh: /home/nama/ekspor.jsonl'),
       pgField('ID sesi', this.session, 'Opsional, isi untuk mengekspor satu sesi.'),
       this.screenshots.row, this.images.row, this.force.row,
       pgButton('Ekspor', 'primary', () => this.run(), 'download')
