@@ -49,6 +49,7 @@ pub const ENTRIES: &[Entry] = &[
         "Tidak ada tugas agent untuk dilanjutkan.",
     ),
     ("resuming_log", "↻ Melanjutkan eksekusi agent"),
+    ("resumed_task_log", "▶ Lanjutkan: {task}"),
     ("rust_started_log", "Menjalankan helper Rust lokal…"),
     ("python_success_log", "🐍 execute_python: berhasil"),
     ("python_error_log", "🐍 execute_python: gagal"),

@@ -22,6 +22,7 @@ pub const SIDE_NO_AGENT_LOG: &str =
     "💡 Pertanyaan sampingan (/btw) belum bisa dijawab: agent belum siap.";
 pub const NOTHING_TO_RESUME_LOG: &str = "No agent task to resume.";
 pub const RESUMING_LOG: &str = "↻ Resuming agent run";
+pub const RESUMED_TASK_LOG: &str = "▶ Continue: {task}";
 pub const RUST_STARTED_LOG: &str = "Running a local Rust helper…";
 pub const PYTHON_SUCCESS_LOG: &str = "🐍 execute_python: success";
 pub const PYTHON_ERROR_LOG: &str = "🐍 execute_python: error";

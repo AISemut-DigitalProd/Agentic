@@ -2,6 +2,7 @@ use std::path::Path;
 use std::time::Instant;
 
 use agentic_core::checkpoint::RunStore;
+use agentic_core::ui_text::RESUME_WHILE_RUNNING;
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
@@ -12,7 +13,6 @@ use crate::state::AppState;
 use crate::tabs::pin_agent_to_active;
 
 const RUNS_EVENT: &str = "agentRunsRender";
-const RESUME_WHILE_RUNNING: &str = "Stop the running agent before resuming another run.";
 
 pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
     match op {

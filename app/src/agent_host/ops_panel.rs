@@ -1,5 +1,6 @@
 use agentic_core::llm::ModelSpec;
 use agentic_core::settings::load_settings;
+use agentic_core::ui_text::OUTPUT_OPEN_FAILED;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
@@ -14,7 +15,6 @@ const TABS_EVENT: &str = "agentTabsRender";
 const HISTORY_EVENT: &str = "agentHistoryRender";
 const TAB_TITLE_LIMIT: usize = 60;
 const FIRST_TAB_INDEX: usize = 1;
-const OUTPUT_OPEN_FAILED: &str = "⚠ Could not open that output in a tab.";
 
 pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
     match op {

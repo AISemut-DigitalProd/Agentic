@@ -1,5 +1,6 @@
 use agentic_core::threads::{Journal, ThreadStore, ThreadSummary};
 use agentic_core::todo::TodoSnapshot;
+use agentic_core::ui_text::{SWITCH_WHILE_RUNNING, THREAD_NOT_FOUND};
 use tauri::{AppHandle, Manager};
 
 use super::AgentHost;
@@ -10,8 +11,6 @@ use super::title_flow::upgrade_active_title;
 use crate::state::AppState;
 
 pub const RECENT_PROMPT_LIMIT: usize = 5;
-const SWITCH_WHILE_RUNNING: &str = "Stop the running agent before switching threads.";
-const THREAD_NOT_FOUND: &str = "That conversation could not be loaded.";
 pub const DELETE_WHILE_RUNNING: &str =
     "Hentikan agen dulu sebelum menghapus percakapan yang sedang berjalan.";
 pub const DELETE_FAILED: &str = "Percakapan gagal dihapus. Mungkin sudah terhapus.";

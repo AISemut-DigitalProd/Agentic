@@ -4,6 +4,7 @@ use std::time::Instant;
 use agentic_core::agent::{CompletionEvent, NO_SESSION_FOR_SKILL};
 use agentic_core::context_files::compose_context;
 use agentic_core::settings::{load_settings, preferred_model_labels};
+use agentic_core::ui_text::{MODELS_LOADING, SINGLE_MODEL_HINT};
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
@@ -24,9 +25,7 @@ use super::{
 use crate::state::AppState;
 use crate::tabs::pin_agent_to_active;
 
-const MODELS_LOADING: &str = "AI models are still loading — try again in a moment.";
 const NO_EXTRA_CONTEXT: &str = "";
-const SINGLE_MODEL_HINT: &str = "ℹ Hanya 1 model AI terdaftar — tambahkan model cadangan di Sistem → Model AI agar otomatis fallback saat 502/timeout.";
 
 #[tauri::command]
 pub fn agent_op(app: AppHandle, payload: Value) {
@@ -103,9 +102,10 @@ fn chat(app: &AppHandle, payload: &Value) {
             return;
         }
         app.state::<AppState>().guards().clear();
-        prepare_run(app, runtime, payload);
+        let lone_model = prepare_run(app, runtime, payload);
         pin_agent_to_active(app);
         start_with_mentions(app, runtime, host.completions(), payload);
+        hint_single_model(app, lone_model);
         return;
     }
     drop(guard);
@@ -126,17 +126,21 @@ fn save_session_skill(app: &AppHandle) {
         return;
     };
     app.state::<AppState>().guards().clear();
-    prepare_run(app, runtime, &Value::Null);
+    let lone_model = prepare_run(app, runtime, &Value::Null);
     pin_agent_to_active(app);
     runtime.chat(NO_EXTRA_CONTEXT, &task, Instant::now());
+    hint_single_model(app, lone_model);
 }
 
-fn prepare_run(app: &AppHandle, runtime: &mut HostRuntime, payload: &Value) {
-    let settings = load_settings(&app.state::<AppState>().paths);
-    runtime.apply_settings(&settings);
-    if settings.models.len() == 1 {
+fn hint_single_model(app: &AppHandle, lone_model: bool) {
+    if lone_model {
         emit_log(app, SINGLE_MODEL_HINT);
     }
+}
+
+fn prepare_run(app: &AppHandle, runtime: &mut HostRuntime, payload: &Value) -> bool {
+    let settings = load_settings(&app.state::<AppState>().paths);
+    runtime.apply_settings(&settings);
     let chosen = payload["model"].as_str().unwrap_or_default();
     let preferred = if chosen.is_empty() {
         preferred_model_labels(&settings)
@@ -145,6 +149,7 @@ fn prepare_run(app: &AppHandle, runtime: &mut HostRuntime, payload: &Value) {
     };
     runtime.llm().bridge().set_preferred_models(preferred);
     runtime.attach_image(payload["image"].as_str().unwrap_or_default());
+    settings.models.len() == 1
 }
 
 fn record_prompt(app: &AppHandle, text: &str) {

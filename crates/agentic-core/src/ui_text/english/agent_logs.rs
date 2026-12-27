@@ -20,6 +20,7 @@ pub const ENTRIES: &[Entry] = &[
     ("near_limit_log", NEAR_LIMIT_LOG),
     ("nothing_to_resume_log", NOTHING_TO_RESUME_LOG),
     ("resuming_log", RESUMING_LOG),
+    ("resumed_task_log", RESUMED_TASK_LOG),
     ("rust_started_log", RUST_STARTED_LOG),
     ("python_success_log", PYTHON_SUCCESS_LOG),
     ("python_error_log", PYTHON_ERROR_LOG),
