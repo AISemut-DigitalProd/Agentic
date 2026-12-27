@@ -1,6 +1,8 @@
 const PARENTAL_ACCESS_LABELS = { open: 'Bebas', study: 'Jam belajar', locked: 'Terkunci' };
 const PARENTAL_ACCESS_TONES = { open: 'ok', study: 'info', locked: 'danger' };
 const PARENTAL_MIN_PIN = 4;
+const PARENTAL_PIN_PATTERN = /^\d+$/;
+const PARENTAL_PIN_INVALID = 'PIN harus berupa angka, minimal ' + PARENTAL_MIN_PIN + ' digit.';
 
 const PARENTAL_PAGE = {
   name: 'parental',
@@ -49,6 +51,11 @@ const PARENTAL_PAGE = {
   }
 };
 
+function parentalPinAccepted(op, pin) {
+  if (pin.length < PARENTAL_MIN_PIN) return false;
+  return op !== 'parentalSetup' || PARENTAL_PIN_PATTERN.test(pin);
+}
+
 function parentalPinForm(label, op, hint) {
   const card = pgCard(label, hint);
   const input = pgInput('password', 'PIN minimal ' + PARENTAL_MIN_PIN + ' angka');
@@ -61,7 +68,7 @@ function parentalPinForm(label, op, hint) {
   form.onsubmit = event => {
     event.preventDefault();
     const pin = input.value.trim();
-    if (pin.length < PARENTAL_MIN_PIN) return pgToast('PIN terlalu pendek', 'danger');
+    if (!parentalPinAccepted(op, pin)) return pgToast(PARENTAL_PIN_INVALID, 'danger');
     send({ op, pin });
     input.value = '';
   };
