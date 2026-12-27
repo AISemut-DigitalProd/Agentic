@@ -1,5 +1,6 @@
 use super::check::{CheckResult, FixKind};
 use super::ports::CommandProbe;
+use crate::ui_text::{DOCTOR_NOT_ON_PATH, render};
 
 pub const WHISPER_PROGRAMS: [&str; 2] = ["whisper-cli", "whisper-cpp"];
 pub const TESSERACT_PROGRAM: &str = "tesseract";
@@ -56,7 +57,7 @@ fn check_one(probe: &dyn CommandProbe, dependency: &Dependency) -> CheckResult {
         return CheckResult::failed(
             dependency.id,
             dependency.label,
-            format!("{} was not found on PATH", dependency.label),
+            render(DOCTOR_NOT_ON_PATH, &[("program", dependency.label)]),
             Some(dependency.fix),
         );
     };
