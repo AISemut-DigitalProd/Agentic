@@ -10,6 +10,10 @@ const HISTORY_HEADER: &str =
     "You are continuing an earlier run from a chosen step. Steps already done:";
 const INSTRUCTION_HEADER: &str = "New instruction from the user:";
 const CURRENT_URL_HEADER: &str = "Page at that step:";
+const TITLE_ELLIPSIS: char = '…';
+const LEGACY_DEFAULT_INSTRUCTION: &str = "Continue the task from this step.";
+const RESUMED_RUN_TITLE: &str = "Lanjutan run sebelumnya";
+pub const DEFAULT_RESUME_INSTRUCTION: &str = "Lanjutkan tugas dari langkah ini.";
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct ResumePlan {
@@ -68,4 +72,24 @@ fn continuation_prompt(steps: &[&StepRecord], url: Option<&str>, instruction: &s
         .join("\n");
     let location = url.map_or_else(String::new, |url| format!("{CURRENT_URL_HEADER} {url}\n"));
     format!("{HISTORY_HEADER}\n{history}\n{location}{INSTRUCTION_HEADER} {instruction}")
+}
+
+pub fn resume_instruction(prompt: &str) -> Option<&str> {
+    if !prompt.starts_with(HISTORY_HEADER) {
+        return None;
+    }
+    let (_, instruction) = prompt.rsplit_once(INSTRUCTION_HEADER)?;
+    let instruction = instruction.trim();
+    let is_default =
+        [DEFAULT_RESUME_INSTRUCTION, LEGACY_DEFAULT_INSTRUCTION].contains(&instruction);
+    Some(if is_default {
+        RESUMED_RUN_TITLE
+    } else {
+        instruction
+    })
+}
+
+pub fn is_resume_title(title: &str) -> bool {
+    let stem = title.trim_end_matches(TITLE_ELLIPSIS);
+    !stem.is_empty() && HISTORY_HEADER.starts_with(stem)
 }

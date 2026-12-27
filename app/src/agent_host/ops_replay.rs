@@ -2,7 +2,7 @@ use std::path::Path;
 use std::time::Instant;
 
 use agentic_core::checkpoint::{RollbackService, RunStore, unix_seconds};
-use agentic_core::replay::{ReplayStore, StepRecord, resume_from_step};
+use agentic_core::replay::{DEFAULT_RESUME_INSTRUCTION, ReplayStore, StepRecord, resume_from_step};
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
@@ -22,14 +22,13 @@ const STEP_KEY: &str = "step";
 const INSTRUCTION_KEY: &str = "instruction";
 const RUN_FILE_EXTENSION: &str = "json";
 const JPEG_DATA_URL_PREFIX: &str = "data:image/jpeg;base64,";
-const DEFAULT_INSTRUCTION: &str = "Continue the task from this step.";
-const MISSING_RUN: &str = "a run id is required";
-const MISSING_STEP: &str = "a step number is required";
-const UNKNOWN_STEP: &str = "that step was not recorded";
-const AGENT_BUSY: &str = "the agent is running, stop it first";
-const NO_RUNTIME: &str = "the agent is not ready yet";
-const RESUME_REFUSED: &str = "the run could not be resumed";
-const RESUME_SAVE_FAILED: &str = "the resume point could not be saved";
+const MISSING_RUN: &str = "Pilih run yang ingin dibuka dulu.";
+const MISSING_STEP: &str = "Pilih langkah dulu.";
+const UNKNOWN_STEP: &str = "Langkah itu tidak terekam.";
+const AGENT_BUSY: &str = "Agen sedang berjalan. Hentikan dulu.";
+const NO_RUNTIME: &str = "Agen belum siap. Coba lagi sebentar.";
+const RESUME_REFUSED: &str = "Run ini tidak bisa dilanjutkan.";
+const RESUME_SAVE_FAILED: &str = "Titik lanjut gagal disimpan. Coba lagi.";
 
 pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
     let (event, result) = match op {
@@ -129,14 +128,14 @@ fn resume(app: &AppHandle, run: &str, step: u32, payload: &Value) -> Value {
     let instruction = payload[INSTRUCTION_KEY]
         .as_str()
         .filter(|text| !text.trim().is_empty())
-        .unwrap_or(DEFAULT_INSTRUCTION);
+        .unwrap_or(DEFAULT_RESUME_INSTRUCTION);
     let state = app.state::<AppState>();
     let Some(mut plan) = resume_from_step(&store(app), run, step, instruction, unix_seconds())
     else {
         return json!({"ok": false, "error": UNKNOWN_STEP});
     };
     let original_task = run_task(&state.paths.runs_dir(), run);
-    if instruction == DEFAULT_INSTRUCTION {
+    if instruction == DEFAULT_RESUME_INSTRUCTION {
         if let Some(task) = &original_task {
             plan.checkpoint.task.clone_from(task);
         }

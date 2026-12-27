@@ -5,8 +5,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::output::AgentOutput;
+use crate::replay::{is_resume_title, resume_instruction};
 use crate::settings::{create_private_dir, write_private};
-use crate::title::TitleSource;
+use crate::title::{TitleSource, derive_title};
 use crate::todo::TodoItem;
 
 const THREAD_EXTENSION: &str = "json";
@@ -81,8 +82,8 @@ impl ThreadStore {
             .filter_map(|body| serde_json::from_str::<AgentThread>(&body).ok())
             .map(|thread| ThreadSummary {
                 output_count: thread.outputs.len(),
+                title: summary_title(&thread),
                 id: thread.id,
-                title: thread.title,
                 updated_at: thread.updated_at,
             })
             .collect();
@@ -93,6 +94,20 @@ impl ThreadStore {
     fn file(&self, id: &str) -> PathBuf {
         self.dir.join(format!("{id}.{THREAD_EXTENSION}"))
     }
+}
+
+fn summary_title(thread: &AgentThread) -> String {
+    if !is_resume_title(&thread.title) {
+        return thread.title.clone();
+    }
+    thread
+        .messages
+        .iter()
+        .find(|message| message["role"] == "user")
+        .and_then(|message| message["content"].as_str())
+        .and_then(resume_instruction)
+        .and_then(derive_title)
+        .unwrap_or_else(|| thread.title.clone())
 }
 
 fn is_safe_id(id: &str) -> bool {

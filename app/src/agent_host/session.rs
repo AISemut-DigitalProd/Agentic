@@ -2,6 +2,7 @@ use std::collections::VecDeque;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use agentic_core::output::AgentOutput;
+use agentic_core::replay::resume_instruction;
 use agentic_core::threads::{AgentThread, ThreadStore};
 use agentic_core::title::{TitleSource, derive_title};
 use agentic_core::todo::TodoSnapshot;
@@ -115,6 +116,7 @@ fn thread_title(messages: &[Value]) -> String {
         .find(|message| message["role"] == "user")
         .and_then(|message| message["content"].as_str())
         .unwrap_or(UNTITLED_THREAD);
+    let first_user = resume_instruction(first_user).unwrap_or(first_user);
     derive_title(first_user)
         .unwrap_or_else(|| first_user.chars().take(THREAD_TITLE_LIMIT).collect())
 }
