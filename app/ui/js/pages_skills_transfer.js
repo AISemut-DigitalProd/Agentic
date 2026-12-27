@@ -74,16 +74,20 @@ function skillsTransferResultRow(title, names, tone) {
   return pgRow(title, names.join(', ') || '-', [pgBadge(String(names.length), tone)]);
 }
 
+function skillsTransferResultRows(rows) {
+  return rows.filter(([, names, , always]) => always || names.length).map(([title, names, tone]) => skillsTransferResultRow(title, names, tone));
+}
+
 function skillsTransferRenderImported(payload) {
   if (!payload || payload.ok === false) {
     SKILLS_TRANSFER.importBox.replaceChildren(pgEl('div', 'pg-status pg-error', 'Impor gagal.'));
     return;
   }
-  SKILLS_TRANSFER.importBox.replaceChildren(
-    skillsTransferResultRow('Berhasil diimpor', payload.imported, 'ok'),
-    skillsTransferResultRow('Dilewati (nama sudah ada)', payload.conflicts, 'info'),
-    skillsTransferResultRow('Gagal', payload.failed, 'danger')
-  );
+  SKILLS_TRANSFER.importBox.replaceChildren(...skillsTransferResultRows([
+    ['Berhasil diimpor', payload.imported, 'ok', true],
+    ['Dilewati (nama sudah ada)', payload.conflicts, 'info'],
+    ['Gagal', payload.failed, 'danger']
+  ]));
   SKILLS_PAGE.open();
 }
 
@@ -92,10 +96,10 @@ function skillsTransferRenderExported(payload) {
     SKILLS_TRANSFER.exportBox.replaceChildren(pgEl('div', 'pg-status pg-error', String(payload?.error ?? 'Ekspor gagal.')));
     return;
   }
-  SKILLS_TRANSFER.exportBox.replaceChildren(
-    skillsTransferResultRow('Diekspor ke ' + payload.folder, payload.exported, 'ok'),
-    skillsTransferResultRow('Gagal', payload.failed, 'danger')
-  );
+  SKILLS_TRANSFER.exportBox.replaceChildren(...skillsTransferResultRows([
+    ['Diekspor ke ' + payload.folder, payload.exported, 'ok', true],
+    ['Gagal', payload.failed, 'danger']
+  ]));
 }
 
 pgListen('skillsScanned', skillsTransferRenderScanned);

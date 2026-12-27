@@ -25,9 +25,8 @@ const SITE_NOTES_PAGE = {
     const host = this.host.value.trim();
     const text = this.text.value.trim();
     if (!host || !text) return pgToast('Isi situs dan catatannya dulu.', 'danger');
+    this.saving = true;
     send({ op: 'siteNotesSave', host, text });
-    this.host.value = '';
-    this.text.value = '';
   },
   edit(note) {
     this.host.value = note.host;
@@ -50,8 +49,20 @@ function siteNotesRow(note) {
   return pgRow(note.host, note.text, actions, 'note');
 }
 
+function siteNotesSettleSave() {
+  if (!SITE_NOTES_PAGE.saving) return;
+  SITE_NOTES_PAGE.saving = false;
+  SITE_NOTES_PAGE.host.value = '';
+  SITE_NOTES_PAGE.text.value = '';
+  pgToast('Catatan disimpan.', 'ok');
+}
+
 function siteNotesRender(result) {
-  if (result?.ok === false) pgToast(String(result.error || 'Gagal memproses catatan.'), 'danger');
+  if (result?.ok === false) {
+    SITE_NOTES_PAGE.saving = false;
+    pgToast(String(result.error || 'Gagal memproses catatan.'), 'danger');
+  }
+  siteNotesSettleSave();
   const notes = result?.notes || [];
   if (!notes.length) {
     SITE_NOTES_PAGE.list.replaceChildren(pgEmpty('Belum ada catatan', 'Catatan membantu agen memahami situs yang sering Anda pakai.', 'note'));

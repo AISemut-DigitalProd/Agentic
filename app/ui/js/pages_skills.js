@@ -1,3 +1,4 @@
+const SKILL_MARKDOWN_MARKS = /[`*]+/g;
 const SKILLS_PROVENANCE_LABELS = {
   'agent-made': { text: 'Buatan agen', tone: 'acc' },
   'user-requested': { text: 'Permintaan pengguna', tone: 'ok' },
@@ -48,7 +49,7 @@ function skillsRow(skill) {
     pgIconButton('upload', 'Ekspor skill', () => skillsTransferExport(skill.name)),
     pgIconButton('trash', 'Hapus skill', () => skillsConfirmDelete(skill.name), 'danger')
   ];
-  return pgRow(skill.name, skill.description, actions, 'star');
+  return pgRow(skill.name, String(skill.description || '').replace(SKILL_MARKDOWN_MARKS, ''), actions, 'star');
 }
 
 function skillsConfirmDelete(name) {
