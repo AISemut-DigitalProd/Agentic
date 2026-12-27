@@ -16,10 +16,14 @@ function pgTime(seconds) {
 function pgButton(label, variant, onClick, icon) {
   const button = pgEl('button', KIT_BUTTON_CLASS + ' ' + (variant || 'secondary'));
   button.type = 'button';
-  if (icon) button.innerHTML = uiIcon(icon, 15);
-  if (label) button.append(pgEl('span', '', label));
+  pgButtonContent(button, label, icon);
   button.onclick = onClick;
   return button;
+}
+
+function pgButtonContent(button, label, icon) {
+  button.innerHTML = icon ? uiIcon(icon, 15) : '';
+  if (label) button.append(pgEl('span', '', label));
 }
 
 function pgIconButton(icon, label, onClick, variant) {

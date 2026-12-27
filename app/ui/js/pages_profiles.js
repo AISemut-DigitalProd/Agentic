@@ -10,6 +10,7 @@ const PROFILES_PAGE = {
   description: 'Pisahkan memori, skill, dan pengaturan untuk pribadi, kerja, atau anak.',
   editing: null,
   creating: false,
+  switching: null,
   setup(view) {
     this.view = view;
     this.list = pgEl('div', 'pg-stack-list');
@@ -42,7 +43,7 @@ const PROFILES_PAGE = {
     this.idField.hidden = false;
     this.cancel.hidden = true;
     this.formCard.querySelector('.pg-card-title').textContent = 'Profil baru';
-    this.submit.querySelector('span').textContent = 'Buat profil';
+    pgButtonContent(this.submit, 'Buat profil', 'plus');
   },
   startEdit(profile) {
     this.editing = profile;
@@ -51,7 +52,7 @@ const PROFILES_PAGE = {
     this.idField.hidden = true;
     this.cancel.hidden = false;
     this.formCard.querySelector('.pg-card-title').textContent = 'Ubah ' + profile.display_name;
-    this.submit.querySelector('span').textContent = 'Simpan perubahan';
+    pgButtonContent(this.submit, 'Simpan perubahan', 'check');
     this.nameInput.focus();
   },
   save() {
@@ -76,7 +77,7 @@ function profilesRow(profile, active) {
   const isActive = profile.id === active;
   const actions = [];
   if (isActive) actions.push(pgBadge('Aktif', 'ok'));
-  else actions.push(pgButton('Aktifkan', 'secondary small', () => send({ op: 'switchProfile', id: profile.id })));
+  else actions.push(pgButton('Aktifkan', 'secondary small', () => profilesSwitch(profile)));
   actions.push(pgIconButton('edit', 'Ubah profil', () => PROFILES_PAGE.startEdit(profile)));
   if (!isActive) {
     actions.push(pgIconButton('trash', 'Hapus profil', () => pgConfirm(
@@ -90,14 +91,27 @@ function profilesRow(profile, active) {
   return pgRow(profile.display_name, meta, actions, PROFILES_KIND_ICONS[profile.kind]);
 }
 
+function profilesSwitch(profile) {
+  PROFILES_PAGE.switching = profile;
+  send({ op: 'switchProfile', id: profile.id });
+}
+
+function profilesAnnounceSwitch(active) {
+  const switched = PROFILES_PAGE.switching;
+  PROFILES_PAGE.switching = null;
+  if (switched?.id === active) pgToast('Profil aktif: ' + switched.display_name, 'ok');
+}
+
 function profilesRender(result) {
   const wasCreating = PROFILES_PAGE.creating;
   PROFILES_PAGE.creating = false;
   if (!result || result.ok === false) {
+    PROFILES_PAGE.switching = null;
     pgToast(String(result?.error || 'Gagal memproses profil.'), 'danger');
     return;
   }
   if (wasCreating) PROFILES_PAGE.startCreate();
+  profilesAnnounceSwitch(result.active);
   if (!result.profiles.length) {
     PROFILES_PAGE.list.replaceChildren(pgEmpty('Belum ada profil', 'Buat profil pertama di bawah.', 'users'));
     return;
