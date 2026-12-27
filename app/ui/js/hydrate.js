@@ -53,6 +53,7 @@ function hydrateTranscript(state) {
   if (state.logs.length === 0) renderEmptyThread(chat, state, outputs);
   else replayLogs(chat, state.logs, outputs);
   collapseIdleSteps(chat, state);
+  markRunningStepsPaused(Boolean(state.paused) && !state.running);
 }
 
 window.agentHydrate = function (state) {

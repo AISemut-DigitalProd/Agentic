@@ -25,6 +25,7 @@ function renderRunControls(state) {
     }
   }
   if (sBtn) sBtn.hidden = !(state.running || state.paused || state.question);
+  window.__agentRunning = Boolean(state.running);
   markRunningStepsPaused(Boolean(state.paused) && !state.running);
 }
 
