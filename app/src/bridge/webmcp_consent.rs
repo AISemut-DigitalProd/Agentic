@@ -2,6 +2,10 @@ use agentic_core::approval::{ApprovalStore, host_of_url};
 use agentic_core::mcp::webmcp::{
     CONSENT_HANDLER, Consent, consent_js, remember_site_consent, site_consent, webmcp_enabled,
 };
+use agentic_core::ui_text::{
+    WEBMCP_ALLOW_BUTTON, WEBMCP_CONSENT_DETAIL, WEBMCP_CONSENT_PROMPT, WEBMCP_DENY_BUTTON,
+    localize, render,
+};
 use gtk::prelude::{DialogExt, GtkWindowExt, MessageDialogExt, WidgetExt};
 use gtk::{ButtonsType, DialogFlags, MessageDialog, MessageType, ResponseType};
 use tauri::{AppHandle, Manager, Webview};
@@ -9,10 +13,6 @@ use webkit2gtk::{UserContentManagerExt, WebViewExt};
 
 use crate::state::AppState;
 use crate::window::MAIN_WINDOW;
-
-const CONSENT_DETAIL: &str = "This site can expose WebMCP tools. Only allow sites you trust.";
-const DENY_BUTTON: &str = "Deny";
-const ALLOW_BUTTON: &str = "Allow";
 
 pub fn attach(webview: &Webview, app: AppHandle) {
     let page = webview.clone();
@@ -47,7 +47,8 @@ fn ask_user(app: &AppHandle, page: Webview, url: String) {
     let parent = app
         .get_window(MAIN_WINDOW)
         .and_then(|window| window.gtk_window().ok());
-    let prompt = format!("Allow {} to register AI tools?", host_of_url(&url));
+    let host = host_of_url(&url);
+    let prompt = render(WEBMCP_CONSENT_PROMPT, &[("host", &host)]);
     let dialog = MessageDialog::new(
         parent.as_ref(),
         DialogFlags::MODAL,
@@ -55,9 +56,9 @@ fn ask_user(app: &AppHandle, page: Webview, url: String) {
         ButtonsType::None,
         &prompt,
     );
-    dialog.set_secondary_text(Some(CONSENT_DETAIL));
-    dialog.add_button(DENY_BUTTON, ResponseType::Reject);
-    dialog.add_button(ALLOW_BUTTON, ResponseType::Accept);
+    dialog.set_secondary_text(Some(localize(WEBMCP_CONSENT_DETAIL)));
+    dialog.add_button(localize(WEBMCP_DENY_BUTTON), ResponseType::Reject);
+    dialog.add_button(localize(WEBMCP_ALLOW_BUTTON), ResponseType::Accept);
     let app = app.clone();
     dialog.connect_response(move |dialog, response| {
         let allow = response == ResponseType::Accept;
