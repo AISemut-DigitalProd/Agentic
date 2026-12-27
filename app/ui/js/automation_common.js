@@ -1,6 +1,15 @@
 const AUTO_TOAST_ERROR = 'danger';
 const AUTO_TOAST_OK = 'ok';
 const AUTO_FORM_CLASS = 'auto-form';
+const AUTO_INVALID_FALLBACK = 'Periksa lagi isian yang ditandai.';
+const AUTO_INVALID_TEXTS = [
+  ['valueMissing', 'Kolom ini wajib diisi.'],
+  ['typeMismatch', 'Format isian belum benar, mis. alamat harus diawali https://.'],
+  ['badInput', 'Isi dengan angka.'],
+  ['rangeUnderflow', 'Angkanya terlalu kecil.'],
+  ['rangeOverflow', 'Angkanya terlalu besar.'],
+  ['stepMismatch', 'Gunakan angka bulat.']
+];
 
 function autoSelect(options, initial) {
   const select = pgEl('select', 'pg-input');
@@ -27,11 +36,20 @@ function autoForm(fields, submitLabel, onSubmit) {
   submit.type = 'submit';
   actions.append(submit);
   form.append(actions);
+  form.noValidate = true;
   form.onsubmit = event => {
     event.preventDefault();
+    const invalid = form.querySelector(':invalid');
+    if (invalid) return autoRejectField(invalid);
     onSubmit();
   };
   return form;
+}
+
+function autoRejectField(field) {
+  const reason = AUTO_INVALID_TEXTS.find(([flag]) => field.validity[flag]);
+  pgToast(reason ? reason[1] : AUTO_INVALID_FALLBACK, AUTO_TOAST_ERROR);
+  field.focus();
 }
 
 function autoReport(payload, successText) {

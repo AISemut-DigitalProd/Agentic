@@ -17,6 +17,11 @@ pub const SETTINGS_SAVE_FAILED_MESSAGE: &str = "Gagal menyimpan: {error}";
 pub const SETTINGS_TESTING_MESSAGE: &str = "Menguji koneksi…";
 pub const SETTINGS_CONNECTED_MESSAGE: &str = "Terhubung ke {name}";
 pub const SETTINGS_TEST_FAILED_MESSAGE: &str = "Gagal: {error}";
+pub const SETTINGS_TEST_HINTED_MESSAGE: &str = "Failed: {hint} Detail: {error}";
+pub const CONNECTION_QUOTA_HINT: &str = "Quota or credits at the provider are used up.";
+pub const CONNECTION_RATE_LIMIT_HINT: &str =
+    "The provider is limiting requests. Try again in a moment.";
+pub const CONNECTION_AUTH_HINT: &str = "The API key was rejected or the model id does not exist.";
 pub const APPROVAL_RULE_REMOVED: &str = "Agent will ask every time for this permission.";
 pub const APPROVALS_RESET: &str = "All saved permissions were reset.";
 pub const APPROVALS_RESET_FAILED: &str = "Could not reset saved permissions. Try again.";

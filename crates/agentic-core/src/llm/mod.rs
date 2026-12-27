@@ -52,7 +52,7 @@ pub use capabilities::{EndpointCapabilities, apply_capabilities, probe_capabilit
 pub use chat_reply::{ChatReply, ToolCall};
 pub use chunk::Chunk;
 pub use client::{ChatRequest, LlmClient};
-pub use connection_test::{CONNECTION_TEST_TIMEOUT, test_connection};
+pub use connection_test::{CONNECTION_TEST_TIMEOUT, connection_failure_hint, test_connection};
 pub use effort_ladder::{effort_ladder, reasoning_char_limit};
 pub use endpoint_slots::{DEFAULT_ENDPOINT_SLOTS, EndpointSlots};
 pub use entitlement::is_entitlement_rejection;
