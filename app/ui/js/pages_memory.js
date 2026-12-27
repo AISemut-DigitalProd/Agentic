@@ -1,4 +1,7 @@
 const MEMORY_SEARCH_DEFAULT_DAYS = 0;
+const MEMORY_RUN_STATUS = { done: 'Selesai', unfinished: 'Belum selesai' };
+const MEMORY_SNIPPET_NOISE = /[{}\[\]"\\]+/g;
+const MEMORY_SNIPPET_SPACES = /\s+/g;
 
 const MEMORY_PAGE = {
   name: 'memsearch',
@@ -23,8 +26,12 @@ const MEMORY_PAGE = {
     this.days.min = '0';
     const purge = pgButton('Simpan & bersihkan', 'secondary', () => {
       const days = Math.max(0, Number(this.days.value) || MEMORY_SEARCH_DEFAULT_DAYS);
-      pgConfirm('Bersihkan memori lama?', days ? 'Memori lebih dari ' + days + ' hari akan dihapus permanen.' : 'Memori akan disimpan selamanya.', 'Simpan', () => send({ op: 'memPurge', days }));
-    }, 'trash');
+      if (!days) {
+        pgConfirm('Simpan memori selamanya?', 'Memori tidak akan dihapus otomatis.', 'Simpan', () => send({ op: 'memPurge', days }), 'primary');
+        return;
+      }
+      pgConfirm('Bersihkan memori lama?', 'Memori lebih dari ' + days + ' hari akan dihapus permanen.', 'Bersihkan', () => send({ op: 'memPurge', days }));
+    }, 'check');
     this.status = pgEl('span', 'pg-meta');
     const row = pgEl('div', 'pg-actions');
     row.append(this.days, pgEl('span', 'pg-meta', 'hari'), purge, this.status);
@@ -41,8 +48,18 @@ function memoryHitRow(entry) {
   return row;
 }
 
+function memorySnippetText(snippet) {
+  return String(snippet || '').replace(MEMORY_SNIPPET_NOISE, ' ').replace(MEMORY_SNIPPET_SPACES, ' ').trim();
+}
+
 function sessionHitRow(hit) {
-  return pgRow(hit.task || hit.id, hit.status + ' · ' + hit.snippet, [], 'play');
+  const status = MEMORY_RUN_STATUS[hit.status] || String(hit.status || '');
+  return pgRow(hit.task || hit.id, status + ' · ' + memorySnippetText(hit.snippet), [], 'clock');
+}
+
+function memoryEmptyState() {
+  if (!MEMORY_PAGE.query.trim()) return pgEmpty('Mulai mencari', 'Ketik kata kunci untuk mencari di memori dan run lama.', 'search');
+  return pgEmpty('Tidak ada hasil', 'Coba kata kunci lain.', 'search');
 }
 
 function memoryResultCard(title, rows) {
@@ -56,7 +73,7 @@ window.memSearchRender = function (result) {
   const sessions = Array.isArray(result?.sessions) ? result.sessions : [];
   if (document.activeElement !== MEMORY_PAGE.days) MEMORY_PAGE.days.value = String(result?.retentionDays ?? MEMORY_SEARCH_DEFAULT_DAYS);
   if (!entries.length && !sessions.length) {
-    MEMORY_PAGE.results.replaceChildren(pgEmpty('Tidak ada hasil', 'Coba kata kunci lain.', 'search'));
+    MEMORY_PAGE.results.replaceChildren(memoryEmptyState());
     return;
   }
   const cards = [];

@@ -10,12 +10,14 @@ const MEMORY_LIST_PAGE = {
     this.view = view;
     const search = pgSearchBar('Cari memori tersimpan…', query => { this.query = query.toLowerCase(); this.render(); });
     view.head.after(search.bar);
-    view.actions.append(pgButton('Hapus semua', 'danger small', () => {
+    this.clearButton = pgButton('Hapus semua', 'danger small', () => {
       pgConfirm('Hapus semua memori?', 'Semua memori tersimpan akan dihapus permanen.', 'Hapus', () => send({ op: 'memClear' }));
-    }, 'trash'));
+    }, 'trash');
+    view.actions.append(this.clearButton);
   },
   open() { send({ op: 'memList' }); },
   render() {
+    this.clearButton.disabled = !this.items.length;
     const shown = this.items
       .map((text, index) => ({ text: String(text), index }))
       .filter(item => !this.query || item.text.toLowerCase().includes(this.query));
