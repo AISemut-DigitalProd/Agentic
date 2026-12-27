@@ -21,8 +21,8 @@ const ACCOUNTS_PAGE = {
   add() {
     const site = this.site.value.trim();
     if (!site) return pgToast('Isi nama situs dulu.', 'danger');
+    this.pendingSite = site;
     send({ op: 'accountsAdd', site });
-    this.site.value = '';
   },
   open() { send({ op: 'accountsList' }); }
 };
@@ -37,8 +37,15 @@ function accountsRow(site) {
   return pgRow(site, 'Aksi berisiko selalu minta izin', [remove], 'globe');
 }
 
+function accountsSettleDraft(failed) {
+  if (!failed && ACCOUNTS_PAGE.pendingSite === ACCOUNTS_PAGE.site.value.trim()) ACCOUNTS_PAGE.site.value = '';
+  ACCOUNTS_PAGE.pendingSite = null;
+}
+
 function accountsRender(result) {
-  if (result?.ok === false) pgToast(String(result.error || 'Gagal memproses akun.'), 'danger');
+  const failed = result?.ok === false;
+  if (failed) pgToast(String(result.error || 'Gagal memproses akun.'), 'danger');
+  accountsSettleDraft(failed);
   const sites = result?.sites || [];
   if (!sites.length) {
     ACCOUNTS_PAGE.list.replaceChildren(pgEmpty('Belum ada situs', 'Tambahkan situs tempat Anda sudah login.', 'key'));
