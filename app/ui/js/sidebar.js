@@ -7,13 +7,12 @@ let sidebarThreads = [];
 let sidebarActiveId = null;
 let sidebarQuery = '';
 
-function sidebarThreadButton(thread, activeId) {
+function sidebarThreadButton(thread) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'cx-thread';
   btn.textContent = String(thread.title || SIDEBAR_UNTITLED);
   btn.title = btn.textContent;
-  btn.classList.toggle('active', Boolean(activeId) && thread.id === activeId);
   btn.onclick = function () {
     if (window.agentCloseOutputPane) window.agentCloseOutputPane();
     window.plPane('agent');
@@ -24,6 +23,14 @@ function sidebarThreadButton(thread, activeId) {
   return btn;
 }
 
+function sidebarThreadRow(thread, activeId) {
+  const row = document.createElement('div');
+  row.className = 'cx-thread-row';
+  row.classList.toggle('active', Boolean(activeId) && thread.id === activeId);
+  row.append(sidebarThreadButton(thread), threadDeleteButton(thread));
+  return row;
+}
+
 function sidebarMessage(text) {
   const note = document.createElement('div');
   note.className = 'cx-empty-th';
@@ -32,7 +39,7 @@ function sidebarMessage(text) {
 }
 
 function sidebarGroupNodes(group, activeId) {
-  const buttons = group.items.map(thread => sidebarThreadButton(thread, activeId));
+  const buttons = group.items.map(thread => sidebarThreadRow(thread, activeId));
   if (!group.label) return buttons;
   const title = document.createElement('div');
   title.className = 'cx-group-title';

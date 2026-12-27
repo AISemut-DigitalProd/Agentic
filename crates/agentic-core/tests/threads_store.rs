@@ -69,3 +69,22 @@ fn summaries_skip_unreadable_files_and_a_missing_directory() {
     let missing = ThreadStore::at(dir.path().join("absent"));
     assert!(missing.summaries().is_empty());
 }
+
+#[test]
+fn delete_removes_only_the_named_thread() {
+    let dir = tempdir().unwrap();
+    let store = ThreadStore::at(dir.path().to_path_buf());
+    store.save(&thread("keep", 1)).unwrap();
+    store.save(&thread("drop", 2)).unwrap();
+    store.delete("drop").unwrap();
+    assert_eq!(ids(&store), ["keep"]);
+    assert_eq!(store.load("drop"), None);
+}
+
+#[test]
+fn delete_refuses_unsafe_ids_and_reports_a_missing_thread() {
+    let dir = tempdir().unwrap();
+    let store = ThreadStore::at(dir.path().to_path_buf());
+    assert!(store.delete("../escape").is_err());
+    assert!(store.delete("absent").is_err());
+}

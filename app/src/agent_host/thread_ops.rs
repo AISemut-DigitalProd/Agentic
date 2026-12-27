@@ -12,6 +12,9 @@ use crate::state::AppState;
 pub const RECENT_PROMPT_LIMIT: usize = 5;
 const SWITCH_WHILE_RUNNING: &str = "Stop the running agent before switching threads.";
 const THREAD_NOT_FOUND: &str = "That conversation could not be loaded.";
+pub const DELETE_WHILE_RUNNING: &str =
+    "Hentikan agen dulu sebelum menghapus percakapan yang sedang berjalan.";
+pub const DELETE_FAILED: &str = "Percakapan gagal dihapus. Mungkin sudah terhapus.";
 
 pub fn thread_store(app: &AppHandle) -> ThreadStore {
     ThreadStore::at(app.state::<AppState>().paths.threads_dir())
@@ -102,4 +105,21 @@ pub fn load_thread(app: &AppHandle, id: &str) {
         });
     }
     host.session().adopt(&thread);
+}
+
+pub fn delete_thread(app: &AppHandle, id: &str) -> Result<(), &'static str> {
+    let host = app.state::<AgentHost>();
+    let active = host.session().active_thread().as_deref() == Some(id);
+    if active && host.runtime().as_ref().is_some_and(|rt| rt.state.running) {
+        return Err(DELETE_WHILE_RUNNING);
+    }
+    thread_store(app).delete(id).map_err(|_| DELETE_FAILED)?;
+    if active {
+        profile_session::end(app);
+        if let Some(runtime) = host.runtime().as_mut() {
+            runtime.reset_conversation();
+        }
+        host.session().start_fresh();
+    }
+    Ok(())
 }

@@ -3,11 +3,13 @@ use serde_json::{Value, json};
 use tauri::AppHandle;
 
 use super::panel_ui::emit;
-use super::thread_ops::{load_thread, prompt_journal, thread_summaries};
+use super::thread_ops::{delete_thread, load_thread, prompt_journal, thread_summaries};
 use super::title_flow::rename_thread;
 
 const HISTORY_EVENT: &str = "histRender";
 const PROMPT_FILL_EVENT: &str = "histFillPrompt";
+const DELETED_EVENT: &str = "histDeleted";
+const DELETED: &str = "Percakapan dihapus.";
 const PROMPT_SCAN_LIMIT: usize = 500;
 const PROMPT_SHOW_LIMIT: usize = 100;
 const SECONDS_PER_DAY: u64 = 86_400;
@@ -19,6 +21,7 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
         "histPage" => page(app, payload),
         "histOpen" => open(app, payload),
         "histRename" => rename(app, payload),
+        "histDelete" => delete(app, payload),
         _ => return false,
     }
     true
@@ -73,4 +76,14 @@ fn rename(app: &AppHandle, payload: &Value) {
     let id = payload["id"].as_str().unwrap_or_default();
     let title = payload["title"].as_str().unwrap_or_default();
     rename_thread(app, id, title);
+}
+
+fn delete(app: &AppHandle, payload: &Value) {
+    let id = payload["id"].as_str().unwrap_or_default();
+    let result = match delete_thread(app, id) {
+        Ok(()) => json!({"ok": true, "id": id, "message": DELETED}),
+        Err(error) => json!({"ok": false, "id": id, "message": error}),
+    };
+    emit(app, DELETED_EVENT, result);
+    page(app, payload);
 }

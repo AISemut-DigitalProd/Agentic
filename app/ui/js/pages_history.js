@@ -27,8 +27,9 @@ const HISTORY_PAGE = {
 };
 
 function historyThreadRow(thread) {
-  const meta = pgTime(thread.updatedAt) + ' · ' + thread.outputCount + ' output';
-  const row = pgRow(thread.title || 'Percakapan tanpa judul', meta, [], 'chat');
+  const outputs = thread.outputCount ? ' · ' + thread.outputCount + ' output' : '';
+  const meta = pgTime(thread.updatedAt) + outputs;
+  const row = pgRow(thread.title || 'Percakapan tanpa judul', meta, [threadDeleteButton(thread)], 'chat');
   row.classList.add('pg-click');
   row.onclick = () => {
     send({ op: 'histOpen', id: String(thread.id) });
@@ -55,6 +56,7 @@ function historyGroup(title, rows) {
 window.histRender = function (history) {
   const threads = Array.isArray(history?.threads) ? history.threads : [];
   const prompts = Array.isArray(history?.prompts) ? history.prompts : [];
+  if (!HISTORY_PAGE.view) return;
   const body = HISTORY_PAGE.view.body;
   if (!threads.length && !prompts.length) {
     body.replaceChildren(pgEmpty('Tidak ditemukan', 'Coba rentang waktu atau kata kunci lain.', 'search'));

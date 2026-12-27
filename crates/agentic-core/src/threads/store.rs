@@ -65,6 +65,13 @@ impl ThreadStore {
         serde_json::from_str(&body).ok()
     }
 
+    pub fn delete(&self, id: &str) -> Result<(), String> {
+        if !is_safe_id(id) {
+            return Err(format!("Invalid thread id: {id}"));
+        }
+        fs::remove_file(self.file(id)).map_err(|error| error.to_string())
+    }
+
     pub fn summaries(&self) -> Vec<ThreadSummary> {
         let mut summaries: Vec<ThreadSummary> = fs::read_dir(&self.dir)
             .into_iter()
