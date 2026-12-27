@@ -9,6 +9,7 @@ const LLM_PERCENT_ROUNDING = 100;
 const LLM_SAVING_NEEDS_MODEL = 'Pilih model lokal atau model murah dulu.';
 const LLM_SAVING_SAVED = 'Mode hemat disimpan.';
 const LLM_EMPTY_KEY_MESSAGE = 'Tempel kunci API cadangan dulu.';
+const LLM_SAVING_NEEDS_SECOND_MODEL = 'Pilihan di atas diambil dari model terdaftar. Daftarkan model lokal atau murah di Pengaturan agar bisa dipilih.';
 
 const LLM_PAGE = {
   name: 'llm',
@@ -73,7 +74,9 @@ const LLM_PAGE = {
       pgStat('Ke model lokal/murah', String((report.local_tasks || 0) + (report.cheap_tasks || 0))),
       pgStat('Hemat', Math.round((report.saved_percent || 0) * LLM_PERCENT_ROUNDING) / LLM_PERCENT_ROUNDING + '%', 'ok')
     );
-    this.saving.replaceChildren(stats);
+    const children = [stats];
+    if ((payload.models || []).length < 2) children.unshift(pgEl('div', 'pg-status', LLM_SAVING_NEEDS_SECOND_MODEL));
+    this.saving.replaceChildren(...children);
   }
 };
 
@@ -92,7 +95,7 @@ function llmKeyRow(model, key) {
   const meta = [key.uses + ' kali dipakai'];
   if (key.retryInSecs) meta.push('coba lagi dalam ' + key.retryInSecs + ' dtk');
   if (key.requestsRemaining != null) meta.push('sisa ' + key.requestsRemaining + ' permintaan');
-  const actions = [pgBadge(state.label, state.tone)];
+  const actions = model.hasPool ? [pgBadge(state.label, state.tone)] : [];
   if (key.reference !== LLM_PRIMARY_REFERENCE) {
     actions.push(pgIconButton('x', 'Hapus kunci', () => send({ op: 'llmKeysRemove', label: model.label, reference: key.reference }), 'danger'));
   }
