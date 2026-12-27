@@ -29,6 +29,9 @@ impl ThreadStore {
             let source = thread.title_source.unwrap_or(TitleSource::Derived);
             state.offer(&thread.title, source);
             merged.apply_title(&state);
+            if existing.messages == merged.messages && existing.outputs == merged.outputs {
+                merged.updated_at = existing.updated_at;
+            }
         }
         self.save(&merged)
     }

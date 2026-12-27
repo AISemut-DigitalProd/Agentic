@@ -70,6 +70,7 @@ fn autosave_keeps_the_better_stored_title() {
         title: "raw prompt".into(),
         title_source: Some(TitleSource::Derived),
         updated_at: 9,
+        messages: vec![serde_json::json!({"role": "user", "content": "raw prompt"})],
         ..AgentThread::default()
     };
     store.save_keeping_better_title(&snapshot).unwrap();
@@ -97,4 +98,16 @@ fn first_exchange_picks_first_user_and_last_assistant() {
         Some(("hello".into(), "two".into()))
     );
     assert_eq!(first_exchange(&[]), None);
+}
+
+#[test]
+fn resaving_an_unchanged_thread_keeps_its_last_update_time() {
+    let (_dir, store) = saved("viewed only", Some(TitleSource::Derived));
+    let mut snapshot = store.load("t1").unwrap();
+    snapshot.updated_at = 999;
+    store.save_keeping_better_title(&snapshot).unwrap();
+    assert_eq!(store.load("t1").unwrap().updated_at, 0);
+    snapshot.messages = vec![serde_json::json!({"role": "user", "content": "baru"})];
+    store.save_keeping_better_title(&snapshot).unwrap();
+    assert_eq!(store.load("t1").unwrap().updated_at, 999);
 }
