@@ -74,6 +74,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self.state.running = true;
         self.state.tool_loop.reset();
         self.state.retry_budget.reset();
+        self.state.blocked_sources = 0;
         self.state.empty_replies.reset();
         self.state.handoff_notice = None;
         self.ui.log(RESUMED_LOG);

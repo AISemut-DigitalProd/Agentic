@@ -69,7 +69,24 @@ pub const ENTRIES: &[Entry] = &[
         "guard_retry_log",
         "↻ Percobaan ulang {attempt} untuk {action_key} ({kind}) dalam {backoff_ms} ms — sisa {remaining_run} di eksekusi ini.",
     ),
-    ("guard_pause_log", "⏸ {summary}"),
+    ("guard_pause_log", "⏸ Perlu tindakan Anda: {summary}"),
+    (
+        "source_skipped_log",
+        "↪ {tool}: sumber menolak akses otomatis — mencoba sumber lain ({count}/{limit}).",
+    ),
+    ("hopeless_stop_log", "■ {status}"),
+    (
+        "hopeless_notice_log",
+        "💡 Run dihentikan otomatis: {reason} Coba lagi nanti, atau beri sumber/arahan lain.",
+    ),
+    (
+        "sources_blocked_reason",
+        "{count} sumber menolak akses otomatis (HTTP 401/403), jadi datanya tidak bisa diambil.",
+    ),
+    (
+        "retry_budget_reason",
+        "langkah yang sama terus gagal dan jatah percobaan ulang habis. Galat terakhir: {summary}",
+    ),
     ("dispatch_why_log", "💭 {why}"),
     ("dispatch_done_log", "✅ {summary}"),
     ("dispatch_stop_log", "⏹ {reason}"),

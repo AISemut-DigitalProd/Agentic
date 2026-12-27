@@ -107,6 +107,7 @@ mod side_question;
 mod skill_provenance;
 mod skill_settle;
 mod smart_consent;
+mod source_fallback;
 mod state;
 mod status;
 mod stream_buffer;
@@ -183,6 +184,7 @@ pub use side_question::{
     trim_snapshot_for_fork,
 };
 pub use smart_consent::SmartApproval;
+pub use source_fallback::MAX_BLOCKED_SOURCES;
 pub use state::{AgentState, DEFAULT_MAX_STEPS};
 pub use stream_buffer::{STREAM_CHANNEL_KEEP, STREAM_CHANNEL_MAX, StreamBuffer, StreamSink};
 pub use text_reply::{MAX_JSON_RETRIES, NOT_JSON_NUDGE};

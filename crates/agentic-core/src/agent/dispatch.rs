@@ -185,7 +185,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self.finish_run(WAITING_REPLY_STATUS);
     }
 
-    fn finish_run(&mut self, status: &str) {
+    pub(super) fn finish_run(&mut self, status: &str) {
         self.state.running = false;
         self.state.pending_at = None;
         set_status(&mut self.state, &self.ui, status);

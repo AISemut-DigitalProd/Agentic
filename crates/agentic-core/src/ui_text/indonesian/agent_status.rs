@@ -8,7 +8,14 @@ pub const ENTRIES: &[Entry] = &[
     ("paused_status", "Dijeda"),
     ("paused_model_error_status", "Dijeda (galat model)"),
     ("paused_blocked_status", "Dijeda (terblokir)"),
-    ("paused_retry_budget_status", "Dijeda (anggaran retry)"),
+    (
+        "retry_budget_stop_status",
+        "Dihentikan (jatah percobaan ulang habis)",
+    ),
+    (
+        "sources_blocked_stop_status",
+        "Dihentikan (semua sumber menolak akses)",
+    ),
     ("step_limit_status", "Dijeda (batas langkah)"),
     ("python_limit_status", "Dijeda (batas retry Python)"),
     ("tool_loop_halt_status", "Dijeda (loop tool)"),

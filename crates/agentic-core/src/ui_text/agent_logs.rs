@@ -34,7 +34,15 @@ pub const EMPTY_BUDGET_LOG: &str = "⚠ {summary}";
 pub const EMPTY_STOP_LOG: &str = "⛔ {status}";
 pub const EMPTY_RETRY_LOG: &str = "⚠ Model membalas kosong ({streak}/{limit}) — mencoba lagi…";
 pub const GUARD_RETRY_LOG: &str = "↻ Retry {attempt} for {action_key} ({kind}) in {backoff_ms} ms — {remaining_run} left this run.";
-pub const GUARD_PAUSE_LOG: &str = "⏸ {summary}";
+pub const GUARD_PAUSE_LOG: &str = "⏸ Needs your action: {summary}";
+pub const SOURCE_SKIPPED_LOG: &str =
+    "↪ {tool}: the source refused automated access — trying another source ({count}/{limit}).";
+pub const HOPELESS_STOP_LOG: &str = "■ {status}";
+pub const HOPELESS_NOTICE_LOG: &str = "💡 The run was stopped automatically: {reason} Try again later, or give another source or instruction.";
+pub const SOURCES_BLOCKED_REASON: &str =
+    "{count} sources refused automated access (HTTP 401/403), so the data could not be fetched.";
+pub const RETRY_BUDGET_REASON: &str =
+    "the same steps kept failing and the retry budget ran out. Last error: {summary}";
 pub const CONSENT_WAIT_LOG: &str =
     "⏸ Waiting for permission: {detail}. Use Allow/Deny in the Agent panel.";
 pub const APPROVAL_EXPIRED_LOG: &str = "Approval expired because the target tab or site changed.";
