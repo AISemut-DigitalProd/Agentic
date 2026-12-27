@@ -1,4 +1,6 @@
 const MCP_CHECKING_TEXT = 'Memeriksa server…';
+const MCP_CHECKING_BADGE = 'Memeriksa…';
+const MCP_DETAIL_TEXTS = { timeout: 'Server tidak merespons tepat waktu.' };
 
 const MCP_PAGE = {
   name: 'mcp',
@@ -7,7 +9,6 @@ const MCP_PAGE = {
   title: 'Server MCP',
   description: 'Status server MCP yang terhubung dan impor dari agen lain.',
   servers: new Map(),
-  checkingAll: false,
   setup(view) {
     this.view = view;
     this.list = pgEl('div', 'pg-stack-list');
@@ -21,12 +22,13 @@ const MCP_PAGE = {
     return card;
   },
   checkAll() {
-    this.checkingAll = true;
+    this.servers.clear();
     this.list.replaceChildren(pgEl('span', 'pg-meta', MCP_CHECKING_TEXT));
     send({ op: 'mcpCheck' });
   },
   checkOne(name) {
-    this.checkingAll = false;
+    this.servers.set(name, { name, checking: true });
+    mcpRenderList();
     send({ op: 'mcpCheck', name });
   },
   open() { this.checkAll(); }
@@ -37,16 +39,32 @@ function mcpCountsText(server) {
   return parts.join(' · ');
 }
 
+function mcpDetailText(server) {
+  if (server.ok) return mcpCountsText(server);
+  return MCP_DETAIL_TEXTS[server.detail] || server.detail;
+}
+
 function mcpServerRow(server) {
+  if (server.checking) return pgRow(server.name, MCP_CHECKING_TEXT, [pgBadge(MCP_CHECKING_BADGE, 'info')], 'plug');
   const badge = pgBadge(server.ok ? 'Terhubung' : 'Gagal', server.ok ? 'ok' : 'danger');
   const recheck = pgIconButton('refresh', 'Periksa server ini', () => MCP_PAGE.checkOne(server.name));
-  return pgRow(server.name, server.ok ? mcpCountsText(server) : server.detail, [badge, recheck], 'plug');
+  return pgRow(server.name, mcpDetailText(server), [badge, recheck], 'plug');
+}
+
+function mcpRenderPending(payload) {
+  const names = Array.isArray(payload?.names) ? payload.names : [];
+  MCP_PAGE.servers.clear();
+  names.forEach(name => MCP_PAGE.servers.set(name, { name, checking: true }));
+  mcpRenderList();
 }
 
 function mcpRenderStatus(payload) {
   const incoming = Array.isArray(payload?.servers) ? payload.servers : [];
-  if (MCP_PAGE.checkingAll) MCP_PAGE.servers.clear();
   incoming.forEach(server => MCP_PAGE.servers.set(server.name, server));
+  mcpRenderList();
+}
+
+function mcpRenderList() {
   const servers = [...MCP_PAGE.servers.values()];
   if (!servers.length) {
     MCP_PAGE.list.replaceChildren(pgEmpty('Belum ada server MCP', 'Tambahkan server MCP atau impor dari agen lain di bawah.', 'plug'));
@@ -58,4 +76,5 @@ function mcpRenderStatus(payload) {
 }
 
 pgRegister(MCP_PAGE);
+pgListen('mcpPending', mcpRenderPending);
 pgListen('mcpStatus', mcpRenderStatus);

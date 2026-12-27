@@ -7,6 +7,7 @@ use super::panel_ui::emit;
 use crate::state::AppState;
 
 const MCP_STATUS_EVENT: &str = "mcpStatus";
+const MCP_PENDING_EVENT: &str = "mcpPending";
 const MCP_CHECK_OP: &str = "mcpCheck";
 const MCP_REFRESH_OP: &str = "mcpRefresh";
 const NAME_KEY: &str = "name";
@@ -18,23 +19,29 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
     let only = payload[NAME_KEY].as_str().map(str::to_string);
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
-        let statuses = check_servers(&app, only.as_deref()).await;
-        emit(&app, MCP_STATUS_EVENT, status_payload(&statuses));
+        let paths = app.state::<AppState>().paths.clone();
+        let hub = McpHub::new(McpConfig::new(paths.mcp_file()), TokenStore::new(paths));
+        match only {
+            Some(name) => emit_statuses(&app, &[hub.check_named(&name).await]),
+            None => check_each_server(&app, &hub).await,
+        }
+        hub.shutdown().await;
     });
     true
 }
 
-async fn check_servers(app: &AppHandle, only: Option<&str>) -> Vec<McpStatus> {
-    let paths = app.state::<AppState>().paths.clone();
-    let hub = McpHub::new(McpConfig::new(paths.mcp_file()), TokenStore::new(paths));
-    let statuses = match only {
-        Some(name) => vec![hub.check_named(name).await],
-        None => hub.check_all().await,
-    };
-    hub.shutdown().await;
-    statuses
+async fn check_each_server(app: &AppHandle, hub: &McpHub) {
+    let servers = hub.config().enabled();
+    let names: Vec<&str> = servers.iter().map(|server| server.name.as_str()).collect();
+    emit(app, MCP_PENDING_EVENT, json!({ "names": names }));
+    hub.check_each(&servers, |status| emit_statuses(app, &[status]))
+        .await;
 }
 
-fn status_payload(statuses: &[McpStatus]) -> Value {
-    json!({"servers": statuses, "summary": status_summary(statuses)})
+fn emit_statuses(app: &AppHandle, statuses: &[McpStatus]) {
+    emit(
+        app,
+        MCP_STATUS_EVENT,
+        json!({"servers": statuses, "summary": status_summary(statuses)}),
+    );
 }

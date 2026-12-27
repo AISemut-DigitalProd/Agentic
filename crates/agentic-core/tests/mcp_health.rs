@@ -56,3 +56,22 @@ async fn unknown_server_is_reported_not_found() {
     assert!(!status.ok);
     assert_eq!(status_summary(&[]), "No MCP servers enabled");
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn check_each_reports_every_server_as_it_answers() {
+    let dir = TempDir::new().unwrap();
+    let hub = hub_with(
+        &dir,
+        &[("fake", "python3"), ("broken", "agentic-missing-binary")],
+    );
+    let servers = hub.config().enabled();
+    let mut names = Vec::new();
+    hub.check_each(&servers, |status| names.push((status.name, status.ok)))
+        .await;
+    hub.shutdown().await;
+    names.sort();
+    assert_eq!(
+        names,
+        vec![("broken".to_string(), false), ("fake".to_string(), true)]
+    );
+}
