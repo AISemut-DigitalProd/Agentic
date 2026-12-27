@@ -15,7 +15,7 @@ function mcpImportReview(servers) {
     nodes.push(...names.map(name => pgRow(name, null, [], 'plug')));
   });
   nodes.push(pgButton('Impor ' + servers.length + ' server', 'primary', () => {
-    pgConfirm('Impor server MCP?', 'Server di atas ditambahkan ke konfigurasi AISemut. Yang sudah ada dilewati.', 'Impor', () => send({ op: 'mcpImport' }));
+    pgConfirm('Impor server MCP?', 'Server di atas ditambahkan ke konfigurasi AISemut. Yang sudah ada dilewati.', 'Impor', () => send({ op: 'mcpImport' }), 'primary');
   }, 'download'));
   return nodes;
 }

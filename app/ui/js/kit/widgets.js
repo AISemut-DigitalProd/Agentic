@@ -78,11 +78,11 @@ function pgToastHost() {
 
 function pgToast(text, tone) {
   const toast = pgEl('div', 'pg-toast' + (tone ? ' ' + tone : ''), text);
-  pgToastHost().append(toast);
+  pgToastHost().replaceChildren(toast);
   setTimeout(() => toast.remove(), KIT_TOAST_MS);
 }
 
-function pgConfirm(title, body, confirmLabel, onConfirm) {
+function pgConfirm(title, body, confirmLabel, onConfirm, variant) {
   const scrim = pgEl('div', 'pg-scrim');
   const dialog = pgEl('div', 'pg-dialog');
   dialog.setAttribute('role', 'dialog');
@@ -91,7 +91,7 @@ function pgConfirm(title, body, confirmLabel, onConfirm) {
   const close = () => scrim.remove();
   actions.append(
     pgButton(KIT_CANCEL_LABEL, 'ghost', close),
-    pgButton(confirmLabel || KIT_CONFIRM_LABEL, 'danger', () => { close(); onConfirm(); })
+    pgButton(confirmLabel || KIT_CONFIRM_LABEL, variant || 'danger', () => { close(); onConfirm(); })
   );
   dialog.append(actions);
   scrim.append(dialog);

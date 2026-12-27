@@ -51,7 +51,7 @@ function skillsTransferSelected() {
 function skillsTransferConfirmImport() {
   const choices = skillsTransferSelected();
   if (!choices.length) return pgToast('Pilih minimal satu skill.', 'danger');
-  pgConfirm('Impor skill?', choices.length + ' skill ditambahkan ke pustaka dan ditandai sebagai diimpor.', 'Impor', () => send({ op: 'skillsImport', choices }));
+  pgConfirm('Impor skill?', choices.length + ' skill ditambahkan ke pustaka dan ditandai sebagai diimpor.', 'Impor', () => send({ op: 'skillsImport', choices }), 'primary');
 }
 
 function skillsTransferReview() {
