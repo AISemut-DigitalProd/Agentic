@@ -4,7 +4,7 @@ use agentic_core::agent::{ReplayRecorder, StepCapture};
 use agentic_core::replay::{ReplayStore, Thumbnailer};
 use agentic_core::settings::AppPaths;
 use gtk::gdk_pixbuf::prelude::PixbufLoaderExt;
-use gtk::gdk_pixbuf::{InterpType, PixbufLoader};
+use gtk::gdk_pixbuf::{InterpType, Pixbuf, PixbufLoader};
 use tauri::AppHandle;
 
 use crate::bridge::snapshot_png;
@@ -34,10 +34,29 @@ impl Thumbnailer for PixbufThumbnailer {
         } else {
             pixbuf
         };
+        if is_blank(&scaled) {
+            return None;
+        }
         scaled
             .save_to_bufferv(JPEG_FORMAT, &[(JPEG_QUALITY_KEY, JPEG_QUALITY)])
             .ok()
     }
+}
+
+fn is_blank(pixbuf: &Pixbuf) -> bool {
+    let bytes = pixbuf.read_pixel_bytes();
+    let channels = usize::try_from(pixbuf.n_channels()).unwrap_or(1).max(1);
+    let row_bytes = usize::try_from(pixbuf.width()).unwrap_or(0) * channels;
+    let stride = usize::try_from(pixbuf.rowstride())
+        .unwrap_or(row_bytes)
+        .max(1);
+    let Some(first) = bytes.get(..channels) else {
+        return true;
+    };
+    bytes
+        .chunks(stride)
+        .flat_map(|row| row[..row_bytes.min(row.len())].chunks(channels))
+        .all(|pixel| pixel == first)
 }
 
 struct AgentTabCapture {
