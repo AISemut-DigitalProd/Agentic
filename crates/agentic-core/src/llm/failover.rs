@@ -10,7 +10,7 @@ use super::effort_stream::stream_with_ladder;
 use super::entitlement::is_entitlement_rejection;
 use super::error_kind::{ErrorKind, LlmError};
 use super::failure_log::report_failure;
-use super::key_rotation::{lease_key, settle_key};
+use super::key_rotation::{KeyFailure, classify_key_failure, lease_key, settle_key};
 use super::model_spec::ModelSpec;
 use super::payload::build_payload;
 use super::reply_scrub::scrub_reply;
@@ -106,7 +106,11 @@ async fn try_with_key(
     let Some(sink) = sink else {
         return result.map(|reply| with_native_flag(reply, try_tools));
     };
-    if result.is_ok() {
+    if !result
+        .as_ref()
+        .err()
+        .is_some_and(worth_replaying_without_stream)
+    {
         return result.map(|reply| with_native_flag(reply, try_tools));
     }
     let fallback_tools = !request.tools.is_empty() && client.breaker().supports_tools(&key);
@@ -172,4 +176,8 @@ fn record_failure(client: &LlmClient, spec: &ModelSpec, error: &LlmError) {
     if is_entitlement_rejection(&error.message) {
         breaker.mark_rejected(&key);
     }
+}
+
+fn worth_replaying_without_stream(error: &LlmError) -> bool {
+    error.kind != ErrorKind::ContextLimit && classify_key_failure(error) == KeyFailure::Other
 }
