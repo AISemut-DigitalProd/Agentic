@@ -6,6 +6,7 @@ mod scripted;
 use std::time::Instant;
 
 use agentic_core::agent::{AUTO_CONTINUE_OFF_LOG, AUTO_CONTINUE_OFF_STATUS, Continuation};
+use agentic_core::settings::DEFAULT_MAX_CYCLES;
 use scripted::{call, drive, scripted, scroll};
 use serde_json::json;
 
@@ -108,4 +109,24 @@ fn exhausted_model_retries_hand_off_or_pause() {
     rt.start("", "task", now);
     drive(&mut rt, now, 8);
     assert_eq!(rt.state.status_text, "Paused (model error)");
+}
+
+#[test]
+fn an_unset_cycle_limit_still_stops_the_run() {
+    let replies = (1..=20).map(scroll).collect();
+    let (rt, ui) = scripted(replies);
+    let mut rt = rt.with_continuation(Continuation {
+        auto_continue: true,
+        max_cycles: 0,
+    });
+    let now = Instant::now();
+    rt.start("", "task", now);
+    rt.state.max_steps = 1;
+    drive(&mut rt, now, 60);
+    assert!(rt.state.paused && !rt.state.running);
+    assert_eq!(rt.state.cycle, DEFAULT_MAX_CYCLES);
+    let limit_log = format!(
+        "⛔ Auto-Continuation cycle limit ({DEFAULT_MAX_CYCLES}) reached — paused for review."
+    );
+    assert!(has_line(&ui.lines(), &limit_log));
 }

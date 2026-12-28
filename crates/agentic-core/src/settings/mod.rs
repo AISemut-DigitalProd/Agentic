@@ -20,8 +20,8 @@ pub use crate::ui_text::{
     EMBED_URL_SCHEME_ERROR, SANDBOX_MODE_ERROR, WHISPER_MODEL_ERROR,
 };
 pub use agent_settings::{
-    AgentSettings, DEFAULT_BASE_URL, DEFAULT_PANEL_MODE, DEFAULT_POINTER_MODE, DEFAULT_PYTHON_MODE,
-    DEFAULT_SWITCH_MODE, UNLIMITED_CYCLES,
+    AgentSettings, DEFAULT_BASE_URL, DEFAULT_MAX_CYCLES, DEFAULT_PANEL_MODE, DEFAULT_POINTER_MODE,
+    DEFAULT_PYTHON_MODE, DEFAULT_SWITCH_MODE,
 };
 pub use extra_keys::{
     add_extra_keys, extra_key_references, rekey_extra_keys, remove_extra_key, replace_extra_keys,

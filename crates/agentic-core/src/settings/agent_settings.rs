@@ -12,7 +12,7 @@ pub const DEFAULT_BASE_URL: &str = "";
 pub const DEFAULT_SWITCH_MODE: &str = "priority_round_robin";
 pub const DEFAULT_POINTER_MODE: &str = "on_action";
 pub const DEFAULT_PANEL_MODE: &str = "side";
-pub const UNLIMITED_CYCLES: u32 = 0;
+pub const DEFAULT_MAX_CYCLES: u32 = 5;
 pub const DEFAULT_PYTHON_MODE: &str = "auto";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -63,7 +63,7 @@ impl Default for AgentSettings {
             agent_max_steps: DEFAULT_MAX_STEPS,
             agent_auto_allow: false,
             agent_auto_continue: true,
-            agent_max_cycles: UNLIMITED_CYCLES,
+            agent_max_cycles: DEFAULT_MAX_CYCLES,
             agent_context_compress: true,
             agent_pointer_mode: DEFAULT_POINTER_MODE.into(),
             agent_reasoning_effort: String::new(),
