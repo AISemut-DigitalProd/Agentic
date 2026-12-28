@@ -47,4 +47,6 @@ pub const WEB_SEARCH_LOG: &str = "🌐 web_search (background): {query}";
 pub const WEB_EXTRACT_LOG: &str = "📄 web_extract (background): {url}";
 pub const FETCH_DONE_LOG: &str = "🌐 Background fetch selesai";
 pub const WEBMCP_INVALID_ARGS_LOG: &str = "✕ Argumen tool situs tidak valid: {error}";
+pub const MALFORMED_ARGUMENTS_LOG: &str =
+    "✕ The model sent broken tool arguments; asked it to resend: {error}";
 pub const WEBMCP_CALL_LOG: &str = "🧩 webmcp {tool}";

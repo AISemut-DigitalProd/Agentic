@@ -51,7 +51,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
 
     pub(super) fn execute_action(&mut self, action: &Value, now: Instant) {
         let name = builtin_name(action).to_string();
-        if !self.admit_action(&name, action, now) {
+        if self.reject_malformed(action, now) || !self.admit_action(&name, action, now) {
             return;
         }
         let action = match self.guard_write(&name, action) {

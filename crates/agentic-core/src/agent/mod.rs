@@ -63,6 +63,7 @@ mod knowledge;
 mod llm_bridge;
 mod llm_bridge_port;
 mod llm_inflight;
+mod malformed_call;
 mod mcp_events;
 mod mcp_runner;
 mod memory_embedder;

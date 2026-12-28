@@ -54,5 +54,6 @@ pub const ENTRIES: &[Entry] = &[
     ("web_extract_log", WEB_EXTRACT_LOG),
     ("fetch_done_log", FETCH_DONE_LOG),
     ("webmcp_invalid_args_log", WEBMCP_INVALID_ARGS_LOG),
+    ("malformed_arguments_log", MALFORMED_ARGUMENTS_LOG),
     ("webmcp_call_log", WEBMCP_CALL_LOG),
 ];

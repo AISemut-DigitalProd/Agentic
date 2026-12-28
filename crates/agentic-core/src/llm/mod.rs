@@ -91,5 +91,5 @@ pub use stream_diagnostics::{StreamDiagnostics, short_text};
 pub use stream_reader::STREAM_IDLE_TIMEOUT;
 pub use switch_mode::{RoundRobinCursor, SwitchMode};
 pub use think_scrubber::ThinkScrubber;
-pub use tool_call_parse::parse_message_tool_calls;
+pub use tool_call_parse::{INVALID_ARGUMENTS_KEY, parse_message_tool_calls};
 pub use transport::{CONNECT_TIMEOUT, REQUEST_TIMEOUT};
