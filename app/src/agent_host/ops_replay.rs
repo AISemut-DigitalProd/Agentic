@@ -135,10 +135,10 @@ fn resume(app: &AppHandle, run: &str, step: u32, payload: &Value) -> Value {
         return json!({"ok": false, "error": UNKNOWN_STEP});
     };
     let original_task = run_task(&state.paths.runs_dir(), run);
-    if instruction == DEFAULT_RESUME_INSTRUCTION {
-        if let Some(task) = &original_task {
-            plan.checkpoint.task.clone_from(task);
-        }
+    if instruction == DEFAULT_RESUME_INSTRUCTION
+        && let Some(task) = &original_task
+    {
+        plan.checkpoint.task.clone_from(task);
     }
     let runs = RunStore::at(state.paths.runs_dir());
     let path = runs.new_run_file();
