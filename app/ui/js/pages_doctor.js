@@ -1,4 +1,5 @@
 const DOCTOR_RELEASE_URL_KEY = 'aisemut.releaseUrl';
+const DOCTOR_DEFAULT_RELEASE_URL = 'https://api.github.com/repos/AISemut-DigitalProd/Agentic/releases/latest';
 const DOCTOR_FIX_PREFIX = 'Saran: ';
 
 const DOCTOR_PAGE = {
@@ -18,7 +19,7 @@ const DOCTOR_PAGE = {
     const card = pgCard('Pembaruan', 'Cek apakah ada versi AISemut yang lebih baru.');
     this.urlInput = pgInput('url', 'https://…/releases/latest', doctorStoredUrl());
     const check = pgButton('Cek pembaruan', 'secondary', () => this.checkUpdate(), 'download');
-    card.append(pgField('Alamat rilis', this.urlInput, 'Alamat JSON rilis terbaru.'), check, this.update);
+    card.append(pgField('Alamat rilis', this.urlInput, 'Alamat JSON rilis terbaru. Bawaan: GitHub Releases AISemut Agentic.'), check, this.update);
     return card;
   },
   checkUpdate() {
@@ -35,7 +36,7 @@ const DOCTOR_PAGE = {
 };
 
 function doctorStoredUrl() {
-  try { return localStorage.getItem(DOCTOR_RELEASE_URL_KEY) || ''; } catch { return ''; }
+  try { return localStorage.getItem(DOCTOR_RELEASE_URL_KEY) || DOCTOR_DEFAULT_RELEASE_URL; } catch { return DOCTOR_DEFAULT_RELEASE_URL; }
 }
 
 function doctorStoreUrl(url) {
