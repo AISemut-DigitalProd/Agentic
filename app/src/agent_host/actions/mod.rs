@@ -18,6 +18,7 @@ mod visual;
 mod visual_ocr;
 mod wait;
 mod web;
+mod web_prefetch;
 mod webmcp;
 
 use std::time::Duration;
@@ -30,6 +31,7 @@ use tauri::Webview;
 pub use navigation::NAVIGATE_SETTLE;
 pub use tabs::nth_tab_host;
 pub use wait::{action_wait, is_failed_snippet};
+pub use web_prefetch::prefetch_research;
 
 use super::PageExecutor;
 use crate::bridge::JS_ACTIONS;

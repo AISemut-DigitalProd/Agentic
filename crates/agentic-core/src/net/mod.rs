@@ -4,6 +4,7 @@ mod cached_research;
 mod ddg;
 mod extract_cache;
 mod fetch;
+mod flight_locks;
 mod html_tables;
 mod html_text;
 mod ip;

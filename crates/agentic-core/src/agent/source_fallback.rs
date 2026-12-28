@@ -8,7 +8,7 @@ use crate::ui_text::{
 };
 
 pub const MAX_BLOCKED_SOURCES: u32 = 4;
-const RESEARCH_TOOLS: [&str; 2] = ["web_search", "web_extract"];
+pub(super) const RESEARCH_TOOLS: [&str; 2] = ["web_search", "web_extract"];
 const SOURCE_UNAVAILABLE_HINT: &str = "SOURCE UNAVAILABLE: this site refused automated access. Do not retry it and do not ask the user to sign in; use a different source.";
 const STOPPED_OBSERVATION_PREFIX: &str = "The run stopped: ";
 

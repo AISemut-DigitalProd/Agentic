@@ -7,7 +7,7 @@ use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use crate::ui_text::REPEAT_DENIED_LOG;
 
-fn action_key(action: &Value) -> String {
+pub(super) fn action_key(action: &Value) -> String {
     action.to_string()
 }
 

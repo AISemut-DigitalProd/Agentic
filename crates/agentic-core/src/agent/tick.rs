@@ -118,7 +118,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
 
     fn apply_effect(&mut self, effect: ReplyEffect, now: Instant) {
         match effect {
-            ReplyEffect::DispatchQueue => self.dispatch_next(now),
+            ReplyEffect::DispatchQueue => {
+                self.prefetch_research_batch();
+                self.dispatch_next(now);
+            }
             ReplyEffect::ExecuteAction(action) => self.execute_action(&action, now),
             ReplyEffect::Scheduled | ReplyEffect::Stopped => {}
             ReplyEffect::ContextLimit(error) => {

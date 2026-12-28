@@ -87,6 +87,7 @@ mod render_outputs;
 mod replay_recorder;
 mod reply_handler;
 mod reply_slot;
+mod research_prefetch;
 mod review_apply;
 mod run_file;
 mod run_origin;

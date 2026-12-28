@@ -44,10 +44,7 @@ pub async fn cached_web_extract(
 ) -> Result<String, String> {
     let trimmed = url.trim();
     policy_allows(trimmed, policy).await?;
-    if let Some(hit) = cache.get(trimmed) {
-        return Ok(hit);
-    }
-    let page = web_extract(trimmed, policy).await?;
-    cache.put(trimmed, &page);
-    Ok(page)
+    cache
+        .get_or_fetch(trimmed, || web_extract(trimmed, policy))
+        .await
 }

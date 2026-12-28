@@ -16,16 +16,24 @@ use crate::state::AppState;
 
 const FETCH_DONE_LOG: &str = "🌐 Background fetch selesai";
 
-pub fn web_search(executor: &PageExecutor, action: &Value) -> ActionOutcome {
-    let query = action["query"]
-        .as_str()
-        .unwrap_or_default()
-        .trim()
-        .to_string();
+pub(super) fn search_args(action: &Value) -> Option<(String, usize)> {
+    let query = action["query"].as_str()?.trim().to_string();
     if query.is_empty() {
-        return immediate(EMPTY_SEARCH_QUERY);
+        return None;
     }
     let limit = action["limit"].as_u64().unwrap_or(DEFAULT_SEARCH_LIMIT) as usize;
+    Some((query, limit))
+}
+
+pub(super) fn extract_url(action: &Value) -> Option<String> {
+    let url = action["url"].as_str()?.trim().to_string();
+    valid_extract_url(&url).then_some(url)
+}
+
+pub fn web_search(executor: &PageExecutor, action: &Value) -> ActionOutcome {
+    let Some((query, limit)) = search_args(action) else {
+        return immediate(EMPTY_SEARCH_QUERY);
+    };
     executor.log(&format!("🌐 web_search (background): {query}"));
     let app = executor.app.clone();
     send_when_ready(executor.completions.clone(), async move {
@@ -45,14 +53,9 @@ pub fn web_search(executor: &PageExecutor, action: &Value) -> ActionOutcome {
 }
 
 pub fn web_extract(executor: &PageExecutor, action: &Value) -> ActionOutcome {
-    let url = action["url"]
-        .as_str()
-        .unwrap_or_default()
-        .trim()
-        .to_string();
-    if !valid_extract_url(&url) {
+    let Some(url) = extract_url(action) else {
         return immediate(INVALID_EXTRACT_URL);
-    }
+    };
     executor.log(&format!("📄 web_extract (background): {url}"));
     let app = executor.app.clone();
     send_when_ready(executor.completions.clone(), async move {
