@@ -31,7 +31,7 @@ Then open **AISemut Agentic** from your app menu, or run `aisemut-agentic`. Veri
 ## First run
 
 1. Open the sidebar with ☰ and choose **Pengaturan** (Settings).
-2. Enter the model URL, model name and API key. Click **Tes koneksi** (Test connection), then save.
+2. Pick your provider under **Penyedia** (OpenRouter, OpenAI, Groq, Ollama and others) to fill the model URL, or choose Custom and enter it yourself. Add the model ID and API key, click **Tes koneksi** (Test connection), then save.
 3. Type a task in the agent chat box.
 
 API keys are stored in your system keyring when one is available, otherwise in `~/.config/aisemut-agentic/secrets.json`. Never share that file. Settings live in `~/.config/aisemut-agentic/`, and chat history, workspaces and logs in `~/.local/share/aisemut-agentic/`.

@@ -64,7 +64,7 @@ Build pertama bisa makan belasan menit. Installer `.deb`, `.rpm`, dan `.AppImage
 
 1. Buka aplikasinya.
 2. Buka sidebar lewat tombol ☰ di kiri header (di layout Full sidebar sudah tampil), lalu pilih **Pengaturan**.
-3. Isi URL model, nama model, dan kunci API. Klik **Tes koneksi** sampai berhasil, lalu simpan.
+3. Pilih layanan di **Penyedia** (OpenRouter, OpenAI, Groq, Ollama, dan lainnya) agar URL model terisi otomatis, atau pilih Custom dan isi sendiri. Isi ID model dan kunci API, klik **Tes koneksi** sampai berhasil, lalu simpan.
 4. Ketik tugas di kotak chat agent.
 
 Untuk memakai agent CLI, pilih **CLI Agents** di sidebar. Centang agent yang terpasang, klik **Test**, lalu pilih modelnya di pemilih model.
