@@ -78,3 +78,7 @@ cd app && cargo tauri build
 - [CONTRIBUTING.md](CONTRIBUTING.md)
 - [SECURITY.md](SECURITY.md)
 - [CHANGELOG.md](CHANGELOG.md)
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).

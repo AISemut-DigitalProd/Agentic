@@ -30,11 +30,16 @@
     "category": "Productivity",
     "shortDescription": "Desktop AI agent with a built-in browser",
     "longDescription": "AISemut Agentic is a Linux desktop app that pairs a tabbed browser with an AI agent. The agent can browse, read pages, fill forms, manage files and run tasks, asking for approval before sensitive actions.",
+    "license": "Apache-2.0",
+    "licenseFile": "../LICENSE",
     "publisher": "AISemut Digital Production",
     "homepage": "https://github.com/AISemut-DigitalProd/Agentic",
     "linux": {
       "deb": {
-        "section": "utils"
+        "section": "utils",
+        "files": {
+          "/usr/share/doc/aisemut-agentic/copyright": "../LICENSE"
+        }
       },
       "appimage": {
         "bundleMediaFramework": false

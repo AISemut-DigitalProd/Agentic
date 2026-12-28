@@ -37,3 +37,7 @@ It runs formatting, clippy, all tests, the line limit and the comment check. CI 
 ## Reporting bugs
 
 Use the issue templates. For security problems, follow [SECURITY.md](SECURITY.md) instead.
+
+## License
+
+By contributing, you agree that your contributions are licensed under the [Apache License 2.0](LICENSE).

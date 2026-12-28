@@ -130,3 +130,7 @@ Struktur folder:
 - Panduan kontribusi: [CONTRIBUTING.md](CONTRIBUTING.md)
 - Melaporkan celah keamanan: [SECURITY.md](SECURITY.md)
 - Riwayat perubahan: [CHANGELOG.md](CHANGELOG.md)
+
+## Lisensi
+
+Apache License 2.0. Lihat [LICENSE](LICENSE).
