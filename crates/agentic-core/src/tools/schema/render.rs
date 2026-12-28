@@ -6,7 +6,7 @@ pub(super) fn render_tools() -> Vec<Value> {
     vec![
         tool(
             "render_html",
-            "Save standalone HTML and show it as a clickable inline output card in AISemut (previewed in the right-side Output Pane, no new tab).",
+            "Save standalone HTML and show it as a clickable inline output card in AISemut (previewed in the right-side Output Pane, no new tab). The preview blocks every remote resource and network request, so inline images as data: URIs or SVG and keep scripts and styles inline.",
             json!({
                 "name": { "type": "string" },
                 "html": { "type": "string" },
