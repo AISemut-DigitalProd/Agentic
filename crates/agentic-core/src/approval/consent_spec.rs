@@ -1,5 +1,6 @@
 use serde_json::Value;
 
+use super::outbound_data::outbound_data_spec;
 use super::risk::{Risk, page_action_risk};
 use crate::external::{
     PaperBananaRequest, is_read_only_command, opencli_args, parse_and_validate_args,
@@ -44,6 +45,9 @@ pub fn consent_spec(name: &str, action: &Value) -> Option<ConsentSpec> {
         return opencli_spec(action);
     }
     if let Some(spec) = dynamic_spec(name, action) {
+        return Some(spec);
+    }
+    if let Some(spec) = outbound_data_spec(name, action) {
         return Some(spec);
     }
     if is_read_only(name) {

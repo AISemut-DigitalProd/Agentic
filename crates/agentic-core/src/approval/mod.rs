@@ -5,6 +5,7 @@ mod credentials;
 mod gate;
 mod hosts;
 mod model_judge;
+mod outbound_data;
 mod risk;
 mod smart;
 mod smart_gate;
@@ -18,6 +19,7 @@ pub use credentials::{CREDENTIAL_REFUSAL, refuse_credential_entry};
 pub use gate::{Approvals, ConsentRequest, GateDecision, Grants};
 pub use hosts::{cacheable, can_remember, is_sensitive_host, valid_host};
 pub use model_judge::{JUDGE_TIMEOUT, ModelJudge};
+pub use outbound_data::{MAX_OUTBOUND_URL_DATA_CHARS, carries_bulk_data};
 pub use risk::{Risk, account_action_risky, is_destructive, page_action_risk};
 pub use smart::{
     ApprovalJudge, Verdict, assess_command, build_system_prompt, build_user_prompt, parse_verdict,
