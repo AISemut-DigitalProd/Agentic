@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use agentic_core::agent::AgentUi;
 
 pub struct NullUi;

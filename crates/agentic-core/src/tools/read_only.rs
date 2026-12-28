@@ -1,4 +1,4 @@
-const READ_ONLY_TOOLS: [&str; 35] = [
+const READ_ONLY_TOOLS: [&str; 36] = [
     "list_tabs",
     "inspect_visual",
     "describe_image",
@@ -7,6 +7,7 @@ const READ_ONLY_TOOLS: [&str; 35] = [
     "browser_inspect_page",
     "browser_get_diagnostics",
     "screen_text",
+    "desktop_snapshot",
     "memory_search",
     "session_search",
     "web_search",

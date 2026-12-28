@@ -2,7 +2,10 @@ use std::collections::VecDeque;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use agentic_core::output::AgentOutput;
+use agentic_core::replay::resume_instruction;
 use agentic_core::threads::{AgentThread, ThreadStore};
+use agentic_core::title::{TitleSource, derive_title};
+use agentic_core::todo::TodoSnapshot;
 use serde_json::Value;
 
 const LOG_BUFFER_LIMIT: usize = 400;
@@ -17,6 +20,7 @@ pub struct PanelSession {
     created_at: u64,
     force_reset: bool,
     was_running: bool,
+    title_hint: Option<String>,
 }
 
 impl PanelSession {
@@ -50,6 +54,11 @@ impl PanelSession {
         self.active_thread = None;
         self.created_at = 0;
         self.force_reset = true;
+        self.title_hint = None;
+    }
+
+    pub fn set_title_hint(&mut self, title: Option<String>) {
+        self.title_hint = title;
     }
 
     pub fn adopt(&mut self, thread: &AgentThread) {
@@ -57,12 +66,14 @@ impl PanelSession {
         self.active_thread = Some(thread.id.clone());
         self.created_at = thread.created_at;
         self.force_reset = true;
+        self.title_hint = None;
     }
 
     pub fn snapshot(
         &mut self,
         messages: Vec<Value>,
         outputs: Vec<AgentOutput>,
+        todos: TodoSnapshot,
     ) -> Option<AgentThread> {
         if messages.is_empty() && outputs.is_empty() {
             return None;
@@ -77,19 +88,25 @@ impl PanelSession {
         }
         Some(AgentThread {
             id,
-            title: thread_title(&messages),
+            title: self
+                .title_hint
+                .clone()
+                .unwrap_or_else(|| thread_title(&messages)),
+            title_source: Some(TitleSource::Derived),
             created_at: self.created_at,
             updated_at: now,
             logs: self.logs(),
             outputs,
             messages,
+            todos: todos.todos,
+            todo_revision: todos.revision,
         })
     }
 }
 
 pub fn save_thread(store: &ThreadStore, thread: Option<AgentThread>) {
     if let Some(thread) = thread {
-        store.save(&thread).ok();
+        store.save_keeping_better_title(&thread).ok();
     }
 }
 
@@ -99,7 +116,9 @@ fn thread_title(messages: &[Value]) -> String {
         .find(|message| message["role"] == "user")
         .and_then(|message| message["content"].as_str())
         .unwrap_or(UNTITLED_THREAD);
-    first_user.chars().take(THREAD_TITLE_LIMIT).collect()
+    let first_user = resume_instruction(first_user).unwrap_or(first_user);
+    derive_title(first_user)
+        .unwrap_or_else(|| first_user.chars().take(THREAD_TITLE_LIMIT).collect())
 }
 
 fn now_secs() -> u64 {

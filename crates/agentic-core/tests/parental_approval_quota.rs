@@ -178,5 +178,5 @@ fn daily_report_lists_activity_and_raises_alerts() {
     assert_eq!(report.approvals_requested.len(), 1);
     assert_eq!(report.usage_minutes, 25);
     assert_eq!(report.alerts.len(), 2);
-    assert!(report.render().contains("Alerts: 2"));
+    assert!(report.render().contains("Peringatan: 2"));
 }

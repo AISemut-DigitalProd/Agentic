@@ -106,6 +106,16 @@ const CONTEXT_OR_LIMIT_MARKERS: [&str; 13] = [
     "quota",
 ];
 
+const QUOTA_EXHAUSTED_MARKERS: [&str; 6] = [
+    "per-day",
+    "per day",
+    "daily_limit",
+    "daily limit",
+    "insufficient_quota",
+    "insufficient credits",
+];
+const RATE_LIMIT_MARKERS: [&str; 4] = ["429", "rate limit", "rate_limit", "too many requests"];
+
 fn contains_any(haystack: &str, markers: &[&str]) -> bool {
     markers
         .iter()
@@ -142,4 +152,12 @@ pub fn classify_error(http_status: u16, message: &str) -> ErrorKind {
 
 pub fn is_context_or_limit_error(message: &str) -> bool {
     contains_any(&message.to_ascii_lowercase(), &CONTEXT_OR_LIMIT_MARKERS)
+}
+
+pub fn is_quota_exhausted(message: &str) -> bool {
+    contains_any(&message.to_ascii_lowercase(), &QUOTA_EXHAUSTED_MARKERS)
+}
+
+pub fn is_rate_limit_error(message: &str) -> bool {
+    contains_any(&message.to_ascii_lowercase(), &RATE_LIMIT_MARKERS)
 }

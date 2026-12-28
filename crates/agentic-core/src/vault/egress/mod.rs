@@ -12,7 +12,7 @@ mod swapper;
 pub use encoded::secret_variants;
 pub use error::EgressError;
 pub use form_fill::{FillPlan, FillStep, LoginForm, ResolvedFill};
-pub use guarded::{guarded_report, guarded_web_extract};
+pub use guarded::{guarded_cached_web_extract, guarded_report, guarded_web_extract};
 pub use hub::EgressHub;
 pub use placeholder::{PLACEHOLDER_PREFIX, placeholder_for};
 pub use policy::EgressPolicy;

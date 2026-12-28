@@ -36,7 +36,7 @@ pub use tool_search::{
 };
 
 pub const TOOL_COUNT: usize = 91;
-pub const EXTENSION_TOOL_COUNT: usize = 12;
+pub const EXTENSION_TOOL_COUNT: usize = 15;
 pub const PRODUCT_NAME: &str = "AISemut_Agentic";
 
 pub fn openai_tools() -> Vec<Value> {
@@ -77,6 +77,7 @@ pub fn agent_tools() -> Vec<Value> {
         script::script_tools(),
         rollback::rollback_tools(),
         cli_agents::cli_agent_tools(),
+        desktop::desktop_mark_tools(),
     ]
     .concat()
 }

@@ -29,6 +29,8 @@ pub trait ActionExecutor {
     fn tab_host(&self, _index: usize) -> Option<String> {
         None
     }
+
+    fn prefetch(&self, _actions: &[Value]) {}
 }
 
 pub trait LlmPort {
@@ -39,6 +41,8 @@ pub trait LlmPort {
     }
 
     fn begin_step(&self, _step: u32) {}
+
+    fn cancel_in_flight(&self) {}
 
     fn set_model_hints(&self, _hints: ModelHints) {}
 

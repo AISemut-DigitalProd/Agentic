@@ -4,6 +4,7 @@ pub mod code;
 pub mod desktop;
 pub mod doctor;
 pub mod documents;
+pub mod notify;
 pub mod ocr;
 pub mod sandbox;
 pub mod script;

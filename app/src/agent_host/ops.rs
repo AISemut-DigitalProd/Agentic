@@ -4,36 +4,44 @@ use std::time::Instant;
 use agentic_core::agent::{CompletionEvent, NO_SESSION_FOR_SKILL};
 use agentic_core::context_files::compose_context;
 use agentic_core::settings::{load_settings, preferred_model_labels};
+use agentic_core::ui_text::{MODELS_LOADING, SINGLE_MODEL_HINT};
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
 use super::hydrate::send_hydrate;
 use super::mentions::{collect_live_context, plan_mentions};
-use super::panel_ui::emit_log;
+use super::ops_runtime::{set_layout, sync_running, with_runtime};
+use super::panel_ui::{emit_log, emit_setup_blocked};
+use super::refs_flow::{defer_for_references, join_context, references_context};
+use super::side_questions::handle_chat as handle_side_question;
+use super::stop_request::request_stop;
 use super::thread_ops::{chat_journal, prompt_journal};
 use super::{
-    AgentHost, HostRuntime, ops_bookmarks, ops_cli_agents, ops_doctor, ops_egress, ops_goals,
-    ops_mcp, ops_mcp_import, ops_memory, ops_pages, ops_panel, ops_profiles, ops_rollback,
-    ops_trajectory, ops_update,
+    AgentHost, HostRuntime, ops_accounts, ops_bookmarks, ops_cli_agents, ops_doctor, ops_egress,
+    ops_estop, ops_gateway, ops_goals, ops_llm, ops_mcp, ops_mcp_import, ops_memory, ops_pages,
+    ops_panel, ops_parental, ops_profiles, ops_recorder, ops_replay, ops_rollback, ops_schedules,
+    ops_site_notes, ops_skills, ops_trajectory, ops_update, ops_user_profile, ops_voice, ops_watch,
 };
 use crate::state::AppState;
-use crate::tabs::{pin_agent_to_active, show_only_active};
-use crate::window::layout::PanelMode;
-use crate::window::{MAIN_WINDOW, apply_layout};
+use crate::tabs::pin_agent_to_active;
 
-const MODELS_LOADING: &str = "AI models are still loading — try again in a moment.";
-const FULL_MODE: &str = "full";
-const SPLIT_MODE: &str = "split";
 const NO_EXTRA_CONTEXT: &str = "";
-const SINGLE_MODEL_HINT: &str = "ℹ Hanya 1 model AI terdaftar — tambahkan model cadangan di Settings → AI Models agar otomatis fallback saat 502/timeout.";
 
 #[tauri::command]
-pub fn agent_op(app: AppHandle, payload: Value) {
+pub async fn agent_op(app: AppHandle, payload: Value) {
+    let _ = tauri::async_runtime::spawn_blocking(move || handle_op(app, payload)).await;
+}
+
+fn handle_op(app: AppHandle, payload: Value) {
     match payload["op"].as_str().unwrap_or_default() {
         "agentChat" => chat(&app, &payload),
         "agentSaveSessionSkill" => save_session_skill(&app),
-        "agentStop" => with_runtime(&app, HostRuntime::stop),
+        "agentStop" => {
+            if !request_stop(&app) {
+                return;
+            }
+        }
         "agentAllow" => with_runtime(&app, |rt| rt.allow_pending(false, Instant::now())),
         "agentAlways" => with_runtime(&app, |rt| rt.allow_pending(true, Instant::now())),
         "agentDeny" => with_runtime(&app, |rt| rt.deny_pending(Instant::now())),
@@ -49,23 +57,48 @@ pub fn agent_op(app: AppHandle, payload: Value) {
                 || ops_pages::handle(&app, op, &payload)
                 || ops_bookmarks::handle(&app, op, &payload)
                 || ops_egress::handle(&app, op, &payload)
+                || ops_estop::handle(&app, op, &payload)
                 || ops_goals::handle(&app, op, &payload)
+                || ops_gateway::handle(&app, op, &payload)
+                || ops_llm::handle(&app, op, &payload)
+                || ops_schedules::handle(&app, op, &payload)
+                || ops_watch::handle(&app, op, &payload)
                 || ops_mcp::handle(&app, op, &payload)
                 || ops_profiles::handle(&app, op, &payload)
                 || ops_rollback::handle(&app, op, &payload)
+                || ops_replay::handle(&app, op, &payload)
+                || ops_recorder::handle(&app, op, &payload)
                 || ops_trajectory::handle(&app, op, &payload)
                 || ops_cli_agents::handle(&app, op, &payload)
                 || ops_doctor::handle(&app, op, &payload)
                 || ops_update::handle(&app, op, &payload)
-                || ops_mcp_import::handle(&app, op, &payload);
+                || ops_voice::handle(&app, op)
+                || ops_mcp_import::handle(&app, op, &payload)
+                || ops_user_profile::handle(&app, op, &payload)
+                || ops_accounts::handle(&app, op, &payload)
+                || ops_site_notes::handle(&app, op, &payload)
+                || ops_parental::handle(&app, op, &payload)
+                || ops_skills::handle(&app, op, &payload);
         }
     }
     sync_running(&app);
     send_hydrate(&app);
 }
 
+pub(super) fn resume_chat(app: &AppHandle, payload: &Value) {
+    chat(app, payload);
+    sync_running(app);
+    send_hydrate(app);
+}
+
 fn chat(app: &AppHandle, payload: &Value) {
     let text = payload["text"].as_str().unwrap_or_default();
+    if handle_side_question(app, text) {
+        return;
+    }
+    if defer_for_references(app, payload) {
+        return;
+    }
     record_prompt(app, text);
     let host = app.state::<AgentHost>();
     let mut guard = host.runtime();
@@ -74,20 +107,21 @@ fn chat(app: &AppHandle, payload: &Value) {
             return;
         }
         if runtime.awaits_reply() {
-            runtime.chat(NO_EXTRA_CONTEXT, text, Instant::now());
+            runtime.chat(references_context(payload), text, Instant::now());
             return;
         }
         app.state::<AppState>().guards().clear();
-        prepare_run(app, runtime, payload);
+        let lone_model = prepare_run(app, runtime, payload);
         pin_agent_to_active(app);
-        start_with_mentions(app, runtime, host.completions(), text);
+        start_with_mentions(app, runtime, host.completions(), payload);
+        hint_single_model(app, lone_model);
         return;
     }
     drop(guard);
-    let message = host
+    let reason = host
         .setup_error()
         .unwrap_or_else(|| MODELS_LOADING.to_string());
-    emit_log(app, &message);
+    emit_setup_blocked(app, text, &reason);
 }
 
 fn save_session_skill(app: &AppHandle) {
@@ -101,17 +135,21 @@ fn save_session_skill(app: &AppHandle) {
         return;
     };
     app.state::<AppState>().guards().clear();
-    prepare_run(app, runtime, &Value::Null);
+    let lone_model = prepare_run(app, runtime, &Value::Null);
     pin_agent_to_active(app);
     runtime.chat(NO_EXTRA_CONTEXT, &task, Instant::now());
+    hint_single_model(app, lone_model);
 }
 
-fn prepare_run(app: &AppHandle, runtime: &mut HostRuntime, payload: &Value) {
-    let settings = load_settings(&app.state::<AppState>().paths);
-    runtime.apply_settings(&settings);
-    if settings.models.len() == 1 {
+fn hint_single_model(app: &AppHandle, lone_model: bool) {
+    if lone_model {
         emit_log(app, SINGLE_MODEL_HINT);
     }
+}
+
+fn prepare_run(app: &AppHandle, runtime: &mut HostRuntime, payload: &Value) -> bool {
+    let settings = load_settings(&app.state::<AppState>().paths);
+    runtime.apply_settings(&settings);
     let chosen = payload["model"].as_str().unwrap_or_default();
     let preferred = if chosen.is_empty() {
         preferred_model_labels(&settings)
@@ -120,6 +158,7 @@ fn prepare_run(app: &AppHandle, runtime: &mut HostRuntime, payload: &Value) {
     };
     runtime.llm().bridge().set_preferred_models(preferred);
     runtime.attach_image(payload["image"].as_str().unwrap_or_default());
+    settings.models.len() == 1
 }
 
 fn record_prompt(app: &AppHandle, text: &str) {
@@ -135,14 +174,15 @@ fn start_with_mentions(
     app: &AppHandle,
     runtime: &mut HostRuntime,
     completions: Option<Sender<CompletionEvent>>,
-    text: &str,
+    payload: &Value,
 ) {
+    let text = payload["text"].as_str().unwrap_or_default();
     let plan = plan_mentions(app, text);
     let paths = &app.state::<AppState>().paths;
     let extra = compose_context(
         &paths.workspace_dir(),
         &paths.config_dir,
-        &plan.system_extra,
+        &join_context(&plan.system_extra, references_context(payload)),
     );
     runtime.chat(&extra, &plan.task, Instant::now());
     let Some(sender) = completions.filter(|_| runtime.state.running) else {
@@ -150,32 +190,4 @@ fn start_with_mentions(
     };
     runtime.state.collecting = plan.tabs.len() as u32;
     collect_live_context(app, &plan.tabs, sender);
-}
-
-fn sync_running(app: &AppHandle) {
-    let running = app
-        .state::<AgentHost>()
-        .runtime()
-        .as_ref()
-        .is_some_and(|rt| rt.state.running);
-    app.state::<AppState>().set_agent_running(running);
-}
-
-fn with_runtime(app: &AppHandle, action: impl FnOnce(&mut HostRuntime)) {
-    if let Some(runtime) = app.state::<AgentHost>().runtime().as_mut() {
-        action(runtime);
-    }
-}
-
-fn set_layout(app: &AppHandle, mode: &str) {
-    let mode = match mode {
-        FULL_MODE => PanelMode::Full,
-        SPLIT_MODE => PanelMode::Split,
-        _ => PanelMode::Side,
-    };
-    app.state::<AppState>().set_panel_mode(mode);
-    if let Some(window) = app.get_window(MAIN_WINDOW) {
-        let _ = apply_layout(&window, mode);
-    }
-    let _ = show_only_active(app);
 }

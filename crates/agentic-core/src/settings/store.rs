@@ -50,6 +50,10 @@ pub fn save_secrets(paths: &AppPaths, secrets: &Secrets) -> io::Result<()> {
     Vault::for_paths(paths).save(secrets)
 }
 
+pub fn secrets_in_plaintext(paths: &AppPaths) -> bool {
+    Vault::for_paths(paths).holds_plaintext()
+}
+
 fn read_settings_file(path: &Path) -> AgentSettings {
     let Ok(text) = fs::read_to_string(path) else {
         return AgentSettings::default();

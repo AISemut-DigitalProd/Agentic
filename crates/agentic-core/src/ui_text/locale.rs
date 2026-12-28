@@ -54,11 +54,14 @@ pub fn set_active_locale(locale: Locale) {
     ACTIVE_LOCALE.store(locale as u8, Ordering::Relaxed);
 }
 
-pub fn locale_from_env() -> Locale {
+pub fn locale_override() -> Option<Locale> {
     std::env::var(LOCALE_ENV_VAR)
         .ok()
         .and_then(|code| Locale::from_code(&code))
-        .unwrap_or(DEFAULT_LOCALE)
+}
+
+pub fn locale_from_env() -> Locale {
+    locale_override().unwrap_or(DEFAULT_LOCALE)
 }
 
 pub fn init_locale_from_env() -> Locale {

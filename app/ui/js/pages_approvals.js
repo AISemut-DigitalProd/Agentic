@@ -1,54 +1,96 @@
-const REMOVE_ICON = '<path d="M18 6 6 18M6 6l12 12"/>';
-const REMOVE_ICON_SIZE = 14;
+const APPROVAL_PARENTAL_PREFIX = 'parental.';
+const APPROVAL_RISK_LABELS = { read: 'baca', write: 'ubah', external: 'eksternal' };
+const APPROVAL_TOOL_LABELS = {
+  'browser.navigate': 'Buka halaman',
+  'browser.click': 'Klik di halaman',
+  'browser.open_tab': 'Buka tab baru',
+  'browser.batch': 'Beberapa aksi halaman',
+  'browser.type': 'Ketik di halaman',
+  click_mark: 'Klik elemen bertanda',
+  inspect_visual: 'Periksa tampilan halaman',
+  web_search: 'Cari di web',
+  web_extract: 'Ambil isi halaman',
+  ask_user: 'Tanya pengguna',
+  assert: 'Periksa hasil',
+  done: 'Selesaikan tugas'
+};
+
 const APPROVALS_PAGE = {
   name: 'permissions',
-  title: 'Izin',
+  group: 'safety',
+  icon: 'shield',
+  description: 'Izin yang diingat, tulisan yang menunggu, dan log audit.',
+  title: 'Persetujuan',
   setup(view) {
     this.view = view;
-    const reset = pgEl('button', 'subp-danger', 'Lupakan semua');
-    reset.type = 'button';
-    reset.onclick = () => send({ op: 'apprForgetAll' });
-    view.head.append(reset);
+    this.forgetButton = pgButton('Lupakan semua', 'danger small', () => {
+      pgConfirm('Lupakan semua izin?', 'Agent akan bertanya lagi untuk setiap aksi berisiko.', 'Lupakan', () => send({ op: 'apprForgetAll' }));
+    }, 'trash');
+    view.actions.append(this.forgetButton);
   },
   open() { send({ op: 'apprPage' }); }
 };
 
-function approvalRuleRow(rule) {
-  const row = pgEl('div', 'pg-item');
-  const text = pgEl('div', 'mem-txt');
-  const verdict = rule.allow ? 'selalu izinkan' : 'selalu tolak';
-  text.append(pgEl('div', 'pg-title', rule.tool), pgEl('div', 'pg-meta', (rule.host || 'semua situs') + ' · ' + verdict));
-  const remove = pgEl('button', 'mem-del');
-  remove.type = 'button';
-  remove.innerHTML = pgIcon(REMOVE_ICON, REMOVE_ICON_SIZE);
-  remove.title = 'Tanya setiap kali';
-  remove.setAttribute('aria-label', 'Tanya setiap kali');
-  remove.onclick = () => send({ op: 'apprRemove', tool: rule.tool, host: rule.host });
-  row.append(text, remove);
+function approvalToolRow(tool, meta, actions, icon) {
+  const row = pgRow(APPROVAL_TOOL_LABELS[tool] || String(tool), meta, actions, icon);
+  row.title = String(tool);
   return row;
 }
 
-function approvalAuditRow(entry) {
-  const verdict = entry.approved ? (entry.ok ? 'berhasil' : 'gagal') : 'ditolak';
-  const line = pgTime(entry.at) + ' · ' + entry.tool + ' · ' + entry.risk + ' · ' + verdict + ' · ' + entry.ms + ' ms';
-  return pgEl('div', 'pg-audit', line);
+function approvalRuleRow(rule) {
+  const verdict = rule.allow ? pgBadge('Selalu izinkan', 'ok') : pgBadge('Selalu tolak', 'danger');
+  const remove = pgIconButton('x', 'Tanya setiap kali', () => send({ op: 'apprRemove', tool: rule.tool, host: rule.host }));
+  return approvalToolRow(rule.tool, rule.host || 'semua situs', [verdict, remove], rule.allow ? 'unlock' : 'lock');
 }
 
-function approvalAuditCard(audit) {
-  const card = pgCard('Aksi terbaru');
-  if (!audit.length) card.append(pgEl('span', 'pg-meta', 'Belum ada aksi tercatat.'));
-  else card.append(...audit.map(approvalAuditRow));
+function pendingWriteRow(write) {
+  const origin = write.background ? 'tinjauan latar belakang' : 'saat agent berjalan';
+  const approve = pgButton('Setujui', 'primary small', () => send({ op: 'apprWriteApprove', id: write.id, subsystem: write.subsystem }), 'check');
+  const discard = pgIconButton('trash', 'Buang', () => {
+    pgConfirm('Buang tulisan ini?', 'Perubahan yang diusulkan agent tidak akan disimpan.', 'Buang', () => send({ op: 'apprWriteDiscard', id: write.id, subsystem: write.subsystem }));
+  }, 'danger');
+  return pgRow(write.summary, write.subsystem + ' · ' + origin, [approve, discard], 'note');
+}
+
+function approvalAgentVerdict(entry) {
+  if (entry.approved) return entry.ok ? ['Disetujui', 'ok'] : ['Gagal', 'danger'];
+  return entry.ok ? ['Otomatis', 'ok'] : ['Ditahan', 'warn'];
+}
+
+function approvalParentalVerdict(entry) {
+  if (!entry.ok) return ['Gagal', 'danger'];
+  return entry.approved ? ['Diizinkan', 'ok'] : ['Diblokir', 'warn'];
+}
+
+function approvalAuditRow(entry) {
+  const parental = String(entry.tool).startsWith(APPROVAL_PARENTAL_PREFIX);
+  const [verdict, tone] = parental ? approvalParentalVerdict(entry) : approvalAgentVerdict(entry);
+  const risk = APPROVAL_RISK_LABELS[entry.risk] || entry.risk;
+  const parts = [pgTime(entry.at), risk];
+  if (Number(entry.ms) > 0) parts.push(entry.ms + ' ms');
+  return approvalToolRow(entry.tool, parts.join(' · '), [pgBadge(verdict, tone)], 'clock');
+}
+
+function approvalGroup(title, rows, emptyText) {
+  const card = pgCard();
+  card.append(pgSection(title, rows.length));
+  if (rows.length) card.append(...rows);
+  else card.append(pgEl('span', 'pg-meta', emptyText));
   return card;
 }
 
 window.apprRender = function (page) {
   const rules = Array.isArray(page?.rules) ? page.rules : [];
   const audit = Array.isArray(page?.audit) ? page.audit : [];
+  const pending = Array.isArray(page?.pending) ? page.pending : [];
+  APPROVALS_PAGE.forgetButton.disabled = !rules.length;
   const parts = [];
   if (page?.status) parts.push(pgEl('div', 'pg-status', page.status));
-  parts.push(pgEl('div', 'pg-section', 'Izin tersimpan'));
-  parts.push(...(rules.length ? rules.map(approvalRuleRow) : [pgEmpty('Belum ada izin tersimpan', 'Agent bertanya dulu sebelum aksi berisiko.')]));
-  parts.push(approvalAuditCard(audit));
+  if (pending.length) parts.push(approvalGroup('Menunggu persetujuan', pending.map(pendingWriteRow)));
+  parts.push(rules.length
+    ? approvalGroup('Izin tersimpan', rules.map(approvalRuleRow))
+    : pgEmpty('Belum ada izin tersimpan', 'Agent bertanya dulu sebelum aksi berisiko.', 'shield'));
+  parts.push(approvalGroup('Aksi terbaru', audit.map(approvalAuditRow), 'Belum ada aksi tercatat.'));
   APPROVALS_PAGE.view.body.replaceChildren(...parts);
 };
 

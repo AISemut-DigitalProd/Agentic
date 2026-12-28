@@ -9,7 +9,10 @@ use super::AgentHost;
 use super::hydrate::{send_hydrate, send_hydrate_if_changed};
 use super::page_events::deliver_page_events;
 use super::panel_ui::emit_stream;
-use super::thread_ops::persist_when_stopped;
+use super::parental_tick;
+use super::side_questions::deliver_finished;
+use super::stop_request::honor_stop_request;
+use super::thread_ops::{persist_first_message, persist_when_stopped};
 
 const TICK_STAGE: &str = "ticker.tick";
 
@@ -35,10 +38,15 @@ pub fn spawn(app: AppHandle) {
 }
 
 fn tick(app: &AppHandle) {
-    if let Some(runtime) = app.state::<AgentHost>().runtime().as_mut() {
+    parental_tick::run(app);
+    deliver_finished(app);
+    let host = app.state::<AgentHost>();
+    if let Some(runtime) = host.runtime().as_mut() {
+        honor_stop_request(&host, runtime);
         runtime.tick(Instant::now());
         deliver_page_events(app, runtime);
     }
+    persist_first_message(app);
     if persist_when_stopped(app) {
         send_hydrate(app);
     } else {

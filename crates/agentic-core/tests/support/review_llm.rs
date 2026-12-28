@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use std::sync::mpsc::channel;
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
@@ -9,10 +11,11 @@ use super::recording_ui::RecordingUi;
 use super::stub_ports::PageStub;
 
 pub type ReviewRuntime = AgentRuntime<PageStub, ReviewLlm, RecordingUi>;
+pub type ReviewRequest = (Vec<Value>, ReplySlot);
 
 #[derive(Clone, Default)]
 pub struct ReviewLlm {
-    pub requests: Arc<Mutex<Vec<(Vec<Value>, ReplySlot)>>>,
+    pub requests: Arc<Mutex<Vec<ReviewRequest>>>,
 }
 
 impl ReviewLlm {
@@ -20,7 +23,7 @@ impl ReviewLlm {
         self.requests.lock().unwrap().len()
     }
 
-    pub fn last_request(&self) -> (Vec<Value>, ReplySlot) {
+    pub fn last_request(&self) -> ReviewRequest {
         self.requests.lock().unwrap().last().cloned().unwrap()
     }
 }

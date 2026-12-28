@@ -5,7 +5,8 @@ use serde_json::Value;
 use super::completion::ActionOutcome;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
-use crate::skills::{SkillEntry, fence_skill};
+use crate::safety::append_threat_warning;
+use crate::skills::{SKILL_LABEL, SkillEntry, fence_skill};
 use crate::ui_text;
 
 pub const SKILLS_UNAVAILABLE: &str = "Skill library is not configured.";
@@ -98,6 +99,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if let Some(skills) = self.skills.as_ref() {
             skills.record_use(&entry.name);
         }
+        self.record_skill_use(&entry.name);
         let active = &mut self.state.active_skills;
         if !active
             .iter()
@@ -113,6 +115,13 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
 
     fn skill_observation(&self, entry: &SkillEntry, body: &str) -> String {
         let mut content = fence_skill(&entry.name, &entry.source, body);
+        let findings = append_threat_warning(&mut content, SKILL_LABEL);
+        if !findings.is_empty() {
+            self.ui.log(&ui_text::render(
+                ui_text::SKILL_THREAT_LOG,
+                &[("name", &entry.name), ("findings", &findings.join(", "))],
+            ));
+        }
         let pitfalls = self
             .skills
             .as_ref()

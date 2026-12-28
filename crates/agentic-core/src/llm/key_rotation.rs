@@ -78,20 +78,34 @@ where
     Fut: Future<Output = Result<T, LlmError>>,
 {
     loop {
-        let leased = lock_pool(pool).next_key(Instant::now());
-        let lease = leased.map_err(exhausted_error)?;
+        let lease = lease_key(pool)?;
         let index = lease.index;
-        let error = match attempt(lease).await {
-            Ok(value) => {
-                lock_pool(pool).record_success(index);
-                return Ok(value);
-            }
-            Err(error) => error,
-        };
-        let failure = classify_key_failure(&error);
-        if failure == KeyFailure::Other {
-            return Err(error);
+        let result = attempt(lease).await;
+        if !settle_key(pool, index, &result) {
+            return result;
         }
-        apply_failure(pool, index, failure);
     }
+}
+
+pub(super) fn lease_key(pool: &SharedKeyPool) -> Result<KeyLease, LlmError> {
+    lock_pool(pool)
+        .next_key(Instant::now())
+        .map_err(exhausted_error)
+}
+
+pub(super) fn settle_key<T>(
+    pool: &SharedKeyPool,
+    index: usize,
+    result: &Result<T, LlmError>,
+) -> bool {
+    let Err(error) = result else {
+        lock_pool(pool).record_success(index);
+        return false;
+    };
+    let failure = classify_key_failure(error);
+    if failure == KeyFailure::Other {
+        return false;
+    }
+    apply_failure(pool, index, failure);
+    true
 }

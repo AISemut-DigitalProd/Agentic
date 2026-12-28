@@ -21,7 +21,7 @@ pub fn estimate_messages_chars(messages: &[Value]) -> usize {
 }
 
 pub fn near_token_limit(messages: &[Value]) -> bool {
-    estimate_messages_chars(messages) > NEAR_TOKEN_LIMIT_CHARS
+    history_chars(messages) > NEAR_TOKEN_LIMIT_CHARS
 }
 
 pub fn history_chars(messages: &[Value]) -> usize {

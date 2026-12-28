@@ -1,3 +1,9 @@
+#![allow(dead_code, unused_imports)]
+
+mod driver;
+
+pub use driver::FakeDriver;
+
 use std::sync::Mutex;
 
 use agentic_core::external::AudioTranscriber;

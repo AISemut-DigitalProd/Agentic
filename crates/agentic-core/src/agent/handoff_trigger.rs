@@ -13,7 +13,6 @@ use crate::ui_text::{
 };
 
 pub const HANDOFF_DELAY: Duration = Duration::from_millis(1200);
-const NO_CYCLE_LIMIT: u32 = 0;
 const RUNNING_PAGE_SUMMARY: &str = "Execution is running on the active page.";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
@@ -26,8 +25,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if !self.continuation.auto_continue {
             return false;
         }
-        let max_cycles = self.continuation.max_cycles;
-        if max_cycles > NO_CYCLE_LIMIT && self.state.cycle >= max_cycles {
+        let max_cycles = self.continuation.cycle_limit();
+        if self.state.cycle >= max_cycles {
             self.ui.log(&ui_text::render(
                 CYCLE_LIMIT_LOG,
                 &[("max_cycles", &max_cycles.to_string())],

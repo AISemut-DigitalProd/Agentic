@@ -1,3 +1,4 @@
+use std::mem;
 use std::path::Path;
 use std::time::Instant;
 
@@ -7,7 +8,8 @@ use super::state::AgentState;
 use super::status::set_status;
 use crate::checkpoint::{RunCheckpoint, RunStore, close_dangling_tool_calls, unix_seconds};
 use crate::diagnostics::{log_ai_error, path_error};
-pub use crate::ui_text::{NOTHING_TO_RESUME_LOG, RESUMING_LOG};
+use crate::ui_text::render;
+pub use crate::ui_text::{NOTHING_TO_RESUME_LOG, RESUMED_TASK_LOG, RESUMING_LOG};
 pub const RUN_SAVE_STAGE: &str = "agent.run_checkpoint";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
@@ -56,6 +58,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         close_dangling_tool_calls(&mut messages, checkpoint.pending.is_some());
         self.state = AgentState {
             max_steps: self.state.max_steps,
+            todos: mem::take(&mut self.state.todos),
             messages,
             task: checkpoint.task,
             step: checkpoint.step,
@@ -64,6 +67,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             pending_at: Some(now),
             ..AgentState::default()
         };
+        self.ui
+            .log(&render(RESUMED_TASK_LOG, &[("task", &self.state.task)]));
         self.ui.log(RESUMING_LOG);
         set_status(&mut self.state, &self.ui, RUNNING_STATUS);
         true

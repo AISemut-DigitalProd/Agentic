@@ -1,9 +1,15 @@
 use agentic_core::doctor::{CheckResult, CheckStatus, DoctorReport};
+use agentic_core::llm::KeyStatus;
+use agentic_core::settings::AgentSettings;
+use agentic_core::settings::{load_secrets, load_settings};
 use agentic_linux::doctor::run_local_doctor;
 use serde_json::{Value, json};
-use tauri::AppHandle;
+use tauri::{AppHandle, Manager};
 
+use super::ops_llm::key_statuses;
 use super::panel_ui::emit;
+use super::primary_key::primary_key_status;
+use crate::state::AppState;
 
 const DOCTOR_OP: &str = "doctorRun";
 const DOCTOR_EVENT: &str = "doctorReport";
@@ -14,9 +20,9 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
         return false;
     }
     let browser_connected = payload[BROWSER_CONNECTED_KEY].as_bool().unwrap_or(false);
-    let report = tauri::async_runtime::spawn_blocking(move || {
-        run_local_doctor(Vec::new(), browser_connected)
-    });
+    let keys = configured_keys(app);
+    let report =
+        tauri::async_runtime::spawn_blocking(move || run_local_doctor(keys, browser_connected));
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         let body = match report.await {
@@ -26,6 +32,27 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
         emit(&app, DOCTOR_EVENT, body);
     });
     true
+}
+
+fn configured_keys(app: &AppHandle) -> Vec<KeyStatus> {
+    let paths = &app.state::<AppState>().paths;
+    let settings = load_settings(paths);
+    let pooled = key_statuses(app, &settings, &load_secrets(paths));
+    let mut keys = primary_keys_without_pool(&settings, |label| pooled.contains_key(label));
+    keys.extend(pooled.into_values().flatten());
+    keys
+}
+
+fn primary_keys_without_pool(
+    settings: &AgentSettings,
+    has_pool: impl Fn(&str) -> bool,
+) -> Vec<KeyStatus> {
+    settings
+        .models
+        .iter()
+        .filter(|model| !has_pool(model.display_label()))
+        .filter_map(primary_key_status)
+        .collect()
 }
 
 fn report_json(report: &DoctorReport) -> Value {

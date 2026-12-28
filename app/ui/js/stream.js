@@ -23,7 +23,7 @@ function showStreamText(streamEl, text) {
 window.agentStream = function (think, content) {
   const t = String(think || '').trim();
   const c = String(content || '').trim();
-  if (!t && !c) {
+  if ((!t && !c) || !window.__agentRunning) {
     removeLiveLine();
     return;
   }

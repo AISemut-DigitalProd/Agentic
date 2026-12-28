@@ -9,10 +9,12 @@ use super::runtime::AgentRuntime;
 use crate::context::truncate_head_tail;
 use crate::documents::{DocumentService, ImageRequest};
 use crate::files::FileTools;
+use crate::safety::fence_untrusted_content;
 use crate::ui_text;
 
 pub const DOCUMENTS_UNAVAILABLE: &str = "Document tools are not configured.";
 const MAX_DOCUMENT_CHARS: usize = 24_000;
+const DOCUMENT_LABEL: &str = "document";
 const ARTIFACT_PREFIX: &str = "artifacts/";
 const IMAGE_DIRECTORY: &str = "images";
 const IMAGE_EXTENSION: &str = "png";
@@ -73,7 +75,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         continue_with(self.file_output(|files| {
             let path = files.resolve_document(raw)?;
             let content = service.read(&path)?;
-            Ok(truncate_head_tail(&content.text, MAX_DOCUMENT_CHARS))
+            Ok(fence_untrusted_content(
+                DOCUMENT_LABEL,
+                &truncate_head_tail(&content.text, MAX_DOCUMENT_CHARS),
+            ))
         }))
     }
 

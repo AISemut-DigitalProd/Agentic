@@ -3,6 +3,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use serde_json::Value;
 use tokio::sync::Mutex as AsyncMutex;
 
+use super::disk::RegistrySeed;
 use super::lookup::context_window_from;
 use super::port::RegistryFetchPort;
 use super::state::RegistryState;
@@ -37,11 +38,33 @@ pub struct ModelsRegistry {
 
 impl ModelsRegistry {
     pub fn new(port: Arc<dyn RegistryFetchPort>, clock: Arc<dyn ClockPort>) -> Self {
+        Self::with_state(port, clock, RegistryState::default())
+    }
+
+    pub fn seeded(
+        port: Arc<dyn RegistryFetchPort>,
+        clock: Arc<dyn ClockPort>,
+        seed: RegistrySeed,
+    ) -> Self {
+        let state = RegistryState {
+            cache: Some(seed.registry),
+            etag: seed.etag,
+            fetched_at: Some(seed.fetched_at),
+            ..RegistryState::default()
+        };
+        Self::with_state(port, clock, state)
+    }
+
+    fn with_state(
+        port: Arc<dyn RegistryFetchPort>,
+        clock: Arc<dyn ClockPort>,
+        state: RegistryState,
+    ) -> Self {
         Self {
             inner: Arc::new(Inner {
                 port,
                 clock,
-                state: Mutex::new(RegistryState::default()),
+                state: Mutex::new(state),
                 foreground_gate: AsyncMutex::new(()),
             }),
         }

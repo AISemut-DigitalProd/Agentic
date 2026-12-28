@@ -12,6 +12,7 @@ use super::rpc::{INITIALIZE, INITIALIZED, initialize_params, into_result, notifi
 use super::server::McpServer;
 use super::server_requests::ServerRequestHandler;
 use super::stdio_reader::{Pending, ReaderContext, SharedStdin, lock, spawn_reader, write_line};
+use crate::safety::inherited_child_env;
 
 pub const INIT_TIMEOUT: Duration = Duration::from_secs(30);
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(120);
@@ -44,6 +45,8 @@ impl StdioSession {
         let command = server.command.as_deref().ok_or("no command")?;
         let mut child = Command::new(command)
             .args(&server.args)
+            .env_clear()
+            .envs(inherited_child_env())
             .env("PATH", enriched_path())
             .envs(&server.env)
             .stdin(Stdio::piped())

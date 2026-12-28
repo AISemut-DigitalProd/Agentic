@@ -14,14 +14,18 @@ use super::observation_store::ObservationStore;
 use super::question::Question;
 use super::reply_slot::ReplySlot;
 use super::run_origin::RunOrigin;
+use super::run_steps::RunStep;
+use super::script_approval::ScriptApprovalWait;
 use super::script_bridge::ScriptReply;
 use crate::approval::Grants;
 use crate::files::SubdirHints;
 use crate::guard::{EmptyReplyGuard, RetryBudget, ToolLoopGuard};
 use crate::handoff::HandoffState;
 use crate::llm::ToolCall;
+use crate::todo::TodoStore;
 
 pub const DEFAULT_MAX_STEPS: u32 = 40;
+pub const DEFAULT_MAX_RUN_TOKENS: u64 = 3_000_000;
 pub const FIRST_CYCLE: u32 = 1;
 
 #[derive(Debug)]
@@ -35,12 +39,12 @@ pub struct AgentState {
     pub stall: u32,
     pub step: u32,
     pub max_steps: u32,
-    pub json_retries: u32,
     pub model_retries: u32,
     pub python_retries: u32,
     pub llm_in_flight: bool,
     pub awaiting_completion: bool,
     pub script_reply: Option<Sender<ScriptReply>>,
+    pub script_approval: Option<ScriptApprovalWait>,
     pub collecting: u32,
     pub state_changed: bool,
     pub verified: bool,
@@ -51,9 +55,11 @@ pub struct AgentState {
     pub question: Option<Question>,
     pub question_id: u64,
     pub milestones: Vec<Milestone>,
+    pub todos: TodoStore,
     pub scratchpad: Vec<String>,
     pub verify_nagged: bool,
     pub last_summary: String,
+    pub final_answer: Option<String>,
     pub status_text: String,
     pub reply: ReplySlot,
     pub obs_store: ObservationStore,
@@ -62,6 +68,7 @@ pub struct AgentState {
     pub tool_loop: ToolLoopGuard,
     pub origin: RunOrigin,
     pub retry_budget: RetryBudget,
+    pub blocked_sources: u32,
     pub failed_actions: Vec<String>,
     pub extra_system_context: String,
     pub last_expect: Option<String>,
@@ -75,9 +82,11 @@ pub struct AgentState {
     pub skill_draft: Option<(String, String)>,
     pub failed_tool_traces: Vec<(String, String)>,
     pub succeeded_tool_names: Vec<String>,
+    pub run_steps: Vec<RunStep>,
     pub delegates_pending: u32,
     pub checkpoint_warned: bool,
     pub loaded_tools: HashSet<String>,
+    pub denied_actions: HashSet<String>,
     pub pending_summary: Option<PendingSummary>,
     pub empty_replies: EmptyReplyGuard,
     pub review: ReviewTracker,
@@ -97,12 +106,12 @@ impl Default for AgentState {
             stall: 0,
             step: 0,
             max_steps: DEFAULT_MAX_STEPS,
-            json_retries: 0,
             model_retries: 0,
             python_retries: 0,
             llm_in_flight: false,
             awaiting_completion: false,
             script_reply: None,
+            script_approval: None,
             collecting: 0,
             state_changed: false,
             verified: false,
@@ -113,9 +122,11 @@ impl Default for AgentState {
             question: None,
             question_id: 0,
             milestones: Vec::new(),
+            todos: TodoStore::new(),
             scratchpad: Vec::new(),
             verify_nagged: false,
             last_summary: String::new(),
+            final_answer: None,
             status_text: String::new(),
             reply: ReplySlot::default(),
             obs_store: ObservationStore::default(),
@@ -124,6 +135,7 @@ impl Default for AgentState {
             tool_loop: ToolLoopGuard::default(),
             origin: RunOrigin::default(),
             retry_budget: RetryBudget::default(),
+            blocked_sources: 0,
             failed_actions: Vec::new(),
             extra_system_context: String::new(),
             last_expect: None,
@@ -137,9 +149,11 @@ impl Default for AgentState {
             skill_draft: None,
             failed_tool_traces: Vec::new(),
             succeeded_tool_names: Vec::new(),
+            run_steps: Vec::new(),
             delegates_pending: 0,
             checkpoint_warned: false,
             loaded_tools: HashSet::new(),
+            denied_actions: HashSet::new(),
             pending_summary: None,
             empty_replies: EmptyReplyGuard::default(),
             review: ReviewTracker::default(),

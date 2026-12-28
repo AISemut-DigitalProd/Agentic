@@ -9,6 +9,7 @@ function clearAttachment() {
 function submitPrompt(choice) {
   const ta = document.getElementById('prompt');
   const text = typeof choice === 'string' ? choice : ta.value.trim();
+  if (window.agentApprovalPending()) { document.getElementById('apprDeny').focus(); return; }
   if (!text && (!attached || pendingQuestionId !== null)) return;
   stepGroup = null;
   const hp = document.getElementById('histPanel');
@@ -46,7 +47,7 @@ document.getElementById('file').onchange = e => {
 
 document.getElementById('send').onclick = () => submitPrompt();
 document.getElementById('prompt').addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submitPrompt(); }
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submitPrompt(); }
 });
 document.getElementById('prompt').addEventListener('input', function () {
   this.style.height = 'auto';

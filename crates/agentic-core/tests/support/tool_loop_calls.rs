@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use agentic_core::guard::{
     CallOutcome, LoopSignal, ToolCallSignature, ToolLoopGuard, ToolLoopVerdict,
 };

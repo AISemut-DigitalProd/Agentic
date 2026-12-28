@@ -2,12 +2,14 @@ use std::path::Path;
 
 use tokio::sync::{MappedMutexGuard, Mutex, MutexGuard};
 
+use super::accessibility::MarkStore;
 use super::session::{RemoteSession, ScreenArea, open_session};
 use super::token::RestoreTokenStore;
 
 pub struct DesktopControl {
     tokens: RestoreTokenStore,
     live: Mutex<Option<RemoteSession>>,
+    marks: MarkStore,
 }
 
 impl DesktopControl {
@@ -15,11 +17,16 @@ impl DesktopControl {
         Self {
             tokens: RestoreTokenStore::in_dir(data_dir),
             live: Mutex::new(None),
+            marks: MarkStore::default(),
         }
     }
 
     pub fn tokens(&self) -> &RestoreTokenStore {
         &self.tokens
+    }
+
+    pub fn marks(&self) -> &MarkStore {
+        &self.marks
     }
 
     pub async fn session(&self) -> Result<MappedMutexGuard<'_, RemoteSession>, String> {

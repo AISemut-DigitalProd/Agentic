@@ -4,6 +4,9 @@ const USAGE_DATE_SUFFIX_START = 5;
 const PERCENT = 100;
 const USAGE_PAGE = {
   name: 'usage',
+  group: 'system',
+  icon: 'chart',
+  description: 'Pemakaian token per hari dan per model.',
   title: 'Pemakaian token',
   setup(view) { this.view = view; },
   open() { send({ op: 'usagePage' }); }
@@ -36,7 +39,7 @@ function usageChart(days) {
   chart.append(...days.map((day) => usageBar(day, peak)));
   const legend = pgEl('div', 'pg-legend');
   USAGE_SERIES.forEach((key) => legend.append(pgEl('span', 'pg-key pg-s-' + key, USAGE_SERIES_LABELS[key])));
-  const card = pgCard('Pemakaian ' + days.length + ' hari terakhir');
+  const card = pgCard('Pemakaian ' + days.length + ' hari terakhir', 'Arahkan kursor ke batang untuk melihat rincian harian.');
   card.append(chart, legend);
   return card;
 }
@@ -58,19 +61,13 @@ function usageRow(cells, tag) {
   return row;
 }
 
-function usageStat(label, value) {
-  const tile = pgEl('div', 'pg-stat');
-  tile.append(pgEl('span', 'pg-meta', label), pgEl('b', 'pg-stat-value', value));
-  return tile;
-}
-
 function usageStats(total) {
   const grid = pgEl('div', 'pg-stats');
   grid.append(
-    usageStat('Total token', usageNumber(usageTotal(total))),
-    usageStat('Input', usageNumber(total?.input)),
-    usageStat('Output', usageNumber(total?.output)),
-    usageStat('Panggilan', usageNumber(total?.calls))
+    pgStat('Total token', usageNumber(usageTotal(total)), 'acc'),
+    pgStat('Input', usageNumber(total?.input)),
+    pgStat('Output', usageNumber(total?.output)),
+    pgStat('Panggilan', usageNumber(total?.calls))
   );
   return grid;
 }
@@ -92,7 +89,7 @@ window.usageRender = function (report) {
   const models = Array.isArray(report?.models) ? report.models : [];
   const body = USAGE_PAGE.view.body;
   if (!models.length) {
-    body.replaceChildren(pgEmpty('Belum ada pemakaian token', 'Pemakaian muncul setelah agent memanggil model.'));
+    body.replaceChildren(pgEmpty('Belum ada pemakaian token', 'Pemakaian muncul setelah agent memanggil model.', 'chart'));
     return;
   }
   body.replaceChildren(usageStats(report.total), usageChart(days), usageTable(models, report.total));

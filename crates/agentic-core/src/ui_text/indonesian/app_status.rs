@@ -9,7 +9,7 @@ pub const ENTRIES: &[Entry] = &[
     ),
     (
         "single_model_hint",
-        "ℹ Hanya 1 model AI terdaftar — tambahkan model cadangan di Settings → AI Models agar otomatis fallback saat 502/timeout.",
+        "ℹ Hanya 1 model AI terdaftar — tambahkan model cadangan di Sistem → Model AI agar otomatis fallback saat 502/timeout.",
     ),
     (
         "output_open_failed",
@@ -52,6 +52,22 @@ pub const ENTRIES: &[Entry] = &[
     ("settings_testing_message", "Menguji koneksi…"),
     ("settings_connected_message", "Terhubung ke {name}"),
     ("settings_test_failed_message", "Gagal: {error}"),
+    (
+        "settings_test_hinted_message",
+        "Gagal: {hint} Detail: {error}",
+    ),
+    (
+        "connection_quota_hint",
+        "Kuota atau kredit di penyedia sudah habis.",
+    ),
+    (
+        "connection_rate_limit_hint",
+        "Penyedia sedang membatasi permintaan. Coba lagi sebentar lagi.",
+    ),
+    (
+        "connection_auth_hint",
+        "Kunci API ditolak atau ID model tidak ada.",
+    ),
     (
         "approval_rule_removed",
         "Agent akan bertanya setiap kali untuk izin ini.",

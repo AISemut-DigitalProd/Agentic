@@ -2,6 +2,7 @@ use std::path::Path;
 use std::time::Instant;
 
 use agentic_core::checkpoint::RunStore;
+use agentic_core::ui_text::RESUME_WHILE_RUNNING;
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
@@ -12,7 +13,6 @@ use crate::state::AppState;
 use crate::tabs::pin_agent_to_active;
 
 const RUNS_EVENT: &str = "agentRunsRender";
-const RESUME_WHILE_RUNNING: &str = "Stop the running agent before resuming another run.";
 
 pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
     match op {
@@ -37,6 +37,9 @@ fn resume(app: &AppHandle, path: &str) {
         .as_mut()
         .is_some_and(|rt| rt.resume_run_file(Path::new(path), Instant::now()));
     if resumed {
+        let task = RunStore::load(Path::new(path)).map(|checkpoint| checkpoint.task);
+        host.session()
+            .set_title_hint(task.filter(|task| !task.trim().is_empty()));
         app.state::<AppState>().guards().clear();
         pin_agent_to_active(app);
     }

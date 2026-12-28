@@ -1,5 +1,6 @@
 use agentic_core::llm::{
-    Chunk, ErrorKind, ModelSpec, SseAccumulator, ToolCall, build_payload, parse_message_tool_calls,
+    Chunk, ErrorKind, INVALID_ARGUMENTS_KEY, ModelSpec, SseAccumulator, ToolCall, build_payload,
+    parse_message_tool_calls,
 };
 use serde_json::json;
 
@@ -82,13 +83,13 @@ fn first_tool_name_emits_preparing_reasoning_chunk() {
 }
 
 #[test]
-fn broken_arguments_become_empty_object_with_default_id() {
+fn broken_arguments_are_flagged_with_default_id() {
     let mut acc = SseAccumulator::new("m".into());
     acc.feed_line(r#"data: {"choices":[{"delta":{"tool_calls":[{"index":2,"function":{"name":"done","arguments":"{oops"}}]}}]}"#)
         .unwrap();
     let reply = acc.finish(true).unwrap();
     assert_eq!(reply.tool_calls[0].id, "call_2");
-    assert_eq!(reply.tool_calls[0].arguments, json!({}));
+    assert!(reply.tool_calls[0].arguments[INVALID_ARGUMENTS_KEY].is_string());
 }
 
 #[test]

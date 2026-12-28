@@ -13,12 +13,12 @@ const TEXT_KEY: &str = "text";
 pub(super) const FILE_TOOLS: [&str; 2] = [READ_FILE, LIST_DIR];
 const NOT_BRIDGED: &str = "tool is not available to scripts yet";
 
-pub(super) struct FileToolHost {
+pub(crate) struct FileToolHost {
     files: FileTools,
 }
 
 impl FileToolHost {
-    pub(super) fn new(files: FileTools) -> Self {
+    pub(crate) fn new(files: FileTools) -> Self {
         Self { files }
     }
 }
@@ -45,7 +45,7 @@ impl ToolHost for FileToolHost {
     }
 }
 
-pub(super) struct DenyApprover;
+pub(crate) struct DenyApprover;
 
 impl ApprovalPort for DenyApprover {
     fn confirm(&mut self, _request: &ConsentRequest) -> bool {

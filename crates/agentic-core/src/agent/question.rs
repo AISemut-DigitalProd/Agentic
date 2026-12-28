@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{Value, json};
+
+use crate::clarify::clean_choices;
 
 pub const MAX_CHOICES: usize = 5;
 pub const MAX_CHOICE_CHARS: usize = 200;
@@ -25,7 +27,8 @@ impl Question {
         }
         let mut normalized: Vec<String> = Vec::with_capacity(choices.len());
         for choice in choices {
-            let choice = choice.as_str()?.trim();
+            let flattened = flatten_choice(choice)?;
+            let choice = flattened.trim();
             if choice.is_empty() || choice.chars().count() > MAX_CHOICE_CHARS {
                 return None;
             }
@@ -38,4 +41,14 @@ impl Question {
             choices: normalized,
         })
     }
+}
+
+fn flatten_choice(choice: &Value) -> Option<String> {
+    if let Some(text) = choice.as_str() {
+        return Some(text.to_string());
+    }
+    if !choice.is_object() {
+        return None;
+    }
+    clean_choices(&json!([choice])).ok()?.into_iter().next()
 }

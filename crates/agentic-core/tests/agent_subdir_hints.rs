@@ -14,6 +14,7 @@ use std::time::Instant;
 
 use agentic_core::files::{HINT_FILENAME, MAX_HINT_CHARS};
 use agentic_core::llm::ChatReply;
+use agentic_core::safety::fence_untrusted_content;
 use file_support::FileSandbox;
 use replies::reply_with_call;
 use serde_json::json;
@@ -48,7 +49,7 @@ fn read_attaches_folder_hint_to_the_observation() {
     sandbox.tools.write_file("sub/a.txt", "halo").unwrap();
     let rt = run_reads(&sandbox, &["sub/a.txt"]);
     let observation = &tool_contents(&rt)[0];
-    assert!(observation.starts_with("1: halo\n"));
+    assert!(observation.starts_with("<untrusted_file>\n1: halo\n"));
     assert!(observation.contains(&format!("{HEADER_PREFIX}sub/AGENTS.md]\nuse tabs")));
 }
 
@@ -64,7 +65,7 @@ fn hint_is_attached_once_per_folder() {
     let rt = run_reads(&sandbox, &["sub/a.txt", "sub/b.txt"]);
     let contents = tool_contents(&rt);
     assert!(contents[0].contains(HEADER_PREFIX));
-    assert_eq!(contents[1], "1: two\n");
+    assert_eq!(contents[1], fence_untrusted_content("file", "1: two\n"));
 }
 
 #[test]
@@ -72,7 +73,10 @@ fn folder_without_hint_adds_nothing() {
     let sandbox = FileSandbox::new();
     sandbox.tools.write_file("plain/a.txt", "halo").unwrap();
     let rt = run_reads(&sandbox, &["plain/a.txt"]);
-    assert_eq!(tool_contents(&rt)[0], "1: halo\n");
+    assert_eq!(
+        tool_contents(&rt)[0],
+        fence_untrusted_content("file", "1: halo\n")
+    );
 }
 
 #[test]
@@ -107,7 +111,10 @@ fn ancestor_hint_is_not_repeated_for_sibling_folder() {
     sandbox.tools.write_file("a/b/c.txt", "one").unwrap();
     sandbox.tools.write_file("a/d/e.txt", "two").unwrap();
     let rt = run_reads(&sandbox, &["a/b/c.txt", "a/d/e.txt"]);
-    assert_eq!(tool_contents(&rt)[1], "1: two\n");
+    assert_eq!(
+        tool_contents(&rt)[1],
+        fence_untrusted_content("file", "1: two\n")
+    );
 }
 
 #[test]
@@ -144,7 +151,10 @@ fn symlinked_hint_file_is_not_loaded() {
     let link = sandbox.tools.workspace.join("link").join(HINT_FILENAME);
     symlink(outside.join("secret.txt"), link).unwrap();
     let rt = run_reads(&sandbox, &["link/a.txt"]);
-    assert_eq!(tool_contents(&rt)[0], "1: halo\n");
+    assert_eq!(
+        tool_contents(&rt)[0],
+        fence_untrusted_content("file", "1: halo\n")
+    );
 }
 
 #[test]

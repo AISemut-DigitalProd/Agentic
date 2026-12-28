@@ -8,7 +8,7 @@ mod replies;
 use agentic_core::agent::{APPROVAL_EXPIRED_LOG, DENIED_LOG};
 use agentic_core::approval::Approvals;
 use agentic_core::settings::AppPaths;
-use gate_harness::{PAGE_HOST, gate_run, tool_messages};
+use gate_harness::{PAGE_HOST, ViewExecutor, gate_run, gate_run_with, tool_messages};
 use replies::{reply_with_call, reply_with_calls, text_reply};
 use serde_json::json;
 use tempfile::tempdir;
@@ -26,6 +26,24 @@ fn write_action_waits_for_permission() {
     assert_eq!(payload["pending"], format!("ref=e1 ({PAGE_HOST})"));
     assert_eq!(payload["status"], "Waiting for permission");
     assert_eq!(payload["canRememberApproval"], true);
+    assert_eq!(payload["pendingSummary"]["tool"], "click");
+    assert_eq!(payload["pendingSummary"]["host"], PAGE_HOST);
+    assert_eq!(payload["pendingArguments"], json!({"ref":"e1"}));
+}
+
+#[test]
+fn approval_card_shows_the_full_payload_of_any_gated_tool() {
+    let dir = tempdir().unwrap();
+    let content = "x".repeat(2500);
+    let write = json!({"path":"notes.txt","content":content,"why":"save notes"});
+    let gate = gate_run(dir.path(), vec![reply_with_call("write_file", write)]);
+    let payload = gate.rt.hydrate_payload();
+    let shown = &payload["pendingArguments"];
+    assert_eq!(shown["path"], "notes.txt");
+    assert!(shown["content"].as_str().unwrap().ends_with("[+500 chars]"));
+    assert!(shown.get("why").is_none());
+    assert_eq!(payload["pendingSummary"]["reason"], "save notes");
+    assert_eq!(payload["pendingSummary"]["risk"], "write");
 }
 
 #[test]
@@ -84,16 +102,19 @@ fn always_on_python_is_never_saved_and_lasts_only_for_the_run() {
 }
 
 #[test]
-fn always_allow_auto_runs_later_actions_until_stop() {
+fn always_allow_on_a_high_risk_tool_covers_only_that_tool() {
     let dir = tempdir().unwrap();
     let open_app = reply_with_call("open_app", json!({"name_or_path":"gedit"}));
+    let open_again = reply_with_call("open_app", json!({"name_or_path":"gedit"}));
     let open_path = reply_with_call("open_path", json!({"path":"Documents"}));
-    let mut gate = gate_run(dir.path(), vec![open_app, open_path]);
+    let mut gate = gate_run(dir.path(), vec![open_app, open_again, open_path]);
     gate.rt.allow_pending(true, gate.now);
-    for _ in 0..3 {
+    for _ in 0..8 {
         gate.rt.tick(gate.now);
     }
-    assert_eq!(gate.executor.names(), ["open_app", "open_path"]);
+    assert_eq!(gate.executor.names(), ["open_app", "open_app"]);
+    assert!(gate.rt.state.pending_approval.is_some());
+    assert!(!gate.rt.state.grants.allow_all);
     assert!(!Approvals::default().auto_allow);
 }
 
@@ -114,6 +135,18 @@ fn approval_expires_when_the_page_changes() {
             .any(|line| line == APPROVAL_EXPIRED_LOG)
     );
     assert!(gate.rt.state.pending_approval.is_none());
+}
+
+#[test]
+fn approval_on_a_blank_tab_still_runs_when_nothing_changed() {
+    let dir = tempdir().unwrap();
+    let blank_tab = ViewExecutor::default();
+    *blank_tab.view.lock().unwrap() = None;
+    let navigate = reply_with_call("navigate", json!({"url":"https://example.test/"}));
+    let mut gate = gate_run_with(dir.path(), vec![navigate], blank_tab);
+    assert!(gate.rt.state.pending_approval.is_some());
+    gate.rt.allow_pending(false, gate.now);
+    assert_eq!(gate.executor.names(), ["navigate"]);
 }
 
 #[test]

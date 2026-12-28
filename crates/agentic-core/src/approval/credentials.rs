@@ -2,7 +2,7 @@ use serde_json::Value;
 
 pub const CREDENTIAL_REFUSAL: &str = "Refused: never type passwords or credentials. Ask the user to sign in themselves, then continue with the existing session.";
 
-const TYPING_TOOLS: [&str; 2] = ["type", "desktop_type"];
+const TYPING_TOOLS: [&str; 4] = ["type", "type_mark", "desktop_type", "desktop_type_mark"];
 const FIELD_KEYS: [&str; 7] = [
     "ref",
     "selector",

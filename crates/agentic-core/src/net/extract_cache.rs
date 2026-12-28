@@ -1,4 +1,5 @@
 use std::fs;
+use std::future::Future;
 use std::path::PathBuf;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -6,6 +7,7 @@ use serde_json::{Value, json};
 use url::Url;
 
 use super::cache_key::{extract_digest, host_slug};
+use super::flight_locks::FlightLocks;
 use super::local_host::is_local_url;
 use crate::settings::{AppPaths, create_private_dir, write_private};
 
@@ -28,11 +30,16 @@ fn now_seconds() -> u64 {
 pub struct ExtractCache {
     dir: PathBuf,
     ttl: Duration,
+    flights: FlightLocks,
 }
 
 impl ExtractCache {
     pub fn new(dir: PathBuf, ttl: Duration) -> Self {
-        Self { dir, ttl }
+        Self {
+            dir,
+            ttl,
+            flights: FlightLocks::default(),
+        }
     }
 
     fn entry_path(&self, url: &str) -> PathBuf {
@@ -42,6 +49,26 @@ impl ExtractCache {
             .unwrap_or_else(|| EMPTY_HOST.to_string());
         let name = format!("{}-{}{ENTRY_SUFFIX}", host_slug(&host), extract_digest(url));
         self.dir.join(name)
+    }
+
+    pub async fn get_or_fetch<F, Fut>(&self, url: &str, fetch: F) -> Result<String, String>
+    where
+        F: FnOnce() -> Fut,
+        Fut: Future<Output = Result<String, String>>,
+    {
+        if let Some(hit) = self.get(url) {
+            return Ok(hit);
+        }
+        self.flights
+            .run(url, || async {
+                if let Some(hit) = self.get(url) {
+                    return Ok(hit);
+                }
+                let page = fetch().await?;
+                self.put(url, &page);
+                Ok(page)
+            })
+            .await
     }
 
     pub fn get(&self, url: &str) -> Option<String> {

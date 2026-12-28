@@ -1,4 +1,6 @@
+use futures_util::StreamExt;
 use futures_util::future::join_all;
+use futures_util::stream::FuturesUnordered;
 use serde::Serialize;
 use serde_json::{Value, json};
 
@@ -65,6 +67,14 @@ impl McpHub {
     pub async fn check_all(&self) -> Vec<McpStatus> {
         let servers = self.config().enabled();
         join_all(servers.iter().map(|server| self.check(server))).await
+    }
+
+    pub async fn check_each(&self, servers: &[McpServer], mut on_status: impl FnMut(McpStatus)) {
+        let mut pending: FuturesUnordered<_> =
+            servers.iter().map(|server| self.check(server)).collect();
+        while let Some(status) = pending.next().await {
+            on_status(status);
+        }
     }
 
     pub async fn check_named(&self, name: &str) -> McpStatus {

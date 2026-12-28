@@ -6,8 +6,8 @@ use std::thread;
 use serde_json::{Value, json};
 
 use super::completion::{ActionOutcome, CompletionEvent};
+use super::script_approval::BridgeApprover;
 use super::script_bridge::BridgeToolHost;
-use super::script_host::DenyApprover;
 use crate::approval::{Approvals, Grants};
 use crate::code::{CancelFlag, CodeOutcome, CodeTool};
 use crate::files::FileTools;
@@ -49,7 +49,8 @@ impl ScriptRunner {
         *self.lock() = cancel.clone();
         thread::spawn(move || {
             let host = BridgeToolHost::new(job.files.clone(), completions.clone(), cancel.clone());
-            let result = run_job(launcher.as_ref(), &job, host, &cancel);
+            let approver = BridgeApprover::new(completions.clone(), cancel.clone());
+            let result = run_job(launcher.as_ref(), &job, host, approver, &cancel);
             let _ = completions.send(CompletionEvent::Code(CodeOutcome {
                 tool: CodeTool::RunScript,
                 result,
@@ -67,10 +68,11 @@ fn run_job(
     launcher: &dyn ScriptLauncher,
     job: &ScriptJob,
     host: BridgeToolHost,
+    approver: BridgeApprover,
     cancel: &CancelFlag,
 ) -> Value {
     let mut process = launcher.launch(job.work_dir.clone(), job.timeout_secs, cancel);
-    let mut dispatcher = Dispatcher::new(host, DenyApprover, &job.approvals, Grants::default());
+    let mut dispatcher = Dispatcher::new(host, approver, &job.approvals, Grants::default());
     let run = run_script_session(&mut process, &mut dispatcher, &job.language, &job.source);
     run_value(&run)
 }

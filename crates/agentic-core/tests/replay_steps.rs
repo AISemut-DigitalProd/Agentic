@@ -1,7 +1,7 @@
 use agentic_core::memory::{REPLAY_UNLIMITED_BYTES, purge_replay};
 use agentic_core::replay::{
-    FileSnapshot, MAX_THUMBNAIL_WIDTH, ReplayStore, StepInput, Thumbnailer, resume_from_step,
-    undo_files_from,
+    FileSnapshot, MAX_THUMBNAIL_WIDTH, ReplayStore, StepInput, Thumbnailer, classify_irreversible,
+    resume_from_step, undo_files_from,
 };
 use serde_json::json;
 use std::cell::Cell;
@@ -161,4 +161,14 @@ fn cleanup_removes_expired_and_oversized_runs() {
     let left = store.usage();
     assert_eq!(left.len(), 1);
     assert_eq!(left[0].run_id, "new");
+}
+
+#[test]
+fn leaving_a_page_is_flagged_irreversible() {
+    assert!(
+        classify_irreversible(&json!({"action": "navigate", "url": "https://a.test"})).is_some()
+    );
+    assert!(
+        classify_irreversible(&json!({"action": "open_tab", "url": "https://a.test"})).is_none()
+    );
 }

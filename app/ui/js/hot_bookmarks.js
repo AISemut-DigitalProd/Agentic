@@ -1,117 +1,88 @@
-const HB_PANE_NAME = 'hotbm';
-const HB_BUTTON_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 1.6 1.2 2.6 2.5 3-1-3 0-6 0-8Z"/></svg>';
-const HB_TITLE = 'Hot Bookmarks';
-const HB_NAV_LABEL = 'Bookmark';
-const HB_BACK_HTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg><span>Kembali</span>';
-const HB_EMPTY_TEXT = 'Belum ada bookmark. Klik kanan tab lalu pilih Hot Bookmarks, atau tambahkan URL di bawah.';
+const HB_EMPTY_TEXT = 'Klik kanan tab lalu pilih Hot Bookmarks, atau buat kategori di atas lalu tambahkan URL.';
+const HB_INPUT_REQUIRED = 'Isi kolomnya dulu.';
+const HB_NEW_CATEGORY_KEY = 'new-category';
 
-let hbData = { categories: [] };
+const HOT_BOOKMARKS_PAGE = {
+  name: 'hotbm',
+  group: 'knowledge',
+  icon: 'flame',
+  title: 'Bookmark',
+  description: 'Situs favorit yang bisa langsung dibuka agent, dikelompokkan per kategori.',
+  data: { categories: [] },
+  draft: null,
+  submittedDraft: null,
+  setup(view) {
+    this.view = view;
+    const add = hbInputRow(HB_NEW_CATEGORY_KEY, 'Nama kategori baru…', 'Tambah kategori', name => send({ op: 'hbAddCategory', name }));
+    add.classList.add('subp-searchbar');
+    view.head.after(add);
+  },
+  open() { send({ op: 'hbGet' }); },
+  render() {
+    const categories = this.data.categories || [];
+    const total = categories.reduce((sum, category) => sum + category.items.length, 0);
+    const blocks = categories.map(hbCategoryBlock);
+    if (!total) blocks.push(pgEmpty('Belum ada bookmark', HB_EMPTY_TEXT, 'flame'));
+    this.view.body.replaceChildren(...blocks);
+  }
+};
 
-function hbElement(tag, className, text) {
-  const el = document.createElement(tag);
-  if (className) el.className = className;
-  if (text !== undefined) el.textContent = text;
-  return el;
-}
-
-function hbInputRow(placeholder, buttonLabel, onSubmit) {
-  const row = hbElement('form', 'hb-add');
-  const input = hbElement('input', 'dl-search hb-input');
-  input.placeholder = placeholder;
-  const button = hbElement('button', 'subp-back', buttonLabel);
+function hbInputRow(key, placeholder, buttonLabel, onSubmit) {
+  const row = pgEl('form', 'hb-add');
+  const input = pgInput('text', placeholder);
+  input.dataset.hbKey = key;
+  const button = pgEl('button', 'pg-btn secondary', buttonLabel);
   button.type = 'submit';
   row.append(input, button);
-  row.onsubmit = (event) => {
+  row.onsubmit = event => {
     event.preventDefault();
     const value = input.value.trim();
-    if (!value) return;
-    onSubmit(value);
+    if (!value) return pgToast(HB_INPUT_REQUIRED, 'danger');
+    HOT_BOOKMARKS_PAGE.draft = { key, value };
     input.value = '';
+    onSubmit(value);
   };
   return row;
 }
 
 function hbItemRow(category, item) {
-  const row = hbElement('div', 'mem-card hb-item');
-  const text = hbElement('div', 'mem-txt');
-  text.append(hbElement('b', 'hb-title', item.title || item.url), hbElement('div', 'hb-url', item.url));
-  text.title = item.url;
-  text.onclick = () => send({ op: 'hbOpenUrl', url: item.url });
-  const del = hbElement('button', 'mem-del', '×');
-  del.title = 'Hapus bookmark';
-  del.onclick = () => send({ op: 'hbDelItem', category: category.id, url: item.url });
-  row.append(text, del);
+  const remove = pgIconButton('x', 'Hapus bookmark', () => send({ op: 'hbDelItem', category: category.id, url: item.url }), 'danger');
+  const row = pgRow(item.title || item.url, item.url, [remove], 'link');
+  row.classList.add('pg-click');
+  row.title = item.url;
+  row.querySelector('.pg-item-text').onclick = () => send({ op: 'hbOpenUrl', url: item.url });
   return row;
 }
 
 function hbCategoryBlock(category) {
-  const block = hbElement('section', 'hb-category');
-  const head = hbElement('div', 'hb-cat-head');
-  const name = hbElement('div', 'subp-l');
-  name.append(hbElement('b', '', category.name), hbElement('span', 'subp-badge', String(category.items.length)));
-  const del = hbElement('button', 'subp-danger', 'Hapus');
-  del.onclick = () => send({ op: 'hbDelCategory', id: category.id });
-  head.append(name, del);
-  block.append(head);
-  category.items.forEach((item) => block.append(hbItemRow(category, item)));
-  block.append(hbInputRow('Tambah URL…', 'Tambah', (url) => send({ op: 'hbAddItem', category: category.id, url })));
-  return block;
+  const card = pgCard();
+  const head = pgEl('div', 'hb-cat-head');
+  head.append(pgSection(category.name, category.items.length));
+  head.append(pgButton('Hapus', 'ghost small', () => {
+    pgConfirm('Hapus kategori ' + category.name + '?', 'Semua bookmark di kategori ini ikut terhapus.', 'Hapus', () => send({ op: 'hbDelCategory', id: category.id }));
+  }, 'trash'));
+  card.append(head, ...category.items.map(item => hbItemRow(category, item)));
+  card.append(hbInputRow(category.id, 'Tambah URL…', 'Tambah', url => send({ op: 'hbAddItem', category: category.id, url })));
+  return card;
 }
 
-function hbRender() {
-  const list = document.getElementById('hbList');
-  const count = document.getElementById('hbCount');
-  if (!list) return;
-  const categories = hbData.categories || [];
-  const total = categories.reduce((sum, category) => sum + category.items.length, 0);
-  count.textContent = String(total);
-  list.replaceChildren(...categories.map(hbCategoryBlock));
-  if (!total) list.prepend(hbElement('div', 'hb-empty', HB_EMPTY_TEXT));
+pgRegister(HOT_BOOKMARKS_PAGE);
+function hbRestoreDraft() {
+  const draft = HOT_BOOKMARKS_PAGE.submittedDraft;
+  HOT_BOOKMARKS_PAGE.submittedDraft = null;
+  if (!draft) return;
+  const input = document.querySelector('[data-hb-key="' + CSS.escape(String(draft.key)) + '"]');
+  if (input) input.value = draft.value;
 }
 
-function hbBuildPane() {
-  const memory = document.getElementById('pane-memory');
-  const pane = hbElement('div', 'pane');
-  pane.id = 'pane-' + HB_PANE_NAME;
-  pane.hidden = true;
-  const head = hbElement('div', 'subp-head');
-  const left = hbElement('div', 'subp-l');
-  const back = hbElement('button', 'subp-back');
-  back.innerHTML = HB_BACK_HTML;
-  back.onclick = () => window.plPane('agent');
-  const count = hbElement('span', 'subp-badge', '0');
-  count.id = 'hbCount';
-  left.append(back, hbElement('b', '', HB_TITLE), count);
-  head.append(left);
-  const addCategory = hbInputRow('Nama kategori baru…', 'Tambah kategori', (name) => send({ op: 'hbAddCategory', name }));
-  addCategory.classList.add('subp-searchbar');
-  const list = hbElement('div', 'list');
-  list.id = 'hbList';
-  pane.append(head, addCategory, list);
-  memory.after(pane);
-}
-
-function hbOpenPane() {
-  window.plPane(HB_PANE_NAME);
-  send({ op: 'hbGet' });
-}
-
-function hbAddHeaderButton() {
-  const memoryButton = document.getElementById('agentMem');
-  const button = hbElement('button', 'cx-navrow');
-  button.type = 'button';
-  button.id = 'agentHotBookmarks';
-  button.title = HB_TITLE;
-  button.innerHTML = HB_BUTTON_ICON;
-  button.append(hbElement('span', '', HB_NAV_LABEL));
-  button.onclick = hbOpenPane;
-  memoryButton.after(button);
-}
-
-hbBuildPane();
-hbAddHeaderButton();
-window.__TAURI__.event.listen('hbSet', (event) => {
-  hbData = event.payload || { categories: [] };
-  hbRender();
+pgListen('hbSet', payload => {
+  HOT_BOOKMARKS_PAGE.submittedDraft = HOT_BOOKMARKS_PAGE.draft;
+  HOT_BOOKMARKS_PAGE.draft = null;
+  HOT_BOOKMARKS_PAGE.data = payload || { categories: [] };
+  HOT_BOOKMARKS_PAGE.render();
 });
-window.__TAURI__.event.listen('hbOpen', () => window.plPane(HB_PANE_NAME));
+pgListen('hbError', payload => {
+  hbRestoreDraft();
+  if (payload?.message) pgToast(payload.message, 'danger');
+});
+pgListen('hbOpen', () => pgOpen(HOT_BOOKMARKS_PAGE));

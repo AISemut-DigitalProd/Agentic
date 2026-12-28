@@ -24,8 +24,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
 
     pub fn apply_settings(&mut self, settings: &AgentSettings) {
         self.state.max_steps = settings.agent_max_steps;
+        self.token_budget = settings.agent_max_run_tokens;
         self.approvals.auto_allow = settings.agent_auto_allow;
         self.context_compress = settings.agent_context_compress;
+        self.safeguards.apply_settings(settings);
         self.continuation = Continuation {
             auto_continue: settings.agent_auto_continue,
             max_cycles: settings.agent_max_cycles,

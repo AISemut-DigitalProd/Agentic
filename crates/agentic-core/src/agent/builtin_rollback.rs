@@ -24,7 +24,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self
     }
 
-    pub(super) fn checkpoint_before_write(&self, paths: &[&str]) {
+    pub(super) fn checkpoint_before_write(&mut self, paths: &[&str]) {
+        self.snapshot_before_write(paths);
         let Some(shadow) = self.shadow.as_ref() else {
             return;
         };
@@ -37,7 +38,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             return;
         }
         let run_id = self.session_id();
-        let step = shadow.next_checkpoint_step(&run_id);
+        let step = self
+            .next_replay_step()
+            .unwrap_or_else(|| shadow.next_checkpoint_step(&run_id));
         let _ = shadow.checkpoint_before_step(&run_id, step, &paths);
     }
 

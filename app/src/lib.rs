@@ -9,11 +9,12 @@ pub mod window;
 
 use agentic_core::diagnostics::{install_crash_hook, set_log_dir};
 use agentic_core::profiles::ensure_default_profile;
-use agentic_core::settings::{AppPaths, harden_private_dir};
+use agentic_core::settings::{AppPaths, apply_saved_locale, harden_private_dir, load_settings};
 use agentic_core::ui_text::init_locale_from_env;
 use tauri::{Manager, WindowEvent};
 
 use agent_host::AgentHost;
+use agent_host::gateway_state::GatewayHost;
 use agent_host::ops::agent_op;
 use bridge::recorder::{recorder_start, recorder_stop};
 use state::AppState;
@@ -21,18 +22,23 @@ use tabs::commands::{tab_close, tab_list, tab_menu, tab_new, tab_select};
 use window::{MAIN_WINDOW, apply_layout, build_main_window};
 
 pub fn run() {
-    init_locale_from_env();
     let self_test = selftest::is_requested();
     let paths = if self_test {
         selftest::scratch_paths()
     } else {
         AppPaths::from_env()
     };
+    if self_test {
+        init_locale_from_env();
+    } else {
+        apply_saved_locale(&load_settings(&paths));
+    }
     prepare_private_dirs(&paths);
     let _ = ensure_default_profile(&paths);
     tauri::Builder::default()
         .manage(AppState::load(paths))
         .manage(AgentHost::default())
+        .manage(GatewayHost::default())
         .register_uri_scheme_protocol(artifacts::ARTIFACT_SCHEME, artifacts::serve_artifact)
         .invoke_handler(tauri::generate_handler![
             tab_new,

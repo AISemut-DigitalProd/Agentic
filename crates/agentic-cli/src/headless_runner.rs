@@ -2,9 +2,11 @@ use std::sync::Arc;
 
 use agentic_core::agent::LlmBridge;
 use agentic_core::llm::{
-    CONNECT_TIMEOUT, LlmClient, NO_MODELS_ERROR, configured_models, resolve_models,
+    CONNECT_TIMEOUT, KeyPoolSet, LlmClient, NO_MODELS_ERROR, configured_models, resolve_models,
 };
-use agentic_core::settings::{AppPaths, chat_request_template, load_settings};
+use agentic_core::settings::{
+    AppPaths, chat_request_template, load_secrets, load_settings, saving_policy,
+};
 use agentic_core::tools::agent_tools;
 use agentic_core::usage::TokenStats;
 
@@ -34,10 +36,17 @@ impl HeadlessRunner {
         if models.is_empty() {
             return Err(NO_MODELS_ERROR.to_string());
         }
+        let pools =
+            KeyPoolSet::for_models(&settings.agent_key_pool, &load_secrets(&paths), &models);
         let template = chat_request_template(&settings, models, agent_tools());
         let stats = TokenStats::at(paths.token_stats_file());
-        let client = Arc::new(LlmClient::new(http).with_token_stats(stats));
+        let client = Arc::new(
+            LlmClient::new(http)
+                .with_token_stats(stats)
+                .with_key_pools(pools),
+        );
         let bridge = LlmBridge::new(client, tokio::runtime::Handle::current(), template);
+        bridge.set_saving_policy(saving_policy(&settings));
         let yes = self.yes;
         let task = task.to_string();
         tokio::task::spawn_blocking(move || run_task(bridge, &paths, &settings, yes, &task))

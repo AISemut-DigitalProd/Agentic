@@ -50,8 +50,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             fail_log: ui_text::render(ui_text::MCP_TOOLS_FAILED_LOG, &[("server", &server)]),
             fail_text: format!("Failed to read tools from MCP server '{server}': "),
         };
+        let live_tools = self.live_tools.clone();
         self.run_mcp(job, move |hub| async move {
             let tools = hub.list_tools(&server).await?;
+            live_tools.register_mcp_tools(&server, &tools);
             Ok(McpReport {
                 log: ui_text::render(
                     ui_text::MCP_TOOLS_READY_LOG,

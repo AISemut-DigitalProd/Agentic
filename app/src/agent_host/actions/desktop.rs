@@ -109,7 +109,12 @@ fn point(action: &Value) -> (f64, f64) {
     )
 }
 
-fn run<F>(executor: &PageExecutor, summary: String, settle: Duration, work: F) -> ActionOutcome
+pub(super) fn run<F>(
+    executor: &PageExecutor,
+    summary: String,
+    settle: Duration,
+    work: F,
+) -> ActionOutcome
 where
     F: Future<Output = Result<(), String>> + Send + 'static,
 {

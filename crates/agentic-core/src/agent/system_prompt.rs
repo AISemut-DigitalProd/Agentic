@@ -1,11 +1,14 @@
+use std::sync::Arc;
+
 use serde_json::{Value, json};
 
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use crate::context::hygiene::near_token_limit;
 use crate::prompt::{
-    PromptContext, build_runtime_note, build_stable_system_prompt, combined_extra,
+    PromptContext, build_runtime_note, build_stable_system_prompt, combined_extra, local_date_time,
 };
+use crate::scheduler::ClockPort;
 use crate::ui_text::NEAR_LIMIT_LOG;
 
 const SYSTEM_ROLE: &str = "system";
@@ -13,6 +16,11 @@ const USER_ROLE: &str = "user";
 const STEP_LIMIT_MARGIN: u32 = 3;
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
+    pub fn with_clock(mut self, clock: Arc<dyn ClockPort>) -> Self {
+        self.clock = clock;
+        self
+    }
+
     pub fn runtime_note(&self, near_token_limit: bool) -> String {
         let state = &self.state;
         let current_url = self
@@ -31,9 +39,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             .as_ref()
             .map(|handoff| handoff.prompt_block())
             .unwrap_or_default();
+        let current_time = local_date_time(self.clock.as_ref());
         build_runtime_note(&PromptContext {
             base_prompt: "",
             current_url: &current_url,
+            current_time: &current_time,
             current_step: state.step,
             soft_step_limit: state.max_steps,
             cycle: state.cycle,

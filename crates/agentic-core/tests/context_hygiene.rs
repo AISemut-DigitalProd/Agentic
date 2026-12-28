@@ -92,3 +92,12 @@ fn near_token_limit_triggers_above_26000_chars() {
         vec![json!({"role": "user", "content": [{"type": "text", "text": "x".repeat(50_000)}]})];
     assert_eq!(estimate_messages_chars(&image), 12_000);
 }
+
+#[test]
+fn near_token_limit_ignores_the_system_prompt() {
+    let messages = vec![
+        text("system", &"s".repeat(NEAR_TOKEN_LIMIT_CHARS * 2)),
+        text("user", "hi"),
+    ];
+    assert!(!near_token_limit(&messages));
+}

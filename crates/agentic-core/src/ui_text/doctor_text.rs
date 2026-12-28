@@ -1,0 +1,15 @@
+pub const DOCTOR_BROWSER_LABEL: &str = "Browser connection";
+pub const DOCTOR_BROWSER_CONNECTED: &str = "Connected";
+pub const DOCTOR_BROWSER_DISCONNECTED: &str = "The browser is not connected";
+pub const DOCTOR_KEYS_LABEL: &str = "API keys";
+pub const DOCTOR_NO_KEYS: &str = "No API keys are configured";
+pub const DOCTOR_KEYS_RESPONDED: &str = "{count} key(s) responded";
+pub const DOCTOR_KEY_REJECTED: &str = "{key} was rejected";
+pub const DOCTOR_KEY_FAILED: &str = "{key} failed: {error}";
+pub const DOCTOR_NOT_ON_PATH: &str = "{program} was not found on PATH";
+pub const DOCTOR_FIX_WHISPER: &str = "Install whisper.cpp for local transcription";
+pub const DOCTOR_FIX_TESSERACT: &str = "Install tesseract for screen text recognition";
+pub const DOCTOR_FIX_BUBBLEWRAP: &str = "Install bubblewrap for sandboxed commands";
+pub const DOCTOR_FIX_OLLAMA: &str = "Install Ollama for local models";
+pub const DOCTOR_FIX_API_KEY: &str = "Open the key settings to replace the failing key";
+pub const DOCTOR_FIX_BROWSER: &str = "Reconnect the browser session";

@@ -18,15 +18,20 @@ pub enum ProfileError {
 impl fmt::Display for ProfileError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::InvalidId => write!(formatter, "Profile ids use only a-z, 0-9, - and _"),
-            Self::InvalidName => write!(formatter, "A profile needs a display name"),
-            Self::Duplicate => write!(formatter, "A profile with that id already exists"),
-            Self::NotFound => write!(formatter, "Profile not found"),
-            Self::ParentRequired => write!(formatter, "A verified parent session is required"),
-            Self::ActiveProfile => write!(formatter, "The active profile cannot be deleted"),
-            Self::LastProfile => write!(formatter, "The last profile cannot be deleted"),
+            Self::InvalidId => write!(
+                formatter,
+                "ID profil hanya boleh huruf kecil a-z, angka 0-9, - dan _"
+            ),
+            Self::InvalidName => write!(formatter, "Profil perlu nama tampilan"),
+            Self::Duplicate => write!(formatter, "Profil dengan ID itu sudah ada"),
+            Self::NotFound => write!(formatter, "Profil tidak ditemukan"),
+            Self::ParentRequired => {
+                write!(formatter, "Perlu sesi orang tua yang sudah diverifikasi")
+            }
+            Self::ActiveProfile => write!(formatter, "Profil yang sedang aktif tidak bisa dihapus"),
+            Self::LastProfile => write!(formatter, "Profil terakhir tidak bisa dihapus"),
             Self::Parental(error) => write!(formatter, "{error}"),
-            Self::Storage(message) => write!(formatter, "Storage error: {message}"),
+            Self::Storage(message) => write!(formatter, "Gagal menyimpan: {message}"),
         }
     }
 }

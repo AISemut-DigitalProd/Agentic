@@ -1,3 +1,4 @@
+use std::path::PathBuf;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use agentic_core::agent::{ActionOutcome, Observation};
@@ -12,16 +13,21 @@ use crate::agent_host::panel_ui::emit_log;
 use crate::state::AppState;
 
 const SCREENS_DIR: &str = "screens";
+const SCREEN_PREFIX: &str = "screen";
 
-pub fn screen_text(executor: &PageExecutor) -> ActionOutcome {
+pub(super) fn screen_target(executor: &PageExecutor, prefix: &str) -> PathBuf {
     let stamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|elapsed| elapsed.as_millis())
         .unwrap_or_default();
     let data_dir = executor.app.state::<AppState>().paths.data_dir.clone();
-    let target = data_dir
+    data_dir
         .join(SCREENS_DIR)
-        .join(format!("screen-{stamp}.png"));
+        .join(format!("{prefix}-{stamp}.png"))
+}
+
+pub fn screen_text(executor: &PageExecutor) -> ActionOutcome {
+    let target = screen_target(executor, SCREEN_PREFIX);
     let desktop = control(executor);
     let app = executor.app.clone();
     send_when_ready(executor.completions.clone(), async move {

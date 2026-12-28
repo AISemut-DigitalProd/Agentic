@@ -2,7 +2,7 @@ use super::cache_key::{bucket_limit, search_key};
 use super::extract_cache::ExtractCache;
 use super::policy::FetchPolicy;
 use super::preflight::policy_allows;
-use super::research::{search_results, web_extract};
+use super::research::{search_results, search_results_text, web_extract};
 use super::search_cache::SearchCache;
 
 pub async fn cached_search_results(
@@ -21,6 +21,22 @@ pub async fn cached_search_results(
     Ok(results.into_iter().take(limit).collect())
 }
 
+pub async fn cached_web_search_report(
+    cache: &SearchCache,
+    endpoint: &str,
+    query: &str,
+    limit: usize,
+    policy: &FetchPolicy,
+) -> String {
+    match cached_search_results(cache, endpoint, query, limit, policy).await {
+        Ok(results) => format!(
+            "web_search '{query}':\n{}",
+            search_results_text(query, &results)
+        ),
+        Err(error) => format!("web_search '{query}' error: {error}"),
+    }
+}
+
 pub async fn cached_web_extract(
     cache: &ExtractCache,
     url: &str,
@@ -28,10 +44,7 @@ pub async fn cached_web_extract(
 ) -> Result<String, String> {
     let trimmed = url.trim();
     policy_allows(trimmed, policy).await?;
-    if let Some(hit) = cache.get(trimmed) {
-        return Ok(hit);
-    }
-    let page = web_extract(trimmed, policy).await?;
-    cache.put(trimmed, &page);
-    Ok(page)
+    cache
+        .get_or_fetch(trimmed, || web_extract(trimmed, policy))
+        .await
 }

@@ -77,5 +77,9 @@ pub const ENTRIES: &[Entry] = &[
         "webmcp_invalid_args_log",
         "✕ Argumen tool situs tidak valid: {error}",
     ),
+    (
+        "malformed_arguments_log",
+        "✕ Argumen tool dari model rusak, diminta kirim ulang: {error}",
+    ),
     ("webmcp_call_log", "🧩 webmcp {tool}"),
 ];

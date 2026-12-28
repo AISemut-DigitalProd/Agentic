@@ -1,3 +1,4 @@
+use std::mem;
 use std::time::Instant;
 
 use serde_json::{Value, json};
@@ -17,10 +18,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if text.is_empty() && !self.has_attached_image() {
             return;
         }
-        if self.state.question.take().is_some() {
+        if let Some(question) = self.state.question.take() {
             self.state
                 .messages
-                .push(json!({"role": "user", "content": format!("User answer: {text}")}));
+                .push(json!({"role": "user", "content": question.answer_message(text)}));
             self.state.running = true;
             self.state.pending_at = Some(now);
             self.ui
@@ -34,9 +35,13 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             }
             return;
         }
+        if self.parental_refuses_prompt(text) {
+            return;
+        }
         self.ui
             .log(&ui_text::render(CHAT_ECHO_LOG, &[("text", text)]));
-        self.start(extra_context, text, now);
+        let extra_context = self.parental_context(extra_context);
+        self.start(&extra_context, text, now);
     }
 
     pub fn accepts_question_id(&self, question_id: Option<u64>) -> bool {
@@ -69,8 +74,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self.state.running = true;
         self.state.tool_loop.reset();
         self.state.retry_budget.reset();
+        self.state.blocked_sources = 0;
         self.state.empty_replies.reset();
         self.state.handoff_notice = None;
+        self.state.run_input_tokens = 0;
+        self.state.run_output_tokens = 0;
         self.ui.log(RESUMED_LOG);
         set_status(&mut self.state, &self.ui, RUNNING_STATUS);
         self.state.pending_at = Some(now);
@@ -91,6 +99,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             || self.state.paused
             || self.state.question.is_some()
             || self.state.pending_approval.is_some();
+        self.llm.cancel_in_flight();
         if let Some(code) = &self.code {
             code.cancel_active();
         }
@@ -100,6 +109,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             self.run_serial = self.run_serial.wrapping_add(1);
             self.state = AgentState {
                 max_steps: self.state.max_steps,
+                todos: mem::take(&mut self.state.todos),
                 ..AgentState::default()
             };
             self.ui.log(STOPPED_LOG);
@@ -120,8 +130,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "handoffNotice": self.state.handoff_notice,
             "pending": pending.map(|p| p.detail()),
             "pendingArguments": pending.map_or(Value::Null, |p| p.arguments_preview()),
+            "pendingSummary": pending.map_or(Value::Null, |p| p.summary()),
             "canRememberApproval": pending.is_some(),
             "outputs": self.outputs,
+            "estop": self.estop_engaged(),
         })
     }
 

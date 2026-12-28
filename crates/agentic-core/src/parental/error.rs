@@ -12,19 +12,37 @@ pub enum ParentalError {
     Storage(String),
 }
 
+impl ParentalError {
+    pub fn code(&self) -> &'static str {
+        match self {
+            Self::NoPinSet => "no_pin",
+            Self::PinAlreadySet => "pin_exists",
+            Self::WeakPin => "weak_pin",
+            Self::WrongPin => "wrong_pin",
+            Self::LockedOut { .. } => "locked_out",
+            Self::SessionRequired => "session_required",
+            Self::NotFound => "not_found",
+            Self::Storage(_) => "storage",
+        }
+    }
+}
+
 impl fmt::Display for ParentalError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::NoPinSet => write!(formatter, "No parent PIN has been set yet"),
-            Self::PinAlreadySet => write!(formatter, "A parent PIN is already set"),
-            Self::WeakPin => write!(formatter, "The PIN is too short"),
-            Self::WrongPin => write!(formatter, "That PIN is not correct"),
+            Self::NoPinSet => write!(formatter, "PIN orang tua belum dibuat"),
+            Self::PinAlreadySet => write!(formatter, "PIN orang tua sudah dibuat"),
+            Self::WeakPin => write!(formatter, "PIN terlalu pendek"),
+            Self::WrongPin => write!(formatter, "PIN salah"),
             Self::LockedOut { until } => {
-                write!(formatter, "Too many wrong PINs, try again after {until}")
+                write!(
+                    formatter,
+                    "PIN salah terlalu sering, coba lagi setelah {until}"
+                )
             }
-            Self::SessionRequired => write!(formatter, "A verified parent session is required"),
-            Self::NotFound => write!(formatter, "Request not found"),
-            Self::Storage(message) => write!(formatter, "Storage error: {message}"),
+            Self::SessionRequired => write!(formatter, "Buka kunci dengan PIN orang tua dulu"),
+            Self::NotFound => write!(formatter, "Permintaan tidak ditemukan"),
+            Self::Storage(message) => write!(formatter, "Gagal menyimpan: {message}"),
         }
     }
 }

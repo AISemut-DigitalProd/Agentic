@@ -160,7 +160,7 @@ fn failed_page_action_gets_recovery_hint_and_backoff() {
 }
 
 #[test]
-fn exhausted_retry_budget_pauses_with_human_summary() {
+fn exhausted_retry_budget_stops_the_run_with_a_reason() {
     let (mut rt, _probe, sender) = runtime(true);
     let mut now = Instant::now();
     rt.start("SYS", "task", now);
@@ -174,11 +174,12 @@ fn exhausted_retry_budget_pauses_with_human_summary() {
         rt.tick(now);
     }
     let texts = contents(&rt);
-    let paused = texts
+    let stopped = texts
         .iter()
-        .find(|t| t.starts_with("The run paused: "))
+        .find(|t| t.starts_with("The run stopped: "))
         .unwrap();
-    assert!(paused.contains("Retry budget exhausted after 2 retries this run."));
-    assert_eq!(rt.state.status_text, "Paused (retry budget)");
+    assert!(stopped.contains("Retry budget exhausted after 2 retries this run."));
+    assert_eq!(rt.state.status_text, "Stopped (retry budget ran out)");
     assert!(!rt.state.running);
+    assert!(!rt.state.paused);
 }

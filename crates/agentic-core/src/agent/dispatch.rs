@@ -7,21 +7,19 @@ use super::completion::ActionOutcome;
 use super::observation::push_observation;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::question::Question;
+use super::run_steps::record_run_step;
 use super::runtime::AgentRuntime;
 use super::status::set_status;
 use crate::approval::refuse_credential_entry;
 use crate::tool_registry::{Admission, ToolRegistry};
 use crate::tools::{changes_page_state, describe_action, tool_call_to_action};
 use crate::ui_text::{
-    self, DISPATCH_DONE_LOG, DISPATCH_QUESTION_LOG, DISPATCH_STOP_LOG, DISPATCH_WHY_LOG,
-    DONE_STATUS, STOPPED_STATUS, WAITING_REPLY_STATUS,
+    self, DISPATCH_DONE_LOG, DISPATCH_QUESTION_LOG, DISPATCH_STOP_LOG, DONE_STATUS, STOPPED_STATUS,
+    WAITING_REPLY_STATUS,
 };
 
 const SKIPPED_FOR_QUESTION: &str =
     "Skipped while awaiting the user's answer. Reconsider after the reply.";
-const EXPECT_CHARS: usize = 240;
-const WHY_CHARS: usize = 140;
-const EXPECT_KEEPERS: [&str; 2] = ["note", "milestone_update"];
 const UNSUMMARIZED_ACTIONS: [&str; 6] = [
     "plan",
     "milestone_update",
@@ -53,14 +51,24 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
 
     pub(super) fn execute_action(&mut self, action: &Value, now: Instant) {
         let name = builtin_name(action).to_string();
-        if !self.admit_action(&name, action, now) {
+        if self.reject_malformed(action, now) || !self.admit_action(&name, action, now) {
             return;
         }
-        let outcome = match self.try_builtin(action, now) {
-            Some(outcome) => outcome,
-            None => self.executor.execute(action),
+        let action = match self.guard_write(&name, action) {
+            Ok(action) => action,
+            Err(outcome) => {
+                self.apply_outcome(outcome, now);
+                return;
+            }
         };
+        record_run_step(&mut self.state, &name, &action);
+        let outcome = match self.try_builtin(&action, now) {
+            Some(outcome) => outcome,
+            None => self.executor.execute(&action),
+        };
+        self.record_replay_step(&action, &outcome);
         self.apply_outcome(outcome, now);
+        self.run_post_hooks(&name, &action);
     }
 
     pub(super) fn admit_action(&mut self, name: &str, action: &Value, now: Instant) -> bool {
@@ -77,10 +85,20 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if changes_page_state(name) {
             self.state.state_changed = true;
         }
-        if let Admission::Rejected(rejection) = ToolRegistry::builtin().admit(name, action) {
+        let admission = ToolRegistry::builtin().admit(name, action);
+        if let Admission::Rejected(rejection) = admission {
             ToolRegistry::builtin().audit_rejection(&self.approvals, &rejection);
             let observation = rejection.message;
             self.apply_outcome(ActionOutcome::Continue { observation }, now);
+            return false;
+        }
+        if let Some(message) = self.reject_live_mcp_action(name, action) {
+            self.apply_outcome(
+                ActionOutcome::Continue {
+                    observation: message,
+                },
+                now,
+            );
             return false;
         }
         if let Some(refusal) = refuse_credential_entry(name, action) {
@@ -88,22 +106,14 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             self.apply_outcome(ActionOutcome::Continue { observation }, now);
             return false;
         }
-        !self.held_for_consent(name, action)
-    }
-
-    fn remember_expectation(&mut self, name: &str, action: &Value) {
-        let expect = action["expect"].as_str().map(str::trim).unwrap_or_default();
-        if !expect.is_empty() {
-            self.state.last_expect = Some(expect.chars().take(EXPECT_CHARS).collect());
-        } else if !EXPECT_KEEPERS.contains(&name) {
-            self.state.last_expect = None;
+        if self.parental_refuses(name, action, now) {
+            return false;
         }
-        let why = action["why"].as_str().map(str::trim).unwrap_or_default();
-        if !why.is_empty() {
-            let short_why: String = why.chars().take(WHY_CHARS).collect();
-            self.ui
-                .log(&ui_text::render(DISPATCH_WHY_LOG, &[("why", &short_why)]));
+        if self.consent_and_hooks_hold(name, action, now) {
+            return false;
         }
+        self.audit_ungated(name, &admission);
+        true
     }
 
     pub(super) fn apply_outcome(&mut self, outcome: ActionOutcome, now: Instant) {
@@ -132,6 +142,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 if self.state.active_tool_call_id.is_some() {
                     push_observation(&mut self.state, format!("ok: done {summary}"));
                 }
+                self.state.final_answer = Some(summary.clone());
                 self.finish_run(DONE_STATUS);
                 self.ui.log(&ui_text::render(
                     DISPATCH_DONE_LOG,
@@ -176,7 +187,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self.finish_run(WAITING_REPLY_STATUS);
     }
 
-    fn finish_run(&mut self, status: &str) {
+    pub(super) fn finish_run(&mut self, status: &str) {
         self.state.running = false;
         self.state.pending_at = None;
         set_status(&mut self.state, &self.ui, status);

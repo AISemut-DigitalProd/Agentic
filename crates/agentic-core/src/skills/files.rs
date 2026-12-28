@@ -28,7 +28,9 @@ impl SkillLibrary {
             return Err("Invalid skill name".into());
         }
         let path = self.dir().join(format!("{name}.{SKILL_EXTENSION}"));
-        fs::remove_file(path).map_err(|error| error.to_string())
+        fs::remove_file(path).map_err(|error| error.to_string())?;
+        self.forget_stats(name);
+        Ok(())
     }
 }
 

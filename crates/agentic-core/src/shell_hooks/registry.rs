@@ -47,6 +47,22 @@ impl ShellHooks {
         Self { specs, consent }
     }
 
+    pub fn has_hook_for(&self, event: HookEvent, tool_name: &str) -> bool {
+        self.specs
+            .iter()
+            .any(|spec| spec.event == event && spec.matches_tool(tool_name))
+    }
+
+    pub fn unapproved_for(&self, tool_name: &str) -> Option<&HookSpec> {
+        self.specs.iter().find(|spec| {
+            spec.matches_tool(tool_name) && !self.consent.is_approved(spec.event, &spec.command)
+        })
+    }
+
+    pub fn approve(&self, spec: &HookSpec) -> std::io::Result<()> {
+        self.consent.record(spec.event, &spec.command)
+    }
+
     async fn is_permitted(&self, spec: &HookSpec, port: &dyn ConsentPort) -> bool {
         if self.consent.is_approved(spec.event, &spec.command) {
             return true;

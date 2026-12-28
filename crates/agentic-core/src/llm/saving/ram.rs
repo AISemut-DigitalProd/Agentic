@@ -2,6 +2,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 const AVAILABLE_KEY: &str = "MemAvailable:";
 const KIB_PER_MIB: u64 = 1024;
+const MEMINFO_PATH: &str = "/proc/meminfo";
 const UNKNOWN: u64 = u64::MAX;
 
 pub trait RamMonitor: Send + Sync {
@@ -44,5 +45,15 @@ impl RamMonitor for FixedRam {
             UNKNOWN => None,
             value => Some(value),
         }
+    }
+}
+
+#[derive(Debug, Default, Clone, Copy)]
+pub struct MeminfoRam;
+
+impl RamMonitor for MeminfoRam {
+    fn free_mb(&self) -> Option<u64> {
+        let meminfo = std::fs::read_to_string(MEMINFO_PATH).ok()?;
+        parse_meminfo_available_mb(&meminfo)
     }
 }

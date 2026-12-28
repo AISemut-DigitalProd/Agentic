@@ -53,15 +53,17 @@ function hydrateTranscript(state) {
   if (state.logs.length === 0) renderEmptyThread(chat, state, outputs);
   else replayLogs(chat, state.logs, outputs);
   collapseIdleSteps(chat, state);
+  markRunningStepsPaused(Boolean(state.paused) && !state.running);
 }
 
 window.agentHydrate = function (state) {
   if (!state || typeof state !== 'object') return;
   if (state.status) window.agentStatus(state.status);
   renderAgentQuestion(state.question);
-  if (state.pending) window.agentApproval(state.pending, state.pendingArguments, state.canRememberApproval);
+  if (state.pending) window.agentApproval(state.pending, state.pendingArguments, state.canRememberApproval, state.pendingSummary);
   else window.agentApprovalHide();
   renderRunControls(state);
+  if (typeof state.estop === 'boolean') estopRender(state.estop);
   renderHandoffBanner(state.handoffNotice);
   renderMilestones(state.milestones, state.cycle);
   if (Array.isArray(state.threads)) window.agentThreadsRender(state.threads, state.activeThreadId);

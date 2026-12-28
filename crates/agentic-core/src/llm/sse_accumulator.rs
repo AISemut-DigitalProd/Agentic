@@ -6,6 +6,7 @@ use super::chat_reply::{ChatReply, ToolCall};
 use super::chunk::Chunk;
 use super::error_kind::{ErrorKind, LlmError};
 use super::stream_diagnostics::StreamDiagnostics;
+use super::think_scrubber::ThinkScrubber;
 use super::tool_call_parse::{default_call_id, parse_arguments_text};
 use super::usage_counts::UsageCounts;
 
@@ -30,6 +31,7 @@ pub struct SseAccumulator {
     partial_calls: BTreeMap<usize, PartialToolCall>,
     diagnostics: StreamDiagnostics,
     runaway: bool,
+    scrubber: ThinkScrubber,
 }
 
 impl SseAccumulator {
@@ -84,7 +86,9 @@ impl SseAccumulator {
         self.runaway = true;
     }
 
-    pub fn finish(self, transport_ok: bool) -> Result<ChatReply, LlmError> {
+    pub fn finish(mut self, transport_ok: bool) -> Result<ChatReply, LlmError> {
+        let held_tail = self.scrubber.flush();
+        self.reply.content.push_str(&held_tail);
         let reason = self.failure_reason(transport_ok);
         let tool_calls: Vec<ToolCall> = self
             .partial_calls
@@ -142,9 +146,12 @@ impl SseAccumulator {
             chunks.push(Chunk::Reasoning(text.to_string()));
         }
         if let Some(text) = non_empty_str(&delta["content"]) {
-            self.reply.content.push_str(text);
             self.diagnostics.content_chars += text.chars().count();
-            chunks.push(Chunk::Content(text.to_string()));
+            let visible = self.scrubber.feed(text);
+            if !visible.is_empty() {
+                self.reply.content.push_str(&visible);
+                chunks.push(Chunk::Content(visible));
+            }
         }
         for call in delta["tool_calls"].as_array().into_iter().flatten() {
             chunks.extend(self.apply_tool_delta(call));

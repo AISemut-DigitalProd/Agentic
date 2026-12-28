@@ -5,7 +5,7 @@ mod replies;
 
 use std::time::{Duration, Instant};
 
-use agentic_core::agent::{AgentState, NOT_JSON_NUDGE, ReplyEffect, apply_reply};
+use agentic_core::agent::{AgentState, ReplyEffect, apply_reply};
 use null_ui::NullUi;
 use replies::{MODEL_LABEL, reply_with_call, reply_with_calls, text_reply};
 use serde_json::{Value, json};
@@ -68,25 +68,24 @@ fn json_text_reply_executes_action() {
 }
 
 #[test]
-fn prose_three_times_stops_the_run() {
+fn prose_reply_becomes_the_final_answer_and_stays_in_history() {
     let mut state = running_state();
-    let now = Instant::now();
-    let prose = || Ok(text_reply("hello"));
-    assert_eq!(
-        apply_reply(&mut state, prose(), now, &NullUi),
-        ReplyEffect::Scheduled
-    );
-    assert_eq!(state.messages.last().unwrap()["content"], NOT_JSON_NUDGE);
-    assert_eq!(state.pending_at, Some(now));
-    assert_eq!(
-        apply_reply(&mut state, prose(), now, &NullUi),
-        ReplyEffect::Scheduled
+    let effect = apply_reply(
+        &mut state,
+        Ok(text_reply("  1 USD = 18.429 IDR (frankfurter.app)  ")),
+        Instant::now(),
+        &NullUi,
     );
     assert_eq!(
-        apply_reply(&mut state, prose(), now, &NullUi),
-        ReplyEffect::Stopped
+        effect,
+        ReplyEffect::ExecuteAction(
+            json!({"action":"done","summary":"1 USD = 18.429 IDR (frankfurter.app)"})
+        )
     );
-    assert!(!state.running);
+    let last = state.messages.last().unwrap();
+    assert_eq!(last["role"], "assistant");
+    assert_eq!(last["content"], "  1 USD = 18.429 IDR (frankfurter.app)  ");
+    assert!(state.running);
 }
 
 #[test]

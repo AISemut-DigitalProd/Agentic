@@ -1,0 +1,20 @@
+.replay-step{flex-direction:row;align-items:flex-start;gap:16px}
+.replay-thumb{width:180px;max-width:38%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface-2);flex-shrink:0}
+.replay-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.replay-title{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.replay-preview{color:var(--fg-2);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.recorder-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:var(--pill);background:var(--surface-2);border:1px solid var(--line-2);color:var(--fg-2);font-size:12px;font-weight:600;white-space:nowrap;transition:background .12s,color .12s,border-color .12s}
+.recorder-btn:hover{border-color:var(--danger);color:var(--fg)}
+.recorder-btn svg{color:var(--danger)}
+.recorder-btn.on{background:var(--danger-soft);border-color:var(--danger);color:var(--danger);animation:recorder-pulse 1.4s ease-in-out infinite}
+.recorder-btn:disabled{opacity:.6;cursor:progress}
+@keyframes recorder-pulse{50%{box-shadow:0 0 0 4px var(--danger-soft)}}
+@media (max-width:560px){
+  .replay-step{flex-direction:column}
+  .replay-thumb{width:100%;max-width:none}
+  .recorder-btn span{display:none}
+}
+.parental-cats{display:flex;flex-wrap:wrap;gap:8px}
+.parental-cat{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:var(--pill);border:1px solid var(--line-2);background:var(--surface-2);font-size:13px;cursor:pointer}
+.parental-cat:has(input:checked){border-color:var(--danger);background:var(--danger-soft);color:var(--danger)}
+.parental-cat input{accent-color:var(--danger)}

@@ -6,8 +6,14 @@ pub fn default_call_id(index: usize) -> String {
     format!("call_{index}")
 }
 
+pub const INVALID_ARGUMENTS_KEY: &str = "_invalid_arguments";
+
 pub fn parse_arguments_text(raw: &str) -> Value {
-    serde_json::from_str(raw).unwrap_or_else(|_| json!({}))
+    if raw.trim().is_empty() {
+        return json!({});
+    }
+    serde_json::from_str(raw)
+        .unwrap_or_else(|error| json!({ INVALID_ARGUMENTS_KEY: error.to_string() }))
 }
 
 pub fn parse_message_tool_calls(message: &Value) -> Vec<ToolCall> {

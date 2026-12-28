@@ -9,6 +9,7 @@ use super::idle::{IdleHooks, collect_child_with_idle_timeout};
 use super::meta::meta;
 use super::registry::cli_config;
 use crate::llm::{Chunk, ErrorKind, LlmError};
+use crate::safety::app_env_names;
 
 const EMPTY_PROMPT_ERROR: &str = "Empty prompt for CLI agent";
 
@@ -47,6 +48,9 @@ pub fn execute_cli(
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
+    for name in app_env_names() {
+        command.env_remove(name);
+    }
     if let Some(path) = path_with_extra_dirs() {
         command.env("PATH", path);
     }

@@ -1,3 +1,4 @@
+mod atomic_write;
 mod document_access;
 mod edit;
 mod export;
@@ -16,6 +17,7 @@ mod snapshot;
 mod subdir_hints;
 mod workspace;
 
+pub use atomic_write::write_atomically;
 pub use export::{
     DOWNLOADS_FOLDER, EXPORT_PATH_RELATIVE, artifact_stem, export_download, safe_download_name,
     unique_download_path,

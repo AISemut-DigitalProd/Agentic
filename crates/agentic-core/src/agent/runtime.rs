@@ -1,9 +1,11 @@
+use std::mem;
 use std::sync::Arc;
 use std::sync::mpsc::Receiver;
 use std::time::{Duration, Instant};
 
 use serde_json::Value;
 
+use super::automation::Automation;
 use super::code_runner::CodeRunner;
 use super::completion::CompletionEvent;
 pub use super::continuation::Continuation;
@@ -11,6 +13,8 @@ use super::harness_hooks::HarnessSetup;
 use super::mcp_runner::McpRunner;
 use super::memory_embedder::MemoryEmbedder;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
+use super::replay_recorder::ReplayRecorder;
+use super::safeguards::Safeguards;
 use super::script_runner::ScriptRunner;
 use super::smart_consent::SmartApproval;
 use super::state::AgentState;
@@ -28,8 +32,10 @@ use crate::hot_bookmarks::HotBookmarks;
 use crate::mcp::McpConfig;
 use crate::memory::MemoryStore;
 use crate::output::AgentOutput;
-use crate::scheduler::{ScheduledJobExecutor, Scheduler};
+use crate::replay::FileSnapshot;
+use crate::scheduler::{ClockPort, Scheduler, UtcClock};
 use crate::skills::SkillLibrary;
+use crate::tool_registry::LiveTools;
 use crate::watch::WatchService;
 
 pub const TICK_INTERVAL: Duration = Duration::from_millis(500);
@@ -46,6 +52,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) completions: Receiver<CompletionEvent>,
     pub(super) approvals: Approvals,
     pub(super) context_compress: bool,
+    pub(super) token_budget: u64,
     pub(super) base_prompt: String,
     pub(super) continuation: Continuation,
     pub(super) runs: Option<RunStore>,
@@ -55,13 +62,14 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) embedder: Option<MemoryEmbedder>,
     pub(super) mcp_config: Option<McpConfig>,
     pub(super) mcp: Option<McpRunner>,
+    pub(super) live_tools: LiveTools,
     pub(super) files: Option<FileTools>,
     pub(super) code: Option<CodeRunner>,
     pub(super) script: Option<ScriptRunner>,
     pub(super) outputs: Vec<AgentOutput>,
     pub(super) harness: Option<HarnessSetup>,
     pub(super) scheduler: Option<Scheduler>,
-    pub(super) job_executor: Option<Arc<dyn ScheduledJobExecutor>>,
+    pub(super) automation: Automation,
     pub(super) last_schedule_check: u64,
     pub(super) delegate: Option<DelegateRunner>,
     pub(super) run_serial: u64,
@@ -77,6 +85,10 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) documents: Option<DocumentService>,
     pub(super) shadow: Option<Arc<ShadowCheckpoints>>,
     pub(super) goals: Option<GoalBoard>,
+    pub(super) replay: Option<ReplayRecorder>,
+    pub(super) replay_files: Vec<FileSnapshot>,
+    pub(super) safeguards: Safeguards,
+    pub(super) clock: Arc<dyn ClockPort>,
 }
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
@@ -89,6 +101,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             completions,
             approvals: Approvals::default(),
             context_compress: true,
+            token_budget: super::state::DEFAULT_MAX_RUN_TOKENS,
             base_prompt: String::new(),
             continuation: Continuation::default(),
             runs: None,
@@ -98,13 +111,14 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             embedder: None,
             mcp_config: None,
             mcp: None,
+            live_tools: LiveTools::default(),
             files: None,
             code: None,
             script: None,
             outputs: Vec::new(),
             harness: None,
             scheduler: None,
-            job_executor: None,
+            automation: Automation::default(),
             last_schedule_check: 0,
             delegate: None,
             run_serial: 0,
@@ -120,37 +134,15 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             documents: None,
             shadow: None,
             goals: None,
+            replay: None,
+            replay_files: Vec::new(),
+            safeguards: Safeguards::default(),
+            clock: Arc::new(UtcClock),
         }
     }
 
-    pub fn with_continuation(mut self, continuation: Continuation) -> Self {
-        self.continuation = continuation;
-        self
-    }
-
-    pub fn with_run_store(mut self, runs: RunStore) -> Self {
-        self.runs = Some(runs);
-        self
-    }
-
-    pub fn with_memory(mut self, memory: MemoryStore) -> Self {
-        self.memory = Some(memory);
-        self
-    }
-
-    pub fn with_skills(mut self, skills: SkillLibrary) -> Self {
-        self.skills = Some(skills);
-        self
-    }
-
-    pub fn with_default_skills(mut self) -> Self {
-        self.seed_default_skills = true;
-        self
-    }
-
-    pub fn with_base_prompt(mut self, base_prompt: String) -> Self {
-        self.base_prompt = base_prompt;
-        self
+    pub fn live_tools(&self) -> LiveTools {
+        self.live_tools.clone()
     }
 
     pub fn llm(&self) -> &L {
@@ -159,6 +151,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
 
     pub fn start(&mut self, extra_context: &str, task: &str, now: Instant) {
         self.run_serial = self.run_serial.wrapping_add(1);
+        self.llm.cancel_in_flight();
         if let Some(script) = &self.script {
             script.cancel_active();
         }
@@ -170,10 +163,13 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         {
             skills.ensure_default_skills();
         }
+        self.begin_automation_run();
+        self.begin_replay();
         let mut messages = self.carry_thread(task);
         messages.push(self.task_message(task));
         self.state = AgentState {
             max_steps: self.state.max_steps,
+            todos: mem::take(&mut self.state.todos),
             messages,
             extra_system_context: self.knowledge_context(extra_context, task),
             task: task.to_string(),

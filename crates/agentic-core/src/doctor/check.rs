@@ -1,3 +1,8 @@
+use crate::ui_text::{
+    DOCTOR_FIX_API_KEY, DOCTOR_FIX_BROWSER, DOCTOR_FIX_BUBBLEWRAP, DOCTOR_FIX_OLLAMA,
+    DOCTOR_FIX_TESSERACT, DOCTOR_FIX_WHISPER, localize,
+};
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CheckStatus {
     Passed,
@@ -16,14 +21,14 @@ pub enum FixKind {
 
 impl FixKind {
     pub fn description(self) -> &'static str {
-        match self {
-            Self::InstallWhisper => "Install whisper.cpp for local transcription",
-            Self::InstallTesseract => "Install tesseract for screen text recognition",
-            Self::InstallBubblewrap => "Install bubblewrap for sandboxed commands",
-            Self::InstallOllama => "Install Ollama for local models",
-            Self::ReplaceApiKey => "Open the key settings to replace the failing key",
-            Self::ReconnectBrowser => "Reconnect the browser session",
-        }
+        localize(match self {
+            Self::InstallWhisper => DOCTOR_FIX_WHISPER,
+            Self::InstallTesseract => DOCTOR_FIX_TESSERACT,
+            Self::InstallBubblewrap => DOCTOR_FIX_BUBBLEWRAP,
+            Self::InstallOllama => DOCTOR_FIX_OLLAMA,
+            Self::ReplaceApiKey => DOCTOR_FIX_API_KEY,
+            Self::ReconnectBrowser => DOCTOR_FIX_BROWSER,
+        })
     }
 }
 

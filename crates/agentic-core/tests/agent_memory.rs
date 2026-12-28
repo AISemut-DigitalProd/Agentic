@@ -12,6 +12,7 @@ use std::time::Instant;
 use agentic_core::checkpoint::{RunCheckpoint, RunStore};
 use agentic_core::llm::ChatReply;
 use agentic_core::memory::{MemoryStore, MemoryTarget};
+use agentic_core::safety::unfence;
 use recording_ui::RecordingUi;
 use replies::{reply_with_call, text_reply};
 use serde_json::json;
@@ -87,7 +88,9 @@ fn later_run_sees_saved_memory_in_system_prompt() {
     store.add(MemoryTarget::Memory, "Pakai dark mode").unwrap();
     let (rt, _) = run_with_memory(&store, Vec::new());
     let system = rt.state.messages[0]["content"].as_str().unwrap();
-    assert!(system.contains("=== CURATED MEMORY (MEMORY.md) ===\n- Pakai dark mode\n\nSYS"));
+    assert!(system.contains(
+        "<untrusted_saved_memory>\n=== CURATED MEMORY (MEMORY.md) ===\n- Pakai dark mode\n</untrusted_saved_memory>\n\nSYS"
+    ));
 }
 
 #[test]
@@ -108,7 +111,7 @@ fn memory_search_filters_both_files() {
     let (rt, ui) = run_with_memory(&store, vec![call]);
     assert_eq!(
         tool_contents(&rt)[0],
-        "Memory results for “kopi”:\nMemory:\n- Suka kopi\n- Kopi tanpa gula"
+        "<untrusted_memory>\nMemory results for “kopi”:\nMemory:\n- Suka kopi\n- Kopi tanpa gula\n</untrusted_memory>"
     );
     assert!(
         ui.lines()
@@ -121,7 +124,10 @@ fn memory_search_reports_none() {
     let (_dir, store) = memory();
     let call = reply_with_call("memory_search", json!({"query": "teh"}));
     let (rt, _) = run_with_memory(&store, vec![call]);
-    assert_eq!(tool_contents(&rt)[0], "Memory results for “teh”:\nnone");
+    assert_eq!(
+        tool_contents(&rt)[0],
+        "<untrusted_memory>\nMemory results for “teh”:\nnone\n</untrusted_memory>"
+    );
 }
 
 #[test]
@@ -139,7 +145,7 @@ fn memory_search_adds_matching_browsing_history() {
     let (rt, ui) = run_with_memory(&store, vec![call]);
     assert_eq!(
         tool_contents(&rt)[0],
-        "Memory results for “kopi”:\nMemory:\n- Suka kopi\n\nHistory:\n- Toko Kopi <https://kopi.example/>"
+        "<untrusted_memory>\nMemory results for “kopi”:\nMemory:\n- Suka kopi\n\nHistory:\n- Toko Kopi <https://kopi.example/>\n</untrusted_memory>"
     );
     assert!(
         ui.lines()
@@ -160,7 +166,7 @@ fn session_search_reads_saved_run_files() {
     let call = reply_with_call("session_search", json!({"query": "kereta", "limit": 50}));
     let runs_for_rt = runs.clone();
     let (rt, ui, _) = run_configured(vec![call], TICKS, |rt| rt.with_run_store(runs_for_rt));
-    let content = &tool_contents(&rt)[0];
+    let content = &unfence(&tool_contents(&rt)[0]);
     assert!(content.starts_with("[run-"), "{content}");
     assert!(content.ends_with("] (done) pesan tiket kereta — pesan tiket kereta"));
     assert!(
@@ -173,5 +179,8 @@ fn session_search_reads_saved_run_files() {
 fn session_search_without_matches() {
     let call = reply_with_call("session_search", json!({"query": "zzz"}));
     let (rt, _, _) = run_configured(vec![call], TICKS, |rt| rt);
-    assert_eq!(tool_contents(&rt)[0], "No agent sessions match 'zzz'.");
+    assert_eq!(
+        unfence(&tool_contents(&rt)[0]),
+        "No agent sessions match 'zzz'."
+    );
 }

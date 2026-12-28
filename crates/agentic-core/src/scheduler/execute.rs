@@ -35,6 +35,7 @@ pub struct JobReport {
     pub fallback_steps: usize,
     pub delivered: bool,
     pub delivery_error: Option<String>,
+    pub needs_agent: bool,
 }
 
 pub trait ScheduledJobExecutor: Send + Sync {

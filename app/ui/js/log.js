@@ -1,4 +1,5 @@
 const MS_PER_SECOND = 1000;
+const QUOTA_PAUSE_MARK = '⛔';
 
 window.__agentRenderedCount = 0;
 
@@ -36,7 +37,8 @@ function logStepLine(line, message) {
   stepGroup.dataset.lastTs = String(now);
   body.appendChild(buildStepRow(line, elapsedSec));
   updateStepTitle(stepGroup);
-  if (/^(■|⚠)/.test(message)) hideLiveStrip();
+  if (/^(■|⚠|⛔)/.test(message)) hideLiveStrip();
+  if (message.startsWith(QUOTA_PAUSE_MARK)) markRunningStepsPaused(true);
   if (/^(✅|■|⚠)/.test(message)) finishStepGroup(message.startsWith('■') ? 'Stopped' : 'Completed');
 }
 

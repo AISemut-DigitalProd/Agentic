@@ -2,6 +2,7 @@
 <html lang="id">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>AISemut</title>
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/topbar.css" />
@@ -9,62 +10,48 @@
     <link rel="stylesheet" href="css/steps.css" />
     <link rel="stylesheet" href="css/approval.css" />
     <link rel="stylesheet" href="css/sidebar.css" />
+    <link rel="stylesheet" href="css/shell.css" />
     <link rel="stylesheet" href="css/composer.css" />
     <link rel="stylesheet" href="css/output.css" />
     <link rel="stylesheet" href="css/result.css" />
     <link rel="stylesheet" href="css/live.css" />
-    <link rel="stylesheet" href="css/memory.css" />
-    <link rel="stylesheet" href="css/hot_bookmarks.css" />
     <link rel="stylesheet" href="css/pages.css" />
     <link rel="stylesheet" href="css/full.css" />
     <link rel="stylesheet" href="css/empty.css" />
+    <link rel="stylesheet" href="css/estop.css" />
   </head>
   <body>
 <div class="app">
  <div id="cxBackdrop"></div>
  <aside id="cxSidebar">
-  <div class="cx-brand">
-    <span class="cx-logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3"/><circle cx="12" cy="15.5" r="4"/><path d="M9.5 5 7 2.5M14.5 5 17 2.5"/></svg></span>
-    <b class="cx-wordmark">AISemut</b>
-    <button type="button" class="icon-btn" id="sideCollapse" title="Tutup sidebar" aria-label="Tutup sidebar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
-  </div>
-  <button type="button" class="cx-new" id="cxNewThread">
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
-    <span>Chat baru</span></button>
-  <label class="cx-search">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-    <input type="search" id="cxSearch" placeholder="Cari chat" autocomplete="off">
-  </label>
-  <div class="cx-threads" id="cxThreads"></div>
-  <nav class="cx-nav" id="cxNav">
-    <button type="button" class="cx-navrow" id="agentMem" title="Memori">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-7-4-7 4z"/></svg>
-      <span>Memori</span>
-    </button>
-    <button type="button" class="cx-navrow" id="agentSaveSkill" title="Simpan sesi sebagai skill">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z"/></svg>
-      <span>Simpan sebagai skill</span>
-    </button>
+  <nav class="shell-rail" aria-label="Navigasi utama">
+   <button type="button" class="shell-brand" id="shellBrand" title="AISemut" aria-label="AISemut"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6.5" r="2.5"/><ellipse cx="12" cy="12.5" rx="2.6" ry="3"/><ellipse cx="12" cy="19" rx="3.2" ry="3"/><path d="M10 5 7.5 2.5M14 5l2.5-2.5M9.5 12 5 10M14.5 12 19 10M9.5 14 5 17M14.5 14l4.5 3"/></svg></button>
+   <div class="shell-rail-groups" id="shellRailGroups"></div>
+   <button type="button" class="shell-rail-btn shell-theme" id="shellTheme" title="Ganti tema" aria-label="Ganti tema"></button>
   </nav>
-  <div class="cx-tokens" title="Token sesi ini"><div class="cx-tok"><span>In</span><b id="tokIn">0</b></div><div class="cx-tok"><span>Out</span><b id="tokOut">0</b></div><div class="cx-tok"><span>Cache</span><b id="tokCache">0</b></div><div class="cx-tok"><span>Total</span><b id="tokTotal">0</b></div></div>
+  <div class="shell-ctx">
+   <div class="shell-ctx-head">
+    <b id="shellCtxTitle">Chat</b>
+    <button type="button" class="icon-btn" id="sideCollapse" title="Tutup menu" aria-label="Tutup menu"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+   </div>
+   <div class="shell-chat" id="shellChat">
+    <button type="button" class="cx-new" id="cxNewThread">
+     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+     <span>Chat baru</span></button>
+    <label class="cx-search">
+     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+     <input type="search" id="cxSearch" placeholder="Cari chat" autocomplete="off">
+    </label>
+    <div class="cx-threads" id="cxThreads"></div>
+    <button type="button" class="cx-navrow" id="agentSaveSkill" title="Simpan sesi ini sebagai skill">
+     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z"/></svg>
+     <span>Simpan sebagai skill</span>
+    </button>
+    <div class="cx-tokens" title="Token sesi ini"><div class="cx-tok"><span>In</span><b id="tokIn">0</b></div><div class="cx-tok"><span>Out</span><b id="tokOut">0</b></div><div class="cx-tok"><span>Cache</span><b id="tokCache">0</b></div><div class="cx-tok"><span>Total</span><b id="tokTotal">0</b></div></div>
+   </div>
+   <nav class="shell-pages" id="shellPages" hidden></nav>
+  </div>
  </aside>
- <div class="pane" id="pane-memory" hidden>
-  <div class="subp-head">
-    <div class="subp-l">
-      <button class="subp-back" id="memBack"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Kembali</span></button>
-      <b>Memori</b>
-      <span class="subp-badge" id="memCount">0</span>
-    </div>
-    <button class="subp-danger" id="memClear">Hapus semua</button>
-  </div>
-  <div class="subp-searchbar">
-    <div class="dl-search-wrap">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-      <input class="dl-search" id="memSearch" type="search" placeholder="Cari memori tersimpan…">
-    </div>
-  </div>
-  <div class="list" id="memList"></div>
- </div>
  <div class="pane is-empty" id="pane-agent">
   <header class="topbar">
     <div class="topbar-group">
@@ -73,7 +60,8 @@
       <span id="cliBadge" hidden></span>
     </div>
     <div class="topbar-group">
-      <span class="status-pill" id="agentBadge"><span class="status-dot"></span><span id="agentState">Idle</span></span>
+      <button class="estop-btn" id="agentEstop" title="Hentikan semua aktivitas agent sekarang"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg><span>Darurat</span></button>
+      <span class="status-pill" id="agentBadge"><span class="status-dot"></span><span id="agentState">Siap</span></span>
       <button class="icon-btn" id="agentNew" title="Chat baru" aria-label="Chat baru"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
       <div class="seg">
         <button class="seg-btn" id="agentSplit" title="Tampilan terbagi">Split</button>
@@ -92,25 +80,34 @@
     <span class="ag-live-counts" id="liveCounts"></span>
   </div>
   <section class="empty" id="emptyState">
-    <span class="empty-logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3"/><circle cx="12" cy="15.5" r="4"/><path d="M9.5 5 7 2.5M14.5 5 17 2.5"/></svg></span>
+    <span class="empty-logo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6.5" r="2.5"/><ellipse cx="12" cy="12.5" rx="2.6" ry="3"/><ellipse cx="12" cy="19" rx="3.2" ry="3"/><path d="M10 5 7.5 2.5M14 5l2.5-2.5M9.5 12 5 10M14.5 12 19 10M9.5 14 5 17M14.5 14l4.5 3"/></svg></span>
     <h1 class="empty-title">Apa yang bisa saya bantu?</h1>
     <p class="empty-sub">Beri tugas, agen menyusun langkah dan mengerjakannya langsung di tab aktif.</p>
   </section>
-  <div class="chat" id="chat"></div><div id="histPanel"></div>
+  <div class="chat" id="chat" role="log" aria-label="Percakapan dengan agen"></div><div id="histPanel"></div>
   <div class="dock" id="dock">
    <div id="agentQuestion" class="ag-question" hidden aria-live="polite">
     <div id="agentReplyHint" class="ag-question-hint"></div>
     <div id="agentChoices" class="ag-question-choices"></div>
    </div>
-   <div id="approval" class="appr-card" hidden>
+   <div id="approval" class="appr-card" role="alertdialog" aria-modal="false" aria-labelledby="apprTitle" aria-describedby="apprText" hidden>
+    <div class="appr-head">
+      <div id="apprTitle" class="appr-title"></div>
+      <span id="apprRisk" class="appr-risk" hidden></span>
+    </div>
     <div id="apprText" class="appr-text"></div>
-    <pre id="apprArgs" class="appr-args" hidden></pre>
+    <div id="apprReason" class="appr-reason" hidden></div>
+    <pre id="apprArgs" class="appr-args" aria-label="Detail aksi" hidden></pre>
     <div class="appr-actions">
+      <button class="appr-btn ghost" id="apprDeny">Tolak</button>
       <button class="appr-btn primary" id="apprAllow">Izinkan sekali</button>
       <button class="appr-btn secondary" id="apprAlways" hidden>Selalu izinkan</button>
-      <button class="appr-btn ghost" id="apprDeny">Tolak</button>
     </div>
-    <div id="apprScope" class="appr-scope" hidden>Aksi browser diingat per situs; file, aplikasi, Python, dan MCP berlaku sampai run ini berhenti. Izin otomatis permanen ada di Pengaturan → AI.</div>
+    <div id="apprScope" class="appr-scope" hidden></div>
+   </div>
+   <div id="estopBanner" class="estop-banner" hidden role="alert">
+    <span>Tombol darurat aktif. Jadwal, gateway, dan pekerjaan latar ditahan sampai Anda mematikannya. Perintah yang Anda ketik tetap dijalankan.</span>
+    <button type="button" class="estop-release" id="estopRelease">Matikan darurat</button>
    </div>
    <div class="composer">
     <div class="modelmenu" id="modelMenu"></div>
@@ -121,6 +118,7 @@
       <div class="crow-group">
         <button class="icon-btn" id="attach" title="Lampirkan gambar" aria-label="Lampirkan gambar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
         <button class="icon-btn" id="mention" title="Sebut tab (@)" aria-label="Sebut tab"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg></button>
+        <button class="icon-btn" id="voiceMic" title="Tahan untuk bicara" aria-label="Tahan untuk bicara"></button>
         <button class="modelpill" id="modelBtn" title="Pilih model"><span class="modelNow" id="modelNow">auto</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       </div>
       <div class="crow-group">
@@ -148,6 +146,9 @@
  </section>
 </div>
     <script src="js/ipc.js"></script>
+    <script src="js/kit/icons.js"></script>
+    <script src="js/kit/dom.js"></script>
+    <script src="js/kit/widgets.js"></script>
     <script src="js/chat_icons.js"></script>
     <script src="js/code_copy.js"></script>
     <script src="js/markdown.js"></script>
@@ -169,29 +170,26 @@
     <script src="js/question.js"></script>
     <script src="js/history_groups.js"></script>
     <script src="js/sidebar.js"></script>
+    <script src="js/sidebar_rename.js"></script>
+    <script src="js/thread_delete.js"></script>
     <script src="js/sidebar_drawer.js"></script>
-    <script src="js/threads.js"></script>
-    <script src="js/memory.js"></script>
-    <script src="js/hot_bookmarks.js"></script>
-    <script src="js/nav_icons.js"></script>
+    <script src="js/shell/registry.js"></script>
+    <script src="js/shell/rail.js"></script>
     <script src="js/pages_core.js"></script>
-    <script src="js/pages_runs.js"></script>
-    <script src="js/pages_memory.js"></script>
-    <script src="js/pages_history.js"></script>
-    <script src="js/pages_usage.js"></script>
-    <script src="js/pages_approvals.js"></script>
-    <script src="js/pages_settings.js"></script>
-    <script src="js/pages_cli_agents.js"></script>
+    <script src="js/pages_manifest.js"></script>
+    <script src="js/threads.js"></script>
     <script src="js/output_card.js"></script>
     <script src="js/output_canvas.js"></script>
     <script src="js/output_pane.js"></script>
     <script src="js/output_view.js"></script>
     <script src="js/milestones.js"></script>
+    <script src="js/estop.js"></script>
     <script src="js/hydrate.js"></script>
     <script src="js/cli_badge.js"></script>
     <script src="js/models.js"></script>
     <script src="js/mention.js"></script>
     <script src="js/composer.js"></script>
+    <script src="js/voice_input.js"></script>
     <script src="js/layout.js"></script>
   </body>
 </html>

@@ -1,3 +1,4 @@
+use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -59,10 +60,18 @@ fn is_segment(path: &Path) -> bool {
     named && path.extension().is_some_and(|ext| ext == SEGMENT_EXTENSION)
 }
 
-pub fn system_transcriber() -> WhisperTranscriber<SystemAudioProcess> {
+pub fn resolve_model(env_override: Option<OsString>, configured: &str) -> Option<PathBuf> {
+    let configured = configured.trim();
+    env_override
+        .filter(|value| !value.is_empty())
+        .map(PathBuf::from)
+        .or_else(|| (!configured.is_empty()).then(|| PathBuf::from(configured)))
+}
+
+pub fn system_transcriber(configured_model: &str) -> WhisperTranscriber<SystemAudioProcess> {
     let dirs = std::env::var("PATH")
         .map(|value| path_dirs(&value))
         .unwrap_or_default();
-    let model = std::env::var_os(MODEL_ENV).map(PathBuf::from);
+    let model = resolve_model(std::env::var_os(MODEL_ENV), configured_model);
     WhisperTranscriber::new(SystemAudioProcess, dirs, model)
 }

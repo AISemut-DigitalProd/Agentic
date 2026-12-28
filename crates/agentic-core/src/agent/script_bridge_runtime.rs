@@ -1,5 +1,6 @@
 use serde_json::json;
 
+use super::builtin::builtin_name;
 use super::completion::ActionOutcome;
 use super::observation_event::Observation;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
@@ -24,6 +25,10 @@ fn observation_reply(observation: Observation) -> ScriptReply {
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn accept_script_call(&mut self, call: ScriptCall) {
         let action = tool_call_to_action(&call.tool, &call.args);
+        if let Err(message) = self.admit_script_action(builtin_name(&action), &action) {
+            let _ = call.reply.send(Err(message));
+            return;
+        }
         let result = match self.executor.execute(&action) {
             ActionOutcome::Continue { observation } | ActionOutcome::Wait { observation, .. } => {
                 text_reply(observation)

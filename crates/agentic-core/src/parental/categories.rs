@@ -65,13 +65,13 @@ const GAMES_WORDS: [&str; 3] = ["free robux", "play online games", "game cheats"
 impl Category {
     pub fn label(self) -> &'static str {
         match self {
-            Self::Adult => "adult",
-            Self::Gambling => "gambling",
-            Self::Violence => "violence",
-            Self::Drugs => "drugs",
-            Self::Dating => "dating",
-            Self::SocialMedia => "social media",
-            Self::Games => "games",
+            Self::Adult => "dewasa",
+            Self::Gambling => "judi",
+            Self::Violence => "kekerasan",
+            Self::Drugs => "narkoba",
+            Self::Dating => "kencan",
+            Self::SocialMedia => "media sosial",
+            Self::Games => "gim",
         }
     }
 

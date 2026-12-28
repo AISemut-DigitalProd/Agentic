@@ -56,20 +56,27 @@ fn user_response(question: &ClarifyQuestion, reply: &ClarifyReply) -> Value {
 }
 
 pub async fn run_clarify(port: &dyn ClarifyPort, questions: &[ClarifyQuestion]) -> Value {
-    let mut responses = Vec::new();
-    let mut timed_out = false;
+    let mut replies = Vec::new();
     for question in questions {
-        let reply = if timed_out {
+        let timed_out = replies.contains(&ClarifyReply::TimedOut);
+        replies.push(if timed_out {
             ClarifyReply::TimedOut
         } else {
             port.ask(question).await
-        };
-        timed_out |= reply == ClarifyReply::TimedOut;
-        responses.push(response_entry(question, &reply));
+        });
     }
+    clarify_result(questions, &replies)
+}
+
+pub fn clarify_result(questions: &[ClarifyQuestion], replies: &[ClarifyReply]) -> Value {
+    let responses = questions
+        .iter()
+        .zip(replies)
+        .map(|(question, reply)| response_entry(question, reply))
+        .collect();
     let mut result = Map::new();
     result.insert("responses".to_string(), Value::Array(responses));
-    if timed_out {
+    if replies.contains(&ClarifyReply::TimedOut) {
         result.insert("timed_out".to_string(), json!(true));
         result.insert("notice".to_string(), json!(TIMEOUT_NOTICE));
     }

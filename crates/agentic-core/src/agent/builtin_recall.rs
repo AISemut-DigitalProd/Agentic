@@ -4,6 +4,7 @@ use super::completion::ActionOutcome;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use crate::memory::{MemoryStore, MemoryTarget};
+use crate::safety::fence_untrusted_content;
 use crate::ui_text;
 
 const HISTORY_LIMIT: usize = 10;
@@ -11,6 +12,7 @@ const HISTORY_SINCE: u64 = 0;
 const MEMORY_HEADING: &str = "Memory:";
 const HISTORY_HEADING: &str = "History:";
 const NO_RESULTS: &str = "none";
+const MEMORY_LABEL: &str = "memory";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn memory_search(&mut self, action: &Value) -> ActionOutcome {
@@ -36,7 +38,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             sections.join("\n\n")
         };
         ActionOutcome::Continue {
-            observation: format!("Memory results for “{query}”:\n{body}"),
+            observation: fence_untrusted_content(
+                MEMORY_LABEL,
+                &format!("Memory results for “{query}”:\n{body}"),
+            ),
         }
     }
 }

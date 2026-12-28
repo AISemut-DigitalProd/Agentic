@@ -30,6 +30,17 @@ pub fn preferred_model_labels(settings: &AgentSettings) -> Vec<String> {
         .collect()
 }
 
+pub fn cheap_model_first(mut request: ChatRequest) -> ChatRequest {
+    let cheap = request.auxiliary_label.trim().to_string();
+    if cheap.is_empty() {
+        return request;
+    }
+    let (models, priority_count) = priority_first(std::mem::take(&mut request.models), &[cheap]);
+    request.models = models;
+    request.priority_count = priority_count;
+    request
+}
+
 pub fn priority_first(models: Vec<ModelSpec>, priority: &[String]) -> (Vec<ModelSpec>, usize) {
     let (mut first, rest): (Vec<ModelSpec>, Vec<ModelSpec>) = models
         .into_iter()

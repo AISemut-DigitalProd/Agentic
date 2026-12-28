@@ -600,7 +600,7 @@
   },
   {
     "function": {
-      "description": "Save standalone HTML and show it as a clickable inline output card in AISemut (previewed in the right-side Output Pane, no new tab).",
+      "description": "Save standalone HTML and show it as a clickable inline output card in AISemut (previewed in the right-side Output Pane, no new tab). The preview blocks every remote resource and network request, so inline images as data: URIs or SVG and keep scripts and styles inline.",
       "name": "render_html",
       "parameters": {
         "additionalProperties": true,
@@ -1525,7 +1525,7 @@
   },
   {
     "function": {
-      "description": "Manage the task todo list (list, add, done).",
+      "description": "Manage the task todo list (list, add, done, write). write replaces the whole list (or merges by id when merge is true) and returns the list with a revision number; the active list is restored after context compression.",
       "name": "todo",
       "parameters": {
         "additionalProperties": true,
@@ -1533,16 +1533,52 @@
           "index": {
             "type": "integer"
           },
+          "merge": {
+            "description": "With write: update items by id instead of replacing the list.",
+            "type": "boolean"
+          },
           "op": {
             "enum": [
               "list",
               "add",
-              "done"
+              "done",
+              "write"
             ],
             "type": "string"
           },
           "text": {
             "type": "string"
+          },
+          "todos": {
+            "items": {
+              "properties": {
+                "content": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "parent": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "pending",
+                    "in_progress",
+                    "completed",
+                    "cancelled"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "content",
+                "status"
+              ],
+              "type": "object"
+            },
+            "type": "array"
           }
         },
         "required": [

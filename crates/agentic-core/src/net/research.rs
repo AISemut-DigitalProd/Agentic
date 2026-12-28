@@ -35,10 +35,14 @@ pub async fn web_search(
     policy: &FetchPolicy,
 ) -> Result<String, String> {
     let results = search_results(endpoint, query, limit, policy).await?;
+    Ok(search_results_text(query, &results))
+}
+
+pub(super) fn search_results_text(query: &str, results: &[String]) -> String {
     if results.is_empty() {
-        Ok(format!("No search results for '{query}'."))
+        format!("No search results for '{query}'.")
     } else {
-        Ok(results.join("\n"))
+        results.join("\n")
     }
 }
 

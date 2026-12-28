@@ -3,7 +3,6 @@ use agentic_core::settings::{
     EMBED_URL_SCHEME_ERROR, SANDBOX_MODE_ERROR, SettingsForm, apply_form, validate_form,
 };
 
-#[allow(dead_code)]
 #[path = "support/settings_fixture.rs"]
 mod settings_fixture;
 

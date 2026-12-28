@@ -1,9 +1,11 @@
 pub const STEP_LIMIT_LOG: &str = "⏸ Step soft limit reached — click Resume to continue.";
+pub const TOKEN_BUDGET_LOG: &str = "⏸ This run used {used} tokens, over its {limit}-token budget — click Resume to allow another budget.";
 pub const AUTO_CONTINUE_OFF_LOG: &str =
     "⏸ Auto-Continuation is disabled in Settings — click Resume to continue.";
 pub const PAUSED_LOG: &str = "⏸ Paused by user — click Resume to continue.";
 pub const RESUMED_LOG: &str = "▶ Melanjutkan eksekusi agent…";
 pub const STOPPED_LOG: &str = "■ Stopped.";
+pub const STOPPING_LOG: &str = "■ Stopping after the current action finishes…";
 pub const CHAT_ECHO_LOG: &str = "▶ {text}";
 pub const RETRY_STEP_LOG: &str = "↻ retrying step";
 pub const REVIEW_STARTED_LOG: &str = "🔎 Tinjauan latar: memeriksa memori dan skill…";
@@ -16,8 +18,13 @@ pub const SUMMARY_STARTED_LOG: &str = "🗜 Meringkas riwayat lama dengan model 
 pub const SUMMARY_APPLIED_LOG: &str = "🗜 Riwayat lama diganti ringkasan.";
 pub const NEAR_LIMIT_LOG: &str =
     "⏱ Mendekati batas siklus — sinyal isNearLimit aktif di system prompt.";
+pub const SIDE_ANSWER_LOG: &str = "💡 Jawaban sampingan (/btw) untuk \"{question}\":\n{answer}";
+pub const SIDE_FAILED_LOG: &str = "💡 Pertanyaan sampingan (/btw) gagal: {error}";
+pub const SIDE_NO_AGENT_LOG: &str =
+    "💡 Pertanyaan sampingan (/btw) belum bisa dijawab: agent belum siap.";
 pub const NOTHING_TO_RESUME_LOG: &str = "No agent task to resume.";
 pub const RESUMING_LOG: &str = "↻ Resuming agent run";
+pub const RESUMED_TASK_LOG: &str = "▶ Continue: {task}";
 pub const RUST_STARTED_LOG: &str = "Running a local Rust helper…";
 pub const PYTHON_SUCCESS_LOG: &str = "🐍 execute_python: success";
 pub const PYTHON_ERROR_LOG: &str = "🐍 execute_python: error";
@@ -29,14 +36,25 @@ pub const EMPTY_BUDGET_LOG: &str = "⚠ {summary}";
 pub const EMPTY_STOP_LOG: &str = "⛔ {status}";
 pub const EMPTY_RETRY_LOG: &str = "⚠ Model membalas kosong ({streak}/{limit}) — mencoba lagi…";
 pub const GUARD_RETRY_LOG: &str = "↻ Retry {attempt} for {action_key} ({kind}) in {backoff_ms} ms — {remaining_run} left this run.";
-pub const GUARD_PAUSE_LOG: &str = "⏸ {summary}";
+pub const GUARD_PAUSE_LOG: &str = "⏸ Needs your action: {summary}";
+pub const SOURCE_SKIPPED_LOG: &str =
+    "↪ {tool}: the source refused automated access — trying another source ({count}/{limit}).";
+pub const HOPELESS_STOP_LOG: &str = "■ {status}";
+pub const HOPELESS_NOTICE_LOG: &str = "💡 The run was stopped automatically: {reason} Try again later, or give another source or instruction.";
+pub const SOURCES_BLOCKED_REASON: &str =
+    "{count} sources refused automated access (HTTP 401/403), so the data could not be fetched.";
+pub const RETRY_BUDGET_REASON: &str =
+    "the same steps kept failing and the retry budget ran out. Last error: {summary}";
 pub const CONSENT_WAIT_LOG: &str =
     "⏸ Waiting for permission: {detail}. Use Allow/Deny in the Agent panel.";
 pub const APPROVAL_EXPIRED_LOG: &str = "Approval expired because the target tab or site changed.";
 pub const DENIED_LOG: &str = "✕ Action denied by user.";
+pub const REPEAT_DENIED_LOG: &str = "✕ Skipped an action the user already denied.";
 pub const GRANTED_LOG: &str = "✔ Permission granted for this action.";
 pub const SAVE_FAILED_LOG: &str = "Could not save permission. Retry or choose Allow once.";
 pub const RUN_ALWAYS_LOG: &str = "✔ Always allowed for this agent run. Stop the run to reset; use Settings → AI for persistent auto-allow.";
+pub const RUN_ALWAYS_TOOL_LOG: &str =
+    "✔ {tool} is allowed for the rest of this run. Other high-risk tools still ask first.";
 pub const ALWAYS_ALLOWED_LOG: &str =
     "✔ Always allowed {tool} on {host}. Change it in Permissions & Audit.";
 pub const DISPATCH_WHY_LOG: &str = "💭 {why}";
@@ -58,6 +76,7 @@ pub const CONTEXT_LIMIT_LOG: &str =
     "⚠ Limit API/konteks terdeteksi ({error}) — memicu Auto-Handoff…";
 pub const MODEL_RETRY_LOG: &str = "⚠ {error} — retrying in {wait_secs}s ({attempt}/{max_retries})";
 pub const MODEL_PAUSED_LOG: &str = "⚠ {error} — agent paused";
+pub const QUOTA_EXHAUSTED_LOG: &str = "⛔ Model quota is used up ({error}). Add credits at the provider or pick another model in System → AI Model, then continue.";
 pub const PAPERBANANA_LOG: &str = "🍌 paperbanana {path}";
 pub const REPETITION_TRIMMED_LOG: &str =
     "✂ Balasan model berulang — pengulangan dipotong sebelum disimpan.";
@@ -66,8 +85,8 @@ pub const MODEL_TOOLS_LOG: &str = "🤖 {model} [tools]: {names}";
 pub const SKILL_DRAFT_LOG: &str = "💡 Self-learning: skill draft '{slug}' is ready — save it from Skills or call learn_skill to crystallize it.";
 pub const SKILL_CREATED_LOG: &str = "Skill dibuat: {path}";
 pub const SKILL_CREATE_FAILED_LOG: &str = "Failed to create skill: {error}";
-pub const TEXT_REPLY_STOP_LOG: &str = "Reply still not JSON — stopping.";
-pub const TEXT_REPLY_RETRY_LOG: &str = "Reply was not JSON — asking again.";
+pub const TEXT_REPLY_FINAL_LOG: &str =
+    "Model replied in plain text — treating it as the final answer.";
 pub const TOOL_LOOP_BLOCK_LOG: &str =
     "⚠ Tool loop: a repeated call was skipped and the agent was asked to change strategy.";
 pub const TOOL_LOOP_HALT_LOG: &str =
@@ -84,3 +103,5 @@ pub const MCP_RESOURCE_ERROR_LOG: &str = "MCP resource error: ";
 pub const MCP_RESOURCE_LOG: &str = "🔌 resource {server} {uri}";
 pub const MCP_PROMPT_ERROR_LOG: &str = "MCP prompt error: ";
 pub const MCP_PROMPT_LOG: &str = "🔌 prompt {server} {name}";
+pub const REFS_ATTACHED_LOG: &str = "📎 {count} @-references attached to the prompt.";
+pub const REFS_WARNING_LOG: &str = "⚠ @-reference: {warning}";

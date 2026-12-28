@@ -38,7 +38,7 @@ async fn unauthorized_model_is_skipped_and_breaker_opens() {
             ResponseTemplate::new(401)
                 .set_body_json(json!({"error":{"message":"Invalid API Key"}})),
         )
-        .expect(2)
+        .expect(1)
         .mount(&denied)
         .await;
     any_chat()

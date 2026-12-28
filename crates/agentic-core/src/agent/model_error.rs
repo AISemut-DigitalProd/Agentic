@@ -7,10 +7,10 @@ use super::state::AgentState;
 use super::status::set_status;
 use crate::context::hygiene::compress_history;
 use crate::guard::is_empty_failure;
-use crate::llm::is_context_or_limit_error;
+use crate::llm::{is_context_or_limit_error, is_quota_exhausted, is_rate_limit_error};
 use crate::ui_text::{
     self, CONTEXT_COMPRESSED_LOG, CONTEXT_LIMIT_LOG, MODEL_PAUSED_LOG, MODEL_RETRY_LOG,
-    PAUSED_MODEL_ERROR_STATUS,
+    PAUSED_MODEL_ERROR_STATUS, QUOTA_EXHAUSTED_LOG,
 };
 
 pub const MAX_MODEL_RETRIES: u32 = 3;
@@ -34,7 +34,11 @@ pub fn apply_model_error(
         let models = failed_labels(error).map(str::to_string).collect();
         return apply_empty_reply(state, models, UNKNOWN_INPUT_TOKENS, now, ui);
     }
-    if !is_context_or_limit_error(error) {
+    if is_quota_exhausted(error) {
+        pause_with_log(state, QUOTA_EXHAUSTED_LOG, error, ui);
+        return ReplyEffect::Stopped;
+    }
+    if is_rate_limit_error(error) || !is_context_or_limit_error(error) {
         return retry_model_error(state, error, now, ui);
     }
     if compress_history(&mut state.messages, CONTEXT_KEEP_TAIL, None) {
@@ -74,7 +78,11 @@ pub fn retry_model_error(
 }
 
 pub fn pause_for_model_error(state: &mut AgentState, error: &str, ui: &dyn AgentUi) {
-    ui.log(&ui_text::render(MODEL_PAUSED_LOG, &[("error", error)]));
+    pause_with_log(state, MODEL_PAUSED_LOG, error, ui);
+}
+
+fn pause_with_log(state: &mut AgentState, template: &str, error: &str, ui: &dyn AgentUi) {
+    ui.log(&ui_text::render(template, &[("error", error)]));
     state.running = false;
     state.paused = true;
     set_status(state, ui, PAUSED_MODEL_ERROR_STATUS);

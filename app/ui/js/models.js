@@ -97,7 +97,6 @@ document.getElementById('topModelBtn').onclick = function (e) {
   document.getElementById('modelBtn').click();
 };
 window.addEventListener('resize', positionModelMenu);
-send({ op: 'agentModels' });
 document.getElementById('modelMenu').addEventListener('wheel', function (e) { e.stopPropagation(); }, { passive: true });
 document.addEventListener('click', e => {
   if (!e.target.closest || !e.target.closest('.composer')) {

@@ -4,6 +4,8 @@ mod cached_research;
 mod ddg;
 mod extract_cache;
 mod fetch;
+mod flight_locks;
+mod html_tables;
 mod html_text;
 mod ip;
 mod local_host;
@@ -13,10 +15,11 @@ mod preflight;
 mod research;
 mod search_cache;
 mod target;
+mod web_caches;
 
 pub use body::TOO_LARGE;
 pub use cache_key::{LIMIT_BUCKETS, bucket_limit, normalize_query, search_key};
-pub use cached_research::{cached_search_results, cached_web_extract};
+pub use cached_research::{cached_search_results, cached_web_extract, cached_web_search_report};
 pub use ddg::{MAX_SEARCH_RESULTS, parse_ddg_results, unwrap_ddg_url};
 pub use extract_cache::{
     EXTRACT_CACHE_TTL, ExtractCache, MAX_CACHED_EXTRACT_BYTES, extract_cache_dir,
@@ -34,3 +37,4 @@ pub use research::{
 };
 pub use search_cache::{SEARCH_CACHE_TTL, SearchCache};
 pub use target::NOT_PUBLIC;
+pub use web_caches::WebCaches;

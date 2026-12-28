@@ -5,15 +5,16 @@ const CLI_ARGS_PLACEHOLDER = 'mis. --model terbaik';
 
 const CLI_AGENTS_PAGE = {
   name: 'cliAgents',
+  group: 'system',
+  icon: 'terminal',
+  description: 'Agen CLI lain yang bisa dipanggil AISemut.',
   title: 'CLI Agents',
   rows: [],
   setup(view) {
     this.list = pgEl('div', 'pg-stack-list');
     const actions = pgEl('div', 'pg-actions');
-    actions.append(pgButton('Simpan', 'primary', () => send({ op: 'cliAgentsSave', configs: this.configs() })));
-    this.status = pgEl('div', 'pg-status');
-    this.status.hidden = true;
-    view.body.append(this.list, actions, this.status);
+    actions.append(pgButton('Simpan', 'primary', () => send({ op: 'cliAgentsSave', configs: this.configs() }), 'check'));
+    view.body.append(this.list, actions);
   },
   configs() {
     return this.rows.map(row => ({
@@ -33,26 +34,23 @@ function cliAgentHead(agent, row) {
   row.enabled = pgEl('input', 'pg-switch');
   row.enabled.type = 'checkbox';
   row.enabled.checked = Boolean(agent.enabled);
-  const detected = pgEl('span', 'cli-detected' + (agent.detected ? ' on' : ''),
-    agent.detected ? CLI_DETECTED_LABEL : CLI_MISSING_LABEL);
+  row.enabled.title = 'Aktifkan ' + agent.label;
+  const detected = pgBadge(agent.detected ? CLI_DETECTED_LABEL : CLI_MISSING_LABEL, agent.detected ? 'ok' : 'danger');
   head.append(dot, pgEl('b', 'pg-title', agent.label), detected, row.enabled);
   return head;
 }
 
 function cliAgentRow(agent) {
   const row = { id: agent.id };
-  const box = pgEl('section', 'pg-card cli-row');
-  row.command = pgEl('input', 'pg-input');
-  row.command.placeholder = CLI_COMMAND_PLACEHOLDER;
-  row.command.value = agent.command ?? '';
-  row.extraArgs = pgEl('input', 'pg-input');
-  row.extraArgs.placeholder = CLI_ARGS_PLACEHOLDER;
-  row.extraArgs.value = agent.extraArgs ?? '';
-  const test = pgButton('Tes', 'secondary', () => send({ op: 'cliAgentsTest', agent: agent.id, command: row.command.value.trim() }));
+  const box = pgCard();
+  row.command = pgInput('text', CLI_COMMAND_PLACEHOLDER, agent.command ?? '');
+  row.extraArgs = pgInput('text', CLI_ARGS_PLACEHOLDER, agent.extraArgs ?? '');
+  const test = pgButton('Tes', 'secondary small', () => send({ op: 'cliAgentsTest', agent: agent.id, command: row.command.value.trim() }), 'terminal');
   const actions = pgEl('div', 'pg-actions');
   actions.append(test);
   box.append(cliAgentHead(agent, row), pgEl('div', 'pg-meta', agent.hint),
-    pgField('Perintah', row.command), pgField('Argumen tambahan', row.extraArgs), actions);
+    pgField('Perintah', row.command, 'Biarkan kosong untuk memakai perintah bawaan.'),
+    pgField('Argumen tambahan', row.extraArgs), actions);
   return { row, box };
 }
 
@@ -61,15 +59,17 @@ window.cliAgentsRender = function (payload) {
   window.__cliAgents = agents;
   const built = agents.map(cliAgentRow);
   CLI_AGENTS_PAGE.rows = built.map(entry => entry.row);
-  CLI_AGENTS_PAGE.list.replaceChildren(...built.map(entry => entry.box));
+  if (!built.length) {
+    CLI_AGENTS_PAGE.list.replaceChildren(pgEmpty('Belum ada agen CLI', 'Agen CLI yang didukung akan muncul di sini.', 'terminal'));
+  } else {
+    CLI_AGENTS_PAGE.list.replaceChildren(...built.map(entry => entry.box));
+  }
   window.cliBadgeRefresh();
 };
 
 window.cliAgentsStatus = function (payload) {
   const text = String(payload?.text ?? '');
-  CLI_AGENTS_PAGE.status.hidden = !text;
-  CLI_AGENTS_PAGE.status.textContent = text;
-  CLI_AGENTS_PAGE.status.classList.toggle('pg-error', payload?.ok === false);
+  if (text) pgToast(text, payload?.ok === false ? 'danger' : 'ok');
   if (payload?.ok) send({ op: 'agentModels' });
 };
 

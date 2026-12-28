@@ -18,14 +18,18 @@ pub const ENTRIES: &[Entry] = &[
         "sandbox_mode_error",
         "Mode sandbox harus auto, bwrap, atau docker.",
     ),
+    (
+        "whisper_model_error",
+        "Berkas model Whisper tidak ditemukan.",
+    ),
     ("default_model_label", "Model utama"),
     (
         "model_not_configured_error",
-        "Model belum diatur. Atur URL model dan nama model di Settings.",
+        "Model belum diatur. Atur URL model dan nama model di Pengaturan.",
     ),
     (
         "no_models_error",
-        "Belum ada model AI yang diatur. Buka Settings → Model AI.",
+        "Belum ada model AI yang diatur. Buka Sistem → Model AI.",
     ),
     (
         "connection_timeout_error",

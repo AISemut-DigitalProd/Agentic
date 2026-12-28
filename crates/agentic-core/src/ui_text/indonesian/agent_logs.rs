@@ -7,7 +7,7 @@ pub const ENTRIES: &[Entry] = &[
     ),
     (
         "auto_continue_off_log",
-        "⏸ Lanjut otomatis dinonaktifkan di Settings — klik Lanjutkan untuk meneruskan.",
+        "⏸ Lanjut otomatis dinonaktifkan di Pengaturan — klik Lanjutkan untuk meneruskan.",
     ),
     (
         "paused_log",
@@ -15,6 +15,10 @@ pub const ENTRIES: &[Entry] = &[
     ),
     ("resumed_log", "▶ Melanjutkan eksekusi agent…"),
     ("stopped_log", "■ Dihentikan."),
+    (
+        "stopping_log",
+        "■ Menghentikan setelah aksi saat ini selesai…",
+    ),
     ("chat_echo_log", "▶ {text}"),
     ("retry_step_log", "↻ mengulang langkah"),
     (
@@ -49,6 +53,7 @@ pub const ENTRIES: &[Entry] = &[
         "Tidak ada tugas agent untuk dilanjutkan.",
     ),
     ("resuming_log", "↻ Melanjutkan eksekusi agent"),
+    ("resumed_task_log", "▶ Lanjutkan: {task}"),
     ("rust_started_log", "Menjalankan helper Rust lokal…"),
     ("python_success_log", "🐍 execute_python: berhasil"),
     ("python_error_log", "🐍 execute_python: gagal"),
@@ -68,28 +73,23 @@ pub const ENTRIES: &[Entry] = &[
         "guard_retry_log",
         "↻ Percobaan ulang {attempt} untuk {action_key} ({kind}) dalam {backoff_ms} ms — sisa {remaining_run} di eksekusi ini.",
     ),
-    ("guard_pause_log", "⏸ {summary}"),
+    ("guard_pause_log", "⏸ Perlu tindakan Anda: {summary}"),
     (
-        "consent_wait_log",
-        "⏸ Menunggu izin: {detail}. Gunakan Izinkan/Tolak di panel Agent.",
+        "source_skipped_log",
+        "↪ {tool}: sumber menolak akses otomatis — mencoba sumber lain ({count}/{limit}).",
+    ),
+    ("hopeless_stop_log", "■ {status}"),
+    (
+        "hopeless_notice_log",
+        "💡 Run dihentikan otomatis: {reason} Coba lagi nanti, atau beri sumber/arahan lain.",
     ),
     (
-        "approval_expired_log",
-        "Persetujuan kedaluwarsa karena tab atau situs tujuan berubah.",
-    ),
-    ("denied_log", "✕ Aksi ditolak pengguna."),
-    ("granted_log", "✔ Izin diberikan untuk aksi ini."),
-    (
-        "save_failed_log",
-        "Izin gagal disimpan. Coba lagi atau pilih Izinkan sekali.",
+        "sources_blocked_reason",
+        "{count} sumber menolak akses otomatis (HTTP 401/403), jadi datanya tidak bisa diambil.",
     ),
     (
-        "run_always_log",
-        "✔ Selalu diizinkan selama eksekusi agent ini. Hentikan eksekusi untuk mengatur ulang; gunakan Settings → AI untuk izin otomatis permanen.",
-    ),
-    (
-        "always_allowed_log",
-        "✔ {tool} selalu diizinkan di {host}. Ubah di Permissions & Audit.",
+        "retry_budget_reason",
+        "langkah yang sama terus gagal dan jatah percobaan ulang habis. Galat terakhir: {summary}",
     ),
     ("dispatch_why_log", "💭 {why}"),
     ("dispatch_done_log", "✅ {summary}"),
@@ -140,12 +140,8 @@ pub const ENTRIES: &[Entry] = &[
     ("skill_created_log", "Skill dibuat: {path}"),
     ("skill_create_failed_log", "Gagal membuat skill: {error}"),
     (
-        "text_reply_stop_log",
-        "Balasan masih bukan JSON — berhenti.",
-    ),
-    (
-        "text_reply_retry_log",
-        "Balasan bukan JSON — meminta ulang.",
+        "text_reply_final_log",
+        "Model membalas dengan teks biasa — dipakai sebagai jawaban akhir.",
     ),
     (
         "tool_loop_block_log",
@@ -176,4 +172,21 @@ pub const ENTRIES: &[Entry] = &[
     ("mcp_resource_log", "🔌 resource {server} {uri}"),
     ("mcp_prompt_error_log", "Galat prompt MCP:"),
     ("mcp_prompt_log", "🔌 prompt {server} {name}"),
+    (
+        "side_answer_log",
+        "💡 Jawaban sampingan (/btw) untuk \"{question}\":\n{answer}",
+    ),
+    (
+        "side_failed_log",
+        "💡 Pertanyaan sampingan (/btw) gagal: {error}",
+    ),
+    (
+        "side_no_agent_log",
+        "💡 Pertanyaan sampingan (/btw) belum bisa dijawab: agent belum siap.",
+    ),
+    (
+        "refs_attached_log",
+        "📎 {count} rujukan @ dilampirkan ke prompt.",
+    ),
+    ("refs_warning_log", "⚠ Rujukan @: {warning}"),
 ];

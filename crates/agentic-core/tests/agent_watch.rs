@@ -8,75 +8,18 @@ mod replies;
 mod stub_ports;
 #[path = "support/watch_fakes.rs"]
 mod watch_fakes;
+#[path = "support/watch_harness.rs"]
+mod watch_harness;
 
-use std::sync::Arc;
-use std::sync::mpsc::channel;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use agentic_core::agent::{AgentRuntime, NO_WATCHES, WATCH_UNAVAILABLE};
-use agentic_core::approval::Approvals;
-use agentic_core::scheduler::Scheduler;
-use agentic_core::watch::{WatchChecker, WatchService, WatchStore};
-use fake_clock::FakeClock;
 use recording_ui::RecordingUi;
 use replies::{reply_with_call, text_reply};
 use serde_json::json;
-use stub_ports::{PageStub, QueueLlm, Runtime, tool_contents};
-use tempfile::TempDir;
-use watch_fakes::{FakeLight, FakeNotifier};
-
-const TICKS: u32 = 40;
-const STEP: Duration = Duration::from_secs(2);
-const START: u64 = 1_000;
-const DUE_AFTER_SECS: u64 = 61;
-const CHEAP_PAGE: &str = r#"<span class="price">Rp 499.000</span>"#;
-
-fn drive(rt: &mut Runtime, start: Instant) {
-    for tick in 0..TICKS {
-        rt.tick(start + STEP * tick);
-    }
-}
-
-struct Setup {
-    rt: Runtime,
-    llm: QueueLlm,
-    ui: RecordingUi,
-    clock: FakeClock,
-    notifier: FakeNotifier,
-    _dir: TempDir,
-}
-
-fn setup() -> Setup {
-    let dir = TempDir::new().unwrap();
-    let clock = FakeClock::at(START, 0);
-    let scheduler = Scheduler::new(dir.path().join("jobs.json"), Arc::new(clock.clone()));
-    let store = WatchStore::new(dir.path().join("watches.json"));
-    let checker = WatchChecker::new(Arc::new(FakeLight::page(CHEAP_PAGE)), None);
-    let notifier = FakeNotifier::default();
-    let service = WatchService::new(
-        scheduler.clone(),
-        store,
-        checker,
-        Arc::new(notifier.clone()),
-    );
-    let (ui, llm) = (RecordingUi::default(), QueueLlm::default());
-    let (_sender, receiver) = channel();
-    let rt = AgentRuntime::new(PageStub, llm.clone(), ui.clone(), receiver)
-        .with_approvals(Approvals {
-            auto_allow: true,
-            ..Approvals::default()
-        })
-        .with_scheduler(scheduler)
-        .with_watch(service);
-    Setup {
-        rt,
-        llm,
-        ui,
-        clock,
-        notifier,
-        _dir: dir,
-    }
-}
+use std::sync::mpsc::channel;
+use stub_ports::{PageStub, QueueLlm, tool_contents};
+use watch_harness::*;
 
 #[test]
 fn watch_page_adds_lists_and_stops() {
@@ -133,14 +76,41 @@ fn due_watch_job_runs_check_and_notifies_without_starting_a_run() {
     assert!(!s.rt.state.running);
 
     s.clock.set(START + DUE_AFTER_SECS);
-    s.rt.tick(start + STEP * TICKS);
+    wait_for_check_log(&mut s, start, "dicek");
     assert!(!s.rt.state.running);
     assert_eq!(s.notifier.sent.lock().unwrap().len(), 1);
+    let sent = s.notifier.sent.lock().unwrap()[0].clone();
+    assert_eq!(sent.0, "Pantauan halaman terpenuhi");
+    assert!(sent.1.contains("Rp 499.000"));
     assert!(
         s.ui.lines()
             .iter()
-            .any(|l| l.contains("Page watch check: job-1"))
+            .any(|l| l.contains("Pantauan [job-1] dicek: Rp 499.000"))
     );
+}
+
+#[test]
+fn failed_check_is_logged_and_never_notifies() {
+    let mut s = setup();
+    s.light.set(Err("koneksi putus".to_string()));
+    add_price_watch(&mut s);
+    s.clock.set(START + DUE_AFTER_SECS);
+    wait_for_check_log(&mut s, Instant::now(), "gagal dicek");
+    assert!(s.notifier.sent.lock().unwrap().is_empty());
+}
+
+#[test]
+fn due_check_does_not_block_the_tick() {
+    let mut s = setup();
+    s.light.delay(CHECK_DELAY);
+    add_price_watch(&mut s);
+    s.clock.set(START + DUE_AFTER_SECS);
+    let began = Instant::now();
+    s.rt.tick(began + STEP * TICKS);
+    assert!(began.elapsed() < CHECK_DELAY);
+    assert!(s.notifier.sent.lock().unwrap().is_empty());
+    wait_for_check_log(&mut s, began, "dicek");
+    assert_eq!(s.notifier.sent.lock().unwrap().len(), 1);
 }
 
 #[test]

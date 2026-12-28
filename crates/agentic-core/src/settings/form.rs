@@ -2,20 +2,19 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-use super::agent_settings::{AgentSettings, DEFAULT_PYTHON_MODE};
+use super::agent_settings::AgentSettings;
+use super::extra_keys::rekey_extra_keys;
+use super::form_checks::{has_allowed_scheme, validate_embeddings, view_sandbox_mode};
+use super::form_toggles::SafetyToggles;
+use super::form_voice::VoiceForm;
+use super::llm_options::{LlmOptionsForm, LlmOptionsView};
+use super::locale_setting::{locale_codes, normalize_locale_code, saved_locale};
 use super::secrets::{Secrets, secret_key_for};
-use crate::llm::ModelSpec;
+use crate::llm::{ModelSpec, PROVIDERS, Provider};
 use crate::memory::EMBED_SECRET_KEY;
-
-use crate::ui_text::{
-    BASE_URL_REQUIRED_ERROR, BASE_URL_SCHEME_ERROR, EMBED_PAIR_ERROR, EMBED_URL_SCHEME_ERROR,
-    SANDBOX_MODE_ERROR,
-};
+use crate::ui_text::{BASE_URL_REQUIRED_ERROR, BASE_URL_SCHEME_ERROR, SANDBOX_MODE_ERROR};
 
 pub const SANDBOX_MODES: [&str; 3] = ["auto", "bwrap", "docker"];
-const LEGACY_LOCAL_MODE: &str = "local";
-const LEGACY_LOCAL_TARGET: &str = "bwrap";
-const ALLOWED_SCHEMES: [&str; 2] = ["http://", "https://"];
 const REDACTED: &str = "[REDACTED]";
 
 #[derive(Clone, Default, PartialEq, Eq, Deserialize)]
@@ -30,6 +29,13 @@ pub struct SettingsForm {
     pub embed_base: String,
     pub embed_model: String,
     pub embed_api_key: String,
+    pub locale: String,
+    #[serde(flatten)]
+    pub toggles: SafetyToggles,
+    #[serde(flatten)]
+    pub llm: LlmOptionsForm,
+    #[serde(flatten)]
+    pub voice: VoiceForm,
 }
 
 impl fmt::Debug for SettingsForm {
@@ -45,6 +51,10 @@ impl fmt::Debug for SettingsForm {
             .field("embed_base", &self.embed_base)
             .field("embed_model", &self.embed_model)
             .field("embed_api_key", &REDACTED)
+            .field("locale", &self.locale)
+            .field("toggles", &self.toggles)
+            .field("llm", &self.llm)
+            .field("voice", &self.voice)
             .finish()
     }
 }
@@ -62,6 +72,15 @@ pub struct SettingsView {
     pub embed_base: String,
     pub embed_model: String,
     pub embed_api_key_saved: bool,
+    pub locale: String,
+    pub locales: Vec<&'static str>,
+    pub providers: &'static [Provider],
+    #[serde(flatten)]
+    pub toggles: SafetyToggles,
+    #[serde(flatten)]
+    pub llm: LlmOptionsView,
+    #[serde(flatten)]
+    pub voice: VoiceForm,
 }
 
 pub fn settings_view(settings: &AgentSettings, secrets: &Secrets) -> SettingsView {
@@ -77,6 +96,12 @@ pub fn settings_view(settings: &AgentSettings, secrets: &Secrets) -> SettingsVie
         embed_base: settings.embed_base.clone(),
         embed_model: settings.embed_model.clone(),
         embed_api_key_saved: secrets.get(EMBED_SECRET_KEY).is_some(),
+        locale: saved_locale(settings).code().to_string(),
+        locales: locale_codes(),
+        providers: PROVIDERS,
+        toggles: SafetyToggles::from_settings(settings),
+        llm: LlmOptionsView::from_settings(settings),
+        voice: VoiceForm::from_settings(settings),
     }
 }
 
@@ -91,7 +116,8 @@ pub fn validate_form(form: &SettingsForm) -> Result<(), &'static str> {
     if !SANDBOX_MODES.contains(&form.sandbox_mode.trim()) {
         return Err(SANDBOX_MODE_ERROR);
     }
-    validate_embeddings(form.embed_base.trim(), form.embed_model.trim())
+    validate_embeddings(form.embed_base.trim(), form.embed_model.trim())?;
+    form.voice.validate()
 }
 
 pub fn apply_form(
@@ -106,9 +132,18 @@ pub fn apply_form(
             .models
             .push(AgentSettings::default().models.remove(0));
     }
+    let previous_label = settings.models[0].display_label().to_string();
     apply_main_model(form, &mut settings.models[0], secrets);
+    let current_label = settings.models[0].display_label().to_string();
+    rekey_extra_keys(settings, &previous_label, &current_label);
     settings.python_mode = form.sandbox_mode.trim().to_string();
     settings.agent_auto_allow = form.auto_allow;
+    if let Some(code) = normalize_locale_code(&form.locale) {
+        settings.agent_locale = code.to_string();
+    }
+    form.toggles.apply(settings);
+    form.llm.apply(settings);
+    form.voice.apply(settings);
     settings.embed_base = form.embed_base.trim().to_string();
     settings.embed_model = form.embed_model.trim().to_string();
     let embed_key = form.embed_api_key.trim();
@@ -143,29 +178,4 @@ fn keep_only_stored_keys(settings: &mut AgentSettings, secrets: &Secrets) {
             .unwrap_or_default()
             .to_string();
     }
-}
-
-fn validate_embeddings(base: &str, model: &str) -> Result<(), &'static str> {
-    if base.is_empty() != model.is_empty() {
-        return Err(EMBED_PAIR_ERROR);
-    }
-    if !base.is_empty() && !has_allowed_scheme(base) {
-        return Err(EMBED_URL_SCHEME_ERROR);
-    }
-    Ok(())
-}
-
-fn view_sandbox_mode(stored: &str) -> &str {
-    let mode = stored.trim();
-    if mode == LEGACY_LOCAL_MODE {
-        return LEGACY_LOCAL_TARGET;
-    }
-    SANDBOX_MODES
-        .into_iter()
-        .find(|known| *known == mode)
-        .unwrap_or(DEFAULT_PYTHON_MODE)
-}
-
-fn has_allowed_scheme(url: &str) -> bool {
-    ALLOWED_SCHEMES.iter().any(|scheme| url.starts_with(scheme))
 }

@@ -5,6 +5,7 @@ mod gate_adapter;
 mod parental_adapter;
 mod platform;
 mod router;
+pub mod service;
 pub mod telegram;
 mod types;
 

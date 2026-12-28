@@ -24,16 +24,21 @@ const SKILL_LEDGER_FILE: &str = "skill_ledger.json";
 const TOKEN_STATS_FILE: &str = "token-stats.json";
 const MCP_FILE: &str = "mcp.json";
 const WORKSPACE_DIR: &str = "workspace";
+const SITE_NOTES_DIR: &str = "site-notes";
 const ARTIFACTS_DIR: &str = "artifacts";
 const SESSION_WORKSPACES_DIR: &str = "workspaces";
 const HARNESS_LIBRARY_FILE: &str = "harness/library.json";
 const SCHEDULES_FILE: &str = "agent_schedules.json";
+const WATCHES_FILE: &str = "agent_watches.json";
 const GOALS_FILE: &str = "goals.json";
 const HOT_BOOKMARKS_FILE: &str = "hotbookmarks.json";
 const THREADS_DIR: &str = "agent-threads";
 const PROMPT_HISTORY_FILE: &str = "agent-history.jsonl";
 const CHAT_LOG_FILE: &str = "agent-chat.jsonl";
 const EGRESS_POLICY_FILE: &str = "egress-policy.json";
+const SHELL_HOOKS_FILE: &str = "shell-hooks.json";
+const PENDING_WRITES_DIR: &str = "write-approval";
+const GATEWAY_INBOX_DIR: &str = "gateway-inbox";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppPaths {
@@ -120,6 +125,10 @@ impl AppPaths {
         self.data_dir.join(WORKSPACE_DIR)
     }
 
+    pub fn site_notes_dir(&self) -> PathBuf {
+        self.data_dir.join(SITE_NOTES_DIR)
+    }
+
     pub fn artifacts_dir(&self) -> PathBuf {
         self.data_dir.join(ARTIFACTS_DIR)
     }
@@ -140,6 +149,10 @@ impl AppPaths {
         self.data_dir.join(SCHEDULES_FILE)
     }
 
+    pub fn watches_file(&self) -> PathBuf {
+        self.data_dir.join(WATCHES_FILE)
+    }
+
     pub fn hot_bookmarks_file(&self) -> PathBuf {
         self.data_dir.join(HOT_BOOKMARKS_FILE)
     }
@@ -158,6 +171,18 @@ impl AppPaths {
 
     pub fn egress_policy_file(&self) -> PathBuf {
         self.data_dir.join(EGRESS_POLICY_FILE)
+    }
+
+    pub fn shell_hooks_file(&self) -> PathBuf {
+        self.config_dir.join(SHELL_HOOKS_FILE)
+    }
+
+    pub fn pending_writes_dir(&self) -> PathBuf {
+        self.data_dir.join(PENDING_WRITES_DIR)
+    }
+
+    pub fn gateway_inbox_dir(&self) -> PathBuf {
+        self.data_dir.join(GATEWAY_INBOX_DIR)
     }
 }
 

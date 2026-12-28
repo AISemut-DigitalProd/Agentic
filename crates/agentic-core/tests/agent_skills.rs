@@ -96,7 +96,9 @@ fn create_and_delete_wait_for_approval() {
     assert!(lib.entries().is_empty());
     rt.allow_pending(false, Instant::now());
     let path = lib.dir().join("my-flow.md");
-    assert_eq!(fs::read_to_string(&path).unwrap(), "# Flow");
+    let saved = fs::read_to_string(&path).unwrap();
+    assert!(saved.contains("# Flow"));
+    assert!(saved.contains("provenance: user-requested"));
     let expected = format!("Skill 'My Flow' saved to {}.", path.display());
     assert_eq!(tool_contents(&rt)[0], expected);
     assert!(rt.state.skill_touched);
@@ -114,10 +116,9 @@ fn draft_then_commit_saves_without_approval() {
     let draft = text_reply("{\"action\":\"draft_skill\",\"name\":\"rapi\",\"content\":\"# Rapi\"}");
     let commit = reply_with_call("commit_skill", json!({}));
     let (rt, _) = run(&lib, vec![draft, commit]);
-    assert_eq!(
-        fs::read_to_string(lib.dir().join("rapi.md")).unwrap(),
-        "# Rapi"
-    );
+    let saved = fs::read_to_string(lib.dir().join("rapi.md")).unwrap();
+    assert!(saved.ends_with("# Rapi"));
+    assert!(saved.contains("provenance: user-requested"));
     let contents = tool_contents(&rt);
     assert!(
         contents[0].starts_with("Skill 'rapi' saved to "),

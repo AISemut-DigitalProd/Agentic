@@ -2,13 +2,17 @@ use serde_json::Value;
 
 use super::types::{IrreversibleAction, StepRecord, action_name};
 
-const IRREVERSIBLE_ACTIONS: [(&str, &str); 6] = [
+const IRREVERSIBLE_ACTIONS: [(&str, &str); 7] = [
     ("submit", "A form was submitted"),
     ("submit_form", "A form was submitted"),
     ("send_message", "A message was sent"),
     ("pay", "A payment was made"),
     ("purchase", "A purchase was made"),
     ("publish", "Content was published"),
+    (
+        "navigate",
+        "The page was left and unsaved input there may be lost",
+    ),
 ];
 const CLICK_ACTIONS: [&str; 2] = ["click", "press"];
 const LABEL_KEYS: [&str; 4] = ["label", "text", "name_hint", "target"];

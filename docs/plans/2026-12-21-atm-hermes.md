@@ -155,19 +155,19 @@ Kolom input dan chip di panel peliharaan untuk mengirim perintah tanpa membuka U
 Tiruan `tools/file_state.py`. Cap baca per agent dan kunci per path, supaya subagent tidak menimpa tulisan yang lebih baru.
 
 ### R9. Persetujuan pintar
-- Status: [x] selesai. `approval/smart.rs` + `AgentRuntime::with_smart_approval`; hanya vonis low-risk eksplisit yang melewati prompt. Opt-in, belum dipakai app.
+- Status: [x] selesai. `approval/smart.rs` + `AgentRuntime::with_smart_approval`; hanya vonis low-risk eksplisit yang melewati prompt. Opt-in, belum dipakai app. Disambung: setelan `agent_smart_approval` (bawaan mati) dan toggle "Persetujuan pintar" di Pengaturan, juri `approval/model_judge.rs` memakai model bantu dengan batas 30 detik, host sensitif dan risiko External tidak pernah lewat juri.
 Tiruan `tools/approval_smart.py`. Model murah menilai risiko perintah. Komentar shell dibuang dulu, perintah dibungkus XML, dan instruksi di dalamnya diabaikan. Saat ragu, tetap minta izin pengguna.
 
 ### R10. Cek malware OSV
-- Status: [x] selesai. `mcp/osv_guard.rs` di `StdioPool::with_osv_guard`; blok hanya MAL-*, timeout 300 ms, cache disk, fail-open. Opt-in, belum dipakai app.
+- Status: [x] selesai. `mcp/osv_guard.rs` di `StdioPool::with_osv_guard`; blok hanya MAL-*, timeout 300 ms, cache disk, fail-open. Opt-in, belum dipakai app. Disambung: `mcp_runner` memasang `with_osv_guard` lewat `HttpOsvPort` bila `agent_mcp_osv_check` aktif (bawaan nyala), server yang diblokir dicatat di panel.
 Tiruan `tools/osv_check.py`. Cek advisory MAL-* sebelum server MCP npx atau uvx dijalankan. Sekitar 300 ms, cache di disk, dan tetap lanjut kalau layanan tidak bisa dijangkau.
 
 ### R11. Cache hasil web
-- Status: [x] selesai. `net/search_cache.rs` (TTL 20 menit, bucket limit, single-flight) dan `net/extract_cache.rs` (TTL 1 jam). Opt-in lewat `cached_research`.
+- Status: [x] selesai. `net/search_cache.rs` (TTL 20 menit, bucket limit, single-flight) dan `net/extract_cache.rs` (TTL 1 jam). Opt-in lewat `cached_research`. Disambung: `web_search` dan `web_extract` di app lewat `WebCaches` (dipegang `AppState`), cache dipakai setelah cek keamanan, URL yang memuat placeholder vault tidak di-cache.
 Tiruan `tools/web_result_cache.py`. TTL 20 menit, satu panggilan untuk pencarian identik yang sedang berjalan, batas dibulatkan ke 10, 20, 50, atau 100, dan cache ekstrak di disk. Cache hanya dipakai setelah cek keamanan lolos.
 
 ### R12. Pertanyaan sampingan
-- Status: [x] selesai. `AgentRuntime::ask_side_question`, fork tanpa tool, riwayat utama tidak berubah. Belum ada parsing /btw di app.
+- Status: [x] selesai. `AgentRuntime::ask_side_question`, fork tanpa tool, riwayat utama tidak berubah. Belum ada parsing /btw di app. Disambung: pesan berawalan `/btw` dijawab lewat `ask_side_question` tanpa mengubah run, jawaban dipoll ticker (`side_questions.rs`) dan tampil sebagai baris 💡. `PageAwareLlm` kini meneruskan `ask_side`.
 Tiruan `agent/side_question.py`. Dijawab lewat fork dengan cache yang sama dan tanpa tool, jadi riwayat utama tidak berubah.
 
 ### R13. Petunjuk subfolder
@@ -175,7 +175,7 @@ Tiruan `agent/side_question.py`. Dijawab lewat fork dengan cache yang sama dan t
 Tiruan `agent/subdirectory_hints.py`. Saat tool menyentuh folder yang punya `AGENTS.md`, isinya ditempel ke hasil tool, bukan ke prompt sistem, supaya cache tetap kena.
 
 ### R14. Tool klarifikasi dan todo bernomor revisi
-- Status: [x] selesai. Modul clarify dan todo plus reinject setelah kompresi; belum di-wire ke app.
+- Status: [x] selesai. Modul clarify dan todo plus reinject setelah kompresi; belum di-wire ke app. Disambung: tool `todo` memakai `TodoStore` bernomor revisi (`builtin_todo.rs`) dan disuntik ulang setelah kompresi riwayat; jawaban `ask_user` berpilihan dikirim sebagai hasil clarify terstruktur. UI baru: Todo kini disimpan per thread.
 Tiruan `tools/clarify_tool.py` dan `tools/todo_tool.py`. Pertanyaan pilihan ganda terstruktur untuk pengguna. Todo membawa nomor revisi dan disuntik ulang setelah kompresi H2.
 
 ### R15. Delegasi yang lebih kuat
@@ -187,39 +187,39 @@ Tambahan untuk delegate (sekarang `MAX_ACTIVE_WORKERS=2`):
 - Isolasi git worktree, yang hanya dihapus kalau terbukti bersih (`tools/subagent_worktree.py`).
 
 ### R16. Judul otomatis dua tahap
-- Status: [x] selesai. Judul otomatis (Derived < Llm < User); belum di-wire ke threads/store dan app.
+- Status: [x] selesai. Judul otomatis (Derived < Llm < User); belum di-wire ke threads/store dan app. Disambung: judul turunan dipasang saat pesan pertama, judul LLM diminta di latar saat run berhenti (`title_flow.rs`), rename dengan klik ganda di sidebar menandai judul User.
 Tiruan `agent/title_generator.py`. Judul instan dari aturan, lalu ditingkatkan oleh model murah. Prioritasnya turunan, lalu LLM, lalu pengguna, jadi suntingan pengguna tidak pernah tertimpa.
 
 ### R17. Penyaring tag think saat streaming
-- Status: [x] selesai. Think scrubber; belum dipasang di streaming.
+- Status: [x] selesai. Think scrubber; belum dipasang di streaming. Disambung: `SseAccumulator` menyaring konten streaming lewat `ThinkScrubber`. Jalur non-streaming dan model CLI belum disaring.
 Tiruan `agent/think_scrubber.py`. Tag `<think>` yang baru separuh ditahan dulu saat streaming.
 
 ### R18. Tombol darurat
-- Status: [x] selesai. Marker ESTOP dan gate scheduler; gateway belum ada, PauseGate baru API.
+- Status: [x] selesai. Marker ESTOP dan gate scheduler; gateway belum ada, PauseGate baru API. Disambung: marker ESTOP di `config_dir/ESTOP` menahan job terjadwal dan run non-interaktif, ops `agentEstopOn/Off/Status`, status ikut di hydrate. Belum ada tombol UI. UI baru: Tombol ESTOP ada di topbar UI.
 Tiruan `agent/estop.py`. Satu file penanda menghentikan jadwal dan pekerjaan gateway yang baru.
 
 ### R19. Izin tulis memori dan skill, plus asal-usul
-- Status: [x] selesai. Gate izin tulis dan provenance skill; belum di-wire ke penulis memori/skill.
+- Status: [x] selesai. Gate izin tulis dan provenance skill; belum di-wire ke penulis memori/skill. Disambung: tulisan memori dan skill melewati `write_guard.rs`, ditahan di `PendingStore` bila setelan `agent_memory_write_approval`/`agent_skill_write_approval` aktif (toggle di Pengaturan), disetujui di halaman Izin. Provenance dipasang di create/commit/learn skill.
 Tiruan `tools/write_approval.py` dan `tools/skill_provenance.py`. Tulisan lintas sesi ditahan untuk disetujui. Skill ditandai buatan agent atau permintaan pengguna.
 
 ### R20. Pemindai pola ancaman dan redaksi rahasia
-- Status: [x] selesai. Pustaka pola ancaman dan redaksi 6/4; belum dipasang di konteks, memori, dan hasil tool.
+- Status: [x] selesai. Pustaka pola ancaman dan redaksi 6/4; belum dipasang di konteks, memori, dan hasil tool. Disambung: semua observasi diredaksi di `push_observation`, tulisan memori ditolak bila cocok pola ancaman dan diredaksi bila tidak, isi skill dan file konteks diberi peringatan tanpa dibuang.
 Tiruan `tools/threat_patterns.py` dan `agent/redact.py`. Satu pustaka regex untuk promptware, eksfiltrasi, dan pembajakan peran, yang dipakai di konteks, memori, dan hasil tool. Token pendek disamarkan penuh, token panjang menyisakan 6 karakter awal dan 4 karakter akhir.
 
 ### R21. Hook shell
-- Status: [x] selesai. Hook shell pre/post dengan consent; belum di-wire ke dispatch tool dan app.
+- Status: [x] selesai. Hook shell pre/post dengan consent; belum di-wire ke dispatch tool dan app. Disambung: hook dari `config_dir/shell-hooks.json`, izin pertama lewat kartu izin yang ada, pre-hook di `admit_action` (exit 2 blokir), post-hook setelah outcome. Pre-hook belum bisa mengubah argumen.
 Tiruan `agent/shell_hooks.py`. Hook sebelum dan sesudah tool lewat JSON di stdin dan stdout. Exit code 2 berarti blokir, dan izin diminta saat pertama dipakai.
 
 ### R22. Rujukan @
-- Status: [x] selesai. Ekspansi rujukan @; DiffPort/UrlPort belum punya adapter, belum di-wire ke prompt.
+- Status: [x] selesai. Ekspansi rujukan @; DiffPort/UrlPort belum punya adapter, belum di-wire ke prompt. Disambung: `@file:`, `@folder:`, `@diff`, `@url:` dibentangkan di jalur chat (`refs_flow`) dengan adapter `GitDiffPort` dan `WebUrlPort`, file dijail ke workspace.
 Tiruan `agent/context_references.py`. `@file:`, `@folder:`, `@diff`, dan `@url:` dibentangkan di dalam prompt.
 
 ### R23. Registri model dan reset rate limit
-- Status: [x] selesai. Breaker memakai reset dari header (maks 4 jam) dan tolak per sesi sudah di-wire; registri models.dev baru API tanpa adapter HTTP dan cache disk.
+- Status: [x] selesai. Breaker memakai reset dari header (maks 4 jam) dan tolak per sesi sudah di-wire; registri models.dev baru API tanpa adapter HTTP dan cache disk. UI baru: Registri models.dev punya adapter HTTP dan cache, tampil di halaman LLM.
 Tiruan `agent/models_dev.py`, `agent/rate_limit_tracker.py`, dan `agent/fallback_cooldown.py`. Registri models.dev memakai stale-while-revalidate, ETag, dan backoff 5 menit. `llm/breaker.rs` memakai waktu reset dari header rate limit, bukan cooldown tetap, dan model yang ditolak karena hak akses ditandai per sesi.
 
 ### R24. Kurator skill dan memori beku
-- Status: [x] selesai (API saja). Curator idle-trigger (ClockPort), usage sidecar .usage.json, transisi active/stale/archived, arsip ke skills/.archive tanpa hapus, skip pinned, hanya skill agent-made (provenance R19), FrozenMemory snapshot. Gap: belum di-wire ke runtime/app (tick, record_use, FrozenMemory di system prompt), pass konsolidasi LLM dan laporan curator belum diport, view count belum ada.
+- Status: [x] selesai (API saja). Curator idle-trigger (ClockPort), usage sidecar .usage.json, transisi active/stale/archived, arsip ke skills/.archive tanpa hapus, skip pinned, hanya skill agent-made (provenance R19), FrozenMemory snapshot. Gap: belum di-wire ke runtime/app (tick, record_use, FrozenMemory di system prompt), pass konsolidasi LLM dan laporan curator belum diport, view count belum ada. Disambung: `use_skill` mencatat pemakaian, kurator dicek tiap 60 detik saat agent diam (hanya mengarsipkan), memori diambil sebagai `FrozenMemory` di awal run. Pass konsolidasi LLM belum ada.
 Tiruan `agent/curator.py` dan `tools/skill_usage.py`. Dipicu oleh masa diam, bukan cron. Skill diarsipkan, tidak dihapus. Yang dipin dilewati, dan hanya skill buatan agent yang disentuh (R19). Data pemakaian disimpan di sidecar `.usage.json`. Memori diambil sebagai snapshot beku di awal sesi supaya cache tetap stabil. Ini menggantikan L-H9.
 
 ## Fase 5. Besar dan sisa plan lama
@@ -229,15 +229,15 @@ Tiruan `agent/curator.py` dan `tools/skill_usage.py`. Dipicu oleh masa diam, buk
 Keychain. Pakai Secret Service lewat crate `keyring`, dengan cadangan file 0600. `secrets.json` dipindahkan ke sini.
 
 ### M8. Registri tool terpadu
-- Status: [x] selesai. Modul `tool_registry` (spec, validasi skema, risiko dari consent_spec, audit penolakan), dispatch memakai `ToolRegistry::builtin().admit`, 11 tes. Celah: validasi baru untuk tool `mcp`, consent masih jalur lama, executor browser/desktop dan runner MCP belum lewat registri, tool MCP/WebMCP live belum didaftarkan, panggilan read-only sukses belum diaudit.
+- Status: [x] selesai. Modul `tool_registry` (spec, validasi skema, risiko dari consent_spec, audit penolakan), dispatch memakai `ToolRegistry::builtin().admit`, 11 tes. Celah: validasi baru untuk tool `mcp`, consent masih jalur lama, executor browser/desktop dan runner MCP belum lewat registri, tool MCP/WebMCP live belum didaftarkan, panggilan read-only sukses belum diaudit. UI baru: Panggilan tool live ikut diaudit lewat registri.
 Toolbus. Satu registri bertipe untuk agent, MCP, dan browser, dengan validasi argumen, tingkat risiko per tool, dan audit di satu tempat. Sekarang `approval/risk.rs` dan `audit.rs` dipasang terpisah di setiap jalur.
 
 ### M9. Impor skill dari agent lain
-- Status: [x] selesai. Modul `skills::import` (scan sumber agent lain, batas 256 KiB, provenance `imported`), 5 tes. Celah: belum ada command Tauri, skill bersarang diratakan tanpa file pendukung, nama sama dari dua agent dianggap konflik.
+- Status: [x] selesai. Modul `skills::import` (scan sumber agent lain, batas 256 KiB, provenance `imported`), 5 tes. Celah: belum ada command Tauri, skill bersarang diratakan tanpa file pendukung, nama sama dari dua agent dianggap konflik. UI baru: Halaman Skill di UI dengan impor dari agent lain.
 Perintah opt-in yang hanya membaca, untuk mengimpor skill dari `~/.claude`, `~/.codex`, `~/.gemini`, `~/.hermes`, dan `~/.agents`. Aturan tes `never_reads_other_agent_skill_folders` tetap berlaku untuk pencarian otomatis.
 
 ### M10. Lapisan i18n
-- Status: [x] selesai. `Locale` English/Indonesian, `tr`/`tr_render` dengan fallback English lalu key, `AGENTIC_LOCALE`, 10 tes. Celah: belum ada setting tersimpan, sekitar 236 call site belum dimigrasi. `init_locale_from_env` dipanggil saat app start.
+- Status: [x] selesai. `Locale` English/Indonesian, `tr`/`tr_render` dengan fallback English lalu key, `AGENTIC_LOCALE`, 10 tes. Celah: belum ada setting tersimpan, sekitar 236 call site belum dimigrasi. `init_locale_from_env` dipanggil saat app start. UI baru: Bahasa tersimpan di Pengaturan. Sekitar 31 string log masih literal.
 I18n, dibangun di atas modul teks dari A9.
 
 ### Cek kecil dari prompt
@@ -247,55 +247,55 @@ Pastikan `system.md` memuat dua aturan: berhenti minta lanjut setelah dua kali l
 ### L. Sisa plan lama yang belum dikerjakan
 Masing-masing baru diperinci saat akan dikerjakan:
 - L-F1. Model teks bisa melihat: penomoran elemen, laporan perubahan layar, membaca grafik dan tabel.
-  - Status: [x] selesai. Modul `marks` (click_mark/type_mark/hover_mark via `data-agentic-mark`, cek snapshot basi), `screen_diff` ("tidak ada perubahan") dengan `guard/stagnation`, `table_text`, dan `vision/chart` (grafik batang "perkiraan"). Celah: `marks.js` belum diuji di browser nyata, `table_to_text` belum disambung ke ekstraksi tabel, grafik hanya batang vertikal sederhana.
+  - Status: [x] selesai. Modul `marks` (click_mark/type_mark/hover_mark via `data-agentic-mark`, cek snapshot basi), `screen_diff` ("tidak ada perubahan") dengan `guard/stagnation`, `table_text`, dan `vision/chart` (grafik batang "perkiraan"). Celah: `marks.js` belum diuji di browser nyata, `table_to_text` belum disambung ke ekstraksi tabel, grafik hanya batang vertikal sederhana. UI baru: Tabel halaman disambung ke ekstraksi agent.
 - L-F2. Model teks bisa mendengar.
-  - Status: [x] selesai. Pipeline `audio` di agentic-linux (deteksi, potong, format), port `transcribe` + job, indeks transkrip di memori, tool `transcribe_tab`. Celah: model lewat env `AGENTIC_WHISPER_MODEL`, belum masuk consent_spec dan tool_search, timestamp akhir chunk terakhir nominal, audio tab butuh URL media.
+  - Status: [x] selesai. Pipeline `audio` di agentic-linux (deteksi, potong, format), port `transcribe` + job, indeks transkrip di memori, tool `transcribe_tab`. Celah: model lewat env `AGENTIC_WHISPER_MODEL`, belum masuk consent_spec dan tool_search, timestamp akhir chunk terakhir nominal, audio tab butuh URL media. UI baru: Model whisper diatur di Pengaturan, tidak lagi lewat env saja.
 - L-F3. Belajar dari contoh pengguna.
-  - Status: [x] selesai. Modul `skills::example` (rekam, redaksi rahasia, peringkat selector, belajar jadi skill `dicontohkan`), `recorder.js` dan command `recorder_start`/`recorder_stop`. Celah: belum ada tombol UI, JS dan command belum dites, stop kembali sebelum belajar selesai, merekam tab aktif bukan tab agen.
+  - Status: [x] selesai. Modul `skills::example` (rekam, redaksi rahasia, peringkat selector, belajar jadi skill `dicontohkan`), `recorder.js` dan command `recorder_start`/`recorder_stop`. Celah: belum ada tombol UI, JS dan command belum dites, stop kembali sebelum belajar selesai, merekam tab aktif bukan tab agen. UI baru: Tombol Rekam contoh di topbar memanggil recorder_start/stop.
 - L-F4. Bekerja di akun yang sudah login.
-  - Status: [x] selesai. Daftar situs login per pengguna (`accounts.json`), penjaga kata sandi di `admit_action`, 3 skill akun baru. Celah: belum ada UI kelola daftar, deteksi risiko dan penjaga masih berbasis kata kunci.
+  - Status: [x] selesai. Daftar situs login per pengguna (`accounts.json`), penjaga kata sandi di `admit_action`, 3 skill akun baru. Celah: belum ada UI kelola daftar, deteksi risiko dan penjaga masih berbasis kata kunci. UI baru: Halaman Akun di UI untuk kelola daftar situs login.
 - L-F5. Mengendalikan aplikasi desktop Linux.
-  - Status: [x] selesai. Modul `desktop/accessibility` (AT-SPI via python3 gi, filter, fallback, penomoran, `click_mark` desktop), 2 skill desktop. Celah: belum disambung ke tool/dispatch, AT-SPI belum dites di bus nyata, koordinat fallback tanpa offset `ScreenArea`, state ACTIVE di Wayland bisa hilang, mark tidak dibatalkan oleh aksi lain.
+  - Status: [x] selesai. Modul `desktop/accessibility` (AT-SPI via python3 gi, filter, fallback, penomoran, `click_mark` desktop), 2 skill desktop. Celah: belum disambung ke tool/dispatch, AT-SPI belum dites di bus nyata, koordinat fallback tanpa offset `ScreenArea`, state ACTIVE di Wayland bisa hilang, mark tidak dibatalkan oleh aksi lain. UI baru: Mark desktop disambung ke tool agent. AT-SPI belum dites di perangkat nyata.
 - L-F6. Memantau halaman.
-  - Status: [x] selesai. Modul `watch` (spec, parse angka/kondisi, cek ringan lalu fallback browser, notifier, simpan JSON) dan tool `watch_page` (add/list/stop) via scheduler, maks 10 pantauan, interval min 60 dtk. Celah: belum ada adapter nyata fetch/browser/notifikasi desktop, notifikasi HP belum, app belum membuat `WatchService`, selector hanya bentuk sederhana, teks log belum di i18n.
+  - Status: [x] selesai. Modul `watch` (spec, parse angka/kondisi, cek ringan lalu fallback browser, notifier, simpan JSON) dan tool `watch_page` (add/list/stop) via scheduler, maks 10 pantauan, interval min 60 dtk. Celah: belum ada adapter nyata fetch/browser/notifikasi desktop, notifikasi HP belum, app belum membuat `WatchService`, selector hanya bentuk sederhana, teks log belum di i18n. Disambung: `watch_setup.rs` membuat `WatchService` dengan fetch HTTP publik dan notifier panel + `notify-send`, pengecekan jalan di thread terpisah. Fallback browser belum ada. UI baru: Halaman Pantau di UI.
 - L-F7. Hemat untuk laptop biasa (memakai pola jeda saat tersembunyi dari M3).
-  - Status: [x] selesai. Modul `llm/saving` (klasifikasi tugas, `SavingPolicy`, `route_task` Local/Cheap/Main, `SavingsTracker`) dan `agentic-linux/system/ram` (`ProcMemInfo`), hemat ≥30% pada beban campuran palsu. Celah: belum disambung ke loop agen/klien LLM, belum ada field pengaturan, belum ada UI halaman pemakaian, klasifikasi hanya kata kunci.
+  - Status: [x] selesai. Modul `llm/saving` (klasifikasi tugas, `SavingPolicy`, `route_task` Local/Cheap/Main, `SavingsTracker`) dan `agentic-linux/system/ram` (`ProcMemInfo`), hemat ≥30% pada beban campuran palsu. Celah: belum disambung ke loop agen/klien LLM, belum ada field pengaturan, belum ada UI halaman pemakaian, klasifikasi hanya kata kunci. UI baru: Mode hemat disambung ke loop utama dan tampil di halaman LLM. Belum merutekan panggilan bantu.
 - L-F8. Putar ulang dan batalkan.
-  - Status: [x] selesai. Modul `replay` (simpan langkah + thumbnail port, deteksi aksi tak terbalikkan, undo file, lanjut dari langkah) dan `purge_replay` batas 256 MiB. Celah: belum disambung ke loop agen, belum ada Thumbnailer nyata, belum ada ops/UI app, `purge_replay` belum dipanggil, deteksi tak terbalikkan heuristik.
+  - Status: [x] selesai. Modul `replay` (simpan langkah + thumbnail port, deteksi aksi tak terbalikkan, undo file, lanjut dari langkah) dan `purge_replay` batas 256 MiB. Celah: belum disambung ke loop agen, belum ada Thumbnailer nyata, belum ada ops/UI app, `purge_replay` belum dipanggil, deteksi tak terbalikkan heuristik. UI baru: Replay disambung ke loop agen, halaman Replay dengan undo dan lanjut. Belum ada thumbnail desktop, lanjut belum menavigasi.
 - L-F9. Mode parental: profil, penyaring, izin orang tua, batas waktu, laporan, mode belajar, pengaman.
-  - Status: [x] selesai. Modul `parental` (profil + PIN hash bersalt, sesi orang tua, penyaring 7 kategori 3 lapis, safe search, antrean izin, kuota/jam tidur/jam belajar, laporan harian, mode belajar, pengaman chat/tool/halaman). Celah: belum ada UI app, belum dipanggil runtime/tool browser, laporan belum terjadwal, `AuditLog` belum dipakai, daftar kata/host masih kecil, deteksi heuristik.
+  - Status: [x] selesai. Modul `parental` (profil + PIN hash bersalt, sesi orang tua, penyaring 7 kategori 3 lapis, safe search, antrean izin, kuota/jam tidur/jam belajar, laporan harian, mode belajar, pengaman chat/tool/halaman). Celah: belum ada UI app, belum dipanggil runtime/tool browser, laporan belum terjadwal, `AuditLog` belum dipakai, daftar kata/host masih kecil, deteksi heuristik. UI baru: Mode orang tua ditegakkan di runtime (`parental_refuses` di dispatch, tick parental), halaman dengan PIN, kebijakan, antrean izin, dan laporan. Path namespace anak belum dipakai, belum ada op ganti PIN atau tambah menit.
 - L-H4. Kunci API bergilir.
-  - Status: [x] selesai. `KeyPool`/`KeyPoolSet` (mask kunci, cooldown 60 dtk rate limit / 3600 dtk kuota, `with_rotation`, tampilan kuota dari header). Celah: belum disambung ke `LlmClient`/failover, belum ada field pengaturan, breaker dan endpoint slot belum per kunci, klasifikasi gagal berbasis teks, `from_vault` belum dites.
+  - Status: [x] selesai. `KeyPool`/`KeyPoolSet` (mask kunci, cooldown 60 dtk rate limit / 3600 dtk kuota, `with_rotation`, tampilan kuota dari header). Celah: belum disambung ke `LlmClient`/failover, belum ada field pengaturan, breaker dan endpoint slot belum per kunci, klasifikasi gagal berbasis teks, `from_vault` belum dites. UI baru: Rotasi kunci disambung ke klien LLM dan dikelola di halaman LLM.
 - L-H5. Kode yang memanggil tool.
-  - Status: [x] selesai. Modul `script_rpc` (protokol JSON per baris, batas 100 panggilan / 64 KiB keluaran / 16 KiB per baris, allowlist cocok dengan tool yang ada, tiap panggilan lewat `Approvals` deny-by-default), tool `run_script` di skema, runner bwrap streaming di agentic-linux, jembatan `ScriptCall` ke runtime sehingga skrip bisa memanggil tool browser lewat `ActionExecutor`. Celah: belum ada prompt izin interaktif (yang tidak tercakup izin tersimpan atau auto-allow ditolak), hanya satu panggilan jembatan sekaligus, baru Python yang jalan nyata, belum ada backend docker, belum dites dengan browser nyata (hanya fake).
+  - Status: [x] selesai. Modul `script_rpc` (protokol JSON per baris, batas 100 panggilan / 64 KiB keluaran / 16 KiB per baris, allowlist cocok dengan tool yang ada, tiap panggilan lewat `Approvals` deny-by-default), tool `run_script` di skema, runner bwrap streaming di agentic-linux, jembatan `ScriptCall` ke runtime sehingga skrip bisa memanggil tool browser lewat `ActionExecutor`. Celah: belum ada prompt izin interaktif (yang tidak tercakup izin tersimpan atau auto-allow ditolak), hanya satu panggilan jembatan sekaligus, baru Python yang jalan nyata, belum ada backend docker, belum dites dengan browser nyata (hanya fake). UI baru: Izin skrip interaktif lewat kartu izin. Pilihan Selalu belum terbawa ke izin skrip itu sendiri.
 - L-H7. Profil pengguna.
-  - Status: [x] selesai. `memory::profile` (pengingat rapikan tiap 10 sesi atau 80% anggaran, `ProfileTidier`, izin belajar default mati, belajar situs dan format file favorit dari 5 kunjungan, lihat dan hapus profil). Celah: belum ada UI, belum disambung ke awal/akhir sesi, belum ada tidier berbasis LLM, entri yang dipelajari tidak pernah dihapus otomatis.
+  - Status: [x] selesai. `memory::profile` (pengingat rapikan tiap 10 sesi atau 80% anggaran, `ProfileTidier`, izin belajar default mati, belajar situs dan format file favorit dari 5 kunjungan, lihat dan hapus profil). Celah: belum ada UI, belum disambung ke awal/akhir sesi, belum ada tidier berbasis LLM, entri yang dipelajari tidak pernah dihapus otomatis. UI baru: Halaman Profil pengguna di UI, disambung ke awal dan akhir sesi. Tidier masih berbasis dedupe.
 - L-H8. File konteks (sebagian dicakup R13).
-  - Status: [x] selesai. `context_files` (blok AGENTS.md proyek, kepribadian SOUL.md, catatan per situs dengan fallback domain induk). AGENTS.md workspace dan SOUL.md config disambung ke prompt chat app lewat `compose_context`. Celah: catatan per situs belum disambung ke browser, belum ada UI edit.
+  - Status: [x] selesai. `context_files` (blok AGENTS.md proyek, kepribadian SOUL.md, catatan per situs dengan fallback domain induk). AGENTS.md workspace dan SOUL.md config disambung ke prompt chat app lewat `compose_context`. Celah: catatan per situs belum disambung ke browser, belum ada UI edit. UI baru: Catatan situs disambung ke `PageAwareLlm` dan punya halaman edit.
 - L-H10. Format SKILL.md dan hub.
-  - Status: [x] selesai. `skills::export` (parse dan render SKILL.md, ekspor ke `<tujuan>/<slug>/SKILL.md`, scrub rahasia, query URL, email, telepon, path home, nilai ketikan). Celah: belum ada klien hub, belum ada impor folder SKILL.md hasil ekspor, scrub berbasis regex, belum ada UI.
+  - Status: [x] selesai. `skills::export` (parse dan render SKILL.md, ekspor ke `<tujuan>/<slug>/SKILL.md`, scrub rahasia, query URL, email, telepon, path home, nilai ketikan). Celah: belum ada klien hub, belum ada impor folder SKILL.md hasil ekspor, scrub berbasis regex, belum ada UI. UI baru: Ekspor skill dari halaman Skill.
 - L-H11. Gateway pesan.
-  - Status: [x] selesai. `gateway` (trait `MessagePlatform`, allowlist chat, tombol Setuju/Tolak, adapter gate dan parental, router dengan voice ke transkripsi, payload dan parser Telegram, token dari vault). Celah: belum ada transport HTTP nyata dan loop polling, belum upload screenshot lokal, belum WhatsApp/Discord, allowlist dan token belum ke pengaturan, alur gate belum memanggil `GateApprovals::request`.
+  - Status: [x] selesai. `gateway` (trait `MessagePlatform`, allowlist chat, tombol Setuju/Tolak, adapter gate dan parental, router dengan voice ke transkripsi, payload dan parser Telegram, token dari vault). Celah: belum ada transport HTTP nyata dan loop polling, belum upload screenshot lokal, belum WhatsApp/Discord, allowlist dan token belum ke pengaturan, alur gate belum memanggil `GateApprovals::request`. UI baru: Transport Telegram dan halaman Gateway. Belum memecah pesan 4096 karakter, `ParentalResolver` belum dipasang.
 - L-H12. Jadwal tanpa LLM dan pengiriman hasil.
-  - Status: [x] selesai. `JobKind` Prompt/Script/Skill dan `DeliveryTarget` di job (serde default), `add_no_llm`, `ScriptJobRunner`, `SkillReplayPort` dengan `StepFallback`, `ScheduledJobExecutor`, `DeliveryPort`/`PlatformDelivery`, `AgentRuntime::with_job_executor`. Celah: belum ada executor produksi, app belum menyambung `with_job_executor` dan `PlatformDelivery`, belum ada tes `run_due_schedule` tingkat agen, log job script dan skill menampilkan prompt kosong.
+  - Status: [x] selesai. `JobKind` Prompt/Script/Skill dan `DeliveryTarget` di job (serde default), `add_no_llm`, `ScriptJobRunner`, `SkillReplayPort` dengan `StepFallback`, `ScheduledJobExecutor`, `DeliveryPort`/`PlatformDelivery`, `AgentRuntime::with_job_executor`. Celah: belum ada executor produksi, app belum menyambung `with_job_executor` dan `PlatformDelivery`, belum ada tes `run_due_schedule` tingkat agen, log job script dan skill menampilkan prompt kosong. Disambung: `ProductionJobExecutor` menjalankan job script lewat `LinuxScriptLauncher` di thread terpisah dan mengirim hasil ke panel; job skill memulai run agent terjadwal yang memuat skill. Log job kini menampilkan isi job. UI baru: Halaman Jadwal di UI.
 - L-H13. Tujuan jangka panjang dan Kanban.
-  - Status: [x] selesai. Modul `goals` (tipe goal dan kartu Kanban, store dengan file lock, adapter delegasi, status goal otomatis dari kartu, kartu pindah otomatis dari hasil delegasi, validasi id replay, bukti dan outcome), tool `goal_board`, ops app list/create/add card/move card. Celah: `link_evidence` lama masih tanpa validasi, lock hanya advisory dan lokal, belum ada UI, app belum dijalankan, belum ada tes runtime penuh `accept_delegate`.
+  - Status: [x] selesai. Modul `goals` (tipe goal dan kartu Kanban, store dengan file lock, adapter delegasi, status goal otomatis dari kartu, kartu pindah otomatis dari hasil delegasi, validasi id replay, bukti dan outcome), tool `goal_board`, ops app list/create/add card/move card. Celah: `link_evidence` lama masih tanpa validasi, lock hanya advisory dan lokal, belum ada UI, app belum dijalankan, belum ada tes runtime penuh `accept_delegate`. UI baru: Halaman Tujuan dengan papan Kanban.
 - L-H14. Rollback file.
-  - Status: [x] selesai. `checkpoint::shadow` disambung ke loop agen, tool `rollback`, dan ops app, riwayat dipotong setelah rollback, index rusak fallback ke snapshot replay. Celah: tukar folder↔file, restore symlink, dan pemotongan saat gagal sebagian belum ditangani, objek git tetap tersisa, organize di luar workspace tidak di-checkpoint, prefix artifacts belum jelas, CLI dan selftest belum disambung, belum ada UI.
+  - Status: [x] selesai. `checkpoint::shadow` disambung ke loop agen, tool `rollback`, dan ops app, riwayat dipotong setelah rollback, index rusak fallback ke snapshot replay. Celah: tukar folder↔file, restore symlink, dan pemotongan saat gagal sebagian belum ditangani, objek git tetap tersisa, organize di luar workspace tidak di-checkpoint, prefix artifacts belum jelas, CLI dan selftest belum disambung, belum ada UI. UI baru: Halaman Rollback di UI.
 - L-H15. Proxy egress (brankasnya di M7).
-  - Status: [x] selesai. `vault::egress` disambung lewat hub egress ke bridge dan app, policy host disimpan, rahasia ter-encode diredaksi, cache vault. Celah: hanya placeholder rahasia terdaftar yang dikenali, swap browser, form, dan header belum ada, fetch worker dan install belum disambung, hanya GET, belum ada UI, belum ada adapter Bitwarden/1Password.
+  - Status: [x] selesai. `vault::egress` disambung lewat hub egress ke bridge dan app, policy host disimpan, rahasia ter-encode diredaksi, cache vault. Celah: hanya placeholder rahasia terdaftar yang dikenali, swap browser, form, dan header belum ada, fetch worker dan install belum disambung, hanya GET, belum ada UI, belum ada adapter Bitwarden/1Password. UI baru: Halaman Egress di UI.
 - L-H16. Suara.
-  - Status: [x] selesai. `audio` di agentic-linux dengan recorder pw-record, player pw-play, tabel narasi lebih lengkap, toggle parental, dan narasi disambung ke app. Celah: belum ada toggle di frontend, recorder dan clock belum disambung, belum ada cancel atau antrean, Piper, pw-play, dan pw-record asli belum pernah dijalankan, ganti setting butuh rebuild.
+  - Status: [x] selesai. `audio` di agentic-linux dengan recorder pw-record, player pw-play, tabel narasi lebih lengkap, toggle parental, dan narasi disambung ke app. Celah: belum ada toggle di frontend, recorder dan clock belum disambung, belum ada cancel atau antrean, Piper, pw-play, dan pw-record asli belum pernah dijalankan, ganti setting butuh rebuild. UI baru: Tombol tahan untuk bicara di composer dan toggle narasi di Pengaturan. Belum dicoba dengan pw-record asli.
 - L-H17. Dokumen dan gambar.
   - Status: [x] selesai. Modul `documents` (ekstraksi PDF/DOCX/XLSX ke teks dan tabel, PDF hasil scan lewat port rasterizer dan OCR dengan peta visual, pemilihan provider gambar berlabel `image`), tool `read_document` dan `generate_image`, adapter nyata pdftotext/unzip/pdftoppm/OCR di agentic-linux, `HttpImageGenerator`, nama sheet XLSX dari relasi workbook, disambung ke app. Celah: memakai binary `unzip`, butuh poppler, unzip, dan tesseract terpasang, belum dites pada file nyata, folder temp rasterizer tidak dibersihkan, sambungan app baru dicek kompilasi.
 - L-H18. Profil dan banyak agent.
-  - Status: [x] selesai. Modul `profiles` (AgentProfile Personal/Work/Child/Parent, store berindeks, path data, namespace vault per profil di keyring, folder sesi browser per profil, `resume_parent`), migrasi data lama ke profil default, hapus, ganti nama, ubah jenis, ops app untuk profil. Celah: error migrasi diabaikan, `switchProfile` ke profil Parent memberi `ParentRequired`, migrasi menyalin folder besar, belum ada UI.
+  - Status: [x] selesai. Modul `profiles` (AgentProfile Personal/Work/Child/Parent, store berindeks, path data, namespace vault per profil di keyring, folder sesi browser per profil, `resume_parent`), migrasi data lama ke profil default, hapus, ganti nama, ubah jenis, ops app untuk profil. Celah: error migrasi diabaikan, `switchProfile` ke profil Parent memberi `ParentRequired`, migrasi menyalin folder besar, belum ada UI. UI baru: Halaman Profil agent di UI.
 - L-H19. CLI dan API, termasuk Agentic sebagai server MCP.
   - Status: [x] selesai. Crate `agentic-cli` (binary `agentic`: `run`, `serve` API kompatibel OpenAI di 127.0.0.1:8787 dengan token dari `--token-file` atau `AGENTIC_API_TOKEN`, streaming SSE, timeout 408/504, `mcp` server stdio), `HeadlessRunner` dengan runtime nyata dan aksi berisiko ditolak kecuali `--yes`. Celah: mode headless belum punya tool browser, desktop, MCP, penjadwal, dan delegasi, SSE sekali kirim tanpa keep-alive, jalur tolak tanpa `--yes` belum dites.
 - L-H20. Doctor, update, dan impor.
-  - Status: [x] selesai. `doctor`, `update`, dan impor MCP dengan port nyata, parser TOML penuh, sumber skill Cursor, disambung ke CLI (`agentic doctor`) dan ops app. Celah: update hanya cek tanpa installer, laporan API key belum ada, `browser_connected=false`, perbaikan hanya panduan, belum dukung `.mdc`, belum ada UI, fetch jaringan belum dites, ops app tanpa tes.
+  - Status: [x] selesai. `doctor`, `update`, dan impor MCP dengan port nyata, parser TOML penuh, sumber skill Cursor, disambung ke CLI (`agentic doctor`) dan ops app. Celah: update hanya cek tanpa installer, laporan API key belum ada, `browser_connected=false`, perbaikan hanya panduan, belum dukung `.mdc`, belum ada UI, fetch jaringan belum dites, ops app tanpa tes. UI baru: Halaman Doctor dan impor MCP di UI.
 - L-H21. Ekspor trajectory.
-  - Status: [x] selesai. `checkpoint::trajectory` (ekspor riwayat sesi dengan `scrub_for_export`, observasi replay dan URL disertakan, query dihapus untuk semua skema, gambar opsional base64, file output tidak ditimpa tanpa `--force`), perintah CLI `agentic export-trajectory`, ops app. Celah: `irreversible` dipakai sebagai tanda sensitif, screenshot tidak diburamkan, gambar base64 bisa memuat data pribadi bila diaktifkan, `export_for_paths` belum dites langsung, belum ada UI.
+  - Status: [x] selesai. `checkpoint::trajectory` (ekspor riwayat sesi dengan `scrub_for_export`, observasi replay dan URL disertakan, query dihapus untuk semua skema, gambar opsional base64, file output tidak ditimpa tanpa `--force`), perintah CLI `agentic export-trajectory`, ops app. Celah: `irreversible` dipakai sebagai tanda sensitif, screenshot tidak diburamkan, gambar base64 bisa memuat data pribadi bila diaktifkan, `export_for_paths` belum dites langsung, belum ada UI. UI baru: Ekspor trajectory dari UI.
 - L-H22. Mixture of Agents.
   - Status: [x] selesai. Modul `llm/mixture` (beberapa model menjawab paralel lalu agregator menggabungkan, `MixtureCaller`, langkah mixture di loop agen), pengaturan `agent_mixture` mati secara default. Celah: belum ada UI pengaturan, `BridgeCaller` belum dites dengan model nyata.
 

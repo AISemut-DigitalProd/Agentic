@@ -1,21 +1,24 @@
 pub mod layout;
+mod room;
 
 use tauri::{
-    AppHandle, Manager, PhysicalPosition, PhysicalSize, Webview, WebviewBuilder, WebviewUrl,
-    Window,
+    AppHandle, Manager, PhysicalPosition, PhysicalSize, Webview, WebviewBuilder, WebviewUrl, Window,
 };
 
 use crate::state::AppState;
 
 use layout::{PanelMode, Rect, ShellLayout, compute_layout};
+use room::{ContentRoom, track_content_room};
 
 pub const MAIN_WINDOW: &str = "main";
 pub const TAB_STRIP_LABEL: &str = "tabstrip";
 pub const AGENT_LABEL: &str = "agent";
 pub const TAB_LABEL_PREFIX: &str = "tab-";
-const WINDOW_TITLE: &str = "AISemut_Agentic";
+const WINDOW_TITLE: &str = "AISemut Agentic";
 const WINDOW_WIDTH: f64 = 1280.0;
 const WINDOW_HEIGHT: f64 = 820.0;
+const MIN_WINDOW_WIDTH: f64 = 900.0;
+const MIN_WINDOW_HEIGHT: f64 = 600.0;
 const TAB_STRIP_PAGE: &str = "tabs.html";
 const AGENT_PAGE: &str = "agent.html";
 
@@ -23,7 +26,10 @@ pub fn build_main_window(app: &AppHandle) -> tauri::Result<Window> {
     let window = tauri::window::WindowBuilder::new(app, MAIN_WINDOW)
         .title(WINDOW_TITLE)
         .inner_size(WINDOW_WIDTH, WINDOW_HEIGHT)
+        .min_inner_size(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
         .build()?;
+    app.manage(ContentRoom::default());
+    track_content_room(&window)?;
     let layout = current_layout(&window, app.state::<AppState>().panel_mode())?;
     add_shell_child(&window, TAB_STRIP_LABEL, TAB_STRIP_PAGE, layout.tab_strip)?;
     add_shell_child(&window, AGENT_LABEL, AGENT_PAGE, layout.panel)?;
@@ -31,8 +37,14 @@ pub fn build_main_window(app: &AppHandle) -> tauri::Result<Window> {
 }
 
 pub fn current_layout(window: &Window, mode: PanelMode) -> tauri::Result<ShellLayout> {
-    let size = window.inner_size()?;
     let scale = window.scale_factor()?;
+    let room = window
+        .try_state::<ContentRoom>()
+        .and_then(|room| room.physical(scale));
+    let size = match room {
+        Some(size) => size,
+        None => window.inner_size()?,
+    };
     Ok(compute_layout(size.width, size.height, scale, mode))
 }
 

@@ -101,7 +101,7 @@ fn push_note(stats: &mut SkillStats, note: &str) {
     stats.learned_notes.drain(0..overflow);
 }
 
-fn save_ledger(path: &Path, ledger: &Ledger) {
+pub(super) fn save_ledger(path: &Path, ledger: &Ledger) {
     if let Some(parent) = path.parent()
         && let Err(error) = fs::create_dir_all(parent)
     {

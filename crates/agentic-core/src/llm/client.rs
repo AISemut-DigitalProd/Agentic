@@ -7,6 +7,8 @@ use super::chat_reply::ChatReply;
 use super::chunk::Chunk;
 use super::endpoint_slots::EndpointSlots;
 use super::failover;
+use super::key_pool_set::KeyPoolSet;
+use super::key_rotation::SharedKeyPool;
 use super::model_spec::ModelSpec;
 use super::switch_mode::{RoundRobinCursor, SwitchMode};
 pub use crate::ui_text::{MODEL_NOT_CONFIGURED_ERROR, NO_MODELS_ERROR};
@@ -30,6 +32,7 @@ pub struct LlmClient {
     pub(super) cursor: RoundRobinCursor,
     pub(super) slots: EndpointSlots,
     pub(super) token_stats: TokenStats,
+    pub(super) key_pools: KeyPoolSet,
 }
 
 impl LlmClient {
@@ -40,12 +43,26 @@ impl LlmClient {
             cursor: RoundRobinCursor::default(),
             slots: EndpointSlots::new(),
             token_stats: TokenStats::default(),
+            key_pools: KeyPoolSet::default(),
         }
     }
 
     pub fn with_token_stats(mut self, token_stats: TokenStats) -> Self {
         self.token_stats = token_stats;
         self
+    }
+
+    pub fn with_key_pools(mut self, key_pools: KeyPoolSet) -> Self {
+        self.key_pools = key_pools;
+        self
+    }
+
+    pub fn key_pools(&self) -> &KeyPoolSet {
+        &self.key_pools
+    }
+
+    pub(super) fn pool_for(&self, spec: &ModelSpec) -> Option<SharedKeyPool> {
+        self.key_pools.pool(spec.display_label())
     }
 
     pub async fn chat_stream(

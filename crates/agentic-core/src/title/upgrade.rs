@@ -16,6 +16,7 @@ pub trait TitlePort: Send + Sync {
 pub fn title_prompt(opener: &str, reply: &str) -> String {
     format!(
         "Write a title of at most {MAX_TITLE_WORDS} words for this conversation. \
+         Use the same language as the user's message. \
          Reply with the title only.\n\nUser:\n{}\n\nAssistant:\n{}",
         clip(opener),
         clip(reply)

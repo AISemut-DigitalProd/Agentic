@@ -4,7 +4,7 @@ use agentic_core::agent::{ActionExecutor, ActionOutcome, CompletionEvent, PageVi
 use serde_json::Value;
 use tauri::AppHandle;
 
-use super::actions::{nth_tab_host, route};
+use super::actions::{nth_tab_host, prefetch_research, route};
 use super::narration::Narration;
 use super::panel_ui::emit_log;
 use crate::tabs::{agent_webview, tab_id_of};
@@ -67,5 +67,9 @@ impl ActionExecutor for PageExecutor {
 
     fn tab_host(&self, index: usize) -> Option<String> {
         nth_tab_host(self, index)
+    }
+
+    fn prefetch(&self, actions: &[Value]) {
+        prefetch_research(&self.app, actions);
     }
 }

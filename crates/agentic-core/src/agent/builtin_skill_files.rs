@@ -4,7 +4,9 @@ use super::builtin_skills::SKILLS_UNAVAILABLE;
 use super::completion::ActionOutcome;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
+use super::skill_provenance::tag_skill_file;
 use crate::ui_text;
+use crate::write_approval::author_for;
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn create_skill(&mut self, action: &Value) -> ActionOutcome {
@@ -96,6 +98,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn save_skill(&self, name: &str, body: &str) -> Result<String, String> {
         let skills = self.skills.as_ref().ok_or(SKILLS_UNAVAILABLE)?;
         let path = skills.create(name, body)?;
+        tag_skill_file(&path, author_for(self.safeguards.origin()));
         Ok(path.to_string_lossy().into_owned())
     }
 }

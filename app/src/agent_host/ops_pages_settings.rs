@@ -1,7 +1,13 @@
-use agentic_core::llm::{CONNECTION_TEST_TIMEOUT, test_connection};
+use agentic_core::llm::{CONNECTION_TEST_TIMEOUT, connection_failure_hint, test_connection};
 use agentic_core::settings::{
-    SettingsForm, apply_form, form_model, load_secrets, load_settings, save_secrets, save_settings,
-    settings_view, validate_form,
+    SettingsForm, apply_form, apply_saved_locale, form_model, load_secrets, load_settings,
+    save_secrets, save_settings, secrets_in_plaintext, settings_view, validate_form,
+};
+use agentic_core::ui_text::{
+    SETTINGS_BUSY_MESSAGE, SETTINGS_CONNECTED_MESSAGE, SETTINGS_INVALID_FORM_MESSAGE,
+    SETTINGS_RELOAD_FAILED_MESSAGE, SETTINGS_RELOADED_MESSAGE, SETTINGS_SAVE_FAILED_MESSAGE,
+    SETTINGS_SAVED_RELOADING_MESSAGE, SETTINGS_TEST_FAILED_MESSAGE, SETTINGS_TEST_HINTED_MESSAGE,
+    SETTINGS_TESTING_MESSAGE, localize, render as render_text,
 };
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
@@ -14,15 +20,7 @@ use crate::state::AppState;
 const RENDER_EVENT: &str = "settingsRender";
 const STATUS_EVENT: &str = "settingsStatus";
 const FORM_FIELD: &str = "form";
-const BUSY_MESSAGE: &str = "Agen sedang berjalan. Hentikan dulu sebelum menyimpan pengaturan.";
-const INVALID_FORM_MESSAGE: &str = "Isi formulir tidak dapat dibaca.";
-const SAVED_RELOADING_MESSAGE: &str = "Tersimpan. Memuat ulang model…";
-const RELOADED_MESSAGE: &str = "Tersimpan. Model baru siap dipakai.";
-const RELOAD_FAILED_PREFIX: &str = "Tersimpan, tetapi model gagal dimuat: ";
-const SAVE_FAILED_PREFIX: &str = "Gagal menyimpan: ";
-const TESTING_MESSAGE: &str = "Menguji koneksi…";
-const CONNECTED_PREFIX: &str = "Terhubung ke ";
-const TEST_FAILED_PREFIX: &str = "Gagal: ";
+const PLAINTEXT_FIELD: &str = "plaintextSecrets";
 
 pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
     match op {
@@ -40,7 +38,11 @@ fn render(app: &AppHandle, status: &str) {
     emit(
         app,
         RENDER_EVENT,
-        json!({ "settings": view, "status": status }),
+        json!({
+            "settings": view,
+            "status": status,
+            PLAINTEXT_FIELD: secrets_in_plaintext(paths),
+        }),
     );
 }
 
@@ -52,7 +54,7 @@ fn parse_form(payload: &Value) -> Option<SettingsForm> {
     serde_json::from_value(payload[FORM_FIELD].clone()).ok()
 }
 
-fn agent_running(app: &AppHandle) -> bool {
+pub(super) fn agent_running(app: &AppHandle) -> bool {
     app.state::<AgentHost>()
         .runtime()
         .as_ref()
@@ -61,15 +63,19 @@ fn agent_running(app: &AppHandle) -> bool {
 
 fn save(app: &AppHandle, payload: &Value) {
     if agent_running(app) {
-        return emit_status(app, false, BUSY_MESSAGE);
+        return emit_status(app, false, localize(SETTINGS_BUSY_MESSAGE));
     }
     let Some(form) = parse_form(payload) else {
-        return emit_status(app, false, INVALID_FORM_MESSAGE);
+        return emit_status(app, false, localize(SETTINGS_INVALID_FORM_MESSAGE));
     };
     if let Err(error) = store_form(app, &form) {
-        return emit_status(app, false, &format!("{SAVE_FAILED_PREFIX}{error}"));
+        return emit_status(
+            app,
+            false,
+            &render_text(SETTINGS_SAVE_FAILED_MESSAGE, &[("error", &error)]),
+        );
     }
-    render(app, SAVED_RELOADING_MESSAGE);
+    render(app, localize(SETTINGS_SAVED_RELOADING_MESSAGE));
     reload_models(app);
 }
 
@@ -79,24 +85,28 @@ fn store_form(app: &AppHandle, form: &SettingsForm) -> Result<(), String> {
     let mut secrets = load_secrets(paths);
     apply_form(form, &mut settings, &mut secrets)?;
     save_secrets(paths, &secrets).map_err(|error| error.to_string())?;
-    save_settings(paths, &settings).map_err(|error| error.to_string())
+    save_settings(paths, &settings).map_err(|error| error.to_string())?;
+    apply_saved_locale(&settings);
+    Ok(())
 }
 
 fn reload_models(app: &AppHandle) {
     let setup = spawn_setup(app.clone());
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
-        match setup.await {
-            Ok(Ok(())) => emit_status(&app, true, RELOADED_MESSAGE),
-            Ok(Err(error)) => emit_status(&app, false, &format!("{RELOAD_FAILED_PREFIX}{error}")),
-            Err(error) => emit_status(&app, false, &format!("{RELOAD_FAILED_PREFIX}{error}")),
-        }
+        let failure = match setup.await {
+            Ok(Ok(())) => return emit_status(&app, true, localize(SETTINGS_RELOADED_MESSAGE)),
+            Ok(Err(error)) => error,
+            Err(error) => error.to_string(),
+        };
+        let message = render_text(SETTINGS_RELOAD_FAILED_MESSAGE, &[("error", &failure)]);
+        emit_status(&app, false, &message);
     });
 }
 
 fn test(app: &AppHandle, payload: &Value) {
     let Some(form) = parse_form(payload) else {
-        return emit_status(app, false, INVALID_FORM_MESSAGE);
+        return emit_status(app, false, localize(SETTINGS_INVALID_FORM_MESSAGE));
     };
     if let Err(error) = validate_form(&form) {
         return emit_status(app, false, error);
@@ -104,12 +114,26 @@ fn test(app: &AppHandle, payload: &Value) {
     let settings = load_settings(&app.state::<AppState>().paths);
     let stored = settings.models.into_iter().next().unwrap_or_default();
     let model = form_model(&form, &stored);
-    emit_status(app, true, TESTING_MESSAGE);
+    emit_status(app, true, localize(SETTINGS_TESTING_MESSAGE));
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         match test_connection(model, CONNECTION_TEST_TIMEOUT).await {
-            Ok(name) => emit_status(&app, true, &format!("{CONNECTED_PREFIX}{name}")),
-            Err(error) => emit_status(&app, false, &format!("{TEST_FAILED_PREFIX}{error}")),
+            Ok(name) => emit_status(
+                &app,
+                true,
+                &render_text(SETTINGS_CONNECTED_MESSAGE, &[("name", &name)]),
+            ),
+            Err(error) => emit_status(&app, false, &failure_text(&error)),
         }
     });
+}
+
+fn failure_text(error: &str) -> String {
+    match connection_failure_hint(error) {
+        Some(hint) => render_text(
+            SETTINGS_TEST_HINTED_MESSAGE,
+            &[("hint", localize(hint)), ("error", error)],
+        ),
+        None => render_text(SETTINGS_TEST_FAILED_MESSAGE, &[("error", error)]),
+    }
 }

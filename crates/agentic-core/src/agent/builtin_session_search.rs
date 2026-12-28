@@ -5,9 +5,11 @@ use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use super::session_search_format::{format_hits, format_summaries, format_view};
 use crate::checkpoint::{DEFAULT_SCROLL_WINDOW, RunStore};
+use crate::safety::fence_untrusted_content;
 use crate::ui_text;
 
 const DEFAULT_SESSION_LIMIT: u64 = 5;
+const SESSION_LABEL: &str = "past_sessions";
 const MIN_SESSION_LIMIT: u64 = 1;
 const MAX_SESSION_LIMIT: u64 = 20;
 
@@ -65,7 +67,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let request = SessionRequest::parse(action);
         let (log, observation) = answer(self.runs.as_ref(), &request);
         self.ui.log(&log);
-        ActionOutcome::Continue { observation }
+        ActionOutcome::Continue {
+            observation: fence_untrusted_content(SESSION_LABEL, &observation),
+        }
     }
 }
 

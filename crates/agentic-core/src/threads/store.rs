@@ -5,7 +5,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::output::AgentOutput;
+use crate::replay::{is_resume_title, resume_instruction};
 use crate::settings::{create_private_dir, write_private};
+use crate::title::{TitleSource, derive_title};
+use crate::todo::TodoItem;
 
 const THREAD_EXTENSION: &str = "json";
 
@@ -14,11 +17,17 @@ const THREAD_EXTENSION: &str = "json";
 pub struct AgentThread {
     pub id: String,
     pub title: String,
+    #[serde(default)]
+    pub title_source: Option<TitleSource>,
     pub created_at: u64,
     pub updated_at: u64,
     pub logs: Vec<String>,
     pub outputs: Vec<AgentOutput>,
     pub messages: Vec<Value>,
+    #[serde(default)]
+    pub todos: Vec<TodoItem>,
+    #[serde(default)]
+    pub todo_revision: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -57,6 +66,13 @@ impl ThreadStore {
         serde_json::from_str(&body).ok()
     }
 
+    pub fn delete(&self, id: &str) -> Result<(), String> {
+        if !is_safe_id(id) {
+            return Err(format!("Invalid thread id: {id}"));
+        }
+        fs::remove_file(self.file(id)).map_err(|error| error.to_string())
+    }
+
     pub fn summaries(&self) -> Vec<ThreadSummary> {
         let mut summaries: Vec<ThreadSummary> = fs::read_dir(&self.dir)
             .into_iter()
@@ -66,8 +82,8 @@ impl ThreadStore {
             .filter_map(|body| serde_json::from_str::<AgentThread>(&body).ok())
             .map(|thread| ThreadSummary {
                 output_count: thread.outputs.len(),
+                title: summary_title(&thread),
                 id: thread.id,
-                title: thread.title,
                 updated_at: thread.updated_at,
             })
             .collect();
@@ -78,6 +94,20 @@ impl ThreadStore {
     fn file(&self, id: &str) -> PathBuf {
         self.dir.join(format!("{id}.{THREAD_EXTENSION}"))
     }
+}
+
+fn summary_title(thread: &AgentThread) -> String {
+    if !is_resume_title(&thread.title) {
+        return thread.title.clone();
+    }
+    thread
+        .messages
+        .iter()
+        .find(|message| message["role"] == "user")
+        .and_then(|message| message["content"].as_str())
+        .and_then(resume_instruction)
+        .and_then(derive_title)
+        .unwrap_or_else(|| thread.title.clone())
 }
 
 fn is_safe_id(id: &str) -> bool {

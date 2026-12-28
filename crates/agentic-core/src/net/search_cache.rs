@@ -1,20 +1,20 @@
 use std::collections::HashMap;
 use std::future::Future;
-use std::sync::{Arc, Mutex};
+use std::sync::Mutex;
 use std::time::Duration;
 
 use tokio::time::Instant;
 
+use super::flight_locks::FlightLocks;
+
 pub const SEARCH_CACHE_TTL: Duration = Duration::from_secs(20 * 60);
-const FLIGHT_HOLDERS_WHEN_IDLE: usize = 2;
 
 type Entries = HashMap<String, (Instant, Vec<String>)>;
-type Flights = HashMap<String, Arc<tokio::sync::Mutex<()>>>;
 
 pub struct SearchCache {
     ttl: Duration,
     entries: Mutex<Entries>,
-    flights: Mutex<Flights>,
+    flights: FlightLocks,
 }
 
 impl Default for SearchCache {
@@ -28,7 +28,7 @@ impl SearchCache {
         Self {
             ttl,
             entries: Mutex::default(),
-            flights: Mutex::default(),
+            flights: FlightLocks::default(),
         }
     }
 
@@ -40,15 +40,14 @@ impl SearchCache {
         if let Some(hit) = self.fresh(key) {
             return Ok(hit);
         }
-        let flight = self.flight(key);
-        let guard = flight.lock().await;
-        let outcome = match self.fresh(key) {
-            Some(hit) => Ok(hit),
-            None => self.fetch_and_store(key, fetch).await,
-        };
-        drop(guard);
-        self.release(key, flight);
-        outcome
+        self.flights
+            .run(key, || async {
+                match self.fresh(key) {
+                    Some(hit) => Ok(hit),
+                    None => self.fetch_and_store(key, fetch).await,
+                }
+            })
+            .await
     }
 
     async fn fetch_and_store<F, Fut>(&self, key: &str, fetch: F) -> Result<Vec<String>, String>
@@ -74,23 +73,5 @@ impl SearchCache {
             .unwrap_or_else(|error| error.into_inner());
         let (stored, results) = entries.get(key)?;
         (stored.elapsed() < self.ttl).then(|| results.clone())
-    }
-
-    fn flight(&self, key: &str) -> Arc<tokio::sync::Mutex<()>> {
-        let mut flights = self
-            .flights
-            .lock()
-            .unwrap_or_else(|error| error.into_inner());
-        Arc::clone(flights.entry(key.to_string()).or_default())
-    }
-
-    fn release(&self, key: &str, flight: Arc<tokio::sync::Mutex<()>>) {
-        let mut flights = self
-            .flights
-            .lock()
-            .unwrap_or_else(|error| error.into_inner());
-        if Arc::strong_count(&flight) <= FLIGHT_HOLDERS_WHEN_IDLE {
-            flights.remove(key);
-        }
     }
 }

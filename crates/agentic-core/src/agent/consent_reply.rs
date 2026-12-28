@@ -6,10 +6,11 @@ use super::observation::push_observation;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::{AgentRuntime, RUNNING_STATUS};
 use super::status::set_status;
-use crate::approval::can_remember;
+use crate::approval::{Risk, can_remember};
 use crate::tools::ACTION_KEY;
 use crate::ui_text::{
-    self, ALWAYS_ALLOWED_LOG, GRANTED_LOG, RUN_ALWAYS_LOG, SAVE_FAILED_LOG, STOPPED_STATUS,
+    self, ALWAYS_ALLOWED_LOG, GRANTED_LOG, RUN_ALWAYS_LOG, RUN_ALWAYS_TOOL_LOG, SAVE_FAILED_LOG,
+    STOPPED_STATUS,
 };
 pub use crate::ui_text::{APPROVAL_EXPIRED_LOG, DENIED_LOG};
 const MCP_DECLINED: &str = "User declined this MCP call. Do not repeat it. Continue with other available evidence or explain what is blocked.";
@@ -24,9 +25,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let Some(pending) = self.state.pending_approval.take() else {
             return;
         };
-        if pending.is_view_bound()
-            && (pending.view.is_none() || pending.view != self.executor.page_view())
-        {
+        if pending.is_view_bound() && pending.view != self.executor.page_view() {
             self.ui.log(APPROVAL_EXPIRED_LOG);
             set_status(&mut self.state, &self.ui, STOPPED_STATUS);
             return;
@@ -47,11 +46,20 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 ALWAYS_ALLOWED_LOG,
                 &[("tool", &request.tool), ("host", &request.host)],
             ));
+        } else if always && request.risk == Risk::External {
+            self.state.grants.allow_tools.insert(request.tool.clone());
+            self.ui.log(&ui_text::render(
+                RUN_ALWAYS_TOOL_LOG,
+                &[("tool", &request.tool)],
+            ));
         } else if always {
             self.state.grants.allow_all = true;
             self.ui.log(RUN_ALWAYS_LOG);
         } else {
             self.ui.log(GRANTED_LOG);
+        }
+        if self.answer_script_approval(true) {
+            return;
         }
         self.state.grants.allow_once = Some((request.tool, request.host));
         self.state.running = true;
@@ -61,6 +69,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     pub fn deny_pending(&mut self, now: Instant) {
+        if self.deny_script_approval() {
+            return;
+        }
         let Some(pending) = self.state.pending_approval.take() else {
             self.state.running = false;
             set_status(&mut self.state, &self.ui, STOPPED_STATUS);
@@ -68,6 +79,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         };
         let name = pending.action[ACTION_KEY].as_str().unwrap_or_default();
         self.ui.log(DENIED_LOG);
+        self.remember_denial(&pending.action);
         let (result, skipped) = match name {
             "mcp" => (MCP_DECLINED.to_string(), MCP_SKIPPED),
             "execute_rust" => (

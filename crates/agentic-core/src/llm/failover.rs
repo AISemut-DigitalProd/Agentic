@@ -10,8 +10,10 @@ use super::effort_stream::stream_with_ladder;
 use super::entitlement::is_entitlement_rejection;
 use super::error_kind::{ErrorKind, LlmError};
 use super::failure_log::report_failure;
+use super::key_rotation::{KeyFailure, classify_key_failure, lease_key, settle_key};
 use super::model_spec::ModelSpec;
 use super::payload::build_payload;
+use super::reply_scrub::scrub_reply;
 use super::route::route_models;
 use super::stream_reader::ChunkSink;
 use super::transport::send_once;
@@ -69,6 +71,28 @@ async fn try_model(
     spec: &ModelSpec,
     mut sink: Option<&mut ChunkSink<'_>>,
 ) -> Result<ChatReply, LlmError> {
+    let Some(pool) = client.pool_for(spec) else {
+        return try_with_key(client, request, spec, sink).await;
+    };
+    loop {
+        let lease = lease_key(&pool)?;
+        let keyed = ModelSpec {
+            api_key: lease.secret,
+            ..spec.clone()
+        };
+        let result = try_with_key(client, request, &keyed, sink.as_deref_mut()).await;
+        if !settle_key(&pool, lease.index, &result) {
+            return result;
+        }
+    }
+}
+
+async fn try_with_key(
+    client: &LlmClient,
+    request: &ChatRequest,
+    spec: &ModelSpec,
+    mut sink: Option<&mut ChunkSink<'_>>,
+) -> Result<ChatReply, LlmError> {
     if is_cli_base_url(&spec.base_url) {
         return try_cli_model(request, spec, sink).await;
     }
@@ -82,7 +106,11 @@ async fn try_model(
     let Some(sink) = sink else {
         return result.map(|reply| with_native_flag(reply, try_tools));
     };
-    if result.is_ok() {
+    if !result
+        .as_ref()
+        .err()
+        .is_some_and(worth_replaying_without_stream)
+    {
         return result.map(|reply| with_native_flag(reply, try_tools));
     }
     let fallback_tools = !request.tools.is_empty() && client.breaker().supports_tools(&key);
@@ -104,10 +132,11 @@ async fn try_cli_model(
 ) -> Result<ChatReply, LlmError> {
     let cli_spec = spec.clone();
     let messages = request.messages.clone();
-    let reply =
+    let mut reply =
         tokio::task::spawn_blocking(move || run_cli_chat(&cli_spec, &messages, &mut |_: Chunk| {}))
             .await
             .map_err(|error| LlmError::new(error.to_string(), ErrorKind::Transient))??;
+    scrub_reply(&mut reply);
     if let Some(sink) = sink
         && !reply.content.trim().is_empty()
     {
@@ -147,4 +176,8 @@ fn record_failure(client: &LlmClient, spec: &ModelSpec, error: &LlmError) {
     if is_entitlement_rejection(&error.message) {
         breaker.mark_rejected(&key);
     }
+}
+
+fn worth_replaying_without_stream(error: &LlmError) -> bool {
+    error.kind != ErrorKind::ContextLimit && classify_key_failure(error) == KeyFailure::Other
 }

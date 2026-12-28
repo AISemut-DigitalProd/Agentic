@@ -5,7 +5,16 @@ use super::bwrap::BWRAP;
 use super::docker::DOCKER;
 
 pub const SANDBOX_MODE_ENV: &str = "AGENTIC_SANDBOX_MODE";
-pub const MODE_HELP: &str = "Code sandbox unavailable. Install bubblewrap (sudo apt install bubblewrap) for the default sandbox, or install and start Docker, then pick Auto, Bwrap, or Docker in Settings. Code is never run unsandboxed.";
+pub const MODE_HELP: &str = "Code sandbox unavailable. Install bubblewrap (sudo apt install bubblewrap) for the default sandbox, or install and start Docker, then pick Auto, Bwrap, or Docker in Settings. If bubblewrap is installed but still fails, your system may block unprivileged user namespaces (on Ubuntu 24.04, an AppArmor profile for bwrap or the kernel.apparmor_restrict_unprivileged_userns setting). Code is never run unsandboxed.";
+const BWRAP_PROBE_ARGS: [&str; 7] = [
+    "--ro-bind",
+    "/",
+    "/",
+    "--unshare-all",
+    "--die-with-parent",
+    "--",
+    "true",
+];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SandboxMode {
@@ -22,7 +31,7 @@ pub struct Availability {
 impl Availability {
     pub fn probe() -> Self {
         Self {
-            bwrap: succeeds(BWRAP, &["--version"]),
+            bwrap: succeeds(BWRAP, &BWRAP_PROBE_ARGS),
             docker: succeeds(DOCKER, &["info", "--format", "{{.ServerVersion}}"]),
         }
     }

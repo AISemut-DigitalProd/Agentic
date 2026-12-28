@@ -1,10 +1,13 @@
-#[allow(dead_code)]
 mod llm_server;
 
 use std::time::Duration;
 
 use agentic_core::llm::{
-    CONNECTION_TIMEOUT_ERROR, MODEL_NOT_CONFIGURED_ERROR, ModelSpec, test_connection,
+    CONNECTION_TIMEOUT_ERROR, MODEL_NOT_CONFIGURED_ERROR, ModelSpec, connection_failure_hint,
+    test_connection,
+};
+use agentic_core::ui_text::{
+    CONNECTION_AUTH_HINT, CONNECTION_QUOTA_HINT, CONNECTION_RATE_LIMIT_HINT,
 };
 use llm_server::{any_chat, model_on, text_completion};
 use serde_json::json;
@@ -54,4 +57,23 @@ async fn slow_model_times_out() {
         .await;
     let reply = test_connection(model_on("A", &server), SHORT_TIMEOUT).await;
     assert_eq!(reply, Err(CONNECTION_TIMEOUT_ERROR.to_string()));
+}
+
+#[test]
+fn failure_hints_explain_common_provider_errors() {
+    let cases = [
+        ("HTTP 401: {\"error\":\"bad\"}", Some(CONNECTION_AUTH_HINT)),
+        (
+            "HTTP 402: insufficient credits",
+            Some(CONNECTION_QUOTA_HINT),
+        ),
+        (
+            "HTTP 429: too many requests",
+            Some(CONNECTION_RATE_LIMIT_HINT),
+        ),
+        ("connection refused", None),
+    ];
+    for (error, hint) in cases {
+        assert_eq!(connection_failure_hint(error), hint, "{error}");
+    }
 }

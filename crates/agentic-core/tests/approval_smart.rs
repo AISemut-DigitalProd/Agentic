@@ -138,6 +138,24 @@ fn approved_code_runs_without_asking_the_user() {
     assert_eq!(calls.len(), 1);
     assert!(calls[0].1.contains(SAFE_COMMAND));
     assert!(calls[0].0.contains(POLICY));
+    assert!(
+        run.ui
+            .lines()
+            .iter()
+            .any(|line| line.contains("Persetujuan pintar"))
+    );
+}
+
+#[test]
+fn asked_commands_leave_no_auto_allow_log() {
+    let (mut run, _) = code_run(Ok("ESCALATE".into()), SAFE_COMMAND);
+    settle(&mut run.rt, |rt| rt.state.pending_approval.is_some());
+    assert!(
+        run.ui
+            .lines()
+            .iter()
+            .all(|line| !line.contains("Persetujuan pintar"))
+    );
 }
 
 #[test]

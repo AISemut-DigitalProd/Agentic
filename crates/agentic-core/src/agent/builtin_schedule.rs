@@ -1,4 +1,3 @@
-use std::sync::Arc;
 use std::time::Instant;
 
 use serde_json::Value;
@@ -7,9 +6,7 @@ use super::completion::ActionOutcome;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::run_origin::RunOrigin;
 use super::runtime::AgentRuntime;
-use crate::scheduler::{
-    DeliveryTarget, JobKind, NoLlmJob, ScheduledJob, ScheduledJobExecutor, Scheduler,
-};
+use crate::scheduler::{DeliveryTarget, JobKind, NoLlmJob, ScheduledJob, Scheduler};
 use crate::ui_text;
 
 pub const SCHEDULE_CHECK_SECS: u64 = 15;
@@ -19,19 +16,10 @@ const LIST_OP: &str = "list";
 const NO_EXTRA_CONTEXT: &str = "";
 const SCRIPT_KIND: &str = "script";
 const SKILL_KIND: &str = "skill";
-const NO_EXECUTOR_NOTICE: &str = "No job executor configured for schedule ";
-const JOB_DONE_LOG: &str = "Schedule job finished: ";
-const JOB_FAILED_LOG: &str = "Schedule job failed: ";
-const DELIVERY_FAILED_LOG: &str = "Schedule delivery failed: ";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub fn with_scheduler(mut self, scheduler: Scheduler) -> Self {
         self.scheduler = Some(scheduler);
-        self
-    }
-
-    pub fn with_job_executor(mut self, executor: Arc<dyn ScheduledJobExecutor>) -> Self {
-        self.job_executor = Some(executor);
         self
     }
 
@@ -50,6 +38,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if self.state.question.is_some() || self.state.pending_approval.is_some() {
             return;
         }
+        if self.background_paused(ui_text::ESTOP_SCHEDULE_COMPONENT) {
+            return;
+        }
         let Some(scheduler) = self.scheduler.clone() else {
             return;
         };
@@ -63,7 +54,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         };
         self.ui.log(&ui_text::render(
             ui_text::SCHEDULE_RUN_LOG,
-            &[("id", &job.id), ("prompt", &job.prompt)],
+            &[("id", &job.id), ("prompt", &describe(&job))],
         ));
         if self.try_run_watch_job(&job) {
             return;
@@ -73,22 +64,6 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             return;
         }
         self.start_as(RunOrigin::Scheduled, NO_EXTRA_CONTEXT, &job.prompt, now);
-    }
-
-    fn run_no_llm_job(&mut self, job: &ScheduledJob) {
-        let Some(executor) = self.job_executor.clone() else {
-            self.ui.log(&format!("{NO_EXECUTOR_NOTICE}{}", job.id));
-            return;
-        };
-        let report = executor.execute(job);
-        match &report.error {
-            Some(error) => self.ui.log(&format!("{JOB_FAILED_LOG}{}: {error}", job.id)),
-            None => self.ui.log(&format!("{JOB_DONE_LOG}{}", job.id)),
-        }
-        if let Some(error) = &report.delivery_error {
-            self.ui
-                .log(&format!("{DELIVERY_FAILED_LOG}{}: {error}", job.id));
-        }
     }
 }
 
@@ -159,7 +134,7 @@ fn delivery_target(action: &Value) -> Option<DeliveryTarget> {
     })
 }
 
-fn describe(job: &ScheduledJob) -> String {
+pub(super) fn describe(job: &ScheduledJob) -> String {
     match job.kind {
         JobKind::Prompt => job.prompt.clone(),
         JobKind::Script => format!("{SCRIPT_KIND} ({}): {}", job.language, job.payload),

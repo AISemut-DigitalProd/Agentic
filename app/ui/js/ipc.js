@@ -15,10 +15,10 @@ const AGENT_EVENT_HANDLERS = {
   agentOutput: payload => window.agentOutput(payload),
   agentOutputRemove: payload => window.agentOutputRemove(payload),
   agentModels: payload => window.agentModels(payload),
+  agentSetupBlocked: payload => window.agentSetupBlocked(payload),
   memRender: payload => window.memRender(payload),
   agentTabsRender: payload => window.agentTabsRender(payload),
   agentHistoryRender: payload => window.agentHistoryRender(payload),
-  mcpStatus: payload => window.agentLog(payload?.summary ?? ''),
   agentRunsRender: payload => window.agentRunsRender(payload),
   memSearchRender: payload => window.memSearchRender(payload),
   memOpenRender: payload => window.memOpenRender(payload),
@@ -41,5 +41,8 @@ function listenToAgentEvents() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  listenToAgentEvents().then(() => send({ op: 'agentReady' }));
+  listenToAgentEvents().then(() => {
+    send({ op: 'agentReady' });
+    send({ op: 'agentModels' });
+  });
 });

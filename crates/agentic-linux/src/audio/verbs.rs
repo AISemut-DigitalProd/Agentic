@@ -43,6 +43,9 @@ const VERB_TABLE: &[(&str, &str)] = &[
     ("desktop_key", "menekan tombol desktop"),
     ("desktop_scroll", "menggulir desktop"),
     ("desktop_focus", "memfokuskan jendela"),
+    ("desktop_snapshot", "memetakan elemen jendela"),
+    ("desktop_click_mark", "mengklik elemen bernomor"),
+    ("desktop_type_mark", "mengetik di elemen bernomor"),
     ("open_app", "membuka aplikasi"),
     ("open_path", "membuka berkas"),
     ("read_file", "membaca berkas"),
@@ -110,6 +113,7 @@ const VERB_TABLE: &[(&str, &str)] = &[
     ("done", "menyelesaikan tugas"),
     ("tool_search", "mencari alat"),
     ("browser_diagnostics", "memeriksa peramban"),
+    ("ask_cli_agent", "bertanya ke agen CLI"),
 ];
 
 pub fn verb_for(key: &str) -> Option<&'static str> {

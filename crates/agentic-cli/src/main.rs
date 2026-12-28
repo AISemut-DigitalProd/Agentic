@@ -28,6 +28,7 @@ async fn execute(command: Command, runner: Arc<dyn TaskRunner>) -> Result<(), St
             println!("{}", run_export(&request, &AppPaths::from_env())?);
             Ok(())
         }
+        Command::Version | Command::Help => Ok(()),
         Command::Serve {
             host,
             port,
@@ -54,6 +55,10 @@ async fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
+    if let Some(text) = command.info_text() {
+        println!("{text}");
+        return ExitCode::SUCCESS;
+    }
     let runner = Arc::new(HeadlessRunner::new(command.yes()));
     match execute(command, runner).await {
         Ok(()) => ExitCode::SUCCESS,

@@ -3,6 +3,9 @@ use std::sync::mpsc::Sender;
 use std::time::Instant;
 
 use agentic_core::agent::{CompletionEvent, Observation};
+use agentic_core::ui_text::{
+    CANCEL_BUTTON, UPLOAD_ALLOW_BUTTON, UPLOAD_DETAILS, UPLOAD_PROMPT, localize, render,
+};
 use gtk::prelude::{DialogExt, GtkWindowExt, MessageDialogExt, WidgetExt};
 use gtk::{ButtonsType, DialogFlags, MessageDialog, MessageType, ResponseType};
 use tauri::{AppHandle, Manager, Url};
@@ -11,9 +14,6 @@ use crate::state::AppState;
 use crate::tabs::agent_webview;
 use crate::window::MAIN_WINDOW;
 
-const UPLOAD_PROMPT: &str = "Allow AISemut to select this file?";
-const CANCEL_BUTTON: &str = "Cancel";
-const ALLOW_BUTTON: &str = "Allow One Upload";
 const APPROVED: &str = "File approved for the next picker on this page within 45 seconds.";
 const CANCELLED: &str = "File selection was cancelled or the page changed.";
 
@@ -34,16 +34,14 @@ pub fn ask_upload(request: UploadRequest) {
         DialogFlags::MODAL,
         MessageType::Question,
         ButtonsType::None,
-        UPLOAD_PROMPT,
+        localize(UPLOAD_PROMPT),
     );
-    let details = format!(
-        "{}\n\nWebsite: {}",
-        request.path.display(),
-        request.url.origin().ascii_serialization()
-    );
+    let path = request.path.display().to_string();
+    let origin = request.url.origin().ascii_serialization();
+    let details = render(UPLOAD_DETAILS, &[("path", &path), ("origin", &origin)]);
     dialog.set_secondary_text(Some(&details));
-    dialog.add_button(CANCEL_BUTTON, ResponseType::Cancel);
-    dialog.add_button(ALLOW_BUTTON, ResponseType::Accept);
+    dialog.add_button(localize(CANCEL_BUTTON), ResponseType::Cancel);
+    dialog.add_button(localize(UPLOAD_ALLOW_BUTTON), ResponseType::Accept);
     dialog.connect_response(move |dialog, response| {
         let approved = response == ResponseType::Accept && stage(&request);
         let text = if approved { APPROVED } else { CANCELLED };

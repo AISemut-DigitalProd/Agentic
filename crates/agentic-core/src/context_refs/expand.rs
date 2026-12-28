@@ -30,6 +30,15 @@ pub struct ExpandedMessage {
     pub blocked: bool,
 }
 
+impl ExpandedMessage {
+    pub fn attached_context(&self) -> &str {
+        self.message
+            .strip_prefix(self.original_message.trim_start())
+            .unwrap_or_default()
+            .trim()
+    }
+}
+
 pub fn estimate_tokens(text: &str) -> usize {
     text.chars().count().div_ceil(CHARS_PER_TOKEN)
 }

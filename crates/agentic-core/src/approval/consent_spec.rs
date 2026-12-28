@@ -1,5 +1,6 @@
 use serde_json::Value;
 
+use super::outbound_data::outbound_data_spec;
 use super::risk::{Risk, page_action_risk};
 use crate::external::{
     PaperBananaRequest, is_read_only_command, opencli_args, parse_and_validate_args,
@@ -46,6 +47,9 @@ pub fn consent_spec(name: &str, action: &Value) -> Option<ConsentSpec> {
     if let Some(spec) = dynamic_spec(name, action) {
         return Some(spec);
     }
+    if let Some(spec) = outbound_data_spec(name, action) {
+        return Some(spec);
+    }
     if is_read_only(name) {
         return None;
     }
@@ -60,11 +64,14 @@ fn fixed_spec(name: &str, action: &Value) -> Option<ConsentSpec> {
         "ask_cli_agent" => (External, "agent.ask_cli_agent", Fixed("cli_agents")),
         "open_tab" => (Write, "browser.open_tab", ActionUrl),
         "close_tab" => (Write, "browser.close_tab", TabIndex),
-        "desktop_move" | "desktop_click" | "desktop_scroll" => {
+        "desktop_move" | "desktop_click" | "desktop_click_mark" | "desktop_scroll" => {
             (External, "desktop.mouse", Fixed("system"))
         }
-        "desktop_type" | "desktop_key" => (External, "desktop.keyboard", Fixed("system")),
+        "desktop_type" | "desktop_type_mark" | "desktop_key" => {
+            (External, "desktop.keyboard", Fixed("system"))
+        }
         "desktop_focus" => (External, "desktop.focus", Fixed("system")),
+        "transcribe_tab" => (Write, "agent.transcribe", Fixed("local")),
         "fibo" => (Write, "agent.fibo", Fixed("fibo")),
         "generate_image" => (External, "agent.generate_image", Fixed("images")),
         "paperbanana" if paperbanana_valid(action) => {

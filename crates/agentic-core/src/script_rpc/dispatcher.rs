@@ -4,7 +4,9 @@ use super::allowlist::{ToolPolicy, tool_policy};
 use super::limits::{MAX_CALLS_PER_SCRIPT, MAX_OUTPUT_BYTES};
 use super::port::{ApprovalPort, ToolHost};
 use super::protocol::RpcRequest;
-use crate::approval::{Approvals, ConsentRequest, GateDecision, Grants, host_of_url};
+use crate::approval::{
+    Approvals, ConsentRequest, GateDecision, Grants, Risk, carries_bulk_data, host_of_url,
+};
 
 const URL_ARG: &str = "url";
 const LOCAL_HOST: &str = "local";
@@ -79,7 +81,7 @@ impl<'a, H: ToolHost, A: ApprovalPort> Dispatcher<'a, H, A> {
         policy: ToolPolicy,
     ) -> Result<(), ScriptError> {
         let consent = ConsentRequest {
-            risk: policy.risk,
+            risk: script_risk(request, policy),
             tool: request.tool.clone(),
             host: consent_host(request, policy),
         };
@@ -99,4 +101,12 @@ fn consent_host(request: &RpcRequest, policy: ToolPolicy) -> String {
         .as_str()
         .map(host_of_url)
         .unwrap_or_default()
+}
+
+fn script_risk(request: &RpcRequest, policy: ToolPolicy) -> Risk {
+    let url = request.args[URL_ARG].as_str().unwrap_or_default();
+    if policy.takes_url && carries_bulk_data(url) {
+        return Risk::External;
+    }
+    policy.risk
 }
