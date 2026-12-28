@@ -25,6 +25,7 @@ use crate::llm::ToolCall;
 use crate::todo::TodoStore;
 
 pub const DEFAULT_MAX_STEPS: u32 = 40;
+pub const DEFAULT_MAX_RUN_TOKENS: u64 = 3_000_000;
 pub const FIRST_CYCLE: u32 = 1;
 
 #[derive(Debug)]

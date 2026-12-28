@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use super::locale_setting::DEFAULT_LOCALE_CODE;
 use super::orchestration::SINGLE_MODE;
-use crate::agent::DEFAULT_MAX_STEPS;
+use crate::agent::{DEFAULT_MAX_RUN_TOKENS, DEFAULT_MAX_STEPS};
 use crate::cli_agents::CliAgentConfig;
 use crate::llm::{KeyPoolConfig, MixtureConfig, ModelSpec};
 use crate::memory::RETENTION_DISABLED;
@@ -23,6 +23,7 @@ pub struct AgentSettings {
     pub ai_switch_mode: String,
     pub auxiliary_model: String,
     pub agent_max_steps: u32,
+    pub agent_max_run_tokens: u64,
     pub agent_auto_allow: bool,
     pub agent_auto_continue: bool,
     pub agent_max_cycles: u32,
@@ -61,6 +62,7 @@ impl Default for AgentSettings {
             ai_switch_mode: DEFAULT_SWITCH_MODE.into(),
             auxiliary_model: String::new(),
             agent_max_steps: DEFAULT_MAX_STEPS,
+            agent_max_run_tokens: DEFAULT_MAX_RUN_TOKENS,
             agent_auto_allow: false,
             agent_auto_continue: true,
             agent_max_cycles: DEFAULT_MAX_CYCLES,

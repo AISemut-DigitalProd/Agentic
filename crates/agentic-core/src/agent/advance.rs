@@ -26,6 +26,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             }
             return;
         }
+        if self.token_budget_spent() {
+            self.pause_for_token_budget();
+            return;
+        }
         if self.state.collecting > 0 {
             self.state.pending_at = None;
             return;

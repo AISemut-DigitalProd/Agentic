@@ -77,6 +77,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self.state.blocked_sources = 0;
         self.state.empty_replies.reset();
         self.state.handoff_notice = None;
+        self.state.run_input_tokens = 0;
+        self.state.run_output_tokens = 0;
         self.ui.log(RESUMED_LOG);
         set_status(&mut self.state, &self.ui, RUNNING_STATUS);
         self.state.pending_at = Some(now);

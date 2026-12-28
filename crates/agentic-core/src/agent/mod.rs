@@ -119,6 +119,7 @@ mod system_prompt;
 mod text_reply;
 mod thread;
 mod tick;
+mod token_budget;
 mod tool_loop_hooks;
 mod web_observation;
 mod write_guard;
@@ -190,7 +191,7 @@ pub use side_question::{
 };
 pub use smart_consent::SmartApproval;
 pub use source_fallback::MAX_BLOCKED_SOURCES;
-pub use state::{AgentState, DEFAULT_MAX_STEPS};
+pub use state::{AgentState, DEFAULT_MAX_RUN_TOKENS, DEFAULT_MAX_STEPS};
 pub use stream_buffer::{STREAM_CHANNEL_KEEP, STREAM_CHANNEL_MAX, StreamBuffer, StreamSink};
 pub use tool_loop_hooks::{MAX_FAILED_ACTIONS, TOOL_LOOP_HALT_STATUS};
 pub use web_observation::web_observation;

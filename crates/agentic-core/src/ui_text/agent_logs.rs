@@ -1,4 +1,5 @@
 pub const STEP_LIMIT_LOG: &str = "⏸ Step soft limit reached — click Resume to continue.";
+pub const TOKEN_BUDGET_LOG: &str = "⏸ This run used {used} tokens, over its {limit}-token budget — click Resume to allow another budget.";
 pub const AUTO_CONTINUE_OFF_LOG: &str =
     "⏸ Auto-Continuation is disabled in Settings — click Resume to continue.";
 pub const PAUSED_LOG: &str = "⏸ Paused by user — click Resume to continue.";

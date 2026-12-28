@@ -12,6 +12,8 @@ pub const ENTRIES: &[Entry] = &[
     ("retry_budget_stop_status", RETRY_BUDGET_STOP_STATUS),
     ("sources_blocked_stop_status", SOURCES_BLOCKED_STOP_STATUS),
     ("step_limit_status", STEP_LIMIT_STATUS),
+    ("token_budget_status", TOKEN_BUDGET_STATUS),
+    ("token_budget_log", TOKEN_BUDGET_LOG),
     ("python_limit_status", PYTHON_LIMIT_STATUS),
     ("tool_loop_halt_status", TOOL_LOOP_HALT_STATUS),
     ("cycle_limit_status", CYCLE_LIMIT_STATUS),
