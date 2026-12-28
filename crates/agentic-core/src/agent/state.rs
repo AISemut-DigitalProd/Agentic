@@ -14,6 +14,7 @@ use super::observation_store::ObservationStore;
 use super::question::Question;
 use super::reply_slot::ReplySlot;
 use super::run_origin::RunOrigin;
+use super::run_steps::RunStep;
 use super::script_approval::ScriptApprovalWait;
 use super::script_bridge::ScriptReply;
 use crate::approval::Grants;
@@ -80,6 +81,7 @@ pub struct AgentState {
     pub skill_draft: Option<(String, String)>,
     pub failed_tool_traces: Vec<(String, String)>,
     pub succeeded_tool_names: Vec<String>,
+    pub run_steps: Vec<RunStep>,
     pub delegates_pending: u32,
     pub checkpoint_warned: bool,
     pub loaded_tools: HashSet<String>,
@@ -146,6 +148,7 @@ impl Default for AgentState {
             skill_draft: None,
             failed_tool_traces: Vec::new(),
             succeeded_tool_names: Vec::new(),
+            run_steps: Vec::new(),
             delegates_pending: 0,
             checkpoint_warned: false,
             loaded_tools: HashSet::new(),

@@ -92,6 +92,7 @@ mod review_apply;
 mod run_file;
 mod run_origin;
 mod run_settings;
+mod run_steps;
 mod runtime;
 mod runtime_builders;
 mod safeguards;
@@ -173,6 +174,7 @@ pub use reply_slot::{ReplyResult, ReplySlot, fill_slot, take_slot};
 pub use review_apply::{REVIEW_INVALID_LOG, REVIEW_NOTHING_LOG, ReviewDecision, parse_review};
 pub use run_file::{NOTHING_TO_RESUME_LOG, RESUMING_LOG, RUN_SAVE_STAGE};
 pub use run_origin::RunOrigin;
+pub use run_steps::{MAX_RUN_STEPS, RunStep, is_procedural_run};
 pub use runtime::{
     AgentRuntime, Continuation, STALL_TICK_LIMIT, STREAM_FLUSH_INTERVAL, TICK_INTERVAL,
 };

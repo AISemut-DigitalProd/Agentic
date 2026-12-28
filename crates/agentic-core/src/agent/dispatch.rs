@@ -7,6 +7,7 @@ use super::completion::ActionOutcome;
 use super::observation::push_observation;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::question::Question;
+use super::run_steps::record_run_step;
 use super::runtime::AgentRuntime;
 use super::status::set_status;
 use crate::approval::refuse_credential_entry;
@@ -60,6 +61,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 return;
             }
         };
+        record_run_step(&mut self.state, &name, &action);
         let outcome = match self.try_builtin(&action, now) {
             Some(outcome) => outcome,
             None => self.executor.execute(&action),

@@ -1,4 +1,5 @@
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
+use super::run_steps::is_procedural_run;
 use super::runtime::AgentRuntime;
 use crate::skills::{LearnedSkill, skill_markdown, skill_slug};
 use crate::ui_text::{self, SKILL_CREATE_FAILED_LOG, SKILL_CREATED_LOG, SKILL_DRAFT_LOG};
@@ -35,7 +36,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 skills.record_note(name, &note);
             }
         }
-        if ok && step >= SELF_LEARN_STEP && !self.state.skill_touched {
+        let worth_learning = is_procedural_run(&self.state.run_steps);
+        if ok && worth_learning && step >= SELF_LEARN_STEP && !self.state.skill_touched {
             self.draft_learned_skill();
         }
     }
@@ -48,10 +50,12 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 "Reusable procedure from a completed run: {}",
                 task.chars().take(TASK_CHARS).collect::<String>()
             ),
-            steps: vec![format!(
-                "Repeat the verified sequence of {} steps from this run.",
-                self.state.step
-            )],
+            steps: self
+                .state
+                .run_steps
+                .iter()
+                .map(|step| step.line.clone())
+                .collect(),
             verification: "Confirm the same end state before calling done.".into(),
             ..LearnedSkill::default()
         };
