@@ -6,7 +6,7 @@ const OUTPUT_ICON_TRASH = '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M1
 const OUTPUT_ICON_SIZE = 14;
 const OUTPUT_DELETE_LABEL = 'Hapus output';
 const FIRST_REVISION = 1;
-const LOOPBACK_URL = /^(http:\/\/127\.0\.0\.1:\d+|agentic-artifact:\/\/localhost)(\/|$)/;
+const LOOPBACK_URL = /^agentic-artifact:\/\/localhost(\/|$)/;
 
 function describeOutput(item) {
   const kind = String(item.kind || 'file').toLowerCase();
