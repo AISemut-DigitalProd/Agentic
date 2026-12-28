@@ -4,6 +4,7 @@ mod example;
 mod export;
 mod fence;
 mod files;
+mod forget;
 mod header;
 mod import;
 mod install;

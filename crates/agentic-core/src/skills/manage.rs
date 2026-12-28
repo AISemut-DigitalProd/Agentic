@@ -53,6 +53,7 @@ impl SkillLibrary {
     pub fn delete_skill(&self, name: &str) -> Result<String, String> {
         let entry = self.find(name).ok_or(SKILL_NOT_FOUND)?;
         remove_entry(&entry.path).map_err(|error| error.to_string())?;
+        self.forget_stats(&entry.name);
         Ok(entry.name)
     }
 }
