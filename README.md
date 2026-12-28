@@ -2,6 +2,8 @@
 
 Aplikasi desktop Linux berisi browser dan agent AI. Agent bisa membuka web, membaca halaman, mengisi form, mengelola file, dan menjalankan tugas atas perintah pengguna.
 
+[English](README.en.md)
+
 ## Fitur utama
 
 - **Browser dengan tab** dan panel agent di sampingnya.
@@ -11,7 +13,23 @@ Aplikasi desktop Linux berisi browser dan agent AI. Agent bisa membuka web, memb
 - **Agent CLI lokal** seperti Claude Code atau Codex, bisa dipilih sebagai model dari halaman CLI Agents.
 - **Izin sebelum aksi penting**, sandbox, dan penyimpanan kunci API terpisah dari pengaturan.
 
-## Kebutuhan
+## Instalasi
+
+Unduh installer dari halaman [Releases](https://github.com/AISemut-DigitalProd/Agentic/releases/latest), lalu pilih sesuai distro:
+
+| Distro | Berkas | Cara pasang |
+|---|---|---|
+| Ubuntu, Debian, Mint | `.deb` | `sudo apt install ./AISemut.Agentic_*.deb` |
+| Fedora, openSUSE | `.rpm` | `sudo dnf install ./AISemut.Agentic-*.rpm` |
+| Distro lain | `.AppImage` | `chmod +x AISemut*.AppImage` lalu jalankan |
+
+Setelah terpasang, buka **AISemut Agentic** dari menu aplikasi atau jalankan `aisemut-agentic`. Cocokkan berkas unduhan dengan `SHA256SUMS` di halaman rilis.
+
+Perintah terminal `agentic` tersedia terpisah sebagai `agentic-cli-*-linux-x86_64.tar.gz`.
+
+## Membangun dari kode sumber
+
+### Kebutuhan
 
 - Linux. Sudah diuji di Ubuntu.
 - Rust versi stable. Pasang lewat [rustup](https://rustup.rs).
@@ -21,11 +39,11 @@ Aplikasi desktop Linux berisi browser dan agent AI. Agent bisa membuka web, memb
 sudo apt install build-essential pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev libssl-dev librsvg2-dev
 ```
 
-## Menjalankan
+### Menjalankan
 
 Semua perintah dijalankan dari folder proyek ini.
 
-### Mode dev, untuk mencoba
+#### Mode dev, untuk mencoba
 
 ```bash
 cargo run -p app
@@ -33,19 +51,14 @@ cargo run -p app
 
 Build-nya cepat, tapi aplikasinya lebih lambat. Cocok untuk tes sendiri.
 
-### Mode release, untuk dikirim
+#### Membuat installer
 
 ```bash
-cargo build --release -p app
+cargo install tauri-cli --version "^2" --locked
+cd app && cargo tauri build
 ```
 
-Build pertama bisa makan belasan menit. Hasilnya ada di `target/release/app` dan dijalankan dengan:
-
-```bash
-./target/release/app
-```
-
-Fiturnya sama dengan mode dev, hanya lebih cepat dan lebih kecil.
+Build pertama bisa makan belasan menit. Installer `.deb`, `.rpm`, dan `.AppImage` ada di `target/release/bundle/`, dan binarinya di `target/release/aisemut-agentic`.
 
 ## Pemakaian pertama
 
@@ -80,6 +93,7 @@ cargo run -p agentic-cli -- run "tugas yang ingin dikerjakan"
 | `agentic mcp` | Menjalankan agent sebagai server MCP |
 | `agentic export-trajectory --session <id> --out <path>` | Mengekspor jejak sesi |
 | `agentic doctor` | Memeriksa pengaturan dan koneksi |
+| `agentic --version` | Menampilkan versi |
 
 ## Untuk pengembang
 
@@ -98,3 +112,9 @@ Struktur folder:
 | `crates/agentic-linux/` | Integrasi khusus Linux |
 | `crates/agentic-cli/` | Perintah `agentic` untuk terminal |
 | `docs/` | Rencana dan catatan pengembangan |
+
+## Kontribusi dan keamanan
+
+- Panduan kontribusi: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Melaporkan celah keamanan: [SECURITY.md](SECURITY.md)
+- Riwayat perubahan: [CHANGELOG.md](CHANGELOG.md)
