@@ -1,6 +1,7 @@
 use super::controller::{CallOutcome, ToolLoopGuard};
 use super::notice::{ToolLoopNotice, ToolLoopVerdict};
 use super::signature::{ToolCallSignature, looks_failed};
+use crate::tools::is_read_only;
 
 const WARNING_LABEL: &str = "Tool loop warning";
 const HALT_LABEL: &str = "Tool loop hard stop";
@@ -15,6 +16,7 @@ pub struct PendingToolCall {
 
 impl ToolLoopGuard {
     pub fn begin_call(&mut self, signature: ToolCallSignature, page_marker: String) {
+        self.last_call_read_only = is_read_only(&signature.tool);
         self.pending = Some(PendingToolCall {
             signature,
             page_marker,
@@ -53,6 +55,9 @@ impl ToolLoopGuard {
     }
 
     pub fn observe_screen(&mut self, change: &str) {
+        if self.last_call_read_only {
+            return;
+        }
         if let Some(notice) = self.stagnation.observe(change) {
             self.stagnation_notice = Some(notice);
         }

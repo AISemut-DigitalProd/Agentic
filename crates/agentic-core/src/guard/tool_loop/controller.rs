@@ -27,6 +27,7 @@ pub struct ToolLoopGuard {
     pub(super) halt: Option<ToolLoopNotice>,
     pub(super) stagnation: StagnationGuard,
     pub(super) stagnation_notice: Option<String>,
+    pub(super) last_call_read_only: bool,
 }
 
 impl ToolLoopGuard {
