@@ -5,6 +5,9 @@ pub const LOOPBACK: &str = "127.0.0.1";
 pub const TOKEN_ENV: &str = "AGENTIC_API_TOKEN";
 pub const USAGE: &str = "usage: agentic run [--yes] <task> | agentic serve [--port N] [--host ADDR] [--token-file PATH] [--yes] | agentic mcp [--yes] | agentic export-trajectory (--session <id> | --all) --out <path> [--force] | agentic doctor";
 
+pub const VERSION_TEXT: &str = concat!("agentic ", env!("CARGO_PKG_VERSION"));
+const VERSION_NAMES: [&str; 3] = ["--version", "-V", "version"];
+const HELP_NAMES: [&str; 3] = ["--help", "-h", "help"];
 const PORT_FLAG: &str = "--port";
 const HOST_FLAG: &str = "--host";
 const TOKEN_FILE_FLAG: &str = "--token-file";
@@ -27,13 +30,25 @@ pub enum Command {
     },
     ExportTrajectory(ExportRequest),
     Doctor,
+    Version,
+    Help,
 }
 
 impl Command {
     pub fn yes(&self) -> bool {
         match self {
             Command::Run { yes, .. } | Command::Serve { yes, .. } | Command::Mcp { yes } => *yes,
-            Command::ExportTrajectory(_) | Command::Doctor => false,
+            Command::ExportTrajectory(_) | Command::Doctor | Command::Version | Command::Help => {
+                false
+            }
+        }
+    }
+
+    pub fn info_text(&self) -> Option<&'static str> {
+        match self {
+            Command::Version => Some(VERSION_TEXT),
+            Command::Help => Some(USAGE),
+            _ => None,
         }
     }
 }
@@ -46,6 +61,8 @@ pub fn parse(args: &[String]) -> Result<Command, String> {
         "mcp" => parse_mcp(rest),
         "export-trajectory" => parse_export(rest).map(Command::ExportTrajectory),
         "doctor" if rest.is_empty() => Ok(Command::Doctor),
+        name if rest.is_empty() && VERSION_NAMES.contains(&name) => Ok(Command::Version),
+        name if rest.is_empty() && HELP_NAMES.contains(&name) => Ok(Command::Help),
         _ => Err(USAGE.to_string()),
     }
 }

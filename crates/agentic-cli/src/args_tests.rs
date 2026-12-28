@@ -95,3 +95,19 @@ fn doctor_takes_no_arguments() {
     assert!(parse(&strings(&["doctor", "extra"])).is_err());
     assert!(!Command::Doctor.yes());
 }
+
+#[test]
+fn version_flags_parse_to_version() {
+    for flag in ["--version", "-V", "version"] {
+        assert_eq!(parse(&strings(&[flag])), Ok(Command::Version));
+    }
+    assert_eq!(Command::Version.info_text(), Some(VERSION_TEXT));
+}
+
+#[test]
+fn help_flags_parse_to_help() {
+    for flag in ["--help", "-h", "help"] {
+        assert_eq!(parse(&strings(&[flag])), Ok(Command::Help));
+    }
+    assert_eq!(Command::Help.info_text(), Some(USAGE));
+}
