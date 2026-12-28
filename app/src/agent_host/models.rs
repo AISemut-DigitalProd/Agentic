@@ -28,6 +28,7 @@ use super::delegate_setup::delegate_runner;
 use super::documents_setup::document_service;
 use super::harness_setup::harness_setup;
 use super::integrations_setup::{external_runner, fibo_runner};
+use super::local_clock::local_clock;
 use super::narration::Narration;
 use super::panel_ui::{emit_log, emit_usage};
 use super::replay_setup::replay_recorder;
@@ -121,6 +122,7 @@ pub(super) fn build_runtime(
     let approvals = Approvals::from_paths(paths, settings.agent_auto_allow);
     let runtime = AgentRuntime::new(executor, llm, PanelUi::new(app.clone()), receiver)
         .with_approvals(approvals)
+        .with_clock(local_clock())
         .with_context_compress(settings.agent_context_compress)
         .with_base_prompt(base_prompt())
         .with_run_store(RunStore::at(paths.runs_dir()))

@@ -27,6 +27,7 @@ fn note_context(step: u32) -> PromptContext<'static> {
     PromptContext {
         base_prompt: "",
         current_url: "https://example.test",
+        current_time: "",
         current_step: step,
         soft_step_limit: 0,
         cycle: 1,

@@ -33,7 +33,7 @@ use crate::mcp::McpConfig;
 use crate::memory::MemoryStore;
 use crate::output::AgentOutput;
 use crate::replay::FileSnapshot;
-use crate::scheduler::Scheduler;
+use crate::scheduler::{ClockPort, Scheduler, UtcClock};
 use crate::skills::SkillLibrary;
 use crate::tool_registry::LiveTools;
 use crate::watch::WatchService;
@@ -87,6 +87,7 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) replay: Option<ReplayRecorder>,
     pub(super) replay_files: Vec<FileSnapshot>,
     pub(super) safeguards: Safeguards,
+    pub(super) clock: Arc<dyn ClockPort>,
 }
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
@@ -134,6 +135,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             replay: None,
             replay_files: Vec::new(),
             safeguards: Safeguards::default(),
+            clock: Arc::new(UtcClock),
         }
     }
 

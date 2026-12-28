@@ -18,6 +18,7 @@ fn context<'a>(milestones: &'a [Milestone], step: u32, limit: u32) -> PromptCont
     PromptContext {
         base_prompt: "BASE",
         current_url: "https://example.test/form",
+        current_time: "",
         current_step: step,
         soft_step_limit: limit,
         cycle: 1,

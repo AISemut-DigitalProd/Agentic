@@ -11,6 +11,7 @@ const NEAR_LIMIT_BLOCK: &str = "\n\n=== CYCLE LIMIT WARNING (isNearLimit = TRUE)
 pub struct PromptContext<'a> {
     pub base_prompt: &'a str,
     pub current_url: &'a str,
+    pub current_time: &'a str,
     pub current_step: u32,
     pub soft_step_limit: u32,
     pub cycle: u32,
@@ -74,11 +75,18 @@ fn runtime_state(ctx: &PromptContext<'_>) -> String {
     } else {
         ctx.current_url
     };
-    format!(
+    let mut out = format!(
         "\n\n=== RUNTIME STATE ===\n- Active Job/Cycle: #{}\n- Step progress this cycle: {}/{limit}\n- Active URL: {url}",
         ctx.cycle.max(1),
         ctx.current_step
-    )
+    );
+    if !ctx.current_time.is_empty() {
+        out.push_str(&format!(
+            "\n- Current local date/time: {}",
+            ctx.current_time
+        ));
+    }
+    out
 }
 
 fn milestone_lines(milestones: &[Milestone]) -> String {
