@@ -1,7 +1,7 @@
 use agentic_core::llm::{CONNECTION_TEST_TIMEOUT, connection_failure_hint, test_connection};
 use agentic_core::settings::{
     SettingsForm, apply_form, apply_saved_locale, form_model, load_secrets, load_settings,
-    save_secrets, save_settings, settings_view, validate_form,
+    save_secrets, save_settings, secrets_in_plaintext, settings_view, validate_form,
 };
 use agentic_core::ui_text::{
     SETTINGS_BUSY_MESSAGE, SETTINGS_CONNECTED_MESSAGE, SETTINGS_INVALID_FORM_MESSAGE,
@@ -20,6 +20,7 @@ use crate::state::AppState;
 const RENDER_EVENT: &str = "settingsRender";
 const STATUS_EVENT: &str = "settingsStatus";
 const FORM_FIELD: &str = "form";
+const PLAINTEXT_FIELD: &str = "plaintextSecrets";
 
 pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
     match op {
@@ -37,7 +38,11 @@ fn render(app: &AppHandle, status: &str) {
     emit(
         app,
         RENDER_EVENT,
-        json!({ "settings": view, "status": status }),
+        json!({
+            "settings": view,
+            "status": status,
+            PLAINTEXT_FIELD: secrets_in_plaintext(paths),
+        }),
     );
 }
 

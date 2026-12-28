@@ -46,4 +46,5 @@ pub use request::{
 pub use secrets::{Secrets, secret_key_for};
 pub use store::{
     API_KEY_ENV, fill_missing_keys, load_secrets, load_settings, save_secrets, save_settings,
+    secrets_in_plaintext,
 };

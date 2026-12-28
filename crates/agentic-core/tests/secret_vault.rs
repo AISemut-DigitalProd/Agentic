@@ -45,6 +45,7 @@ fn save_goes_to_primary_and_leaves_no_file() {
     vault.save(&secrets_of(&[(KEY_ALPHA, VALUE_NEW)])).unwrap();
     assert!(primary.snapshot().unwrap().contains(VALUE_NEW));
     assert!(file.read().unwrap().is_none());
+    assert!(!vault_with(&primary, &file).holds_plaintext());
     assert_eq!(vault.load().get(KEY_ALPHA), Some(VALUE_NEW));
 }
 
@@ -84,6 +85,7 @@ fn unavailable_primary_falls_back_to_private_file() {
     let mode = std::fs::metadata(&path).unwrap().permissions().mode();
     assert_eq!(mode & PERMISSION_MASK, PRIVATE_FILE_MODE);
     assert_eq!(vault.load().get(KEY_ALPHA), Some(VALUE_NEW));
+    assert!(vault.holds_plaintext());
 }
 
 #[test]

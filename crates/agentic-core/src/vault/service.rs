@@ -80,6 +80,10 @@ fn uses_real_keyring(paths: &AppPaths) -> bool {
 }
 
 impl Vault {
+    pub fn holds_plaintext(&self) -> bool {
+        self.file.read().ok().flatten().is_some()
+    }
+
     fn read_file(&self) -> Option<Secrets> {
         let text = self.file.read().ok().flatten()?;
         parse(Some(&text))

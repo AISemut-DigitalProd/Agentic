@@ -1,5 +1,6 @@
 const SETTINGS_SAVED_PLACEHOLDER = 'tersimpan — ketik untuk mengganti';
 const SETTINGS_EMPTY_KEY_PLACEHOLDER = 'belum ada';
+const SETTINGS_PLAINTEXT_WARNING = 'Keyring sistem tidak tersedia, jadi API key tersimpan sebagai teks biasa di folder data aplikasi (hanya bisa dibaca akun Anda). Pasang dan buka keyring, misalnya GNOME Keyring atau KWallet, lalu simpan ulang agar key dipindah ke sana.';
 const SETTINGS_MODEL_CARD = { title: 'Model utama', description: 'Model AI yang menjalankan agent.' };
 const SETTINGS_EMBED_CARD = { title: 'Embeddings', description: 'Dipakai untuk pencarian memori yang cerdas.' };
 const SETTINGS_AGENT_CARD = { title: 'Agen', description: 'Cara agent bekerja di komputer Anda.' };
@@ -38,6 +39,10 @@ const SETTINGS_PAGE = {
   cards: new Map(),
   setup(view) {
     this.form = pgEl('div', 'pg-stack-list');
+    this.vaultWarning = pgEl('div', 'pg-status sys-warn', SETTINGS_PLAINTEXT_WARNING);
+    this.vaultWarning.setAttribute('role', 'status');
+    this.vaultWarning.hidden = true;
+    this.form.append(this.vaultWarning);
     let card = null;
     SETTINGS_TEXT_FIELDS.forEach(field => {
       if (field.card) card = this.cardFor(field.card);
@@ -130,6 +135,7 @@ function settingsFill(settings) {
 
 window.settingsRender = function (payload) {
   if (payload?.settings) settingsFill(payload.settings);
+  SETTINGS_PAGE.vaultWarning.hidden = !payload?.plaintextSecrets;
   send({ op: 'agentModels' });
   window.settingsStatus({ ok: true, text: payload?.status ?? '' });
 };
