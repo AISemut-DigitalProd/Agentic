@@ -1,5 +1,6 @@
 use std::fs;
 
+use super::atomic_write::write_atomically;
 use super::workspace::FileTools;
 
 const READ_LIMIT_BYTES: usize = 12_000;
@@ -74,7 +75,8 @@ impl FileTools {
             fs::create_dir_all(parent).map_err(|error| error.to_string())?;
         }
         let write = || {
-            fs::write(&target, content).map_err(|error| format!("Failed to write {path}: {error}"))
+            write_atomically(&target, content.as_bytes())
+                .map_err(|error| format!("Failed to write {path}: {error}"))
         };
         match agent {
             Some(agent) => self.file_state.guarded_write(agent, &target, write)?,
@@ -121,7 +123,8 @@ impl FileTools {
                 return Err(format!("Target text not found in {path}."));
             }
             let new = old.replacen(target_text, replacement, 1);
-            fs::write(&target, &new).map_err(|error| format!("Failed to write {path}: {error}"))?;
+            write_atomically(&target, new.as_bytes())
+                .map_err(|error| format!("Failed to write {path}: {error}"))?;
             Ok((old.len(), new.len()))
         };
         let (old_len, new_len) = match agent {
