@@ -2,6 +2,7 @@ use std::fs;
 
 use agentic_core::code::{CancelFlag, CodeJob, CodeSandbox};
 use agentic_linux::code::LinuxCodeSandbox;
+use agentic_linux::sandbox::Availability;
 use tempfile::TempDir;
 
 fn sandbox() -> LinuxCodeSandbox {
@@ -19,6 +20,9 @@ fn python_job(work: &TempDir, shared: &TempDir, code: &str) -> CodeJob {
 
 #[test]
 fn python_hello_world_reports_generated_files() {
+    if !Availability::probe().bwrap {
+        return;
+    }
     let (work, shared) = (TempDir::new().unwrap(), TempDir::new().unwrap());
     let code = "print('Halo dari Python')\nopen('hasil.csv', 'w').write('a,b')";
     let result = sandbox().run(&python_job(&work, &shared, code), &CancelFlag::default());
@@ -30,6 +34,9 @@ fn python_hello_world_reports_generated_files() {
 
 #[test]
 fn python_imports_shared_helpers_but_cannot_write_them() {
+    if !Availability::probe().bwrap {
+        return;
+    }
     let (work, shared) = (TempDir::new().unwrap(), TempDir::new().unwrap());
     fs::create_dir_all(shared.path().join("pyhelpers")).unwrap();
     fs::write(
@@ -69,6 +76,9 @@ fn rust_job(code: &str, input: &str) -> CodeJob {
 
 #[test]
 fn rust_hello_world_runs_and_compile_errors_stop_early() {
+    if !Availability::probe().bwrap {
+        return;
+    }
     let hello = "use std::io::Read;\nfn main() {\n    let mut input = String::new();\n    std::io::stdin().read_to_string(&mut input).unwrap();\n    println!(\"Halo, {}!\", input.trim());\n}\n";
     let result = sandbox().run(&rust_job(hello, "Rust"), &CancelFlag::default());
     assert_eq!(result["status"], "success", "{result}");
