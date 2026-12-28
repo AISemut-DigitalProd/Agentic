@@ -12,6 +12,7 @@ use std::time::Instant;
 
 use agentic_core::agent::{AgentRuntime, MAX_PARALLEL_READS};
 use agentic_core::llm::{ChatReply, ToolCall};
+use agentic_core::safety::fence_untrusted_content;
 use file_support::FileSandbox;
 use recording_ui::RecordingUi;
 use replies::{MODEL_LABEL, text_reply};
@@ -93,7 +94,10 @@ fn disjoint_reads_settle_together_in_call_order() {
     let calls: Vec<_> = names.iter().map(|name| read(name)).collect();
     let (rt, counts) = run_counting(&sandbox, &calls);
     assert!(counts.iter().all(|count| [0, 3].contains(count)));
-    let expected: Vec<String> = names.iter().map(|name| format!("1: {name}\n")).collect();
+    let expected: Vec<String> = names
+        .iter()
+        .map(|name| fence_untrusted_content("file", &format!("1: {name}\n")))
+        .collect();
     assert_eq!(tool_contents(&rt), expected);
     assert_eq!(tool_call_ids(&rt), expected_ids(3));
     assert!(rt.state.verified);
@@ -109,7 +113,10 @@ fn batches_beyond_the_concurrency_cap_keep_order() {
     let calls: Vec<_> = refs.iter().map(|name| read(name)).collect();
     let (rt, counts) = run_counting(&sandbox, &calls);
     assert!(counts.iter().all(|count| [0, names.len()].contains(count)));
-    let expected: Vec<String> = names.iter().map(|name| format!("1: {name}\n")).collect();
+    let expected: Vec<String> = names
+        .iter()
+        .map(|name| fence_untrusted_content("file", &format!("1: {name}\n")))
+        .collect();
     assert_eq!(tool_contents(&rt), expected);
     assert_eq!(tool_call_ids(&rt), expected_ids(names.len()));
 }
@@ -122,7 +129,10 @@ fn overlapping_reads_run_one_per_step() {
     assert!(counts.contains(&1));
     let contents = tool_contents(&rt);
     assert_eq!(contents.len(), 2);
-    assert_eq!(contents[0], "1: notes/a.txt\n");
+    assert_eq!(
+        contents[0],
+        fence_untrusted_content("file", "1: notes/a.txt\n")
+    );
     assert!(contents[1].contains("a.txt"));
     assert_eq!(tool_call_ids(&rt), expected_ids(2));
 }
@@ -134,7 +144,10 @@ fn write_tool_keeps_the_batch_sequential() {
     let (rt, counts) = run_counting(&sandbox, &[read("a.txt"), write]);
     assert!(counts.contains(&1));
     assert!(rt.state.pending_approval.is_some());
-    assert_eq!(tool_contents(&rt), vec!["1: a.txt\n"]);
+    assert_eq!(
+        tool_contents(&rt),
+        vec![fence_untrusted_content("file", "1: a.txt\n")]
+    );
 }
 
 #[test]
@@ -154,6 +167,6 @@ fn unclear_scope_call_is_a_barrier() {
     assert!(counts.contains(&2) && counts.contains(&3));
     let contents = tool_contents(&rt);
     assert_eq!(contents.len(), 5);
-    assert_eq!(contents[3], "1: c.txt\n");
+    assert_eq!(contents[3], fence_untrusted_content("file", "1: c.txt\n"));
     assert_eq!(tool_call_ids(&rt), expected_ids(5));
 }

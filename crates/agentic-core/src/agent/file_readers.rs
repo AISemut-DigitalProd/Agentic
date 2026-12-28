@@ -5,6 +5,7 @@ use super::completion::ActionOutcome;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use crate::files::FileTools;
+use crate::safety::fence_untrusted_content;
 use crate::tools::{LIST_DIR, READ_FILE, SEARCH_FILES};
 use crate::ui_text;
 
@@ -14,6 +15,7 @@ const QUERY_KEY: &str = "query";
 const START_LINE_KEY: &str = "start_line";
 const END_LINE_KEY: &str = "end_line";
 const UNKNOWN_READER: &str = "unknown file reader";
+const FILE_LABEL: &str = "file";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn run_reader(&mut self, name: &str, action: &Value) -> ActionOutcome {
@@ -65,7 +67,10 @@ pub(super) fn reader_output(files: &FileTools, agent: &str, name: &str, action: 
         SEARCH_FILES => files.search_files(text(action, QUERY_KEY), scope(action)),
         _ => Err(UNKNOWN_READER.to_string()),
     };
-    result.unwrap_or_else(|error| format!("{ERROR_PREFIX} {error}"))
+    match result {
+        Ok(content) => fence_untrusted_content(FILE_LABEL, &content),
+        Err(error) => format!("{ERROR_PREFIX} {error}"),
+    }
 }
 
 fn scope(action: &Value) -> &str {

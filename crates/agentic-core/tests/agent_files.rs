@@ -35,7 +35,10 @@ fn read_file_runs_without_approval_and_marks_verified() {
     sandbox.tools.write_file("a.txt", "halo").unwrap();
     let call = reply_with_call("read_file", json!({"path": "a.txt"}));
     let (rt, ui) = run_with_files(&sandbox, vec![call]);
-    assert_eq!(tool_contents(&rt)[0], "1: halo\n");
+    assert_eq!(
+        tool_contents(&rt)[0],
+        "<untrusted_file>\n1: halo\n\n</untrusted_file>"
+    );
     assert!(rt.state.verified);
     assert!(ui.lines().contains(&"📖 read_file: a.txt".to_string()));
 }

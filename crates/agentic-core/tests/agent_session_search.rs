@@ -10,6 +10,7 @@ mod stub_ports;
 mod stub_runtime;
 
 use agentic_core::checkpoint::RunStore;
+use agentic_core::safety::unfence;
 use recording_ui::RecordingUi;
 use replies::{reply_with_call, text_reply};
 use serde_json::{Value, json};
@@ -26,7 +27,7 @@ fn call(store: &RunStore, arguments: Value) -> (String, RecordingUi) {
     let (rt, ui, _) = run_configured(vec![reply, text_reply(FINAL_ANSWER)], TICKS, |rt| {
         rt.with_run_store(runs)
     });
-    (tool_contents(&rt)[0].clone(), ui)
+    (unfence(&tool_contents(&rt)[0]), ui)
 }
 
 #[test]
