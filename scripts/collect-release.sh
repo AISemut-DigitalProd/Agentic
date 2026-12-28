@@ -17,7 +17,9 @@ copy_installers() {
   for pattern in "${INSTALLER_PATTERNS[@]}"; do
     for file in $BUNDLE_DIR/$pattern; do
       [[ -f "$file" ]] || continue
-      cp "$file" "$output_dir/"
+      local asset_name
+      asset_name="$(basename "$file")"
+      cp "$file" "$output_dir/${asset_name// /.}"
       found=1
     done
   done
