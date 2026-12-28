@@ -24,6 +24,10 @@ pub const ENTRIES: &[Entry] = &[
         "✔ Selalu diizinkan selama eksekusi agent ini. Hentikan eksekusi untuk mengatur ulang; gunakan Pengaturan → AI untuk izin otomatis permanen.",
     ),
     (
+        "run_always_tool_log",
+        "✔ {tool} diizinkan sampai eksekusi ini selesai. Tool berisiko tinggi lain tetap minta izin dulu.",
+    ),
+    (
         "always_allowed_log",
         "✔ {tool} selalu diizinkan di {host}. Ubah di Permissions & Audit.",
     ),

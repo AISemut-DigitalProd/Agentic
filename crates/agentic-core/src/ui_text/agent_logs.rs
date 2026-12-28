@@ -51,6 +51,8 @@ pub const REPEAT_DENIED_LOG: &str = "✕ Skipped an action the user already deni
 pub const GRANTED_LOG: &str = "✔ Permission granted for this action.";
 pub const SAVE_FAILED_LOG: &str = "Could not save permission. Retry or choose Allow once.";
 pub const RUN_ALWAYS_LOG: &str = "✔ Always allowed for this agent run. Stop the run to reset; use Settings → AI for persistent auto-allow.";
+pub const RUN_ALWAYS_TOOL_LOG: &str =
+    "✔ {tool} is allowed for the rest of this run. Other high-risk tools still ask first.";
 pub const ALWAYS_ALLOWED_LOG: &str =
     "✔ Always allowed {tool} on {host}. Change it in Permissions & Audit.";
 pub const DISPATCH_WHY_LOG: &str = "💭 {why}";

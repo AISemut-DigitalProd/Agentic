@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use std::time::Instant;
 
 use super::accounts::{AccountPolicy, AccountSites};
@@ -17,6 +18,7 @@ pub struct ConsentRequest {
 pub struct Grants {
     pub allow_once: Option<(String, String)>,
     pub allow_all: bool,
+    pub allow_tools: BTreeSet<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -70,11 +72,20 @@ impl Approvals {
         match self.accounts.policy(&request.host, request.risk) {
             AccountPolicy::AlwaysAsk => false,
             AccountPolicy::StrictWrite => self.is_auto(request),
-            AccountPolicy::Standard => grants.allow_all || self.auto_allow || self.is_auto(request),
+            AccountPolicy::Standard => {
+                run_grant_covers(grants, request) || self.auto_allow || self.is_auto(request)
+            }
         }
     }
 
     fn is_auto(&self, request: &ConsentRequest) -> bool {
         self.store.need(request.risk, &request.tool, &request.host) == Need::Auto
+    }
+}
+
+fn run_grant_covers(grants: &Grants, request: &ConsentRequest) -> bool {
+    match request.risk {
+        Risk::External => grants.allow_tools.contains(&request.tool),
+        Risk::Read | Risk::Write => grants.allow_all,
     }
 }

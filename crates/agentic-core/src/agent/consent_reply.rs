@@ -6,10 +6,11 @@ use super::observation::push_observation;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::{AgentRuntime, RUNNING_STATUS};
 use super::status::set_status;
-use crate::approval::can_remember;
+use crate::approval::{Risk, can_remember};
 use crate::tools::ACTION_KEY;
 use crate::ui_text::{
-    self, ALWAYS_ALLOWED_LOG, GRANTED_LOG, RUN_ALWAYS_LOG, SAVE_FAILED_LOG, STOPPED_STATUS,
+    self, ALWAYS_ALLOWED_LOG, GRANTED_LOG, RUN_ALWAYS_LOG, RUN_ALWAYS_TOOL_LOG, SAVE_FAILED_LOG,
+    STOPPED_STATUS,
 };
 pub use crate::ui_text::{APPROVAL_EXPIRED_LOG, DENIED_LOG};
 const MCP_DECLINED: &str = "User declined this MCP call. Do not repeat it. Continue with other available evidence or explain what is blocked.";
@@ -44,6 +45,12 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             self.ui.log(&ui_text::render(
                 ALWAYS_ALLOWED_LOG,
                 &[("tool", &request.tool), ("host", &request.host)],
+            ));
+        } else if always && request.risk == Risk::External {
+            self.state.grants.allow_tools.insert(request.tool.clone());
+            self.ui.log(&ui_text::render(
+                RUN_ALWAYS_TOOL_LOG,
+                &[("tool", &request.tool)],
             ));
         } else if always {
             self.state.grants.allow_all = true;

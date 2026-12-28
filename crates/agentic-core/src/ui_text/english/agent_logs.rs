@@ -44,6 +44,7 @@ pub const ENTRIES: &[Entry] = &[
     ("granted_log", GRANTED_LOG),
     ("save_failed_log", SAVE_FAILED_LOG),
     ("run_always_log", RUN_ALWAYS_LOG),
+    ("run_always_tool_log", RUN_ALWAYS_TOOL_LOG),
     ("always_allowed_log", ALWAYS_ALLOWED_LOG),
     ("dispatch_why_log", DISPATCH_WHY_LOG),
     ("dispatch_done_log", DISPATCH_DONE_LOG),
