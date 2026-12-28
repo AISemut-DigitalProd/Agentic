@@ -30,6 +30,7 @@ const PAGES_MANIFEST = [
   'pages_history',
   'pages_usage',
   'pages_approvals',
+  'settings_provider',
   'pages_settings',
   'pages_cli_agents'
 ];

@@ -25,7 +25,7 @@ pub const ENTRIES: &[Entry] = &[
     ("default_model_label", "Model utama"),
     (
         "model_not_configured_error",
-        "Model belum diatur. Atur URL model dan nama model di Settings.",
+        "Model belum diatur. Atur URL model dan nama model di Pengaturan.",
     ),
     (
         "no_models_error",

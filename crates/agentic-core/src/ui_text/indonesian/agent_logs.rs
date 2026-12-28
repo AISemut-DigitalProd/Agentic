@@ -7,7 +7,7 @@ pub const ENTRIES: &[Entry] = &[
     ),
     (
         "auto_continue_off_log",
-        "⏸ Lanjut otomatis dinonaktifkan di Settings — klik Lanjutkan untuk meneruskan.",
+        "⏸ Lanjut otomatis dinonaktifkan di Pengaturan — klik Lanjutkan untuk meneruskan.",
     ),
     (
         "paused_log",

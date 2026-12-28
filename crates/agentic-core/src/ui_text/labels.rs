@@ -7,6 +7,6 @@ pub const SANDBOX_MODE_ERROR: &str = "Mode sandbox harus auto, bwrap, atau docke
 pub const WHISPER_MODEL_ERROR: &str = "Berkas model Whisper tidak ditemukan.";
 pub const DEFAULT_MODEL_LABEL: &str = "Model utama";
 pub const MODEL_NOT_CONFIGURED_ERROR: &str =
-    "Model belum diatur. Atur URL model dan nama model di Settings.";
+    "Model belum diatur. Atur URL model dan nama model di Pengaturan.";
 pub const NO_MODELS_ERROR: &str = "No AI models configured. Open Settings → AI models.";
 pub const CONNECTION_TIMEOUT_ERROR: &str = "Waktu habis menunggu jawaban model.";

@@ -48,6 +48,7 @@ const SETTINGS_PAGE = {
       if (field.card) card = this.cardFor(field.card);
       this.addTextField(card, field);
     });
+    SETTINGS_PROVIDER.mount(this.cardFor(SETTINGS_MODEL_CARD), this.inputs);
     this.addSandboxField();
     this.addLocaleField();
     this.addToggles();
@@ -114,6 +115,7 @@ function settingsFill(settings) {
     input.value = '';
     input.placeholder = settings[field.secret] ? SETTINGS_SAVED_PLACEHOLDER : SETTINGS_EMPTY_KEY_PLACEHOLDER;
   });
+  SETTINGS_PROVIDER.fill(settings.providers);
   const modes = Array.isArray(settings.sandboxModes) ? settings.sandboxModes : [];
   SETTINGS_PAGE.sandbox.replaceChildren(...modes.map(mode => {
     const option = pgEl('option', '', mode);

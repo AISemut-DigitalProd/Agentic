@@ -10,7 +10,7 @@ use super::form_voice::VoiceForm;
 use super::llm_options::{LlmOptionsForm, LlmOptionsView};
 use super::locale_setting::{locale_codes, normalize_locale_code, saved_locale};
 use super::secrets::{Secrets, secret_key_for};
-use crate::llm::ModelSpec;
+use crate::llm::{ModelSpec, PROVIDERS, Provider};
 use crate::memory::EMBED_SECRET_KEY;
 use crate::ui_text::{BASE_URL_REQUIRED_ERROR, BASE_URL_SCHEME_ERROR, SANDBOX_MODE_ERROR};
 
@@ -74,6 +74,7 @@ pub struct SettingsView {
     pub embed_api_key_saved: bool,
     pub locale: String,
     pub locales: Vec<&'static str>,
+    pub providers: &'static [Provider],
     #[serde(flatten)]
     pub toggles: SafetyToggles,
     #[serde(flatten)]
@@ -97,6 +98,7 @@ pub fn settings_view(settings: &AgentSettings, secrets: &Secrets) -> SettingsVie
         embed_api_key_saved: secrets.get(EMBED_SECRET_KEY).is_some(),
         locale: saved_locale(settings).code().to_string(),
         locales: locale_codes(),
+        providers: PROVIDERS,
         toggles: SafetyToggles::from_settings(settings),
         llm: LlmOptionsView::from_settings(settings),
         voice: VoiceForm::from_settings(settings),
