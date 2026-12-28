@@ -187,6 +187,5 @@ pub use smart_consent::SmartApproval;
 pub use source_fallback::MAX_BLOCKED_SOURCES;
 pub use state::{AgentState, DEFAULT_MAX_STEPS};
 pub use stream_buffer::{STREAM_CHANNEL_KEEP, STREAM_CHANNEL_MAX, StreamBuffer, StreamSink};
-pub use text_reply::{MAX_JSON_RETRIES, NOT_JSON_NUDGE};
 pub use tool_loop_hooks::{MAX_FAILED_ACTIONS, TOOL_LOOP_HALT_STATUS};
 pub use web_observation::web_observation;

@@ -81,8 +81,8 @@ pub const MODEL_TOOLS_LOG: &str = "🤖 {model} [tools]: {names}";
 pub const SKILL_DRAFT_LOG: &str = "💡 Self-learning: skill draft '{slug}' is ready — save it from Skills or call learn_skill to crystallize it.";
 pub const SKILL_CREATED_LOG: &str = "Skill dibuat: {path}";
 pub const SKILL_CREATE_FAILED_LOG: &str = "Failed to create skill: {error}";
-pub const TEXT_REPLY_STOP_LOG: &str = "Reply still not JSON — stopping.";
-pub const TEXT_REPLY_RETRY_LOG: &str = "Reply was not JSON — asking again.";
+pub const TEXT_REPLY_FINAL_LOG: &str =
+    "Model replied in plain text — treating it as the final answer.";
 pub const TOOL_LOOP_BLOCK_LOG: &str =
     "⚠ Tool loop: a repeated call was skipped and the agent was asked to change strategy.";
 pub const TOOL_LOOP_HALT_LOG: &str =

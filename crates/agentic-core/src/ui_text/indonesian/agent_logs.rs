@@ -136,12 +136,8 @@ pub const ENTRIES: &[Entry] = &[
     ("skill_created_log", "Skill dibuat: {path}"),
     ("skill_create_failed_log", "Gagal membuat skill: {error}"),
     (
-        "text_reply_stop_log",
-        "Balasan masih bukan JSON — berhenti.",
-    ),
-    (
-        "text_reply_retry_log",
-        "Balasan bukan JSON — meminta ulang.",
+        "text_reply_final_log",
+        "Model membalas dengan teks biasa — dipakai sebagai jawaban akhir.",
     ),
     (
         "tool_loop_block_log",

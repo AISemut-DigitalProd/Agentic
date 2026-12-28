@@ -62,7 +62,7 @@ fn apply_success(
             MODEL_TEXT_LOG,
             &[("model", &reply.model), ("content", &reply.content)],
         ));
-        return apply_text_reply(state, &reply.content, now, ui);
+        return apply_text_reply(state, &reply.content, ui);
     }
     let names: Vec<&str> = reply.tool_calls.iter().map(|c| c.name.as_str()).collect();
     let names = names.join(", ");
