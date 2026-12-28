@@ -107,24 +107,28 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     fn pre_hook_blocks(&mut self, name: &str, action: &Value, now: Instant) -> bool {
-        let Some(setup) = self.safeguards.hooks.clone() else {
+        let Some(observation) = self.pre_hook_refusal(name, action) else {
             return false;
         };
+        self.apply_outcome(ActionOutcome::Continue { observation }, now);
+        true
+    }
+
+    pub(super) fn pre_hook_refusal(&self, name: &str, action: &Value) -> Option<String> {
+        let setup = self.safeguards.hooks.clone()?;
         if !setup.hooks.has_hook_for(HookEvent::PreToolCall, name) {
-            return false;
+            return None;
         }
         let session = self.session_id();
         let outcome = run_hook(&setup, HookEvent::PreToolCall, name, action, &session);
         let HookOutcome::Block(message) = outcome else {
-            return false;
+            return None;
         };
         self.ui.log(&ui_text::render(
             HOOK_BLOCKED_LOG,
             &[("tool", name), ("message", &message)],
         ));
-        let observation = blocked_observation(name, &message);
-        self.apply_outcome(ActionOutcome::Continue { observation }, now);
-        true
+        Some(blocked_observation(name, &message))
     }
 
     pub(super) fn run_post_hooks(&mut self, name: &str, action: &Value) {

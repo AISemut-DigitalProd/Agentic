@@ -8,18 +8,19 @@ use super::runtime::AgentRuntime;
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn parental_refuses(&mut self, name: &str, action: &Value, now: Instant) -> bool {
-        let Some(service) = self.safeguards.parental.clone() else {
-            return false;
-        };
-        let refusal = service.check_tool(name, action).err().or_else(|| {
-            let (request, _) = self.consent_request(name, action)?;
-            service.gate_request(&request)
-        });
-        let Some(observation) = refusal else {
+        let Some(observation) = self.parental_refusal(name, action) else {
             return false;
         };
         self.apply_outcome(ActionOutcome::Continue { observation }, now);
         true
+    }
+
+    pub(super) fn parental_refusal(&self, name: &str, action: &Value) -> Option<String> {
+        let service = self.safeguards.parental.clone()?;
+        service.check_tool(name, action).err().or_else(|| {
+            let (request, _) = self.consent_request(name, action)?;
+            service.gate_request(&request)
+        })
     }
 
     pub(super) fn parental_refuses_prompt(&mut self, text: &str) -> bool {

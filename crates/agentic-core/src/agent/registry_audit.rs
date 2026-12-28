@@ -2,6 +2,7 @@ use serde_json::{Value, json};
 
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
+use crate::approval::refuse_credential_entry;
 use crate::tool_registry::{Admission, ToolRegistry, mcp_server_label};
 
 const MCP_CALL: &str = "mcp";
@@ -25,6 +26,15 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if let Admission::Rejected(rejection) = admission {
             ToolRegistry::builtin().audit_rejection(&self.approvals, &rejection);
             return Err(rejection.message);
+        }
+        if let Some(refusal) = refuse_credential_entry(name, action) {
+            return Err(refusal.to_string());
+        }
+        if let Some(refusal) = self.parental_refusal(name, action) {
+            return Err(refusal);
+        }
+        if let Some(refusal) = self.pre_hook_refusal(name, action) {
+            return Err(refusal);
         }
         self.audit_ungated(name, &admission);
         Ok(())

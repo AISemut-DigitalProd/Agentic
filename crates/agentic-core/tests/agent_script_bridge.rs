@@ -38,3 +38,12 @@ fn script_calls_navigate_and_web_extract_through_the_runtime() {
     assert!(output.contains(NAVIGATED));
     assert!(output.contains(EXTRACTED));
 }
+
+#[test]
+fn script_cannot_type_credentials_past_the_runtime_guard() {
+    let typing = json!({"mark": 1, "field": "password", "text": "hunter2"});
+    let requests = vec![json!({"id": 1, "tool": "type_mark", "args": typing})];
+    let (result, executed) = run_to_result(requests, true);
+    assert!(executed.is_empty());
+    assert_eq!(result["calls"], 1);
+}
