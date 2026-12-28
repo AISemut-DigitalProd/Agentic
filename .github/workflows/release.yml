@@ -14,7 +14,7 @@ jobs:
   linux:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install system libraries
         run: |
           sudo apt-get update
@@ -30,7 +30,7 @@ jobs:
         run: cargo build --release -p agentic-cli
       - name: Collect release files
         run: ./scripts/collect-release.sh "${GITHUB_REF_NAME}" dist
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           draft: true
           generate_release_notes: true
