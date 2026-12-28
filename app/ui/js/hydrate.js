@@ -60,7 +60,7 @@ window.agentHydrate = function (state) {
   if (!state || typeof state !== 'object') return;
   if (state.status) window.agentStatus(state.status);
   renderAgentQuestion(state.question);
-  if (state.pending) window.agentApproval(state.pending, state.pendingArguments, state.canRememberApproval);
+  if (state.pending) window.agentApproval(state.pending, state.pendingArguments, state.canRememberApproval, state.pendingSummary);
   else window.agentApprovalHide();
   renderRunControls(state);
   if (typeof state.estop === 'boolean') estopRender(state.estop);

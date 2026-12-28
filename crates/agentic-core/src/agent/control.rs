@@ -128,6 +128,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "handoffNotice": self.state.handoff_notice,
             "pending": pending.map(|p| p.detail()),
             "pendingArguments": pending.map_or(Value::Null, |p| p.arguments_preview()),
+            "pendingSummary": pending.map_or(Value::Null, |p| p.summary()),
             "canRememberApproval": pending.is_some(),
             "outputs": self.outputs,
             "estop": self.estop_engaged(),

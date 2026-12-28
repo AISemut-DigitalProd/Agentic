@@ -90,15 +90,20 @@
     <div id="agentReplyHint" class="ag-question-hint"></div>
     <div id="agentChoices" class="ag-question-choices"></div>
    </div>
-   <div id="approval" class="appr-card" hidden>
+   <div id="approval" class="appr-card" role="alertdialog" aria-modal="false" aria-labelledby="apprTitle" aria-describedby="apprText" hidden>
+    <div class="appr-head">
+      <div id="apprTitle" class="appr-title"></div>
+      <span id="apprRisk" class="appr-risk" hidden></span>
+    </div>
     <div id="apprText" class="appr-text"></div>
-    <pre id="apprArgs" class="appr-args" hidden></pre>
+    <div id="apprReason" class="appr-reason" hidden></div>
+    <pre id="apprArgs" class="appr-args" aria-label="Detail aksi" hidden></pre>
     <div class="appr-actions">
+      <button class="appr-btn ghost" id="apprDeny">Tolak</button>
       <button class="appr-btn primary" id="apprAllow">Izinkan sekali</button>
       <button class="appr-btn secondary" id="apprAlways" hidden>Selalu izinkan</button>
-      <button class="appr-btn ghost" id="apprDeny">Tolak</button>
     </div>
-    <div id="apprScope" class="appr-scope" hidden>Aksi browser diingat per situs; file, aplikasi, Python, dan MCP berlaku sampai run ini berhenti. Izin otomatis permanen ada di Pengaturan → AI.</div>
+    <div id="apprScope" class="appr-scope" hidden></div>
    </div>
    <div id="estopBanner" class="estop-banner" hidden role="alert">
     <span>Tombol darurat aktif. Jadwal, gateway, dan pekerjaan latar ditahan sampai Anda mematikannya. Perintah yang Anda ketik tetap dijalankan.</span>

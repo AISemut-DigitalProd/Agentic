@@ -26,6 +26,24 @@ fn write_action_waits_for_permission() {
     assert_eq!(payload["pending"], format!("ref=e1 ({PAGE_HOST})"));
     assert_eq!(payload["status"], "Waiting for permission");
     assert_eq!(payload["canRememberApproval"], true);
+    assert_eq!(payload["pendingSummary"]["tool"], "click");
+    assert_eq!(payload["pendingSummary"]["host"], PAGE_HOST);
+    assert_eq!(payload["pendingArguments"], json!({"ref":"e1"}));
+}
+
+#[test]
+fn approval_card_shows_the_full_payload_of_any_gated_tool() {
+    let dir = tempdir().unwrap();
+    let content = "x".repeat(2500);
+    let write = json!({"path":"notes.txt","content":content,"why":"save notes"});
+    let gate = gate_run(dir.path(), vec![reply_with_call("write_file", write)]);
+    let payload = gate.rt.hydrate_payload();
+    let shown = &payload["pendingArguments"];
+    assert_eq!(shown["path"], "notes.txt");
+    assert!(shown["content"].as_str().unwrap().ends_with("[+500 chars]"));
+    assert!(shown.get("why").is_none());
+    assert_eq!(payload["pendingSummary"]["reason"], "save notes");
+    assert_eq!(payload["pendingSummary"]["risk"], "write");
 }
 
 #[test]
