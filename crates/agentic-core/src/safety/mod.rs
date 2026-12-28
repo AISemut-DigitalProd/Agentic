@@ -1,3 +1,4 @@
+mod child_env;
 mod fence;
 mod injection;
 mod redact;
@@ -5,6 +6,7 @@ mod screen;
 mod threat_patterns;
 mod threats;
 
+pub use child_env::{app_env_names, inherited_child_env};
 pub use fence::{fence_untrusted_content, unfence};
 pub use injection::{
     append_injection_warning, detect_prompt_injection_signals, injection_log, injection_warning,
