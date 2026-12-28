@@ -15,6 +15,7 @@ pub const ENTRIES: &[Entry] = &[
     ),
     ("resumed_log", "▶ Melanjutkan eksekusi agent…"),
     ("stopped_log", "■ Dihentikan."),
+    ("stopping_log", "■ Menghentikan setelah aksi saat ini selesai…"),
     ("chat_echo_log", "▶ {text}"),
     ("retry_step_log", "↻ mengulang langkah"),
     (

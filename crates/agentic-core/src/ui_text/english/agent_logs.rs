@@ -7,6 +7,7 @@ pub const ENTRIES: &[Entry] = &[
     ("paused_log", PAUSED_LOG),
     ("resumed_log", RESUMED_LOG),
     ("stopped_log", STOPPED_LOG),
+    ("stopping_log", STOPPING_LOG),
     ("chat_echo_log", CHAT_ECHO_LOG),
     ("retry_step_log", RETRY_STEP_LOG),
     ("review_started_log", REVIEW_STARTED_LOG),

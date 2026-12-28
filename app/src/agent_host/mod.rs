@@ -67,6 +67,7 @@ mod setup;
 mod shadow_setup;
 mod side_questions;
 mod smart_setup;
+mod stop_request;
 mod thread_ops;
 mod ticker;
 pub(crate) mod title_flow;
@@ -104,6 +105,7 @@ pub struct AgentHost {
     session: Mutex<PanelSession>,
     side_questions: SideQuestions,
     llm_services: LlmServices,
+    stop_request: stop_request::StopRequest,
 }
 
 impl AgentHost {

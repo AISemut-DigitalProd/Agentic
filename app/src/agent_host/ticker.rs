@@ -11,6 +11,7 @@ use super::page_events::deliver_page_events;
 use super::panel_ui::emit_stream;
 use super::parental_tick;
 use super::side_questions::deliver_finished;
+use super::stop_request::honor_stop_request;
 use super::thread_ops::{persist_first_message, persist_when_stopped};
 
 const TICK_STAGE: &str = "ticker.tick";
@@ -39,7 +40,9 @@ pub fn spawn(app: AppHandle) {
 fn tick(app: &AppHandle) {
     parental_tick::run(app);
     deliver_finished(app);
-    if let Some(runtime) = app.state::<AgentHost>().runtime().as_mut() {
+    let host = app.state::<AgentHost>();
+    if let Some(runtime) = host.runtime().as_mut() {
+        honor_stop_request(&host, runtime);
         runtime.tick(Instant::now());
         deliver_page_events(app, runtime);
     }

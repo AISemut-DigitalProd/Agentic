@@ -15,6 +15,7 @@ use super::ops_runtime::{set_layout, sync_running, with_runtime};
 use super::panel_ui::{emit_log, emit_setup_blocked};
 use super::refs_flow::{defer_for_references, join_context, references_context};
 use super::side_questions::handle_chat as handle_side_question;
+use super::stop_request::request_stop;
 use super::thread_ops::{chat_journal, prompt_journal};
 use super::{
     AgentHost, HostRuntime, ops_accounts, ops_bookmarks, ops_cli_agents, ops_doctor, ops_egress,
@@ -32,7 +33,11 @@ pub fn agent_op(app: AppHandle, payload: Value) {
     match payload["op"].as_str().unwrap_or_default() {
         "agentChat" => chat(&app, &payload),
         "agentSaveSessionSkill" => save_session_skill(&app),
-        "agentStop" => with_runtime(&app, HostRuntime::stop),
+        "agentStop" => {
+            if !request_stop(&app) {
+                return;
+            }
+        }
         "agentAllow" => with_runtime(&app, |rt| rt.allow_pending(false, Instant::now())),
         "agentAlways" => with_runtime(&app, |rt| rt.allow_pending(true, Instant::now())),
         "agentDeny" => with_runtime(&app, |rt| rt.deny_pending(Instant::now())),
