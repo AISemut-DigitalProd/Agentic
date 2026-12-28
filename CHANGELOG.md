@@ -12,6 +12,7 @@ First public release.
 
 - Linux desktop app with a tabbed browser and an agent panel in Side, Split and Full Tab layouts.
 - Bring-your-own-key model setup for any OpenAI-compatible endpoint, with connection testing, key rotation and a model registry.
+- Provider presets (OpenRouter, OpenAI, Groq, DeepSeek, Mistral, xAI, Together, Fireworks, Gemini, Ollama, LM Studio) that fill the model URL in Settings.
 - Local CLI agents (such as Claude Code or Codex) selectable as models.
 - Approval prompts before sensitive actions, a sandbox, an emergency stop and a parental mode with a PIN.
 - Pause and stop controls for running tasks.
