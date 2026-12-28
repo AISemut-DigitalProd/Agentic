@@ -2,6 +2,7 @@ const KIT_TOAST_MS = 3200;
 const KIT_TOAST_HOST_ID = 'pgToasts';
 const KIT_CONFIRM_LABEL = 'Lanjutkan';
 const KIT_CANCEL_LABEL = 'Batal';
+const KIT_DIALOG_TITLE_ID = 'pgDialogTitle';
 
 function pgToggle(label, description, onChange) {
   const row = pgEl('label', 'pg-toggle');
@@ -72,6 +73,8 @@ function pgToastHost() {
   if (host) return host;
   host = pgEl('div', 'pg-toasts');
   host.id = KIT_TOAST_HOST_ID;
+  host.setAttribute('role', 'status');
+  host.setAttribute('aria-live', 'polite');
   document.body.append(host);
   return host;
 }
@@ -83,18 +86,40 @@ function pgToast(text, tone) {
 }
 
 function pgConfirm(title, body, confirmLabel, onConfirm, variant) {
+  const opener = document.activeElement;
   const scrim = pgEl('div', 'pg-scrim');
   const dialog = pgEl('div', 'pg-dialog');
-  dialog.setAttribute('role', 'dialog');
-  dialog.append(pgEl('h3', 'pg-card-title', title), pgEl('p', 'pg-card-desc', body));
+  const heading = pgEl('h3', 'pg-card-title', title);
+  heading.id = KIT_DIALOG_TITLE_ID;
+  dialog.setAttribute('role', 'alertdialog');
+  dialog.setAttribute('aria-modal', 'true');
+  dialog.setAttribute('aria-labelledby', KIT_DIALOG_TITLE_ID);
+  dialog.append(heading, pgEl('p', 'pg-card-desc', body));
   const actions = pgEl('div', 'pg-actions pg-dialog-actions');
-  const close = () => scrim.remove();
-  actions.append(
-    pgButton(KIT_CANCEL_LABEL, 'ghost', close),
-    pgButton(confirmLabel || KIT_CONFIRM_LABEL, variant || 'danger', () => { close(); onConfirm(); })
-  );
+  const close = () => {
+    scrim.remove();
+    if (opener && opener.focus) opener.focus();
+  };
+  const cancel = pgButton(KIT_CANCEL_LABEL, 'ghost', close);
+  const confirm = pgButton(confirmLabel || KIT_CONFIRM_LABEL, variant || 'danger', () => { close(); onConfirm(); });
+  actions.append(cancel, confirm);
   dialog.append(actions);
   scrim.append(dialog);
   scrim.onclick = event => { if (event.target === scrim) close(); };
+  scrim.onkeydown = event => pgDialogKey(event, cancel, confirm, close);
   document.body.append(scrim);
+  cancel.focus();
+}
+
+function pgDialogKey(event, first, last, close) {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    close();
+    return;
+  }
+  if (event.key !== 'Tab') return;
+  const edge = event.shiftKey ? first : last;
+  if (document.activeElement !== edge) return;
+  event.preventDefault();
+  (event.shiftKey ? last : first).focus();
 }
