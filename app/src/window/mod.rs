@@ -17,6 +17,8 @@ pub const TAB_LABEL_PREFIX: &str = "tab-";
 const WINDOW_TITLE: &str = "AISemut_Agentic";
 const WINDOW_WIDTH: f64 = 1280.0;
 const WINDOW_HEIGHT: f64 = 820.0;
+const MIN_WINDOW_WIDTH: f64 = 900.0;
+const MIN_WINDOW_HEIGHT: f64 = 600.0;
 const TAB_STRIP_PAGE: &str = "tabs.html";
 const AGENT_PAGE: &str = "agent.html";
 
@@ -24,6 +26,7 @@ pub fn build_main_window(app: &AppHandle) -> tauri::Result<Window> {
     let window = tauri::window::WindowBuilder::new(app, MAIN_WINDOW)
         .title(WINDOW_TITLE)
         .inner_size(WINDOW_WIDTH, WINDOW_HEIGHT)
+        .min_inner_size(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
         .build()?;
     app.manage(ContentRoom::default());
     track_content_room(&window)?;
