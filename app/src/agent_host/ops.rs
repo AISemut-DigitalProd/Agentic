@@ -29,7 +29,11 @@ use crate::tabs::pin_agent_to_active;
 const NO_EXTRA_CONTEXT: &str = "";
 
 #[tauri::command]
-pub fn agent_op(app: AppHandle, payload: Value) {
+pub async fn agent_op(app: AppHandle, payload: Value) {
+    let _ = tauri::async_runtime::spawn_blocking(move || handle_op(app, payload)).await;
+}
+
+fn handle_op(app: AppHandle, payload: Value) {
     match payload["op"].as_str().unwrap_or_default() {
         "agentChat" => chat(&app, &payload),
         "agentSaveSessionSkill" => save_session_skill(&app),
