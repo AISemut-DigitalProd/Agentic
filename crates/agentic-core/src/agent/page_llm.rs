@@ -100,6 +100,10 @@ impl LlmPort for PageAwareLlm {
         self.inner.begin_step(step);
     }
 
+    fn cancel_in_flight(&self) {
+        self.inner.cancel_in_flight();
+    }
+
     fn set_model_hints(&self, hints: ModelHints) {
         self.inner.set_model_hints(hints);
     }

@@ -97,6 +97,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             || self.state.paused
             || self.state.question.is_some()
             || self.state.pending_approval.is_some();
+        self.llm.cancel_in_flight();
         if let Some(code) = &self.code {
             code.cancel_active();
         }

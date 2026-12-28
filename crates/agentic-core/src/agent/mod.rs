@@ -62,6 +62,7 @@ mod job_runner;
 mod knowledge;
 mod llm_bridge;
 mod llm_bridge_port;
+mod llm_inflight;
 mod mcp_events;
 mod mcp_runner;
 mod memory_embedder;

@@ -11,6 +11,7 @@ use wiremock::MockServer;
 
 const POLL_INTERVAL: Duration = Duration::from_millis(20);
 const POLL_ATTEMPTS: usize = 250;
+const SLOW_REPLY: Duration = Duration::from_millis(300);
 
 async fn wait_for_reply(slot: &ReplySlot) -> Result<agentic_core::llm::ChatReply, String> {
     for _ in 0..POLL_ATTEMPTS {
@@ -59,4 +60,20 @@ async fn bridge_reports_non_stream_fallback_text() {
     let reply = wait_for_reply(&slot).await.unwrap();
     assert_eq!(reply.content, "hello");
     assert_eq!(bridge.stream_sink().lock().unwrap().content, "hello");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn cancelled_request_never_fills_the_slot() {
+    let server = MockServer::start().await;
+    any_chat()
+        .respond_with(sse_response(NAVIGATE_SSE).set_delay(SLOW_REPLY))
+        .mount(&server)
+        .await;
+    let bridge = bridge_for(&server, true);
+    let slot = ReplySlot::default();
+    bridge.start(vec![json!({"role":"user","content":"go"})], slot.clone());
+    bridge.cancel_in_flight();
+    tokio::time::sleep(SLOW_REPLY * 2).await;
+    assert!(take_slot(&slot).is_none());
+    assert!(bridge.stream_sink().lock().unwrap().reasoning.is_empty());
 }

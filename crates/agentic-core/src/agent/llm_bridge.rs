@@ -5,6 +5,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use serde_json::Value;
 use tokio::runtime::Handle;
 
+use super::llm_inflight::InFlightRequests;
 use super::mixture_caller::MixtureHandle;
 use super::reply_slot::{ReplySlot, fill_slot};
 use super::saving_route::SavingHandle;
@@ -27,6 +28,7 @@ pub struct LlmBridge {
     pub(super) loaded_tools: Arc<Mutex<HashSet<String>>>,
     pub(super) mixture: MixtureHandle,
     saving: SavingHandle,
+    pub(super) in_flight: InFlightRequests,
 }
 
 impl LlmBridge {
@@ -41,6 +43,7 @@ impl LlmBridge {
             loaded_tools: Arc::default(),
             mixture: MixtureHandle::default(),
             saving: SavingHandle::default(),
+            in_flight: InFlightRequests::default(),
         }
     }
 

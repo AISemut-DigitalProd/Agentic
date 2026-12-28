@@ -42,6 +42,8 @@ pub trait LlmPort {
 
     fn begin_step(&self, _step: u32) {}
 
+    fn cancel_in_flight(&self) {}
+
     fn set_model_hints(&self, _hints: ModelHints) {}
 
     fn has_fallback(&self, _skip: &[String]) -> bool {

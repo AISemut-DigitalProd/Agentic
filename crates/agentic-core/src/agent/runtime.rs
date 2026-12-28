@@ -149,6 +149,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
 
     pub fn start(&mut self, extra_context: &str, task: &str, now: Instant) {
         self.run_serial = self.run_serial.wrapping_add(1);
+        self.llm.cancel_in_flight();
         if let Some(script) = &self.script {
             script.cancel_active();
         }
