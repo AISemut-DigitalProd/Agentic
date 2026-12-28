@@ -36,6 +36,18 @@ Then open **AISemut Agentic** from your app menu, or run `aisemut-agentic`. Veri
 
 API keys are stored in your system keyring when one is available, otherwise in `~/.config/aisemut-agentic/secrets.json`. Never share that file. Settings live in `~/.config/aisemut-agentic/`, and chat history, workspaces and logs in `~/.local/share/aisemut-agentic/`.
 
+## Privacy
+
+AISemut Agentic sends no telemetry or analytics. Your chats and the pages the agent reads go only to the model provider you choose in Settings. Some features contact outside services, and only when you use them:
+
+| Feature | Service |
+|---|---|
+| Agent web search | DuckDuckGo |
+| Model catalog | models.dev |
+| Update check and skill install | GitHub |
+| MCP server security check | OSV (api.osv.dev) |
+| Telegram gateway, image generation | The services whose keys you add yourself |
+
 ## Headless CLI
 
 | Command | Purpose |

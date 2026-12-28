@@ -78,6 +78,18 @@ Untuk memakai agent CLI, pilih **CLI Agents** di sidebar. Centang agent yang ter
 
 Jangan bagikan `secrets.json` ke siapa pun.
 
+## Privasi
+
+AISemut Agentic tidak mengirim telemetri atau data analitik. Isi percakapan dan halaman yang dibaca agent hanya dikirim ke penyedia model yang Anda pilih sendiri di Pengaturan. Beberapa fitur menghubungi layanan luar hanya saat fitur itu dipakai:
+
+| Fitur | Layanan |
+|---|---|
+| Pencarian web oleh agent | DuckDuckGo |
+| Katalog model | models.dev |
+| Cek pembaruan dan pasang skill | GitHub |
+| Cek keamanan server MCP | OSV (api.osv.dev) |
+| Gateway Telegram, pembuatan gambar | Layanan yang Anda isi kuncinya sendiri |
+
 ## CLI tanpa tampilan
 
 Selain aplikasi desktop, ada perintah `agentic` untuk dipakai dari terminal:
