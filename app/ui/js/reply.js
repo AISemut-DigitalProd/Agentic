@@ -1,6 +1,46 @@
 const REPLY_COPY_LABELS = { idle: 'Salin', done: 'Disalin', failed: 'Gagal menyalin' };
 const REPLY_COPY_RESET_MS = 1600;
 const MIN_SHOWN_RUN_SECONDS = 1;
+const SOURCE_LABEL = /^\s*(?:#{1,6}\s*)?(?:\*\*)?(?:sumber|sources?|referensi|references)(?:\*\*)?\s*:?\s*(?:\*\*)?/i;
+const MARKDOWN_LINK = /\[[^\]]*\]\([^)]*\)/g;
+const BARE_URL = /https?:\/\/\S+/g;
+const LINK_JOINERS = /\b(?:dan|serta|and)\b|&/gi;
+const LINK_SEPARATORS = /[\s,.;·|\-–—]/g;
+const LIST_ITEM = /^\s*(?:[-*+]|\d+\.)\s+/;
+
+function onlyLinks(text) {
+  const hasLink = MARKDOWN_LINK.test(text) || BARE_URL.test(text);
+  MARKDOWN_LINK.lastIndex = 0;
+  BARE_URL.lastIndex = 0;
+  return hasLink && !text.replace(MARKDOWN_LINK, '').replace(BARE_URL, '').replace(LINK_JOINERS, '').replace(LINK_SEPARATORS, '');
+}
+
+function sourceListEnd(lines, start) {
+  let end = start + 1;
+  while (end < lines.length && (!lines[end].trim() || (LIST_ITEM.test(lines[end]) && onlyLinks(lines[end].replace(LIST_ITEM, ''))))) end++;
+  while (end > start + 1 && !lines[end - 1].trim()) end--;
+  return end;
+}
+
+function sourceBlockEnd(lines, index) {
+  const match = lines[index].match(SOURCE_LABEL);
+  if (!match || !match[0].trim()) return index;
+  const rest = lines[index].slice(match[0].length);
+  if (rest.trim()) return onlyLinks(rest) ? index + 1 : index;
+  const end = sourceListEnd(lines, index);
+  return end > index + 1 ? end : index;
+}
+
+function withoutSourceLists(markdown) {
+  const lines = markdown.split('\n');
+  const kept = [];
+  for (let index = 0; index < lines.length; ) {
+    const end = sourceBlockEnd(lines, index);
+    if (end === index) kept.push(lines[index++]);
+    else index = end;
+  }
+  return kept.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
 
 function sourcePill(url) {
   const chip = document.createElement('a');
@@ -76,8 +116,8 @@ function replyFooter(markdown, stats) {
 function buildReply(markdown) {
   if (!runStats) resetRunStats();
   noteRunSources(markdown);
-  const reply = proseBlock('reply', markdown);
   const sources = replySources(runStats.sources);
+  const reply = proseBlock('reply', sources ? withoutSourceLists(markdown) : markdown);
   if (sources) reply.appendChild(sources);
   reply.appendChild(replyFooter(markdown, runStats));
   return reply;
