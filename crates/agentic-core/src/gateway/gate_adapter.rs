@@ -26,8 +26,8 @@ impl GateApprovals {
         platform: &dyn MessagePlatform,
         chat: ChatId,
         consent: ConsentRequest,
+        detail: &str,
     ) -> Result<u64, GatewayError> {
-        let detail = format!("{} on {}", consent.tool, consent.host);
         let id = {
             let mut state = self.lock();
             state.next_id += 1;
@@ -35,7 +35,7 @@ impl GateApprovals {
             state.pending.insert(id, consent);
             id
         };
-        send_approval_request(platform, chat, id, &detail)?;
+        send_approval_request(platform, chat, id, detail)?;
         Ok(id)
     }
 

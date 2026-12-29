@@ -3,12 +3,15 @@ mod gateway_support;
 use std::sync::Arc;
 
 use agentic_core::approval::{ConsentRequest, Risk};
-use agentic_core::gateway::service::{BUSY_REPLY, Dispatcher, RunStatus, Submission};
+use agentic_core::gateway::service::{BUSY_REPLY, Dispatcher, GateRequest, RunStatus, Submission};
 use agentic_core::gateway::{
     ButtonCallback, ChatAllowlist, ChatId, GateApprovals, Gateway, IncomingMessage, Update,
     UpdateKind,
 };
 use gateway_support::{ALLOWED_CHAT, FakeDriver, FakePlatform, FakeTranscriber, Sent};
+
+const FIRST_DETAIL: &str = "purchase_item: {\"item\": \"buku\"}";
+const SECOND_DETAIL: &str = "purchase_item: {\"item\": \"laptop\"}";
 
 struct Rig {
     dispatcher: Dispatcher<FakePlatform>,
@@ -40,12 +43,27 @@ fn message(text: &str) -> IncomingMessage {
     }
 }
 
-fn consent() -> ConsentRequest {
-    ConsentRequest {
-        risk: Risk::External,
-        tool: "purchase_item".into(),
-        host: "shop.example".into(),
-    }
+fn approval(detail: &str) -> RunStatus {
+    RunStatus::Approval(GateRequest {
+        consent: ConsentRequest {
+            risk: Risk::External,
+            tool: "purchase_item".into(),
+            host: "shop.example".into(),
+        },
+        detail: detail.into(),
+    })
+}
+
+fn button_texts(rig: &Rig) -> Vec<String> {
+    rig.gateway
+        .platform()
+        .sent()
+        .into_iter()
+        .filter_map(|sent| match sent {
+            Sent::Buttons(_, text, _) => Some(text),
+            _ => None,
+        })
+        .collect()
 }
 
 fn press(rig: &Rig, data: &str) {
@@ -98,17 +116,12 @@ fn busy_agent_gets_a_busy_reply() {
 fn approval_is_requested_once_and_approved_from_the_button() {
     let mut rig = rig();
     rig.dispatcher.ingest(message("beli"));
-    rig.driver.set_status(RunStatus::Approval(consent()));
+    rig.driver.set_status(approval(FIRST_DETAIL));
     rig.dispatcher.drive();
     rig.dispatcher.drive();
-    let buttons = rig
-        .gateway
-        .platform()
-        .sent()
-        .into_iter()
-        .filter(|sent| matches!(sent, Sent::Buttons(..)))
-        .count();
-    assert_eq!(buttons, 1);
+    let buttons = button_texts(&rig);
+    assert_eq!(buttons.len(), 1);
+    assert!(buttons[0].contains(FIRST_DETAIL));
     assert!(rig.driver.decisions().is_empty());
     press(&rig, "approve:1");
     rig.dispatcher.drive();
@@ -120,10 +133,26 @@ fn approval_is_requested_once_and_approved_from_the_button() {
 }
 
 #[test]
+fn approval_for_a_replaced_action_is_asked_again() {
+    let mut rig = rig();
+    rig.dispatcher.ingest(message("beli"));
+    rig.driver.set_status(approval(FIRST_DETAIL));
+    rig.dispatcher.drive();
+    rig.driver.set_status(approval(SECOND_DETAIL));
+    press(&rig, "approve:1");
+    rig.dispatcher.drive();
+    assert!(rig.driver.decisions().is_empty());
+    assert_eq!(button_texts(&rig).len(), 2);
+    press(&rig, "approve:2");
+    rig.dispatcher.drive();
+    assert_eq!(rig.driver.decisions(), vec![true]);
+}
+
+#[test]
 fn denied_button_denies_the_run() {
     let mut rig = rig();
     rig.dispatcher.ingest(message("beli"));
-    rig.driver.set_status(RunStatus::Approval(consent()));
+    rig.driver.set_status(approval(FIRST_DETAIL));
     rig.dispatcher.drive();
     press(&rig, "deny:1");
     rig.dispatcher.drive();

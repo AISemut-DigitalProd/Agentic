@@ -17,6 +17,7 @@ use gateway_support::{ALLOWED_CHAT, FakePlatform, FakeTranscriber, Sent};
 const PIN: &str = "4827";
 const NOW: u64 = 5 * SECS_PER_DAY + 10 * 3600;
 const TTL: u64 = 900;
+const APPROVAL_DETAIL: &str = "purchase_item (shop.example)";
 
 fn consent() -> ConsentRequest {
     ConsentRequest {
@@ -65,7 +66,12 @@ fn approve_callback_grants_allow_once() {
     let approvals = Arc::new(GateApprovals::default());
     let gateway = gateway_with(approvals.clone());
     let id = approvals
-        .request(gateway.platform(), ChatId(ALLOWED_CHAT), consent())
+        .request(
+            gateway.platform(),
+            ChatId(ALLOWED_CHAT),
+            consent(),
+            APPROVAL_DETAIL,
+        )
         .unwrap();
     gateway.handle(callback(&format!("approve:{id}")));
     let mut grants = Grants::default();
@@ -81,7 +87,12 @@ fn deny_callback_grants_nothing() {
     let approvals = Arc::new(GateApprovals::default());
     let gateway = gateway_with(approvals.clone());
     let id = approvals
-        .request(gateway.platform(), ChatId(ALLOWED_CHAT), consent())
+        .request(
+            gateway.platform(),
+            ChatId(ALLOWED_CHAT),
+            consent(),
+            APPROVAL_DETAIL,
+        )
         .unwrap();
     gateway.handle(callback(&format!("deny:{id}")));
     let mut grants = Grants::default();

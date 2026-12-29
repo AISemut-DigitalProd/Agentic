@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use super::driver::{AgentDriver, RunStatus, Submission};
-use crate::approval::{ConsentRequest, Grants};
+use super::driver::{AgentDriver, GateRequest, RunStatus, Submission};
+use crate::approval::Grants;
 use crate::gateway::{ChatId, GateApprovals, Gateway, IncomingMessage, MessagePlatform};
 
 pub const BUSY_REPLY: &str = "Agen sedang sibuk. Coba lagi sebentar lagi.";
@@ -12,6 +12,7 @@ pub struct Dispatcher<P: MessagePlatform> {
     approvals: Arc<GateApprovals>,
     chat: Option<ChatId>,
     approval_id: Option<u64>,
+    approval_request: Option<GateRequest>,
     asked: Option<String>,
 }
 
@@ -27,6 +28,7 @@ impl<P: MessagePlatform> Dispatcher<P> {
             approvals,
             chat: None,
             approval_id: None,
+            approval_request: None,
             asked: None,
         }
     }
@@ -45,7 +47,7 @@ impl<P: MessagePlatform> Dispatcher<P> {
         match self.driver.status() {
             RunStatus::Idle => self.deliver_answer(chat),
             RunStatus::Working => self.reset_prompts(),
-            RunStatus::Approval(consent) => self.drive_approval(chat, consent),
+            RunStatus::Approval(request) => self.drive_approval(chat, request),
             RunStatus::Question(text) => self.ask_once(chat, text),
         }
     }
@@ -59,27 +61,35 @@ impl<P: MessagePlatform> Dispatcher<P> {
 
     fn reset_prompts(&mut self) {
         self.approval_id = None;
+        self.approval_request = None;
         self.asked = None;
     }
 
-    fn drive_approval(&mut self, chat: ChatId, consent: ConsentRequest) {
-        let Some(id) = self.approval_id else {
-            self.request_approval(chat, consent);
+    fn drive_approval(&mut self, chat: ChatId, request: GateRequest) {
+        let asked_for_this = self.approval_request.as_ref() == Some(&request);
+        let Some(id) = self.approval_id.filter(|_| asked_for_this) else {
+            self.request_approval(chat, request);
             return;
         };
         if self.approvals.apply(id, &mut Grants::default()) {
-            self.approval_id = None;
+            self.reset_prompts();
             self.driver.allow();
         } else if self.approvals.was_denied(id) {
-            self.approval_id = None;
+            self.reset_prompts();
             self.driver.deny();
         }
     }
 
-    fn request_approval(&mut self, chat: ChatId, consent: ConsentRequest) {
+    fn request_approval(&mut self, chat: ChatId, request: GateRequest) {
         let platform = self.gateway.platform();
-        match self.approvals.request(platform, chat, consent) {
-            Ok(id) => self.approval_id = Some(id),
+        let sent = self
+            .approvals
+            .request(platform, chat, request.consent.clone(), &request.detail);
+        match sent {
+            Ok(id) => {
+                self.approval_id = Some(id);
+                self.approval_request = Some(request);
+            }
             Err(_) => self.driver.deny(),
         }
     }

@@ -1,7 +1,7 @@
 use std::time::Instant;
 
 use agentic_core::agent::RunOrigin;
-use agentic_core::gateway::service::{AgentDriver, RunStatus, Submission};
+use agentic_core::gateway::service::{AgentDriver, GateRequest, RunStatus, Submission};
 use agentic_core::settings::{load_settings, preferred_model_labels};
 use tauri::{AppHandle, Manager};
 
@@ -81,7 +81,7 @@ impl AgentDriver for HostDriver {
         };
         let state = &runtime.state;
         if let Some(pending) = &state.pending_approval {
-            return RunStatus::Approval(pending.request.clone());
+            return RunStatus::Approval(GateRequest::from_pending(pending));
         }
         if let Some(question) = &state.question {
             return RunStatus::Question(question.text.clone());
