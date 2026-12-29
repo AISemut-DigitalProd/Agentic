@@ -33,7 +33,8 @@ const GLYPH_RULES = [
   { prefixes: ['🔎 '], kind: 'search', verb: 'Memeriksa' },
   { prefixes: ['📑 ', '🪟 '], kind: 'browser', verb: BROWSER_TAG, badge: BROWSER_TAG },
   { prefixes: ['🤝 '], kind: 'plug', verb: 'Sub-agen' },
-  { prefixes: ['✔ '], kind: 'ok', verb: 'Selesai' }
+  { prefixes: ['✔ '], kind: 'ok', verb: 'Selesai' },
+  { prefixes: ['⛔ '], kind: 'warn', verb: 'Dijeda' }
 ];
 
 const TRAILING_GLYPH_RULES = [
