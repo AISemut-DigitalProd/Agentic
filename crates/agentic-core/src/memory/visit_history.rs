@@ -44,7 +44,11 @@ impl VisitHistory {
         let title = clip_chars(title.trim(), MAX_VISIT_TITLE_CHARS);
         let mut visits = self.load();
         match visits.last_mut() {
-            Some(last) if last.url == url => retitle_visit(last, title),
+            Some(last) if last.url == url => {
+                if !retitle_visit(last, title) {
+                    return Ok(());
+                }
+            }
             _ => visits.push(Visit {
                 url: url.to_string(),
                 title,
@@ -134,10 +138,12 @@ pub(super) fn save_private_json<T: Serialize + ?Sized>(
     write_private(file, &body).map_err(|error| error.to_string())
 }
 
-fn retitle_visit(visit: &mut Visit, title: String) {
-    if !title.is_empty() {
-        visit.title = title;
+fn retitle_visit(visit: &mut Visit, title: String) -> bool {
+    if title.is_empty() || visit.title == title {
+        return false;
     }
+    visit.title = title;
+    true
 }
 
 fn visit_matches(visit: &Visit, needle: &str) -> bool {

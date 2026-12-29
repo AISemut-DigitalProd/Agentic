@@ -55,7 +55,11 @@ async fn index_page(webview: &Webview) {
         return;
     }
     let app = webview.app_handle();
-    let config = embedding_config(&app.state::<AppState>().paths);
+    let paths = app.state::<AppState>().paths.clone();
+    let Ok(config) = tauri::async_runtime::spawn_blocking(move || embedding_config(&paths)).await
+    else {
+        return;
+    };
     let index = memory_store(app).page_index();
     index_visited_page(
         &index,
