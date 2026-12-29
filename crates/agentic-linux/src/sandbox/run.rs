@@ -1,7 +1,10 @@
 use std::process::Command;
 
+use agentic_core::settings::AppPaths;
+
 use super::bwrap::{BWRAP, bwrap_args};
 use super::docker::{DOCKER, docker_args};
+use super::guard::{APP_DIR_EXPOSED, exposes_app_dirs};
 use super::limits::{limited_command, limiter};
 use super::mode::SandboxMode;
 use super::process::run_with_timeout;
@@ -17,6 +20,9 @@ pub fn run_sandboxed(mode: SandboxMode, spec: &SandboxSpec) -> SandboxOutput {
     }
     if !spec.work_dir.is_dir() {
         return SandboxOutput::failure("Invalid workspace directory.");
+    }
+    if exposes_app_dirs(spec, &AppPaths::from_env()) {
+        return SandboxOutput::failure(APP_DIR_EXPOSED);
     }
     let result = match mode {
         SandboxMode::Bwrap => run_bwrap(spec),

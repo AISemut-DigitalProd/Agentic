@@ -9,13 +9,14 @@ use std::time::{Duration, Instant};
 
 use agentic_core::code::CancelFlag;
 use agentic_core::script_rpc::ScriptProcess;
+use agentic_core::settings::AppPaths;
 
 use super::prelude::{
     INLINE_FLAG, PYTHON_FLAGS, PYTHON_PROGRAM, SHELL_PROGRAM, python_program, shell_program,
 };
 use crate::sandbox::{
-    Availability, BWRAP, MODE_HELP, SandboxSpec, bwrap_args, kill_group, limited_command, limiter,
-    spawn_reader,
+    APP_DIR_EXPOSED, Availability, BWRAP, MODE_HELP, SandboxSpec, bwrap_args, exposes_app_dirs,
+    kill_group, limited_command, limiter, spawn_reader,
 };
 
 const POLL_INTERVAL: Duration = Duration::from_millis(20);
@@ -102,6 +103,9 @@ impl ScriptProcess for LinuxScriptProcess {
         }
         let words = argv(language, source)?;
         let spec = SandboxSpec::new(words, self.work_dir.clone(), self.timeout_secs);
+        if exposes_app_dirs(&spec, &AppPaths::from_env()) {
+            return Err(APP_DIR_EXPOSED.to_string());
+        }
         let mut child = limited_command(limiter(), BWRAP, &bwrap_args(&spec))
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
