@@ -4,6 +4,7 @@ use super::categories::{ALL_CATEGORIES, Category, host_matches};
 use crate::approval::{host_of_url, is_web_url};
 
 const PAGE_KEYWORD_THRESHOLD: usize = 2;
+const UNPARSEABLE_URL_REASON: &str = "Alamat web tidak dapat dibaca";
 const STUDY_ONLY_BLOCKED: [Category; 2] = [Category::Games, Category::SocialMedia];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -70,6 +71,9 @@ impl FilterSettings {
             return FilterDecision::Allow;
         }
         let host = host_of_url(url);
+        if host.is_empty() {
+            return FilterDecision::blocked(None, UNPARSEABLE_URL_REASON.to_string());
+        }
         if self.is_allow_listed(&host) {
             return FilterDecision::Allow;
         }

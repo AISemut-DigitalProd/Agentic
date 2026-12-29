@@ -22,6 +22,7 @@ pub const ALL_CATEGORIES: [Category; 7] = [
     Category::Games,
 ];
 
+const FQDN_DOT: char = '.';
 const ADULT_HOSTS: [&str; 4] = ["pornhub.com", "xvideos.com", "xnxx.com", "onlyfans.com"];
 const GAMBLING_HOSTS: [&str; 4] = ["bet365.com", "pokerstars.com", "stake.com", "1xbet.com"];
 const VIOLENCE_HOSTS: [&str; 2] = ["bestgore.com", "liveleak.com"];
@@ -108,6 +109,8 @@ pub fn host_matches(host: &str, pattern: &str) -> bool {
     if pattern.is_empty() {
         return false;
     }
+    let pattern = pattern.trim_end_matches(FQDN_DOT);
+    let host = host.trim_end_matches(FQDN_DOT);
     let host = host.trim_start_matches("www.");
     host == pattern || host.ends_with(&format!(".{pattern}"))
 }
