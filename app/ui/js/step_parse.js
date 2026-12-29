@@ -114,13 +114,8 @@ const BACKGROUND_FETCH_RULES = [
   { prefix: '🌐 web_search', kind: 'search', verb: 'Mencari di web' },
   { prefix: '📄 web_extract', kind: 'browser', verb: 'Membaca' }
 ];
-const FETCH_DONE_PREFIX = '🌐 Background fetch';
 
 function parseBackgroundFetch(out, s) {
-  if (s.startsWith(FETCH_DONE_PREFIX)) {
-    Object.assign(out, { kind: 'ok', verb: 'Hasil web siap' });
-    return true;
-  }
   const rule = BACKGROUND_FETCH_RULES.find(candidate => s.startsWith(candidate.prefix));
   if (!rule) return false;
   Object.assign(out, { kind: rule.kind, verb: rule.verb });

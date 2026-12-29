@@ -19,7 +19,7 @@ function updateStepTitle(wrap) {
   const state = wrap.dataset.state;
   const title = wrap.querySelector('.think-title');
   if (state === 'running') {
-    title.textContent = wrap.classList.contains('paused') ? STEP_TITLE_PAUSED : STEP_TITLE_RUNNING;
+    title.textContent = wrap.classList.contains('paused') ? STEP_TITLE_PAUSED : wrap.dataset.note || STEP_TITLE_RUNNING;
     return;
   }
   title.textContent = finishedStepTitle(wrap, state);
@@ -76,6 +76,17 @@ function beginStepGroup() {
   wrap.innerHTML = THINK_HEAD_HTML;
   wrap.querySelector('.think-head').onclick = () => setStepOpen(wrap, !wrap.classList.contains('open'), true);
   return appendToBotTurn(wrap);
+}
+
+function appendStepNote(wrap, text) {
+  const body = wrap.querySelector('.think-body');
+  const note = document.createElement('div');
+  note.className = 'step-note';
+  note.innerHTML = renderInlineMd(text);
+  body.appendChild(note);
+  body.scrollTop = body.scrollHeight;
+  wrap.dataset.note = note.textContent.trim();
+  updateStepTitle(wrap);
 }
 
 function markRunningStepsPaused(paused) {

@@ -3,6 +3,7 @@ const INLINE_PREVIEW_MAX_CHARS = 90;
 const STREAM_VERBS = { thinking: 'Berpikir', planning: 'Merencanakan' };
 const STREAM_PLANNING_TEXT = 'menyusun langkah berikutnya…';
 const STRUCTURED_CONTENT = /^(\{|\[|```)/;
+const NARRATION_PREVIEW_MAX_CHARS = 160;
 
 function ensureLiveLine(body) {
   let live = body.querySelector('.step-row.live');
@@ -20,6 +21,7 @@ function liveStepLine() {
   if (!stepGroup) stepGroup = beginStepGroup();
   const body = stepGroup.querySelector('.think-body');
   const live = ensureLiveLine(body);
+  live.classList.remove('live-note');
   body.scrollTop = body.scrollHeight;
   return live;
 }
@@ -45,6 +47,32 @@ function showPlanning() {
   live.querySelector('.step-stream').textContent = '';
 }
 
+function looksLikeNarration(content) {
+  return Boolean(stepGroup) && !streamReplyBlock() && !content.includes('\n') && content.length <= NARRATION_PREVIEW_MAX_CHARS;
+}
+
+function showNarrationPreview(content) {
+  const live = liveStepLine();
+  live.classList.add('live-note');
+  live.querySelector('.step-verb').textContent = '';
+  live.querySelector('.step-stream').textContent = '';
+  const descEl = live.querySelector('.step-desc');
+  descEl.textContent = content;
+  const cursor = document.createElement('span');
+  cursor.className = 'step-cursor';
+  descEl.appendChild(cursor);
+}
+
+function showProseStream(content) {
+  if (looksLikeNarration(content)) {
+    showNarrationPreview(content);
+    scrollChatToEnd();
+    return;
+  }
+  removeLiveStepRow();
+  showStreamReply(content);
+}
+
 window.agentStream = function (think, content) {
   const t = String(think || '').trim();
   const c = String(content || '').trim();
@@ -53,9 +81,7 @@ window.agentStream = function (think, content) {
     return;
   }
   if (c && !STRUCTURED_CONTENT.test(c)) {
-    collapseFinishedStep(stepGroup, null);
-    stepGroup = null;
-    showStreamReply(c);
+    showProseStream(c);
     return;
   }
   if (c) showPlanning();
