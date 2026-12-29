@@ -2,11 +2,12 @@ use std::sync::Arc;
 
 use serde_json::Value;
 use tokio::net::{TcpListener, TcpStream};
+use tokio::sync::Semaphore;
 use tokio::time::timeout;
 
 use crate::auth::authorize;
-use crate::http::{HttpRequest, read_request, write_payload, write_response};
-use crate::limits::{Limits, READ_TIMEOUT_MESSAGE, TASK_TIMEOUT_MESSAGE};
+use crate::http::{HttpRequest, RequestError, read_request, write_payload, write_response};
+use crate::limits::{BUSY_MESSAGE, Limits, READ_TIMEOUT_MESSAGE, TASK_TIMEOUT_MESSAGE};
 use crate::openai::{completion_response, error_body, task_from_request};
 use crate::reply::{Reply, reply, unix_seconds};
 use crate::runner::TaskRunner;
@@ -74,8 +75,16 @@ async fn read_and_handle(
             let body = error_body(READ_TIMEOUT_MESSAGE, INVALID_REQUEST);
             return reply(408, "Request Timeout", body);
         }
-        Ok(Err(message)) => {
-            return reply(400, "Bad Request", error_body(&message, INVALID_REQUEST));
+        Ok(Err(RequestError::HeadersTooLarge)) => {
+            let body = error_body(RequestError::HeadersTooLarge.message(), INVALID_REQUEST);
+            return reply(431, "Request Header Fields Too Large", body);
+        }
+        Ok(Err(error)) => {
+            return reply(
+                400,
+                "Bad Request",
+                error_body(error.message(), INVALID_REQUEST),
+            );
         }
         Ok(Ok(request)) => request,
     };
@@ -110,6 +119,12 @@ async fn serve_connection(
     .await;
 }
 
+async fn reject_busy(mut stream: TcpStream, limits: Limits) {
+    let body = error_body(BUSY_MESSAGE, SERVER_ERROR).to_string();
+    let write = write_response(&mut stream, 503, "Service Unavailable", &body);
+    let _ = timeout(limits.read_timeout, write).await;
+}
+
 pub async fn serve_with_limits(
     listener: TcpListener,
     token: String,
@@ -117,12 +132,18 @@ pub async fn serve_with_limits(
     limits: Limits,
 ) {
     let token: Arc<str> = token.into();
+    let slots = Arc::new(Semaphore::new(limits.max_connections));
     while let Ok((stream, _)) = listener.accept().await {
+        let Ok(permit) = Arc::clone(&slots).try_acquire_owned() else {
+            tokio::spawn(reject_busy(stream, limits));
+            continue;
+        };
         let token = Arc::clone(&token);
         let runner = Arc::clone(&runner);
-        tokio::spawn(
-            async move { serve_connection(stream, &token, runner.as_ref(), limits).await },
-        );
+        tokio::spawn(async move {
+            serve_connection(stream, &token, runner.as_ref(), limits).await;
+            drop(permit);
+        });
     }
 }
 

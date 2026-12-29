@@ -1,7 +1,13 @@
-use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWrite, AsyncWriteExt, BufReader};
+use tokio::io::{
+    AsyncBufRead, AsyncBufReadExt, AsyncReadExt, AsyncWrite, AsyncWriteExt, BufReader,
+};
 
 pub const MAX_BODY_BYTES: usize = 1 << 20;
+pub const MAX_HEADER_LINE_BYTES: usize = 8 * 1024;
+pub const MAX_HEADER_COUNT: usize = 100;
+pub const MAX_HEADER_BYTES: usize = 64 * 1024;
 pub const CONNECTION_CLOSE: &str = "close";
+pub const HEADERS_TOO_LARGE_MESSAGE: &str = "request headers are too large";
 const CONTENT_LENGTH: &str = "content-length";
 const AUTHORIZATION: &str = "authorization";
 const HEADER_END: &str = "\r\n";
@@ -14,6 +20,25 @@ pub struct HttpRequest {
     pub body: Vec<u8>,
 }
 
+#[derive(Debug, PartialEq)]
+pub enum RequestError {
+    Malformed(String),
+    HeadersTooLarge,
+}
+
+impl RequestError {
+    pub fn message(&self) -> &str {
+        match self {
+            RequestError::Malformed(message) => message,
+            RequestError::HeadersTooLarge => HEADERS_TOO_LARGE_MESSAGE,
+        }
+    }
+}
+
+fn malformed(message: impl ToString) -> RequestError {
+    RequestError::Malformed(message.to_string())
+}
+
 pub fn parse_request_line(line: &str) -> Option<(String, String)> {
     let mut parts = line.split_whitespace();
     let method = parts.next()?.to_string();
@@ -21,42 +46,58 @@ pub fn parse_request_line(line: &str) -> Option<(String, String)> {
     Some((method, path))
 }
 
-pub async fn read_request<R: AsyncReadExt + Unpin>(reader: R) -> Result<HttpRequest, String> {
+async fn read_bounded_line<R: AsyncBufRead + Unpin>(
+    reader: &mut R,
+    line: &mut String,
+) -> Result<(), RequestError> {
+    line.clear();
+    let mut limited = reader.take(MAX_HEADER_LINE_BYTES as u64 + 1);
+    limited.read_line(line).await.map_err(malformed)?;
+    if line.len() > MAX_HEADER_LINE_BYTES {
+        return Err(RequestError::HeadersTooLarge);
+    }
+    Ok(())
+}
+
+pub async fn read_request<R: AsyncReadExt + Unpin>(reader: R) -> Result<HttpRequest, RequestError> {
     let mut reader = BufReader::new(reader);
     let mut line = String::new();
-    reader
-        .read_line(&mut line)
-        .await
-        .map_err(|e| e.to_string())?;
-    let (method, path) = parse_request_line(&line).ok_or("malformed request line")?;
+    read_bounded_line(&mut reader, &mut line).await?;
+    let (method, path) =
+        parse_request_line(&line).ok_or_else(|| malformed("malformed request line"))?;
     let mut authorization = None;
     let mut length = 0usize;
+    let mut header_count = 0usize;
+    let mut header_bytes = 0usize;
     loop {
-        line.clear();
-        reader
-            .read_line(&mut line)
-            .await
-            .map_err(|e| e.to_string())?;
+        read_bounded_line(&mut reader, &mut line).await?;
         if line == HEADER_END || line.is_empty() {
             break;
+        }
+        header_count += 1;
+        header_bytes += line.len();
+        if header_count > MAX_HEADER_COUNT || header_bytes > MAX_HEADER_BYTES {
+            return Err(RequestError::HeadersTooLarge);
         }
         let Some((name, value)) = line.split_once(':') else {
             continue;
         };
         match name.trim().to_ascii_lowercase().as_str() {
-            CONTENT_LENGTH => length = value.trim().parse().map_err(|_| "bad content-length")?,
+            CONTENT_LENGTH => {
+                length = value
+                    .trim()
+                    .parse()
+                    .map_err(|_| malformed("bad content-length"))?
+            }
             AUTHORIZATION => authorization = Some(value.trim().to_string()),
             _ => {}
         }
     }
     if length > MAX_BODY_BYTES {
-        return Err("body too large".into());
+        return Err(malformed("body too large"));
     }
     let mut body = vec![0u8; length];
-    reader
-        .read_exact(&mut body)
-        .await
-        .map_err(|e| e.to_string())?;
+    reader.read_exact(&mut body).await.map_err(malformed)?;
     Ok(HttpRequest {
         method,
         path,
@@ -90,35 +131,4 @@ pub async fn write_payload<W: AsyncWrite + Unpin>(
         .await
         .map_err(|e| e.to_string())?;
     writer.shutdown().await.map_err(|e| e.to_string())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[tokio::test]
-    async fn reads_headers_and_body() {
-        let raw = "POST /v1/chat/completions HTTP/1.1\r\nAuthorization: Bearer t\r\nContent-Length: 2\r\n\r\n{}";
-        let request = read_request(raw.as_bytes()).await.unwrap();
-        assert_eq!(request.method, "POST");
-        assert_eq!(request.path, "/v1/chat/completions");
-        assert_eq!(request.authorization.as_deref(), Some("Bearer t"));
-        assert_eq!(request.body, b"{}");
-    }
-
-    #[tokio::test]
-    async fn rejects_oversize_body() {
-        let raw = format!(
-            "POST / HTTP/1.1\r\nContent-Length: {}\r\n\r\n",
-            MAX_BODY_BYTES + 1
-        );
-        assert!(read_request(raw.as_bytes()).await.is_err());
-    }
-
-    #[test]
-    fn renders_status_and_length() {
-        let text = render_response(200, "OK", "{}");
-        assert!(text.starts_with("HTTP/1.1 200 OK"));
-        assert!(text.contains("Content-Length: 2"));
-    }
 }

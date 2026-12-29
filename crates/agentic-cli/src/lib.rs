@@ -1,5 +1,6 @@
 pub mod args;
 pub mod auth;
+pub mod bind_warning;
 pub mod doctor_command;
 pub mod drive;
 pub mod export_trajectory;
@@ -21,5 +22,7 @@ mod args_tests;
 mod doctor_command_tests;
 #[cfg(test)]
 mod drive_tests;
+#[cfg(test)]
+mod http_tests;
 #[cfg(test)]
 mod server_tests;
