@@ -53,7 +53,7 @@ async fn shell_webview(app: &AppHandle, label: &str) -> Result<Webview, String> 
     Ok(webview)
 }
 
-async fn invoke(webview: &Webview, call: &str) -> Result<Value, String> {
+pub(super) async fn invoke(webview: &Webview, call: &str) -> Result<Value, String> {
     let start = format!(
         "window.__agenticProbe=undefined;window.__TAURI__.core.{call}.then(r=>window.__agenticProbe={{ok:r===undefined?null:r}},e=>window.__agenticProbe={{err:String(e)}});null"
     );

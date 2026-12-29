@@ -7,7 +7,7 @@ use agentic_core::settings::{load_settings, preferred_model_labels};
 use agentic_core::ui_text::{MODELS_LOADING, SINGLE_MODEL_HINT};
 
 use serde_json::Value;
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, Webview};
 
 use super::hydrate::send_hydrate;
 use super::mentions::{collect_live_context, plan_mentions};
@@ -25,11 +25,15 @@ use super::{
 };
 use crate::state::AppState;
 use crate::tabs::pin_agent_to_active;
+use crate::window::shell_guard::is_shell;
 
 const NO_EXTRA_CONTEXT: &str = "";
 
 #[tauri::command]
-pub async fn agent_op(app: AppHandle, payload: Value) {
+pub async fn agent_op(app: AppHandle, webview: Webview, payload: Value) {
+    if !is_shell(&webview) {
+        return;
+    }
     let _ = tauri::async_runtime::spawn_blocking(move || handle_op(app, payload)).await;
 }
 

@@ -3,13 +3,14 @@ use agentic_core::skills::{
     LearnedExample, NO_RECORDING_RUNNING, RecorderPhase, SkillLibrary, learn_example,
 };
 use serde_json::{Value, json};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, Webview};
 
 use super::eval;
 use crate::agent_host::AgentHost;
 use crate::agent_host::panel_ui::{emit, emit_log};
 use crate::state::AppState;
 use crate::tabs::{agent_webview, pin_agent_to_active};
+use crate::window::shell_guard::require_shell;
 
 pub const RECORDER_JS: &str = concat!(
     "(() => {\nif (window.__agenticRecorder) return;\n",
@@ -33,12 +34,14 @@ const SKILL_SAVED_PREFIX: &str = "Skill dari contoh tersimpan: ";
 const LEARN_FAILED_PREFIX: &str = "Gagal mempelajari contoh: ";
 
 #[tauri::command]
-pub async fn recorder_start(app: AppHandle) -> Result<(), String> {
+pub async fn recorder_start(app: AppHandle, webview: Webview) -> Result<(), String> {
+    require_shell(&webview)?;
     start_recording(&app).await
 }
 
 #[tauri::command]
-pub async fn recorder_stop(app: AppHandle) -> Result<LearnedExample, String> {
+pub async fn recorder_stop(app: AppHandle, webview: Webview) -> Result<LearnedExample, String> {
+    require_shell(&webview)?;
     stop_recording(&app).await
 }
 
