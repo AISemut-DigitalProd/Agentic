@@ -18,6 +18,7 @@ const PIN: &str = "4827";
 const NOW: u64 = 5 * SECS_PER_DAY + 10 * 3600;
 const TTL: u64 = 900;
 const APPROVAL_DETAIL: &str = "purchase_item (shop.example)";
+const OTHER_CHAT: i64 = 2002;
 
 fn consent() -> ConsentRequest {
     ConsentRequest {
@@ -132,4 +133,21 @@ fn parental_approval_resolves_through_callback() {
         queue.status(request_id, NOW),
         Some(ApprovalStatus::Approved)
     );
+}
+
+#[test]
+fn approval_from_another_chat_is_ignored() {
+    let approvals = Arc::new(GateApprovals::default());
+    let gateway = gateway_with(approvals.clone());
+    let id = approvals
+        .request(
+            gateway.platform(),
+            ChatId(ALLOWED_CHAT),
+            consent(),
+            APPROVAL_DETAIL,
+        )
+        .unwrap();
+    assert!(!approvals.resolve(ChatId(OTHER_CHAT), id, true));
+    assert!(!approvals.apply(id, &mut Grants::default()));
+    assert!(approvals.resolve(ChatId(ALLOWED_CHAT), id, true));
 }

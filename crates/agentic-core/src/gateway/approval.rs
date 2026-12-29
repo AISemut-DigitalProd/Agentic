@@ -8,7 +8,7 @@ const APPROVE_PREFIX: &str = "approve:";
 const DENY_PREFIX: &str = "deny:";
 
 pub trait ApprovalResolver: Send + Sync {
-    fn resolve(&self, request_id: u64, approve: bool) -> bool;
+    fn resolve(&self, chat: ChatId, request_id: u64, approve: bool) -> bool;
 }
 
 pub fn parse_decision(data: &str) -> Option<(u64, bool)> {
