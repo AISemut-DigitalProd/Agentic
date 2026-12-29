@@ -1,12 +1,19 @@
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
-  --strip-bg: #171717;
-  --tab-hover: rgba(255, 255, 255, 0.06);
-  --tab-active-bg: #212121;
-  --tab-fg: #c5c5c5;
-  --tab-fg-active: #ececec;
-  --tab-dim: #8f8f8f;
-  --tab-ring: rgba(77, 107, 254, 0.4);
+  --strip-bg: #0b0c0e;
+  --tab-hover: rgba(255, 255, 255, 0.05);
+  --tab-active-bg: #131417;
+  --tab-fg: #a1a4ab;
+  --tab-fg-active: #ecedef;
+  --tab-dim: #6b6f77;
+  --tab-ring: rgba(232, 163, 61, 0.45);
   --tab-radius: 8px;
   --font: "Inter", "Segoe UI", system-ui, -apple-system, "Noto Sans", sans-serif;
 }
@@ -18,7 +25,8 @@ body {
   overflow: hidden;
   background: var(--strip-bg);
   color: var(--tab-fg);
-  font: 13px/1.4 var(--font);
+  font: 12.5px/1.4 var(--font);
+  font-feature-settings: "cv11";
   -webkit-font-smoothing: antialiased;
   user-select: none;
 }
@@ -55,7 +63,7 @@ body {
   border-radius: var(--tab-radius) var(--tab-radius) 0 0;
   color: var(--tab-fg);
   cursor: pointer;
-  transition: background 0.12s, color 0.12s;
+  transition: background 120ms cubic-bezier(0.2, 0, 0, 1), color 120ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .tab:hover {
@@ -65,6 +73,7 @@ body {
 .tab.active {
   background: var(--tab-active-bg);
   color: var(--tab-fg-active);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .tab.grouped::before {
@@ -94,7 +103,7 @@ button {
   color: var(--tab-dim);
   font: inherit;
   cursor: pointer;
-  transition: background 0.12s, color 0.12s;
+  transition: background 120ms cubic-bezier(0.2, 0, 0, 1), color 120ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 button:hover {
