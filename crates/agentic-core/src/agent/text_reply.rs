@@ -1,3 +1,5 @@
+mod lenient;
+
 use serde_json::{Value, json};
 
 use super::extract_json::extract_json;
@@ -25,8 +27,14 @@ pub fn apply_text_reply(state: &mut AgentState, content: &str, ui: &dyn AgentUi)
 }
 
 fn embedded_action(content: &str) -> Option<Value> {
-    let action = extract_json(content).map(normalize_final_answer)?;
-    (names_an_action(&action) || is_structured_reply(content)).then_some(action)
+    let action = extract_json(content).map(normalize_final_answer);
+    if let Some(action) = action.as_ref().filter(|action| names_an_action(action)) {
+        return Some(action.clone());
+    }
+    if !is_structured_reply(content) {
+        return None;
+    }
+    lenient::recover_final_answer(content).or(action)
 }
 
 fn is_structured_reply(content: &str) -> bool {
@@ -66,6 +74,13 @@ mod tests {
     fn whole_json_reply_without_action_is_kept() {
         let action = embedded_action(r#"{"status":"NEED_CONTINUATION"}"#).unwrap();
         assert_eq!(action["status"], "NEED_CONTINUATION");
+    }
+
+    #[test]
+    fn code_braces_in_a_broken_reply_are_not_an_action() {
+        let content = "{\"action\": \"done\", \"summary\": \"`println!(\\\"{}\\\")`\"\"}";
+        let action = embedded_action(content).unwrap();
+        assert_eq!(action[ACTION_KEY], DONE_ACTION);
     }
 
     #[test]
