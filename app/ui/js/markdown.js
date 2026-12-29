@@ -105,14 +105,7 @@ function renderAgentMarkdown(raw) {
         rows.push(splitRow(lines[i]));
         i++;
       }
-      let tHtml = '<div class="table-wrap"><table class="prose-table"><thead><tr>' +
-        headers.map(h => '<th>' + renderInlineMd(h) + '</th>').join('') +
-        '</tr></thead><tbody>';
-      for (const r of rows) {
-        tHtml += '<tr>' + headers.map((_, ci) => '<td>' + renderInlineMd(r[ci] || '') + '</td>').join('') + '</tr>';
-      }
-      tHtml += '</tbody></table></div>';
-      out.push(tHtml);
+      out.push(tableHtml(headers, rows));
       continue;
     }
 
