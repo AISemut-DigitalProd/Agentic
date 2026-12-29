@@ -7,12 +7,18 @@ function isImageOutput(info) {
   return info.kind === IMAGE_OUTPUT_KIND || IMAGE_FILE_URL.test(info.freshUrl);
 }
 
+function assignSource(element, url) {
+  if (element.dataset.url === url) return;
+  element.dataset.url = url;
+  element.src = url;
+}
+
 function buildMiniImage(item, freshUrl, open) {
   const img = document.createElement('img');
   img.className = 'ag-out-img';
   img.loading = 'lazy';
   img.alt = String(item.title || 'Gambar output');
-  img.src = freshUrl;
+  assignSource(img, freshUrl);
   img.onclick = function (e) { e.stopPropagation(); open(); };
   return img;
 }
@@ -23,7 +29,7 @@ function buildMiniFrame(item, freshUrl) {
   iframe.loading = 'lazy';
   iframe.setAttribute('sandbox', 'allow-scripts');
   iframe.title = String(item.title || 'Pratinjau');
-  iframe.src = freshUrl;
+  assignSource(iframe, freshUrl);
   return iframe;
 }
 
@@ -49,7 +55,7 @@ function syncMiniPreview(card, item, info, open) {
   const wantsImage = isImageOutput(info);
   const canvas = wrap.querySelector(wantsImage ? '.ag-out-img' : '.ag-out-iframe');
   if (canvas) {
-    canvas.src = info.freshUrl;
+    assignSource(canvas, info.freshUrl);
     if (wantsImage) canvas.onclick = function (e) { e.stopPropagation(); open(); };
     return;
   }

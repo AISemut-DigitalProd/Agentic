@@ -33,7 +33,7 @@ function updateSummary(card, summaryText) {
 function refreshOpenOutputFrame(id, freshUrl) {
   if (window.__cxOutputId !== id) return;
   const frame = document.getElementById('cxOutputFrame');
-  if (frame) { frame.dataset.url = freshUrl; frame.src = freshUrl; }
+  if (frame) assignSource(frame, freshUrl);
   window.__cxOutputUrl = freshUrl;
 }
 
