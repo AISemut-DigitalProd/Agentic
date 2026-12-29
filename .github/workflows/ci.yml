@@ -29,3 +29,7 @@ jobs:
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Run project checks
         run: xvfb-run --auto-servernum ./scripts/check.sh
+      - name: Run app self-test
+        env:
+          GDK_BACKEND: x11
+        run: xvfb-run --auto-servernum ./scripts/selftest.sh
