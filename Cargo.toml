@@ -14,3 +14,8 @@ debug = false
 
 [profile.test]
 debug = "line-tables-only"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true
