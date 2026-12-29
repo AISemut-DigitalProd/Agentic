@@ -39,6 +39,8 @@ use crate::tabs::agent_webview;
 
 pub(super) const WAIT_SELECTOR: &str = "wait_selector";
 const UNKNOWN_WAIT: Duration = Duration::from_millis(600);
+const NAMELESS_ACTION_OBSERVATION: &str =
+    "The last tool call had no tool name. Call one of the available tools by its exact name.";
 
 pub fn route(executor: &PageExecutor, action: &Value) -> ActionOutcome {
     let name = action[ACTION_KEY].as_str().unwrap_or_default();
@@ -84,6 +86,12 @@ pub fn route(executor: &PageExecutor, action: &Value) -> ActionOutcome {
 }
 
 fn unknown(executor: &PageExecutor, name: &str) -> ActionOutcome {
+    if name.trim().is_empty() {
+        return ActionOutcome::Wait {
+            observation: NAMELESS_ACTION_OBSERVATION.into(),
+            delay: UNKNOWN_WAIT,
+        };
+    }
     let message = format!("Unknown action: {name}");
     executor.log(&message);
     ActionOutcome::Wait {
