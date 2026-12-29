@@ -2,8 +2,8 @@ use serde_json::Value;
 
 use super::COMPRESS_ABOVE_MESSAGES;
 
-pub const NEAR_TOKEN_LIMIT_CHARS: usize = 26_000;
 pub const HISTORY_BUDGET_CHARS: usize = 40_000;
+pub const NEAR_TOKEN_LIMIT_CHARS: usize = HISTORY_BUDGET_CHARS * 2;
 const MULTIMODAL_CHAR_CAP: usize = 12_000;
 const SYSTEM_ROLE: &str = "system";
 

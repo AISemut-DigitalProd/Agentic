@@ -1,4 +1,4 @@
-use agentic_core::agent::{page_context_message, page_fingerprint};
+use agentic_core::agent::{is_blank_page, page_context_message, page_fingerprint};
 
 #[test]
 fn page_context_wraps_raw_snapshot_in_untrusted_fence() {
@@ -48,4 +48,13 @@ fn hostile_page_cannot_close_the_fence_and_is_flagged() {
             "fake_untrusted_tag"
         ]
     );
+}
+
+#[test]
+fn only_an_empty_tab_counts_as_blank_page() {
+    assert!(is_blank_page(r#"{"url":"about:blank"}"#));
+    assert!(is_blank_page(r#"{"url":""}"#));
+    assert!(!is_blank_page(""));
+    assert!(!is_blank_page(r#"{"text":"hi"}"#));
+    assert!(!is_blank_page(r#"{"url":"https://e.dev"}"#));
 }

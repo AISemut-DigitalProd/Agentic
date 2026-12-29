@@ -45,8 +45,7 @@ pub const SOURCES_BLOCKED_REASON: &str =
     "{count} sources refused automated access (HTTP 401/403), so the data could not be fetched.";
 pub const RETRY_BUDGET_REASON: &str =
     "the same steps kept failing and the retry budget ran out. Last error: {summary}";
-pub const CONSENT_WAIT_LOG: &str =
-    "⏸ Waiting for permission: {detail}. Use Allow/Deny in the Agent panel.";
+pub const CONSENT_WAIT_LOG: &str = "🔐 Waiting for permission: {detail}";
 pub const APPROVAL_EXPIRED_LOG: &str = "Approval expired because the target tab or site changed.";
 pub const DENIED_LOG: &str = "✕ Action denied by user.";
 pub const REPEAT_DENIED_LOG: &str = "✕ Skipped an action the user already denied.";

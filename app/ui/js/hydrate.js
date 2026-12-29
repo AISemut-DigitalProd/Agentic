@@ -35,7 +35,7 @@ function replayLogs(chat, logs, outputs) {
 }
 
 function collapseIdleSteps(chat, state) {
-  if (state.running || state.paused) return;
+  if (state.running || state.paused || state.pending) return;
   chat.querySelectorAll('.think').forEach(wrap => {
     if (stepUserToggled(wrap)) return;
     collapseFinishedStep(wrap, wrap.classList.contains('done') ? null : 'Finished');
@@ -54,6 +54,7 @@ function hydrateTranscript(state) {
   else replayLogs(chat, state.logs, outputs);
   collapseIdleSteps(chat, state);
   markRunningStepsPaused(Boolean(state.paused) && !state.running);
+  markRunningStepsWaiting(Boolean(state.pending));
 }
 
 window.agentHydrate = function (state) {

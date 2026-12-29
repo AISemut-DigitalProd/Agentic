@@ -20,6 +20,8 @@ const FAILURE_SEPARATOR: &str = " | ";
 const LABEL_SEPARATOR: &str = ": ";
 const BAD_MODEL_MARKERS: [&str; 3] = ["401", "404", "invalid"];
 const UNKNOWN_INPUT_TOKENS: u64 = 0;
+const SENTENCE_END: &str = ". ";
+const LOG_HINT_START: &str = " (log: ";
 
 const CONTEXT_KEEP_TAIL: usize = 6;
 const COMPRESSED_RETRY: Duration = Duration::from_secs(1);
@@ -35,7 +37,7 @@ pub fn apply_model_error(
         return apply_empty_reply(state, models, UNKNOWN_INPUT_TOKENS, now, ui);
     }
     if is_quota_exhausted(error) {
-        pause_with_log(state, QUOTA_EXHAUSTED_LOG, error, ui);
+        pause_with_log(state, QUOTA_EXHAUSTED_LOG, &brief_model_error(error), ui);
         return ReplyEffect::Stopped;
     }
     if is_rate_limit_error(error) || !is_context_or_limit_error(error) {
@@ -103,6 +105,21 @@ fn record_bad_models(state: &mut AgentState, error: &str) {
     }
 }
 
+fn brief_model_error(error: &str) -> String {
+    let without_log_hint = error
+        .rfind(LOG_HINT_START)
+        .map_or(error, |start| &error[..start]);
+    failure_segments(without_log_hint)
+        .map(first_sentence)
+        .collect::<Vec<_>>()
+        .join(FAILURE_SEPARATOR)
+}
+
+fn first_sentence(text: &str) -> &str {
+    let sentence = text.split(SENTENCE_END).next().unwrap_or(text);
+    sentence.trim().trim_end_matches('.')
+}
+
 fn failure_segments(error: &str) -> impl Iterator<Item = &str> {
     error
         .strip_prefix(ALL_FAILED_PREFIX)
@@ -115,4 +132,18 @@ fn failed_labels(error: &str) -> impl Iterator<Item = &str> {
         .filter_map(|failure| failure.split_once(LABEL_SEPARATOR))
         .map(|(label, _)| label.trim())
         .filter(|label| !label.is_empty())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::brief_model_error;
+
+    #[test]
+    fn quota_error_keeps_only_the_first_sentence_per_model() {
+        let error = "All models failed — OpenRouter Free: Rate limit exceeded: free-models-per-day. Add 10 credits: https://openrouter.ai/settings/credits?utm_source=api (log: /home/u/agentic-ai.log)";
+        assert_eq!(
+            brief_model_error(error),
+            "OpenRouter Free: Rate limit exceeded: free-models-per-day"
+        );
+    }
 }

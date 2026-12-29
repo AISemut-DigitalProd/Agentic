@@ -4,7 +4,7 @@ const FINAL_MARK = '✅ ';
 const QUESTION_MARK = '❓ ';
 const NARRATION_MARK = '💬 ';
 const NOTICE_MARK = '💡 ';
-const HIDDEN_LINE_PREFIXES = ['🤖 '];
+const HIDDEN_LINE_PREFIXES = ['🤖 ', '🌐 Background fetch'];
 const HIDDEN_LINES = [
   'Model replied in plain text — treating it as the final answer.',
   'Model membalas dengan teks biasa — dipakai sebagai jawaban akhir.'
@@ -41,8 +41,8 @@ function logFinalLine(text) {
 }
 
 function logNarrationLine(text) {
-  finishStepGroup(null);
-  appendNarration(text);
+  if (!stepGroup) stepGroup = beginStepGroup();
+  appendStepNote(stepGroup, text);
 }
 
 function logQuestionLine(text) {

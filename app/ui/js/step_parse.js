@@ -5,6 +5,8 @@ const BROWSER_TAG = 'Browser';
 const LEADING_GLYPH = /^\S+\s*/;
 const ERROR_PATTERN = /error:|failed|^gagal\s/i;
 const LEADING_FAILURE_WORD = /^gagal\s+/i;
+const PERMISSION_MARK = '🔐 ';
+const PERMISSION_LABEL_END = ': ';
 
 const ACTION_VERBS = {
   click: ['Mengeklik', 'click'],
@@ -31,7 +33,8 @@ const GLYPH_RULES = [
   { prefixes: ['🔎 '], kind: 'search', verb: 'Memeriksa' },
   { prefixes: ['📑 ', '🪟 '], kind: 'browser', verb: BROWSER_TAG, badge: BROWSER_TAG },
   { prefixes: ['🤝 '], kind: 'plug', verb: 'Sub-agen' },
-  { prefixes: ['✔ '], kind: 'ok', verb: 'Selesai' }
+  { prefixes: ['✔ '], kind: 'ok', verb: 'Selesai' },
+  { prefixes: ['⛔ '], kind: 'warn', verb: 'Dijeda' }
 ];
 
 const TRAILING_GLYPH_RULES = [
@@ -90,6 +93,13 @@ function parseNavigation(out, s) {
   out.pill = s.slice(NAVIGATE_PREFIX.length).trim();
 }
 
+function parsePermission(out, s) {
+  out.kind = 'warn';
+  out.verb = 'Minta izin';
+  const labelEnd = s.indexOf(PERMISSION_LABEL_END);
+  setStepPill(out, labelEnd < 0 ? s.slice(PERMISSION_MARK.length) : s.slice(labelEnd + PERMISSION_LABEL_END.length));
+}
+
 function parseFailure(out, s) {
   out.kind = 'err';
   out.verb = s.startsWith('■ ') ? 'Dihentikan' : 'Gagal';
@@ -114,13 +124,8 @@ const BACKGROUND_FETCH_RULES = [
   { prefix: '🌐 web_search', kind: 'search', verb: 'Mencari di web' },
   { prefix: '📄 web_extract', kind: 'browser', verb: 'Membaca' }
 ];
-const FETCH_DONE_PREFIX = '🌐 Background fetch';
 
 function parseBackgroundFetch(out, s) {
-  if (s.startsWith(FETCH_DONE_PREFIX)) {
-    Object.assign(out, { kind: 'ok', verb: 'Hasil web siap' });
-    return true;
-  }
   const rule = BACKGROUND_FETCH_RULES.find(candidate => s.startsWith(candidate.prefix));
   if (!rule) return false;
   Object.assign(out, { kind: rule.kind, verb: rule.verb });
@@ -141,6 +146,8 @@ function parseSpecialLine(out, s, rawLine) {
   } else if (s.startsWith('↳ ') || rawLine.startsWith('  ↳ ')) {
     out.verb = 'Keluaran';
     setStepPill(out, s.replace(/^↳\s*/, ''));
+  } else if (s.startsWith(PERMISSION_MARK)) {
+    parsePermission(out, s);
   } else if (s.startsWith('🔌 mcp ')) {
     Object.assign(out, { kind: 'plug', verb: 'Memanggil MCP', pill: s.slice(7).trim() });
   } else if (s.startsWith('Rust helper:')) {

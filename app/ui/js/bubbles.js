@@ -86,11 +86,14 @@ function resetWelcomeView() {
   setupCardSync(window.__models);
 }
 
+function removeLiveStepRow() {
+  const live = stepGroup && stepGroup.querySelector('.step-row.live');
+  if (live) live.remove();
+}
+
 function removeLiveLine() {
   removeStreamReply();
-  if (!stepGroup) return;
-  const live = stepGroup.querySelector('.step-row.live');
-  if (live) live.remove();
+  removeLiveStepRow();
 }
 
 window.agentPin = function (line) { bubble('sys', line); };

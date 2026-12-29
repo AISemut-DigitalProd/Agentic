@@ -36,10 +36,6 @@ function proseBlock(className, markdown) {
   return block;
 }
 
-function appendNarration(text) {
-  appendToBotTurn(proseBlock('narration', text));
-}
-
 function appendNotice(text) {
   if (!botTurnActive()) {
     bubble('bot', text);

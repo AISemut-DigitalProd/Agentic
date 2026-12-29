@@ -1,9 +1,13 @@
 .think{display:flex;flex-direction:column;min-width:0}
-.think-head{appearance:none;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:4px 8px 4px 0;border:0;border-radius:var(--r-sm);background:transparent;color:var(--dim);font:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:color var(--t-fast) var(--ease)}
+.think-head{appearance:none;align-self:flex-start;max-width:100%;display:inline-flex;align-items:center;gap:8px;padding:4px 8px 4px 0;border:0;border-radius:var(--r-sm);background:transparent;color:var(--dim);font:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:color var(--t-fast) var(--ease)}
 .think-head:hover{color:var(--fg-2)}
 .think-head:focus-visible{outline:2px solid var(--acc-line)}
 .think-spin{display:inline-flex}
-.think.done .think-spin,.think.paused .think-spin{display:none}
+.think-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.step-note{padding:6px 0 4px;color:var(--fg-2);font-size:14px;line-height:1.6}
+.step-note:first-child{padding-top:2px}
+.step-row.live-note .step-desc{color:var(--fg-2);font-size:14px}
+.think.done .think-spin,.think.paused .think-spin,.think.waiting .think-spin{display:none}
 .think-chev{display:inline-flex;color:var(--faint);transform:rotate(-90deg);transition:transform var(--t) var(--ease)}
 .think[data-state="running"] .think-title{background:linear-gradient(90deg,var(--dim) 0%,var(--dim) 40%,var(--fg) 50%,var(--dim) 60%,var(--dim) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:title-shimmer 2.2s linear infinite}
 .think.open .think-chev{transform:none}
