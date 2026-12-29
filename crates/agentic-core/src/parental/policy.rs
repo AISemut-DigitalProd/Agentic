@@ -1,4 +1,5 @@
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 
 use serde::{Deserialize, Serialize};
 
@@ -7,6 +8,9 @@ use super::filter::FilterSettings;
 use super::quota::TimeLimits;
 use super::session::ParentSession;
 use super::store_io::{load_json, save_json};
+use crate::file_cache::FileCache;
+
+static POLICY_CACHE: LazyLock<FileCache<ParentalPolicy>> = LazyLock::new(FileCache::new);
 
 const POLICY_FILE: &str = "policy.json";
 pub const DEFAULT_APPROVAL_TTL_SECS: u64 = 900;
@@ -53,7 +57,7 @@ impl PolicyStore {
     }
 
     pub fn load(&self) -> ParentalPolicy {
-        load_json(&self.file)
+        POLICY_CACHE.get_or_load(&self.file, || load_json(&self.file))
     }
 
     pub fn update(
