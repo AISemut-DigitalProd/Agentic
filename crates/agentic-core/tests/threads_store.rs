@@ -129,3 +129,26 @@ fn summaries_name_a_resumed_run_with_the_default_instruction_and_keep_other_titl
         .collect();
     assert_eq!(titles, ["Lanjutan run sebelumnya", "Buka example.com"]);
 }
+
+#[test]
+fn summaries_reflect_resaves_and_deletes_of_settled_threads() {
+    let dir = tempdir().unwrap();
+    let store = ThreadStore::at(dir.path().to_path_buf());
+    store.save(&thread("a", 1)).unwrap();
+    store.save(&thread("b", 2)).unwrap();
+    let old = std::time::SystemTime::now() - std::time::Duration::from_secs(120);
+    for id in ["a", "b"] {
+        std::fs::File::options()
+            .write(true)
+            .open(dir.path().join(format!("{id}.json")))
+            .unwrap()
+            .set_modified(old)
+            .unwrap();
+    }
+    assert_eq!(ids(&store), ["b", "a"]);
+    assert_eq!(ids(&store), ["b", "a"]);
+    store.save(&thread("a", 9)).unwrap();
+    assert_eq!(ids(&store), ["a", "b"]);
+    store.delete("a").unwrap();
+    assert_eq!(ids(&store), ["b"]);
+}

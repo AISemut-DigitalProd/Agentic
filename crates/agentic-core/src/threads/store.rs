@@ -1,9 +1,11 @@
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::file_cache::FileCache;
 use crate::output::AgentOutput;
 use crate::replay::{is_resume_title, resume_instruction};
 use crate::settings::{create_private_dir, write_private};
@@ -11,6 +13,8 @@ use crate::title::{TitleSource, derive_title};
 use crate::todo::TodoItem;
 
 const THREAD_EXTENSION: &str = "json";
+
+static SUMMARY_CACHE: LazyLock<FileCache<Option<ThreadSummary>>> = LazyLock::new(FileCache::new);
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -70,7 +74,9 @@ impl ThreadStore {
         if !is_safe_id(id) {
             return Err(format!("Invalid thread id: {id}"));
         }
-        fs::remove_file(self.file(id)).map_err(|error| error.to_string())
+        let file = self.file(id);
+        SUMMARY_CACHE.forget(&file);
+        fs::remove_file(file).map_err(|error| error.to_string())
     }
 
     pub fn summaries(&self) -> Vec<ThreadSummary> {
@@ -78,14 +84,7 @@ impl ThreadStore {
             .into_iter()
             .flatten()
             .flatten()
-            .filter_map(|entry| fs::read_to_string(entry.path()).ok())
-            .filter_map(|body| serde_json::from_str::<AgentThread>(&body).ok())
-            .map(|thread| ThreadSummary {
-                output_count: thread.outputs.len(),
-                title: summary_title(&thread),
-                id: thread.id,
-                updated_at: thread.updated_at,
-            })
+            .filter_map(|entry| cached_summary(&entry.path()))
             .collect();
         summaries.sort_by_key(|summary| std::cmp::Reverse(summary.updated_at));
         summaries
@@ -94,6 +93,21 @@ impl ThreadStore {
     fn file(&self, id: &str) -> PathBuf {
         self.dir.join(format!("{id}.{THREAD_EXTENSION}"))
     }
+}
+
+fn cached_summary(path: &Path) -> Option<ThreadSummary> {
+    SUMMARY_CACHE.get_or_load(path, || read_summary(path))
+}
+
+fn read_summary(path: &Path) -> Option<ThreadSummary> {
+    let body = fs::read_to_string(path).ok()?;
+    let thread = serde_json::from_str::<AgentThread>(&body).ok()?;
+    Some(ThreadSummary {
+        output_count: thread.outputs.len(),
+        title: summary_title(&thread),
+        id: thread.id,
+        updated_at: thread.updated_at,
+    })
 }
 
 fn summary_title(thread: &AgentThread) -> String {
