@@ -82,6 +82,7 @@ pub const REPETITION_TRIMMED_LOG: &str =
     "✂ Balasan model berulang — pengulangan dipotong sebelum disimpan.";
 pub const MODEL_TEXT_LOG: &str = "🤖 {model}: {content}";
 pub const MODEL_TOOLS_LOG: &str = "🤖 {model} [tools]: {names}";
+pub const NARRATION_LOG: &str = "💬 {text}";
 pub const SKILL_DRAFT_LOG: &str = "💡 Self-learning: skill draft '{slug}' is ready — save it from Skills or call learn_skill to crystallize it.";
 pub const SKILL_CREATED_LOG: &str = "Skill dibuat: {path}";
 pub const SKILL_CREATE_FAILED_LOG: &str = "Failed to create skill: {error}";

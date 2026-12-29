@@ -3,6 +3,7 @@ use std::time::Instant;
 use serde_json::{Value, json};
 
 use super::empty_reply::apply_empty_reply;
+use super::extract_json::extract_json;
 use super::model_error::apply_model_error;
 use super::ports::AgentUi;
 use super::reply_slot::ReplyResult;
@@ -11,7 +12,7 @@ use super::text_reply::apply_text_reply;
 use crate::guard::{is_empty_reply, trim_repetition};
 use crate::llm::{ChatReply, ToolCall};
 pub use crate::ui_text::REPETITION_TRIMMED_LOG;
-use crate::ui_text::{self, MODEL_TEXT_LOG, MODEL_TOOLS_LOG};
+use crate::ui_text::{self, MODEL_TEXT_LOG, MODEL_TOOLS_LOG, NARRATION_LOG};
 
 const ASK_USER_TOOL: &str = "ask_user";
 
@@ -64,6 +65,7 @@ fn apply_success(
         ));
         return apply_text_reply(state, &reply.content, ui);
     }
+    log_narration(&reply.content, ui);
     let names: Vec<&str> = reply.tool_calls.iter().map(|c| c.name.as_str()).collect();
     let names = names.join(", ");
     ui.log(&ui_text::render(
@@ -82,6 +84,14 @@ fn apply_success(
         state.tool_queue.push_front(question);
     }
     ReplyEffect::DispatchQueue
+}
+
+fn log_narration(content: &str, ui: &dyn AgentUi) {
+    let text = content.trim();
+    if text.is_empty() || extract_json(text).is_some() {
+        return;
+    }
+    ui.log(&ui_text::render(NARRATION_LOG, &[("text", text)]));
 }
 
 fn assistant_tool_message(reply: &ChatReply) -> Value {
