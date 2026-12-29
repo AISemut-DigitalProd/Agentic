@@ -1,7 +1,7 @@
 use super::risk::Risk;
 use crate::mcp::webmcp::REGISTER_TOOL;
 
-const SENSITIVE_TOKENS: [&str; 23] = [
+const SENSITIVE_TOKENS: [&str; 34] = [
     "bank",
     "bca",
     "mandiri",
@@ -25,6 +25,17 @@ const SENSITIVE_TOKENS: [&str; 23] = [
     "outlook.",
     "proton.me",
     "icloud.com",
+    "btn.co.id",
+    "shopeepay",
+    "linkaja",
+    "permata",
+    "danamon",
+    "binance",
+    "coinbase",
+    "indodax",
+    "tokocrypto",
+    "wise.com",
+    "account.",
 ];
 const CACHEABLE_TOOLS: [&str; 9] = [
     "browser.click",
