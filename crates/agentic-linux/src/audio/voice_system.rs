@@ -1,14 +1,16 @@
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::time::{SystemTime, UNIX_EPOCH};
+
+use crate::private_temp::{create_private_dir, remove_file_and_private_parent};
 
 use super::detect::path_dirs;
 use super::piper::{PiperTts, VOICE_ENV};
 use super::player::find_player;
 use super::tts::{AudioPlayer, SpeechRunner};
 
-const WAV_PREFIX: &str = "agentic-speech-";
+const WAV_DIR_PREFIX: &str = "agentic-speech-";
+const WAV_FILE_NAME: &str = "speech";
 const WAV_EXTENSION: &str = "wav";
 const NO_PLAYER: &str = "No audio player found (pw-play, paplay or aplay).";
 const SYNTH_FAILED: &str = "Piper failed to synthesize speech.";
@@ -35,15 +37,12 @@ impl SpeechRunner for SystemSpeechRunner {
     }
 
     fn temp_wav_path(&self) -> Result<PathBuf, String> {
-        let stamp = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map(|elapsed| elapsed.as_nanos())
-            .unwrap_or_default();
-        Ok(std::env::temp_dir().join(format!("{WAV_PREFIX}{stamp}.{WAV_EXTENSION}")))
+        let dir = create_private_dir(WAV_DIR_PREFIX)?;
+        Ok(dir.join(format!("{WAV_FILE_NAME}.{WAV_EXTENSION}")))
     }
 
     fn remove_file(&self, path: &Path) {
-        let _ = std::fs::remove_file(path);
+        remove_file_and_private_parent(path, WAV_DIR_PREFIX);
     }
 }
 
@@ -84,4 +83,25 @@ pub fn system_piper() -> PiperTts<SystemSpeechRunner, SystemAudioPlayer> {
         dirs,
         voice,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::os::unix::fs::PermissionsExt;
+
+    #[test]
+    fn wav_lives_in_a_private_directory_removed_with_the_file() {
+        let runner = SystemSpeechRunner;
+        let wav = runner.temp_wav_path().unwrap();
+        let dir = wav.parent().unwrap().to_path_buf();
+        assert_eq!(
+            std::fs::metadata(&dir).unwrap().permissions().mode() & 0o777,
+            0o700
+        );
+        assert_ne!(wav, runner.temp_wav_path().unwrap());
+        std::fs::write(&wav, b"riff").unwrap();
+        runner.remove_file(&wav);
+        assert!(!dir.exists());
+    }
 }

@@ -1,7 +1,8 @@
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::time::{SystemTime, UNIX_EPOCH};
+
+use crate::private_temp::create_private_dir;
 
 use super::commands::{SEGMENT_EXTENSION, SEGMENT_PREFIX};
 use super::detect::path_dirs;
@@ -25,13 +26,7 @@ impl AudioProcess for SystemAudioProcess {
     }
 
     fn create_workdir(&self) -> Result<PathBuf, String> {
-        let stamp = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map(|elapsed| elapsed.as_nanos())
-            .unwrap_or_default();
-        let dir = std::env::temp_dir().join(format!("{WORKDIR_PREFIX}{stamp}"));
-        std::fs::create_dir_all(&dir).map_err(|error| error.to_string())?;
-        Ok(dir)
+        create_private_dir(WORKDIR_PREFIX)
     }
 
     fn list_segments(&self, workdir: &Path) -> Vec<PathBuf> {

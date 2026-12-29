@@ -1,4 +1,4 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use super::ports::{OcrBox, ScannedPdfPorts};
 use super::types::VisualMap;
@@ -29,6 +29,15 @@ fn page_text(boxes: &[OcrBox]) -> String {
 
 pub fn ocr_pdf(pdf: &Path, ports: &ScannedPdfPorts) -> Result<(String, Vec<VisualMap>), String> {
     let pages = ports.rasterizer.render_pages(pdf)?;
+    let outcome = ocr_pages(&pages, ports);
+    ports.rasterizer.release_pages(&pages);
+    outcome
+}
+
+fn ocr_pages(
+    pages: &[PathBuf],
+    ports: &ScannedPdfPorts,
+) -> Result<(String, Vec<VisualMap>), String> {
     if pages.is_empty() {
         return Err(NO_PAGES_ERROR.to_string());
     }

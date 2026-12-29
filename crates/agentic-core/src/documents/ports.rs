@@ -20,6 +20,7 @@ pub trait PdfTextExtractor: Send + Sync {
 
 pub trait PdfRasterizer: Send + Sync {
     fn render_pages(&self, pdf: &Path) -> Result<Vec<PathBuf>, String>;
+    fn release_pages(&self, _pages: &[PathBuf]) {}
 }
 
 pub trait PageOcr: Send + Sync {

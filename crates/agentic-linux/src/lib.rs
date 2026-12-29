@@ -6,6 +6,7 @@ pub mod doctor;
 pub mod documents;
 pub mod notify;
 pub mod ocr;
+mod private_temp;
 pub mod sandbox;
 pub mod script;
 pub mod system;
