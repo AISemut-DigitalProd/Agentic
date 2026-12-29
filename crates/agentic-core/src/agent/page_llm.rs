@@ -4,7 +4,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 use serde_json::Value;
 
 use super::llm_bridge::LlmBridge;
-use super::page_context::{page_context_message, page_fingerprint, site_note_message};
+use super::page_context::{
+    is_blank_page, page_context_message, page_fingerprint, site_note_message,
+};
 use super::ports::{BrowserPort, LlmPort, NO_ACTIVE_TAB};
 use super::reply_slot::ReplySlot;
 use super::screen_state::ScreenState;
@@ -70,6 +72,10 @@ impl LlmPort for PageAwareLlm {
                 *fingerprint.lock().unwrap_or_else(PoisonError::into_inner) = fp;
             }
             let mut messages = messages;
+            if is_blank_page(&raw) {
+                bridge.run(messages, sink).await;
+                return;
+            }
             let (context, signals) = page_context_message(&raw);
             if let Some(alert) = alert.filter(|_| !signals.is_empty()) {
                 alert(&injection_log(&signals));
