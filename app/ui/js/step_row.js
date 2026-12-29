@@ -8,9 +8,7 @@ function stepEl(tag, className, text) {
 }
 
 function stepStatusIcon(kind) {
-  if (kind === 'err') return CHAT_ICONS.cross;
-  if (kind === 'warn') return CHAT_ICONS.warn;
-  return CHAT_ICONS.check;
+  return STEP_KIND_ICONS[kind] || CHAT_ICONS.terminal;
 }
 
 function stepDetailNodes(parsed, elapsedSec) {

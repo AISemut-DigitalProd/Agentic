@@ -1,19 +1,18 @@
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;flex-shrink:0;min-height:54px;border-bottom:1px solid transparent}
-#pane-agent:not(.is-empty) .topbar{border-bottom-color:var(--line)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;flex-shrink:0;min-height:52px}
 .topbar-group{display:flex;align-items:center;gap:8px;min-width:0}
 .pill{display:inline-flex;align-items:center;gap:6px;max-width:220px;padding:5px 12px;border-radius:var(--pill);color:var(--fg-2);font-size:13px;transition:background .12s,color .12s}
 .pill:hover{background:var(--hover);color:var(--fg)}
 .pill svg{flex-shrink:0;color:var(--dim)}
 .pill-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#cliBadge{padding:2px 10px;border-radius:var(--pill);background:var(--acc);color:#fff;font-size:11px;font-weight:600;white-space:nowrap}
-.status-pill{display:inline-flex;align-items:center;gap:7px;max-width:150px;padding:4px 12px;border-radius:var(--pill);background:var(--surface-2);color:var(--dim);font-size:12px;white-space:nowrap}
+#cliBadge{padding:2px 10px;border-radius:var(--pill);background:var(--acc-soft);color:var(--acc);font-size:11px;font-weight:600;white-space:nowrap}
+.status-pill{display:inline-flex;align-items:center;gap:7px;max-width:150px;padding:4px 10px;border-radius:var(--pill);background:transparent;color:var(--dim);font-size:12px;white-space:nowrap}
 .status-pill #agentState{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .status-dot{width:7px;height:7px;border-radius:50%;background:var(--faint);flex-shrink:0}
 .status-pill.run{background:var(--acc-soft);color:var(--acc)}
 .status-pill.run .status-dot{background:var(--acc);animation:status-pulse 1.4s ease-in-out infinite}
 .status-pill.pause{background:var(--warn-soft);color:var(--warn)}
 .status-pill.pause .status-dot{background:var(--warn)}
-.status-pill.ok{background:var(--ok-soft);color:var(--ok)}
+.status-pill.ok{color:var(--dim)}
 .status-pill.ok .status-dot{background:var(--ok)}
 @keyframes status-pulse{50%{opacity:.35}}
 .seg{display:inline-flex;padding:3px;gap:2px;border-radius:var(--pill);background:var(--surface-2)}

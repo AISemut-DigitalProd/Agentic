@@ -7,7 +7,7 @@ const ERROR_PATTERN = /error:|failed|^gagal\s/i;
 const LEADING_FAILURE_WORD = /^gagal\s+/i;
 
 const ACTION_VERBS = {
-  click: ['Mengeklik', 'browser'],
+  click: ['Mengeklik', 'click'],
   type: ['Mengetik', 'edit'],
   press: ['Menekan tombol', 'term'],
   scroll: ['Menggulir', 'browser'],
@@ -21,7 +21,9 @@ const ACTION_VERBS = {
   close_tab: ['Menutup tab', 'browser'],
   assert: ['Memverifikasi', 'ok'],
   eval: ['Menjalankan skrip', 'term'],
-  run_js: ['Menjalankan skrip', 'term']
+  run_js: ['Menjalankan skrip', 'term'],
+  web_search: ['Mencari di web', 'search'],
+  web_extract: ['Membaca', 'browser']
 };
 
 const GLYPH_RULES = [
@@ -108,7 +110,26 @@ function parseGlyphRule(out, s, rule) {
   out.desc = s.replace(LEADING_GLYPH, '').trim();
 }
 
+const BACKGROUND_FETCH_RULES = [
+  { prefix: '🌐 web_search', kind: 'search', verb: 'Mencari di web' },
+  { prefix: '📄 web_extract', kind: 'browser', verb: 'Membaca' }
+];
+const FETCH_DONE_PREFIX = '🌐 Background fetch';
+
+function parseBackgroundFetch(out, s) {
+  if (s.startsWith(FETCH_DONE_PREFIX)) {
+    Object.assign(out, { kind: 'ok', verb: 'Hasil web siap' });
+    return true;
+  }
+  const rule = BACKGROUND_FETCH_RULES.find(candidate => s.startsWith(candidate.prefix));
+  if (!rule) return false;
+  Object.assign(out, { kind: rule.kind, verb: rule.verb });
+  setStepPill(out, s.slice(s.indexOf(':') + 1).trim());
+  return true;
+}
+
 function parseSpecialLine(out, s, rawLine) {
+  if (parseBackgroundFetch(out, s)) return true;
   if (s.startsWith('📝 Note:')) {
     Object.assign(out, { kind: 'note', verb: 'Catatan disimpan', desc: s.slice(8).trim() });
   } else if (s.startsWith('🔎 memory_search')) {

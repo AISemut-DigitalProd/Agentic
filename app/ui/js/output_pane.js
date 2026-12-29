@@ -64,7 +64,9 @@ window.agentOutput = function (item) {
     return;
   }
   noteRunOutput();
-  chat.appendChild(createOutputCard(item, info));
+  const card = createOutputCard(item, info);
+  if (botTurnActive()) appendToBotTurn(card);
+  else chat.appendChild(card);
   chat.scrollTop = chat.scrollHeight;
 };
 
