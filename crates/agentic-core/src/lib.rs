@@ -16,6 +16,7 @@ pub mod documents;
 pub mod estop;
 pub mod external;
 pub mod fibo;
+pub mod file_cache;
 pub mod files;
 pub mod gateway;
 pub mod goals;

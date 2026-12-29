@@ -1,4 +1,5 @@
 use std::path::PathBuf;
+use std::sync::LazyLock;
 
 use serde::{Deserialize, Serialize};
 
@@ -6,7 +7,10 @@ use super::error::ParentalError;
 use super::pin::PinHash;
 use super::session::ParentSession;
 use super::store_io::{load_json, save_json};
+use crate::file_cache::FileCache;
 use crate::settings::AppPaths;
+
+static PROFILE_CACHE: LazyLock<FileCache<ProfileState>> = LazyLock::new(FileCache::new);
 
 pub const PARENTAL_DIR: &str = "parental";
 const PROFILES_FILE: &str = "profiles.json";
@@ -149,7 +153,7 @@ impl ProfileStore {
     }
 
     fn load(&self) -> ProfileState {
-        load_json(&self.file)
+        PROFILE_CACHE.get_or_load(&self.file, || load_json(&self.file))
     }
 
     fn save(&self, state: &ProfileState) -> Result<(), ParentalError> {

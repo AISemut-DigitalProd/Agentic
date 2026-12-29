@@ -1,5 +1,6 @@
 mod bwrap;
 mod docker;
+mod guard;
 mod limits;
 mod mode;
 mod process;
@@ -8,6 +9,7 @@ mod spec;
 
 pub use bwrap::{BWRAP, bwrap_args};
 pub use docker::{DEFAULT_DOCKER_IMAGE, DOCKER, docker_args};
+pub use guard::{APP_DIR_EXPOSED, exposes_app_dirs};
 pub use limits::{Limiter, limited_command, limiter, scope_args};
 pub use mode::{
     Availability, MODE_HELP, SANDBOX_MODE_ENV, SandboxMode, configured_mode, resolve_mode,

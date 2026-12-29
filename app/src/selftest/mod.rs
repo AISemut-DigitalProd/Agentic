@@ -28,6 +28,7 @@ use tauri::{AppHandle, Manager, Webview};
 
 use crate::bridge::eval;
 use crate::state::AppState;
+use crate::tabs::{open_tab, pin_agent_to_active};
 use crate::window::layout::PanelMode;
 use crate::window::{AGENT_LABEL, MAIN_WINDOW, apply_layout};
 pub use report::{Report, expect_value};
@@ -90,6 +91,12 @@ async fn start_in_side_layout(app: &AppHandle) {
     if wait_until_ready(&panel).await.is_ok() {
         let _ = panel.eval(SIDE_LAYOUT_JS);
     }
+}
+
+pub fn open_pinned_tab(app: &AppHandle, url: &str) -> Result<u64, String> {
+    let id = open_tab(app, url).map_err(|e| e.to_string())?;
+    pin_agent_to_active(app);
+    Ok(id)
 }
 
 pub async fn wait_until_ready(webview: &Webview) -> Result<(), String> {

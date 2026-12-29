@@ -101,11 +101,24 @@ cargo run -p agentic-cli -- run "tugas yang ingin dikerjakan"
 | Perintah | Kegunaan |
 |---|---|
 | `agentic run [--yes] <tugas>` | Menjalankan satu tugas |
-| `agentic serve [--port N] [--host ADDR]` | Menjalankan agent sebagai server HTTP |
-| `agentic mcp` | Menjalankan agent sebagai server MCP |
-| `agentic export-trajectory --session <id> --out <path>` | Mengekspor jejak sesi |
-| `agentic doctor` | Memeriksa pengaturan dan koneksi |
+| `agentic serve [--port N] [--host ADDR] [--token-file PATH] [--yes]` | Menjalankan agent sebagai server HTTP |
+| `agentic mcp [--yes]` | Menjalankan agent sebagai server MCP |
+| `agentic export-trajectory (--session <id> \| --all) --out <path> [--force] [--screenshots] [--message-images]` | Mengekspor jejak sesi |
+| `agentic doctor` | Memeriksa pengaturan dan koneksi. Pemeriksaan koneksi browser dilewati karena browser hanya ada di aplikasi desktop |
 | `agentic --version` | Menampilkan versi |
+
+Opsi yang tersedia:
+
+| Opsi | Berlaku di | Kegunaan |
+|---|---|---|
+| `--yes` | `run`, `serve`, `mcp` | Menyetujui otomatis semua permintaan izin dari agent. Tanpa opsi ini, aksi yang butuh izin ditolak |
+| `--token-file PATH` | `serve` | Membaca token API dari berkas, sebagai ganti variabel lingkungan `AGENTIC_API_TOKEN`. Berkas dipakai lebih dulu bila keduanya ada |
+| `--all` | `export-trajectory` | Mengekspor semua sesi. Pilih salah satu: `--all` atau `--session <id>` |
+| `--force` | `export-trajectory` | Menimpa berkas keluaran bila sudah ada. Tanpa opsi ini, ekspor ditolak |
+| `--screenshots` | `export-trajectory` | Menyertakan tangkapan layar dari rekaman langkah di ekspor |
+| `--message-images` | `export-trajectory` | Menyertakan gambar yang ada di pesan percakapan |
+
+Server `agentic serve` memakai HTTP biasa tanpa enkripsi. Biarkan di `127.0.0.1` (bawaan). Bila `--host` bukan loopback, token API terkirim sebagai teks biasa dan peringatan tampil di stderr, juga saat memakai `--yes`. Aksesnya lewat terowongan SSH, atau pasang reverse proxy dengan TLS di depannya.
 
 ## Untuk pengembang
 

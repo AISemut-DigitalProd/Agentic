@@ -92,17 +92,25 @@ fn run_with_body(lines: Vec<String>, approve: bool, body: String) -> (FakeProces
 
 #[test]
 fn allowlisted_call_returns_tool_result() {
-    let line = call_line(
-        1,
-        "open_tab",
-        json!({ "url": "https://shop.example.test/p/1" }),
-    );
+    let line = call_line(1, "read_file", json!({ "path": "a.txt" }));
     let (process, calls) = run(vec![line], false);
     assert_eq!(calls, 1);
     assert_eq!(
         process.replies(),
         vec![json!({ "id": 1, "ok": FETCH_BODY })]
     );
+}
+
+#[test]
+fn url_tool_is_blocked_without_consent() {
+    let line = call_line(
+        1,
+        "open_tab",
+        json!({ "url": "https://shop.example.test/p/1" }),
+    );
+    let (process, calls) = run(vec![line], false);
+    assert_eq!(calls, 0);
+    assert!(process.replies()[0]["error"].is_string());
 }
 
 #[test]

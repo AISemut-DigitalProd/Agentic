@@ -4,8 +4,8 @@ use tauri::AppHandle;
 
 use super::action_cases::check;
 use super::scripted_run::{run_script, tool_reply};
-use super::{Report, wait_until_loaded};
-use crate::tabs::{active_webview, open_tab};
+use super::{Report, open_pinned_tab, wait_until_loaded};
+use crate::tabs::active_webview;
 
 const FORM_URL: &str = "tauri://localhost/selftest/form.html";
 const THANKS: &str = "Terima kasih, data tersimpan";
@@ -43,7 +43,7 @@ fn script() -> Vec<(&'static str, Value)> {
 }
 
 async fn form_flow(app: &AppHandle) -> Result<(), String> {
-    open_tab(app, FORM_URL).map_err(|e| e.to_string())?;
+    open_pinned_tab(app, FORM_URL)?;
     let webview = active_webview(app).ok_or("form tab missing")?;
     wait_until_loaded(&webview, FORM_URL).await?;
     let replies = script()

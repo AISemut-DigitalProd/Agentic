@@ -1,12 +1,13 @@
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use super::recorder_commands::select_recorder;
 use super::voice::VoiceRecorder;
+use crate::private_temp::{create_private_dir, remove_file_and_private_parent};
 
-const CLIP_PREFIX: &str = "agentic-voice-";
+const CLIP_DIR_PREFIX: &str = "agentic-voice-";
+const CLIP_FILE_NAME: &str = "clip";
 const CLIP_EXTENSION: &str = "wav";
 const INTERRUPT_PROGRAM: &str = "kill";
 const INTERRUPT_FLAG: &str = "-INT";
@@ -32,12 +33,20 @@ impl SystemVoiceRecorder {
         }
     }
 
-    fn clip_path() -> PathBuf {
-        let stamp = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map(|elapsed| elapsed.as_nanos())
-            .unwrap_or_default();
-        std::env::temp_dir().join(format!("{CLIP_PREFIX}{stamp}.{CLIP_EXTENSION}"))
+    fn clip_path() -> Result<PathBuf, String> {
+        let dir = create_private_dir(CLIP_DIR_PREFIX)?;
+        Ok(dir.join(format!("{CLIP_FILE_NAME}.{CLIP_EXTENSION}")))
+    }
+
+    fn spawn_recorder(&self, output: &Path) -> Result<Child, String> {
+        let command = select_recorder(&self.dirs, output).ok_or(NO_RECORDER)?;
+        Command::new(&command.program)
+            .args(&command.args)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|error| format!("Failed to launch {}: {error}", command.program.display()))
     }
 }
 
@@ -47,15 +56,10 @@ impl VoiceRecorder for SystemVoiceRecorder {
         if active.is_some() {
             return Err(ALREADY_RECORDING.into());
         }
-        let output = Self::clip_path();
-        let command = select_recorder(&self.dirs, &output).ok_or(NO_RECORDER)?;
-        let child = Command::new(&command.program)
-            .args(&command.args)
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
-            .map_err(|error| format!("Failed to launch {}: {error}", command.program.display()))?;
+        let output = Self::clip_path()?;
+        let child = self
+            .spawn_recorder(&output)
+            .inspect_err(|_| remove_file_and_private_parent(&output, CLIP_DIR_PREFIX))?;
         *active = Some(ActiveRecording { child, output });
         Ok(())
     }
@@ -71,7 +75,7 @@ impl VoiceRecorder for SystemVoiceRecorder {
     }
 
     fn discard(&self, path: &Path) {
-        let _ = std::fs::remove_file(path);
+        remove_file_and_private_parent(path, CLIP_DIR_PREFIX);
     }
 }
 

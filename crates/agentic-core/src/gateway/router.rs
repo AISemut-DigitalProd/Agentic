@@ -94,7 +94,10 @@ impl<P: MessagePlatform> Gateway<P> {
         let Some((request_id, approve)) = parse_decision(&callback.data) else {
             return;
         };
-        let reply = match (self.resolver.resolve(request_id, approve), approve) {
+        let reply = match (
+            self.resolver.resolve(callback.chat, request_id, approve),
+            approve,
+        ) {
             (false, _) => STALE_REPLY,
             (true, true) => APPROVED_REPLY,
             (true, false) => DENIED_REPLY,

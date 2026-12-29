@@ -5,6 +5,7 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, Webview};
 
 use super::action_cases::check;
+use super::ipc_cases::invoke;
 use super::{Report, wait_until_loaded, wait_until_ready};
 use crate::agent_host::PanelUi;
 use crate::bridge::eval;
@@ -21,6 +22,7 @@ const CARD_JS: &str = "(() => { const c = [...document.querySelectorAll('.ag-out
 const PANE_JS: &str = "JSON.stringify([!document.getElementById('cxOutputPane').hidden, document.querySelector('.app').classList.contains('with-output'), document.getElementById('cxOutputFrame').dataset.url, window.__outLoaded, document.getElementById('cxOutputFrame').contentDocument === null, document.getElementById('agentLayout').textContent])";
 const RESTORE_JS: &str = "agentCloseOutputPane(); setPanelLayout('side'); true";
 const RENDERED_TEXT_JS: &str = "document.getElementById('t').textContent";
+const REJECTED_INVOKE_PREFIX: &str = "invoke failed";
 
 pub async fn run(app: &AppHandle, report: &mut Report) {
     report.record(
@@ -30,6 +32,10 @@ pub async fn run(app: &AppHandle, report: &mut Report) {
     report.record(
         "artifact_scheme_serves_rendered_html",
         scheme_serves(app).await,
+    );
+    report.record(
+        "artifact_tab_cannot_invoke_app_commands",
+        artifact_tab_denied(app).await,
     );
 }
 
@@ -62,6 +68,23 @@ async fn scheme_serves(app: &AppHandle) -> Result<(), String> {
     close_tab(app, id).map_err(|e| e.to_string())?;
     let text = result?;
     check(text == json!("Render OK"), &format!("rendered {text}"))
+}
+
+async fn artifact_tab_denied(app: &AppHandle) -> Result<(), String> {
+    let id = open_tab(app, ARTIFACT_URL).map_err(|e| e.to_string())?;
+    let result = foreign_tab_list(app).await;
+    close_tab(app, id).map_err(|e| e.to_string())?;
+    match result {
+        Ok(reply) => Err(format!("artifact tab listed tabs: {reply}")),
+        Err(error) if error.starts_with(REJECTED_INVOKE_PREFIX) => Ok(()),
+        Err(error) => Err(error),
+    }
+}
+
+async fn foreign_tab_list(app: &AppHandle) -> Result<Value, String> {
+    let webview: Webview = active_webview(app).ok_or("no active tab")?;
+    wait_until_loaded(&webview, ARTIFACT_URL).await?;
+    invoke(&webview, "invoke('tab_list')").await
 }
 
 async fn rendered_text(app: &AppHandle) -> Result<Value, String> {

@@ -7,7 +7,7 @@ use tauri::{AppHandle, Manager};
 
 use super::action_cases::check;
 use super::executor_driver::ExecutorDriver;
-use super::http_fixture::serve_pages;
+use super::http_fixture::shared_base;
 use super::{Report, wait_until_loaded};
 use crate::agent_host::mentions::{collect_live_context, plan_mentions};
 use crate::state::AppState;
@@ -18,7 +18,7 @@ const LIVE_POLL_ATTEMPTS: u32 = 100;
 const LIVE_POLL: std::time::Duration = std::time::Duration::from_millis(50);
 
 pub async fn run(app: &AppHandle, report: &mut Report) {
-    let base = match serve_pages() {
+    let base = match shared_base() {
         Ok(base) => base,
         Err(error) => return report.record("navigation_setup", Err(error)),
     };
@@ -137,7 +137,7 @@ async fn mentions(app: &AppHandle) -> Result<(), String> {
     let content = message.ok_or("no live context")?["content"].clone();
     let text = content.as_str().unwrap_or_default();
     check(
-        text.starts_with("<untrusted_page>\nKonteks live [t2] "),
+        text.starts_with("<untrusted_page>\nLive context [t2] "),
         &format!("content {text:?}"),
     )?;
     check(tabs(app) == before, "mention collection mutated tabs")

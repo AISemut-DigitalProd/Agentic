@@ -27,7 +27,7 @@ use stub_ports::{PageStub, QueueLlm, Runtime, tool_contents};
 const POLL: Duration = Duration::from_millis(5);
 const MAX_POLLS: usize = 400;
 const SCRIPT_OUTPUT: &str = "scripted output";
-const DENIED_TOOL: &str = "open_tab";
+const READ_ONLY_TOOL: &str = "list_dir";
 
 struct ScriptedProcess {
     incoming: VecDeque<String>,
@@ -108,7 +108,7 @@ fn script_call() -> ChatReply {
 
 #[test]
 fn run_script_waits_for_consent_then_reports_the_run() {
-    let request = json!({"id": 1, "tool": DENIED_TOOL, "args": {}});
+    let request = json!({"id": 1, "tool": READ_ONLY_TOOL, "args": {}});
     let (mut rt, launched) = start(
         vec![script_call(), text_reply("selesai")],
         vec![request],

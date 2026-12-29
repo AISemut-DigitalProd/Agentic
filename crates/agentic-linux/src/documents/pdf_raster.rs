@@ -3,6 +3,8 @@ use std::path::{Path, PathBuf};
 
 use agentic_core::documents::PdfRasterizer;
 
+use crate::private_temp::{create_private_dir, remove_file_and_private_parent};
+
 use super::command::{POPPLER_MISSING_HINT, path_text, run_capture};
 
 pub const PDFTOPPM: &str = "pdftoppm";
@@ -34,26 +36,31 @@ fn page_number_of(file: &Path) -> Option<u32> {
     page_number(file.file_name()?.to_str()?)
 }
 
-fn create_workdir() -> Result<PathBuf, String> {
-    let nonce = getrandom::u64().map_err(|error| error.to_string())?;
-    let dir = std::env::temp_dir().join(format!("{WORKDIR_PREFIX}{nonce:016x}"));
-    fs::create_dir_all(&dir).map_err(|error| error.to_string())?;
-    Ok(dir)
-}
-
 pub struct PopplerRasterizer;
 
 impl PdfRasterizer for PopplerRasterizer {
     fn render_pages(&self, pdf: &Path) -> Result<Vec<PathBuf>, String> {
-        let workdir = create_workdir()?;
-        let prefix = workdir.join(PAGE_PREFIX);
-        let args = pdftoppm_args(path_text(pdf)?, path_text(&prefix)?);
-        run_capture(PDFTOPPM, POPPLER_MISSING_HINT, &args)?;
-        let files = fs::read_dir(&workdir)
-            .map_err(|error| error.to_string())?
-            .flatten()
-            .map(|entry| entry.path())
-            .collect();
-        Ok(order_pages(files))
+        let workdir = create_private_dir(WORKDIR_PREFIX)?;
+        render_into(pdf, &workdir).inspect_err(|_| {
+            let _ = fs::remove_dir_all(&workdir);
+        })
     }
+
+    fn release_pages(&self, pages: &[PathBuf]) {
+        for page in pages {
+            remove_file_and_private_parent(page, WORKDIR_PREFIX);
+        }
+    }
+}
+
+fn render_into(pdf: &Path, workdir: &Path) -> Result<Vec<PathBuf>, String> {
+    let prefix = workdir.join(PAGE_PREFIX);
+    let args = pdftoppm_args(path_text(pdf)?, path_text(&prefix)?);
+    run_capture(PDFTOPPM, POPPLER_MISSING_HINT, &args)?;
+    let files = fs::read_dir(workdir)
+        .map_err(|error| error.to_string())?
+        .flatten()
+        .map(|entry| entry.path())
+        .collect();
+    Ok(order_pages(files))
 }

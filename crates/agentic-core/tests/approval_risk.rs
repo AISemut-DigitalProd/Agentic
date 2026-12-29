@@ -113,6 +113,9 @@ fn sensitive_hosts_are_detected() {
     assert!(is_sensitive_host("klikbca.com"));
     assert!(is_sensitive_host("accounts.google.com"));
     assert!(is_sensitive_host("LOGIN.example.com"));
+    assert!(is_sensitive_host("app.shopeepay.co.id"));
+    assert!(is_sensitive_host("www.binance.com"));
+    assert!(is_sensitive_host("myaccount.example.com"));
     assert!(!is_sensitive_host("example.com"));
     assert!(!is_sensitive_host(""));
 }

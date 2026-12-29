@@ -110,3 +110,32 @@ async fn idle_connection_times_out_with_408() {
     stream.read_to_string(&mut response).await.unwrap();
     assert!(response.starts_with("HTTP/1.1 408 Request Timeout"));
 }
+
+#[tokio::test]
+async fn oversize_header_line_gets_431() {
+    let address = spawn_server(Limits::default()).await;
+    let raw = format!(
+        "POST {COMPLETIONS_PATH} HTTP/1.1\r\nX-Big: {}\r\n\r\n",
+        "a".repeat(crate::http::MAX_HEADER_LINE_BYTES + 1)
+    );
+    let mut stream = TcpStream::connect(address).await.unwrap();
+    stream.write_all(raw.as_bytes()).await.unwrap();
+    let mut response = String::new();
+    let _ = stream.read_to_string(&mut response).await;
+    assert!(response.starts_with("HTTP/1.1 431 Request Header Fields Too Large"));
+}
+
+#[tokio::test]
+async fn connections_beyond_the_cap_get_503() {
+    let limits = Limits {
+        max_connections: 1,
+        ..Limits::default()
+    };
+    let address = spawn_server(limits).await;
+    let _holder = TcpStream::connect(address).await.unwrap();
+    tokio::time::sleep(SHORT_TIMEOUT).await;
+    let mut rejected = TcpStream::connect(address).await.unwrap();
+    let mut response = String::new();
+    rejected.read_to_string(&mut response).await.unwrap();
+    assert!(response.starts_with("HTTP/1.1 503 Service Unavailable"));
+}

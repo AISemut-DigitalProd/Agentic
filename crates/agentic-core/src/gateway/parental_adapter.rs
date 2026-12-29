@@ -1,4 +1,5 @@
 use super::approval::ApprovalResolver;
+use super::types::ChatId;
 use crate::parental::{ApprovalQueue, ParentSession};
 
 pub struct ParentalResolver {
@@ -22,7 +23,7 @@ impl ParentalResolver {
 }
 
 impl ApprovalResolver for ParentalResolver {
-    fn resolve(&self, request_id: u64, approve: bool) -> bool {
+    fn resolve(&self, _chat: ChatId, request_id: u64, approve: bool) -> bool {
         self.queue
             .resolve(&self.session, (self.clock)(), request_id, approve)
             .is_ok()

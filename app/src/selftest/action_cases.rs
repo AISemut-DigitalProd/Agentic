@@ -4,11 +4,11 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Webview};
 
 use super::action_specs::{ActionSpec, action_specs};
-use super::{Report, wait_until_loaded};
+use super::http_fixture::actions_fixture_url;
+use super::{Report, open_pinned_tab, wait_until_loaded};
 use crate::bridge::{JS_ACTIONS, action_js, eval, eval_async};
-use crate::tabs::{active_webview, open_tab};
+use crate::tabs::active_webview;
 
-pub const ACTIONS_FIXTURE_URL: &str = "tauri://localhost/selftest/actions.html";
 const MODES: [&str; 3] = ["off", "on_action", "always"];
 const ACTION_LIMIT: Duration = Duration::from_secs(16);
 const FADE_WAIT: Duration = Duration::from_millis(2700);
@@ -47,9 +47,10 @@ pub async fn run(app: &AppHandle, report: &mut Report) {
 }
 
 pub async fn open_actions_fixture(app: &AppHandle) -> Result<Webview, String> {
-    open_tab(app, ACTIONS_FIXTURE_URL).map_err(|e| e.to_string())?;
+    let url = actions_fixture_url()?;
+    open_pinned_tab(app, &url)?;
     let webview = active_webview(app).ok_or("actions tab missing")?;
-    wait_until_loaded(&webview, ACTIONS_FIXTURE_URL).await?;
+    wait_until_loaded(&webview, &url).await?;
     Ok(webview)
 }
 

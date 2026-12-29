@@ -1,5 +1,6 @@
 pub mod layout;
 mod room;
+pub mod shell_guard;
 
 use tauri::{
     AppHandle, Manager, PhysicalPosition, PhysicalSize, Webview, WebviewBuilder, WebviewUrl, Window,

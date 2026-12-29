@@ -10,7 +10,7 @@ use crate::approval::{ConsentRequest, Grants};
 #[derive(Debug, Default)]
 struct State {
     next_id: u64,
-    pending: HashMap<u64, ConsentRequest>,
+    pending: HashMap<u64, (ChatId, ConsentRequest)>,
     approved: HashMap<u64, ConsentRequest>,
     denied: Vec<u64>,
 }
@@ -26,16 +26,16 @@ impl GateApprovals {
         platform: &dyn MessagePlatform,
         chat: ChatId,
         consent: ConsentRequest,
+        detail: &str,
     ) -> Result<u64, GatewayError> {
-        let detail = format!("{} on {}", consent.tool, consent.host);
         let id = {
             let mut state = self.lock();
             state.next_id += 1;
             let id = state.next_id;
-            state.pending.insert(id, consent);
+            state.pending.insert(id, (chat, consent));
             id
         };
-        send_approval_request(platform, chat, id, &detail)?;
+        send_approval_request(platform, chat, id, detail)?;
         Ok(id)
     }
 
@@ -59,9 +59,15 @@ impl GateApprovals {
 }
 
 impl ApprovalResolver for GateApprovals {
-    fn resolve(&self, request_id: u64, approve: bool) -> bool {
+    fn resolve(&self, chat: ChatId, request_id: u64, approve: bool) -> bool {
         let mut state = self.lock();
-        let Some(consent) = state.pending.remove(&request_id) else {
+        let Some((asked, _)) = state.pending.get(&request_id) else {
+            return false;
+        };
+        if *asked != chat {
+            return false;
+        }
+        let Some((_, consent)) = state.pending.remove(&request_id) else {
             return false;
         };
         if approve {

@@ -27,4 +27,4 @@ pub use smart::{
 };
 pub use smart_gate::smart_decision;
 pub use store::{ApprovalStore, Need, Rule};
-pub use url_host::{host_of_url, is_web_url};
+pub use url_host::{host_of_url, is_web_url, normalized_host};

@@ -42,13 +42,25 @@ pub async fn index_visited_page(
     title: &str,
     text: &str,
 ) -> Result<bool, String> {
-    if !index.add_page_text(url, title, text)? {
+    let (page_url, page_title, page_text) = (url.to_string(), title.to_string(), text.to_string());
+    let added = on_blocking(index, move |index| {
+        index.add_page_text(&page_url, &page_title, &page_text)
+    })
+    .await??;
+    if !added {
         return Ok(false);
     }
     let Some(config) = config else {
         return Ok(true);
     };
-    let stored = index.page(url).map(|page| page.text).unwrap_or_default();
+    let page_url = url.to_string();
+    let stored = on_blocking(index, move |index| {
+        index
+            .page(&page_url)
+            .map(|page| page.text)
+            .unwrap_or_default()
+    })
+    .await?;
     let pieces = page_chunks(&stored);
     let vectors = embed(http, config, &pieces).await?;
     let chunks = pieces
@@ -56,8 +68,22 @@ pub async fn index_visited_page(
         .zip(vectors)
         .map(|(text, vector)| PageChunk { text, vector })
         .collect();
-    index.add_page_vectors(url, chunks)?;
+    let page_url = url.to_string();
+    on_blocking(index, move |index| {
+        index.add_page_vectors(&page_url, chunks)
+    })
+    .await??;
     Ok(true)
+}
+
+async fn on_blocking<R: Send + 'static>(
+    index: &PageIndex,
+    job: impl FnOnce(PageIndex) -> R + Send + 'static,
+) -> Result<R, String> {
+    let index = index.clone();
+    tokio::task::spawn_blocking(move || job(index))
+        .await
+        .map_err(|error| error.to_string())
 }
 
 pub async fn search_visited_pages(

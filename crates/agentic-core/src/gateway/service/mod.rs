@@ -9,7 +9,7 @@ use std::thread;
 use std::time::Duration;
 
 pub use dispatcher::{BUSY_REPLY, Dispatcher};
-pub use driver::{AgentDriver, RunStatus, Submission};
+pub use driver::{AgentDriver, GateRequest, RunStatus, Submission};
 pub use poller::{POLL_RETRY_DELAY, PollContext, StatusReport, poll_loop};
 
 use super::{ChatAllowlist, GateApprovals, Gateway, IncomingMessage, MessagePlatform};
