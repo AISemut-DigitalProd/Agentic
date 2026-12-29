@@ -1,5 +1,6 @@
 const STEP_TITLE_RUNNING = 'Bekerja…';
 const STEP_TITLE_PAUSED = 'Dijeda';
+const STEP_TITLE_WAITING = 'Menunggu izin';
 const STEP_TITLE_STOPPED = 'Dihentikan';
 const STEP_TITLE_WORKED = 'Bekerja selama ';
 const MIN_SHOWN_GROUP_SECONDS = 1;
@@ -18,11 +19,13 @@ function stepCount(wrap) {
 function updateStepTitle(wrap) {
   const state = wrap.dataset.state;
   const title = wrap.querySelector('.think-title');
-  if (state === 'running') {
-    title.textContent = wrap.classList.contains('paused') ? STEP_TITLE_PAUSED : wrap.dataset.note || STEP_TITLE_RUNNING;
-    return;
-  }
-  title.textContent = finishedStepTitle(wrap, state);
+  title.textContent = state === 'running' ? runningStepTitle(wrap) : finishedStepTitle(wrap, state);
+}
+
+function runningStepTitle(wrap) {
+  if (wrap.classList.contains('paused')) return STEP_TITLE_PAUSED;
+  if (wrap.classList.contains('waiting')) return STEP_TITLE_WAITING;
+  return wrap.dataset.note || STEP_TITLE_RUNNING;
 }
 
 function finishedStepTitle(wrap, state) {
@@ -89,9 +92,17 @@ function appendStepNote(wrap, text) {
   updateStepTitle(wrap);
 }
 
-function markRunningStepsPaused(paused) {
+function toggleRunningStepsClass(className, on) {
   document.querySelectorAll('.think[data-state="running"]').forEach(wrap => {
-    wrap.classList.toggle('paused', paused);
+    wrap.classList.toggle(className, on);
     updateStepTitle(wrap);
   });
+}
+
+function markRunningStepsPaused(paused) {
+  toggleRunningStepsClass('paused', paused);
+}
+
+function markRunningStepsWaiting(waiting) {
+  toggleRunningStepsClass('waiting', waiting);
 }

@@ -1,10 +1,7 @@
 use crate::ui_text::Entry;
 
 pub const ENTRIES: &[Entry] = &[
-    (
-        "consent_wait_log",
-        "⏸ Menunggu izin: {detail}. Gunakan Izinkan/Tolak di panel Agent.",
-    ),
+    ("consent_wait_log", "🔐 Menunggu izin: {detail}"),
     (
         "approval_expired_log",
         "Persetujuan kedaluwarsa karena tab atau situs tujuan berubah.",

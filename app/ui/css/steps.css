@@ -7,7 +7,7 @@
 .step-note{padding:6px 0 4px;color:var(--fg-2);font-size:14px;line-height:1.6}
 .step-note:first-child{padding-top:2px}
 .step-row.live-note .step-desc{color:var(--fg-2);font-size:14px}
-.think.done .think-spin,.think.paused .think-spin{display:none}
+.think.done .think-spin,.think.paused .think-spin,.think.waiting .think-spin{display:none}
 .think-chev{display:inline-flex;color:var(--faint);transform:rotate(-90deg);transition:transform var(--t) var(--ease)}
 .think[data-state="running"] .think-title{background:linear-gradient(90deg,var(--dim) 0%,var(--dim) 40%,var(--fg) 50%,var(--dim) 60%,var(--dim) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:title-shimmer 2.2s linear infinite}
 .think.open .think-chev{transform:none}
