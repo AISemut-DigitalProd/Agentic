@@ -1,5 +1,16 @@
-const MS_PER_SECOND = 1000;
 const QUOTA_PAUSE_MARK = '⛔';
+const USER_MARK = '▶ ';
+const FINAL_MARK = '✅ ';
+const QUESTION_MARK = '❓ ';
+const NARRATION_MARK = '💬 ';
+const NOTICE_MARK = '💡 ';
+const HIDDEN_LINE_PREFIXES = ['🤖 '];
+const HIDDEN_LINES = [
+  'Model replied in plain text — treating it as the final answer.',
+  'Model membalas dengan teks biasa — dipakai sebagai jawaban akhir.'
+];
+const STOP_LINE = /^(■|⚠|⛔)/;
+const GROUP_END_LINE = /^(✅|■|⚠)/;
 
 window.__agentRenderedCount = 0;
 
@@ -8,24 +19,44 @@ function finishStepGroup(label) {
   stepGroup = null;
 }
 
-function logConversationLine(message) {
-  const final = message.startsWith('✅ ');
-  if (stepGroup && final) collapseFinishedStep(stepGroup, 'Completed');
-  else if (stepGroup) settleStepGroup(stepGroup, null);
-  stepGroup = null;
-  const question = message.startsWith('❓ ');
-  if (message.startsWith('▶ ')) {
-    resetRunStats();
-    startLiveStrip();
-  }
-  if (final) {
-    hideLiveStrip();
-    buildResultCard(message.slice(2));
-    return;
-  }
-  bubble(question ? 'question' : 'user', message.slice(2), question ? null : outgoingImage);
-  if (!question) outgoingImage = null;
+function isHiddenLine(message) {
+  return HIDDEN_LINE_PREFIXES.some(prefix => message.startsWith(prefix)) || HIDDEN_LINES.includes(message.trim());
 }
+
+function logUserLine(text) {
+  if (stepGroup) settleStepGroup(stepGroup, null);
+  stepGroup = null;
+  endBotTurn();
+  resetRunStats();
+  startLiveStrip();
+  bubble('user', text, outgoingImage);
+  outgoingImage = null;
+}
+
+function logFinalLine(text) {
+  finishStepGroup('Completed');
+  hideLiveStrip();
+  appendToBotTurn(buildReply(text));
+  endBotTurn();
+}
+
+function logNarrationLine(text) {
+  finishStepGroup(null);
+  appendNarration(text);
+}
+
+function logQuestionLine(text) {
+  finishStepGroup(null);
+  appendQuestion(text);
+}
+
+const MARKED_LINE_HANDLERS = [
+  [USER_MARK, logUserLine],
+  [FINAL_MARK, logFinalLine],
+  [NARRATION_MARK, logNarrationLine],
+  [QUESTION_MARK, logQuestionLine],
+  [NOTICE_MARK, appendNotice]
+];
 
 function logStepLine(line, message) {
   if (!stepGroup) stepGroup = beginStepGroup();
@@ -36,24 +67,25 @@ function logStepLine(line, message) {
   const elapsedSec = Math.floor((now - prev) / MS_PER_SECOND);
   stepGroup.dataset.lastTs = String(now);
   body.appendChild(buildStepRow(line, elapsedSec));
+  body.scrollTop = body.scrollHeight;
   updateStepTitle(stepGroup);
-  if (/^(■|⚠|⛔)/.test(message)) hideLiveStrip();
+  if (STOP_LINE.test(message)) hideLiveStrip();
   if (message.startsWith(QUOTA_PAUSE_MARK)) markRunningStepsPaused(true);
-  if (/^(✅|■|⚠)/.test(message)) finishStepGroup(message.startsWith('■') ? 'Stopped' : 'Completed');
+  if (GROUP_END_LINE.test(message)) finishStepGroup(message.startsWith('■') ? 'Stopped' : 'Completed');
+}
+
+function logMarkedLine(message) {
+  const handler = MARKED_LINE_HANDLERS.find(([mark]) => message.startsWith(mark));
+  if (!handler) return false;
+  handler[1](message.slice(handler[0].length));
+  return true;
 }
 
 window.agentLog = function (line) {
   window.__agentRenderedCount = (window.__agentRenderedCount || 0) + 1;
   const message = String(line);
   removeLiveLine();
-  if (message.startsWith('💡 ')) {
-    bubble('bot', message.slice(3));
-    return;
-  }
-  if (message.startsWith('❓ ') || message.startsWith('▶ ') || message.startsWith('✅ ')) {
-    logConversationLine(message);
-    return;
-  }
-  logStepLine(line, message);
+  if (isHiddenLine(message)) return;
+  if (!logMarkedLine(message)) logStepLine(line, message);
   scrollChatToEnd();
 };

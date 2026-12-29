@@ -2,9 +2,9 @@
 #liveStrip{display:flex;align-items:center;gap:12px;padding:4px 2px;color:var(--dim);font-size:12px}
 #liveStrip > span:first-child{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 #liveStrip > span:first-child::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);animation:livePulse 1.3s ease-in-out infinite}
-#liveSegments{flex:1;min-width:0;display:flex;gap:3px;height:3px}
+#liveSegments{flex:1;min-width:0;display:flex;gap:3px;height:2px}
 .live-seg{flex:1;min-width:4px;border-radius:var(--pill);background:var(--line-2)}
-.live-seg.active{background:var(--acc);animation:livePulse 1.3s ease-in-out infinite}
+.live-seg.active{background:var(--acc-line);animation:livePulse 1.3s ease-in-out infinite}
 #liveCounts{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--faint)}
 #milestoneBox{padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2)}
 #milestoneHead{margin-bottom:6px;color:var(--dim);font-size:12px;font-weight:600}

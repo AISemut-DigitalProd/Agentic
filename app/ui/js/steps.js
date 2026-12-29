@@ -1,6 +1,8 @@
-const STEP_TITLE_RUNNING = 'Berpikir…';
+const STEP_TITLE_RUNNING = 'Bekerja…';
 const STEP_TITLE_PAUSED = 'Dijeda';
-const STEP_TITLES = { done: 'Selesai berpikir', stopped: 'Dihentikan' };
+const STEP_TITLE_STOPPED = 'Dihentikan';
+const STEP_TITLE_WORKED = 'Bekerja selama ';
+const MIN_SHOWN_GROUP_SECONDS = 1;
 const STOPPED_LABEL = 'Stopped';
 const USER_TOGGLED_FLAG = '1';
 const SCROLL_STEP_BODY_TO_END = 99999;
@@ -20,7 +22,15 @@ function updateStepTitle(wrap) {
     title.textContent = wrap.classList.contains('paused') ? STEP_TITLE_PAUSED : STEP_TITLE_RUNNING;
     return;
   }
-  title.textContent = STEP_TITLES[state] + ' (' + stepCount(wrap) + ' langkah)';
+  title.textContent = finishedStepTitle(wrap, state);
+}
+
+function finishedStepTitle(wrap, state) {
+  const count = stepCount(wrap) + ' langkah';
+  if (state === 'stopped') return STEP_TITLE_STOPPED + ' · ' + count;
+  const seconds = Number(wrap.dataset.seconds || 0);
+  if (seconds < MIN_SHOWN_GROUP_SECONDS) return count + ' selesai';
+  return STEP_TITLE_WORKED + formatDuration(seconds) + ' · ' + count;
 }
 
 function setStepOpen(wrap, open, fromUser) {
@@ -42,6 +52,7 @@ function collapseStepUnlessUserToggled(wrap) {
 function settleStepGroup(wrap, label) {
   const live = wrap.querySelector('.step-row.live');
   if (live) live.remove();
+  if (wrap.dataset.state === 'running') wrap.dataset.seconds = String(elapsedSecondsSince(Number(wrap.dataset.startTs)));
   wrap.dataset.state = label === STOPPED_LABEL ? 'stopped' : 'done';
   wrap.classList.add('done');
   wrap.classList.toggle('stopped', wrap.dataset.state === 'stopped');
@@ -56,18 +67,15 @@ function collapseFinishedStep(wrap, label) {
 }
 
 function beginStepGroup() {
-  hideWelcome();
   addLiveSegment();
-  const chat = document.getElementById('chat');
   const wrap = document.createElement('div');
   wrap.className = 'think open';
   wrap.dataset.lastTs = String(Date.now());
+  wrap.dataset.startTs = wrap.dataset.lastTs;
   wrap.dataset.state = 'running';
   wrap.innerHTML = THINK_HEAD_HTML;
   wrap.querySelector('.think-head').onclick = () => setStepOpen(wrap, !wrap.classList.contains('open'), true);
-  chat.appendChild(wrap);
-  chat.scrollTop = chat.scrollHeight;
-  return wrap;
+  return appendToBotTurn(wrap);
 }
 
 function markRunningStepsPaused(paused) {

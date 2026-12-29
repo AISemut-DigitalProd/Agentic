@@ -44,9 +44,6 @@ function userTurn(text, img) {
 function assistantTurn(kind, text) {
   const turn = document.createElement('div');
   turn.className = 'turn turn-bot' + (kind === 'question' ? ' turn-question' : '');
-  const avatar = document.createElement('span');
-  avatar.className = 'avatar';
-  avatar.innerHTML = CHAT_ICONS.avatar;
   const body = document.createElement('div');
   body.className = 'turn-body';
   if (kind === 'question') {
@@ -56,7 +53,7 @@ function assistantTurn(kind, text) {
     body.appendChild(label);
   }
   body.insertAdjacentHTML('beforeend', renderAgentMarkdown(text));
-  turn.append(avatar, body);
+  turn.appendChild(body);
   return turn;
 }
 
@@ -90,6 +87,7 @@ function resetWelcomeView() {
 }
 
 function removeLiveLine() {
+  removeStreamReply();
   if (!stepGroup) return;
   const live = stepGroup.querySelector('.step-row.live');
   if (live) live.remove();

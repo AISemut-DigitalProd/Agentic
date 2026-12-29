@@ -8,7 +8,7 @@ use crate::window::AGENT_LABEL;
 const CASE_NAME: &str = "panel_renders_log_stream_status";
 const DRIVE_PANEL_JS: &str =
     "agentLog('▶ halo');agentStream('pikir','');agentStatus('Running');agentLog('✅ selesai');null";
-const BUBBLE_COUNT_JS: &str = "document.querySelectorAll('#chat .turn, #chat .answer').length";
+const BUBBLE_COUNT_JS: &str = "document.querySelectorAll('#chat > .turn').length";
 const LIVE_LINE_COUNT_JS: &str = "document.querySelectorAll('.sline.live').length";
 const STATUS_TEXT_JS: &str = "document.getElementById('agentState').textContent";
 const EXPECTED_BUBBLES: u32 = 2;
