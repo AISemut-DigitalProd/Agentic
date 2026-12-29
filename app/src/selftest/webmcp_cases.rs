@@ -3,9 +3,9 @@ use tauri::AppHandle;
 
 use super::action_cases::check;
 use super::executor_driver::ExecutorDriver;
-use super::{Report, wait_until_loaded};
+use super::{Report, open_pinned_tab, wait_until_loaded};
 use crate::bridge::{CONTEXT_JS, eval};
-use crate::tabs::{active_webview, open_tab};
+use crate::tabs::active_webview;
 
 const WEBMCP_URL: &str = "tauri://localhost/selftest/webmcp.html";
 
@@ -45,12 +45,12 @@ pub async fn run(app: &AppHandle, report: &mut Report) {
     );
     report.record(
         "webmcp_unknown_tool",
-        expect_text(&mut driver, "pay", json!({}), "Tool tersedia: [order]").await,
+        expect_text(&mut driver, "pay", json!({}), "Available tools: [order]").await,
     );
 }
 
 async fn open_fixture(app: &AppHandle) -> Result<(), String> {
-    open_tab(app, WEBMCP_URL).map_err(|error| error.to_string())?;
+    open_pinned_tab(app, WEBMCP_URL)?;
     let webview = active_webview(app).ok_or("webmcp tab missing")?;
     wait_until_loaded(&webview, WEBMCP_URL).await
 }

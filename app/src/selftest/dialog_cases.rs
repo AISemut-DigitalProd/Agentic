@@ -6,10 +6,10 @@ use tauri::{AppHandle, Manager, Webview};
 
 use super::action_cases::check;
 use super::executor_driver::ExecutorDriver;
-use super::{Report, wait_until_loaded};
+use super::{Report, open_pinned_tab, wait_until_loaded};
 use crate::bridge::eval;
 use crate::state::AppState;
-use crate::tabs::{active_webview, open_tab};
+use crate::tabs::active_webview;
 
 const DIALOGS_URL: &str = "tauri://localhost/selftest/dialogs.html";
 const OUT_JS: &str = "document.getElementById('out').textContent";
@@ -51,7 +51,7 @@ pub async fn run(app: &AppHandle, report: &mut Report) {
 }
 
 async fn open_dialogs(app: &AppHandle) -> Result<Webview, String> {
-    open_tab(app, DIALOGS_URL).map_err(|e| e.to_string())?;
+    open_pinned_tab(app, DIALOGS_URL)?;
     let webview = active_webview(app).ok_or("dialogs tab missing")?;
     wait_until_loaded(&webview, DIALOGS_URL).await?;
     Ok(webview)
