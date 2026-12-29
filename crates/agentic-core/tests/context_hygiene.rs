@@ -1,7 +1,7 @@
 use agentic_core::agent::ObservationStore;
 use agentic_core::context::hygiene::{
-    NEAR_TOKEN_LIMIT_CHARS, compact_page_observations, compress_history, deterministic_summary,
-    estimate_messages_chars, near_token_limit,
+    HISTORY_BUDGET_CHARS, NEAR_TOKEN_LIMIT_CHARS, compact_page_observations, compress_history,
+    deterministic_summary, estimate_messages_chars, near_token_limit,
 };
 use serde_json::{Value, json};
 
@@ -88,6 +88,8 @@ fn near_token_limit_triggers_above_26000_chars() {
     assert!(!near_token_limit(&small));
     let big = vec![text("user", &"a".repeat(NEAR_TOKEN_LIMIT_CHARS + 1))];
     assert!(near_token_limit(&big));
+    let compressible = vec![text("user", &"a".repeat(HISTORY_BUDGET_CHARS + 1))];
+    assert!(!near_token_limit(&compressible));
     let image =
         vec![json!({"role": "user", "content": [{"type": "text", "text": "x".repeat(50_000)}]})];
     assert_eq!(estimate_messages_chars(&image), 12_000);
