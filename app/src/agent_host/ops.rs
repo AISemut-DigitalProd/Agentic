@@ -1,3 +1,4 @@
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Sender;
 use std::time::Instant;
 
@@ -28,6 +29,7 @@ use crate::tabs::pin_agent_to_active;
 use crate::window::shell_guard::is_shell;
 
 const NO_EXTRA_CONTEXT: &str = "";
+static SINGLE_MODEL_HINT_SHOWN: AtomicBool = AtomicBool::new(false);
 
 #[tauri::command]
 pub async fn agent_op(app: AppHandle, webview: Webview, payload: Value) {
@@ -146,7 +148,7 @@ fn save_session_skill(app: &AppHandle) {
 }
 
 fn hint_single_model(app: &AppHandle, lone_model: bool) {
-    if lone_model {
+    if lone_model && !SINGLE_MODEL_HINT_SHOWN.swap(true, Ordering::Relaxed) {
         emit_log(app, SINGLE_MODEL_HINT);
     }
 }
