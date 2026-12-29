@@ -24,6 +24,28 @@ function renderInlineMd(raw) {
   return s;
 }
 
+const TABLE_PIPE = '|';
+const TABLE_ESCAPE = '\\';
+const TABLE_CODE_FENCE = '`';
+
+function splitTableRow(line) {
+  const cells = [''];
+  let inCode = false;
+  const row = line.trim().replace(/^\|/, '').replace(/(^|[^\\])\|$/, '$1');
+  for (let i = 0; i < row.length; i++) {
+    const char = row[i];
+    if (char === TABLE_ESCAPE && row[i + 1] === TABLE_PIPE) {
+      cells[cells.length - 1] += TABLE_PIPE;
+      i++;
+      continue;
+    }
+    if (char === TABLE_CODE_FENCE) inCode = !inCode;
+    if (char === TABLE_PIPE && !inCode) cells.push('');
+    else cells[cells.length - 1] += char;
+  }
+  return cells.map(cell => cell.trim());
+}
+
 const CODE_LANG_FALLBACK = 'teks';
 
 function codeBlockHtml(lang, code) {
@@ -46,7 +68,7 @@ function renderAgentMarkdown(raw) {
   const lines = src.split('\n');
   const out = [];
   let i = 0;
-  const splitRow = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+  const splitRow = splitTableRow;
   const isSep = (line) => /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(line.trim());
 
   while (i < lines.length) {
