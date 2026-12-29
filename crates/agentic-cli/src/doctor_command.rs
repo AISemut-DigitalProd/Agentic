@@ -1,8 +1,11 @@
-use agentic_core::doctor::{CheckResult, DoctorReport};
+use agentic_core::doctor::{BROWSER_CHECK_ID, CheckResult, DoctorReport};
 use agentic_linux::doctor::run_local_doctor;
 
 const PASSED_MARK: &str = "ok";
 const FAILED_MARK: &str = "fail";
+const SKIPPED_MARK: &str = "skip";
+const BROWSER_NOT_APPLICABLE: &str =
+    "not applicable in the CLI, the browser exists only in the desktop app";
 const UNHEALTHY_MESSAGE: &str = "doctor found problems";
 
 pub fn render_report(report: &DoctorReport) -> String {
@@ -14,7 +17,21 @@ pub fn render_report(report: &DoctorReport) -> String {
         .join("\n")
 }
 
+fn is_skipped(check: &CheckResult) -> bool {
+    check.id == BROWSER_CHECK_ID
+}
+
+pub(crate) fn is_healthy(report: &DoctorReport) -> bool {
+    report
+        .checks
+        .iter()
+        .all(|check| is_skipped(check) || check.is_passed())
+}
+
 fn render_check(check: &CheckResult) -> String {
+    if is_skipped(check) {
+        return format!("[{SKIPPED_MARK}] {}: {BROWSER_NOT_APPLICABLE}", check.label);
+    }
     let mark = if check.is_passed() {
         PASSED_MARK
     } else {
@@ -30,7 +47,7 @@ fn render_check(check: &CheckResult) -> String {
 pub fn run_doctor() -> Result<String, String> {
     let report = run_local_doctor(Vec::new(), false);
     let text = render_report(&report);
-    if report.is_healthy() {
+    if is_healthy(&report) {
         return Ok(text);
     }
     println!("{text}");
