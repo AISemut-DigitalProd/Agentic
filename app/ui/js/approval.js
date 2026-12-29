@@ -40,13 +40,27 @@ function approvalRenderRemember(remember, risk) {
   approvalSetText('apprScope', remember ? APPROVAL_SCOPE_TEXT[scope] : '');
 }
 
+function approvalArgValues(args) {
+  if (args === null || typeof args !== 'object') return [String(args)];
+  return Object.values(args).flatMap(approvalArgValues);
+}
+
+function approvalArgsShownInDetail(args, detail) {
+  return Boolean(detail) && approvalArgValues(args).every(value => detail.includes(value));
+}
+
+function approvalRenderArgs(args, detail) {
+  const preview = document.getElementById('apprArgs');
+  const hidden = args == null || approvalArgsShownInDetail(args, detail);
+  preview.hidden = hidden;
+  preview.textContent = hidden ? '' : JSON.stringify(args, null, APPROVAL_ARGS_INDENT);
+}
+
 window.agentApproval = function (detail, args, remember, summary) {
   const wasHidden = approvalCard.hidden;
   approvalRenderSummary(summary, detail);
   approvalRenderRemember(remember, summary && summary.risk);
-  const preview = document.getElementById('apprArgs');
-  preview.hidden = args == null;
-  preview.textContent = args == null ? '' : JSON.stringify(args, null, APPROVAL_ARGS_INDENT);
+  approvalRenderArgs(args, detail);
   approvalCard.hidden = false;
   if (wasHidden) document.getElementById('apprDeny').focus();
 };
