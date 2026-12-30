@@ -71,6 +71,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             STREAM_STEP_NOTICE,
             &[("step", &step_text)],
         ));
+        self.apply_steering();
         self.clean_context();
         self.refresh_system_prompt();
         let mut messages = self.state.messages.clone();

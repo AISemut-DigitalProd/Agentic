@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+use crate::todo::{TodoItem, TodoStatus};
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum MilestoneStatus {
@@ -45,4 +47,22 @@ impl Milestone {
             note: String::new(),
         }
     }
+}
+
+pub fn visible_plan(milestones: &[Milestone], todos: &[TodoItem]) -> Vec<Milestone> {
+    if !milestones.is_empty() {
+        return milestones.to_vec();
+    }
+    todos
+        .iter()
+        .filter_map(|item| {
+            let status = match item.status {
+                TodoStatus::Pending => MilestoneStatus::Pending,
+                TodoStatus::InProgress => MilestoneStatus::InProgress,
+                TodoStatus::Completed => MilestoneStatus::Done,
+                TodoStatus::Cancelled => return None,
+            };
+            Some(Milestone::new(item.content.clone(), status))
+        })
+        .collect()
 }

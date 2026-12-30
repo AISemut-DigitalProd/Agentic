@@ -4,6 +4,7 @@ pub mod bind_warning;
 pub mod doctor_command;
 pub mod drive;
 pub mod export_trajectory;
+pub mod headless_executor;
 pub mod headless_runner;
 pub mod http;
 pub mod limits;

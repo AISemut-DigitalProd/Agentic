@@ -146,7 +146,27 @@ pub const ENTRIES: &[Entry] = &[
     ),
     (
         "evidence_gate_log",
-        "🔎 Verify gate: minta bukti nyata sebelum selesai.",
+        "🔎 Gerbang verifikasi: minta bukti nyata sebelum selesai.",
+    ),
+    (
+        "denial_gate_log",
+        "🔎 Gerbang verifikasi: ada aksi yang ditolak, minta jawaban jujur.",
+    ),
+    (
+        "denied_summary_note",
+        "⚠ Tidak dikerjakan karena izin ditolak: {actions}",
+    ),
+    (
+        "failure_gate_log",
+        "🔎 Gerbang verifikasi: ada aksi yang gagal dan belum pulih, minta jawaban jujur.",
+    ),
+    (
+        "failed_summary_note",
+        "⚠ Ada langkah yang gagal dan belum berhasil diulang: {actions}",
+    ),
+    (
+        "unverified_summary_note",
+        "⚠ Perubahan belum diverifikasi dengan bukti nyata.",
     ),
     (
         "milestone_gate_log",

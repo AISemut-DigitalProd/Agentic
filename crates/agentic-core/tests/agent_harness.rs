@@ -91,6 +91,10 @@ fn done_reflects_a_failed_then_recovered_run_into_the_library() {
         reply_with_call("render_openui", json!({"title": "Chart"})),
         reply_with_call("render_html", json!({"name": "report", "html": CLEAN_HTML})),
         reply_with_call("done", json!({"summary": "report ready"})),
+        reply_with_call(
+            "done",
+            json!({"summary": "report ready as HTML; the OpenUI chart failed"}),
+        ),
     ];
     let (rt, ui) = run(&dir, "render sales chart", replies);
     assert_eq!(rt.state.succeeded_tool_names, ["render_html"]);

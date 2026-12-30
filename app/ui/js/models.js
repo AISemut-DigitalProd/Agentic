@@ -5,7 +5,6 @@ const MODEL_MENU_MIN_HEIGHT = 140;
 const MODEL_MENU_EDGE = 8;
 const MODEL_MENU_GAP = 6;
 const AUTO_MODEL_LABEL = 'auto';
-const MODEL_LABEL_IDS = ['modelNow', 'topModelNow'];
 
 let chosenModel = '';
 let modelFilter = '';
@@ -23,7 +22,7 @@ function positionModelMenu() {
 }
 
 function setModelLabel(value) {
-  MODEL_LABEL_IDS.forEach(id => { document.getElementById(id).textContent = value || AUTO_MODEL_LABEL; });
+  document.getElementById('modelNow').textContent = value || AUTO_MODEL_LABEL;
 }
 
 function modelRow(menu, list, label, value) {
@@ -91,10 +90,6 @@ document.getElementById('modelBtn').onclick = function (e) {
   if (window.__models) renderModels(window.__models);
   send({ op: 'agentModels' });
   requestAnimationFrame(positionModelMenu);
-};
-document.getElementById('topModelBtn').onclick = function (e) {
-  e.stopPropagation();
-  document.getElementById('modelBtn').click();
 };
 window.addEventListener('resize', positionModelMenu);
 document.getElementById('modelMenu').addEventListener('wheel', function (e) { e.stopPropagation(); }, { passive: true });

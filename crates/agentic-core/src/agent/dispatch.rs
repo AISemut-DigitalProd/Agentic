@@ -62,11 +62,13 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             }
         };
         record_run_step(&mut self.state, &name, &action);
+        let traces_before = self.state.failed_tool_traces.len();
         let outcome = match self.try_builtin(&action, now) {
             Some(outcome) => outcome,
             None => self.executor.execute(&action),
         };
         self.record_replay_step(&action, &outcome);
+        self.trace_outcome(&name, &outcome, traces_before);
         self.apply_outcome(outcome, now);
         self.run_post_hooks(&name, &action);
     }

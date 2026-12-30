@@ -5,9 +5,9 @@ use agentic_core::llm::{
     CONNECT_TIMEOUT, KeyPoolSet, LlmClient, NO_MODELS_ERROR, configured_models, resolve_models,
 };
 use agentic_core::settings::{
-    AppPaths, chat_request_template, load_secrets, load_settings, saving_policy,
+    AppPaths, apply_saved_locale, chat_request_template, load_secrets, load_settings, saving_policy,
 };
-use agentic_core::tools::agent_tools;
+use agentic_core::tools::headless_tools;
 use agentic_core::usage::TokenStats;
 
 use crate::drive::run_task;
@@ -27,6 +27,7 @@ impl HeadlessRunner {
     async fn execute(&self, task: &str) -> Result<String, String> {
         let paths = AppPaths::from_env();
         let settings = load_settings(&paths);
+        apply_saved_locale(&settings);
         let configured = configured_models(settings.models.clone()).map_err(str::to_string)?;
         let http = reqwest::Client::builder()
             .connect_timeout(CONNECT_TIMEOUT)
@@ -38,7 +39,7 @@ impl HeadlessRunner {
         }
         let pools =
             KeyPoolSet::for_models(&settings.agent_key_pool, &load_secrets(&paths), &models);
-        let template = chat_request_template(&settings, models, agent_tools());
+        let template = chat_request_template(&settings, models, headless_tools());
         let stats = TokenStats::at(paths.token_stats_file());
         let client = Arc::new(
             LlmClient::new(http)

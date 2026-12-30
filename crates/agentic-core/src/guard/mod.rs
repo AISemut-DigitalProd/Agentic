@@ -1,12 +1,15 @@
+mod denial;
 mod empty_reply;
 mod failure;
 mod repetition;
 mod retry;
 mod stagnation;
 mod tool_loop;
+mod unrecovered;
 mod verify;
 
 pub use crate::ui_text::{EVIDENCE_GATE_LOG, MILESTONE_GATE_LOG};
+pub use denial::{DENIAL_NAG, denial_gate, denied_action_names, honest_summary};
 pub use empty_reply::{
     COSTLY_EMPTY_INPUT_TOKENS, COSTLY_EMPTY_SWITCH_AFTER, EMPTY_REPLY_ACTION, EMPTY_REPLY_DETAIL,
     EMPTY_REPLY_SWITCH_AFTER, EmptyReplyGuard, EmptyVerdict, is_empty_failure, is_empty_reply,
@@ -23,6 +26,7 @@ pub use tool_loop::{
     CallOutcome, EXACT_FAILURE_BLOCK_AFTER, EXACT_FAILURE_WARN_AFTER, LoopSignal,
     NO_PROGRESS_BLOCK_AFTER, NO_PROGRESS_WARN_AFTER, SAME_TOOL_FAILURE_HALT_AFTER,
     SAME_TOOL_FAILURE_WARN_AFTER, ToolCallSignature, ToolLoopGuard, ToolLoopNotice,
-    ToolLoopVerdict,
+    ToolLoopVerdict, looks_failed,
 };
+pub use unrecovered::{FAILURE_ACTION_SEPARATOR, FAILURE_NAG, failure_gate, unrecovered_failures};
 pub use verify::{VERIFY_EVIDENCE_NAG, VerifyNag, verify_gate};

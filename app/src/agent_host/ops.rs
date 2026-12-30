@@ -112,7 +112,7 @@ fn chat(app: &AppHandle, payload: &Value) {
         if !runtime.accepts_question_id(payload["questionId"].as_u64()) {
             return;
         }
-        if runtime.awaits_reply() {
+        if runtime.awaits_reply() || runtime.state.running {
             runtime.chat(references_context(payload), text, Instant::now());
             return;
         }

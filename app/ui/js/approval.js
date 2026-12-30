@@ -45,15 +45,28 @@ function approvalArgValues(args) {
   return Object.values(args).flatMap(approvalArgValues);
 }
 
-function approvalArgsShownInDetail(args, detail) {
-  return Boolean(detail) && approvalArgValues(args).every(value => detail.includes(value));
+function approvalShownInDetail(value, detail) {
+  return Boolean(detail) && approvalArgValues(value).every(text => detail.includes(text));
+}
+
+function approvalArgLine([key, value]) {
+  if (typeof value !== 'string') return key + ': ' + JSON.stringify(value, null, APPROVAL_ARGS_INDENT);
+  return key + ':' + (value.includes('\n') ? '\n' : ' ') + value;
+}
+
+function approvalArgsText(args, detail) {
+  if (args === null || typeof args !== 'object') return args == null ? '' : String(args);
+  return Object.entries(args)
+    .filter(([, value]) => !approvalShownInDetail(value, detail))
+    .map(approvalArgLine)
+    .join('\n');
 }
 
 function approvalRenderArgs(args, detail) {
   const preview = document.getElementById('apprArgs');
-  const hidden = args == null || approvalArgsShownInDetail(args, detail);
-  preview.hidden = hidden;
-  preview.textContent = hidden ? '' : JSON.stringify(args, null, APPROVAL_ARGS_INDENT);
+  const text = approvalArgsText(args, detail).trim();
+  preview.hidden = !text;
+  preview.textContent = text;
 }
 
 window.agentApproval = function (detail, args, remember, summary) {

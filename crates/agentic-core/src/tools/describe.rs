@@ -1,7 +1,8 @@
 use serde_json::Value;
 
-const DESCRIBE_KEYS: [&str; 11] = [
-    "ref", "selector", "text", "keys", "key", "url", "x", "y", "to_x", "to_y", "dy",
+const DESCRIBE_KEYS: [&str; 20] = [
+    "ref", "selector", "text", "keys", "key", "url", "x", "y", "to_x", "to_y", "dy", "path",
+    "from", "to", "command", "query", "server", "tool", "name", "task",
 ];
 const DESCRIBE_VALUE_CHARS: usize = 60;
 const ELLIPSIS: &str = "…";

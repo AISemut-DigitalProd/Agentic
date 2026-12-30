@@ -69,7 +69,14 @@ pub const OFFLINE_LOG: &str =
     "🐍 execute_python: error (sandbox offline — gunakan web_extract/web_search)";
 pub const MODULE_LOG: &str =
     "🐍 execute_python: error (modul tidak tersedia — gunakan stdlib/render_openui/render_html)";
-pub const EVIDENCE_GATE_LOG: &str = "🔎 Verify gate: minta bukti nyata sebelum selesai.";
+pub const EVIDENCE_GATE_LOG: &str = "🔎 Verify gate: asking for real proof before done.";
+pub const DENIAL_GATE_LOG: &str =
+    "🔎 Verify gate: some actions were declined, asking for an honest answer.";
+pub const DENIED_SUMMARY_NOTE: &str = "⚠ Not done because permission was declined: {actions}";
+pub const FAILURE_GATE_LOG: &str =
+    "🔎 Verify gate: some actions failed and were not recovered, asking for an honest answer.";
+pub const FAILED_SUMMARY_NOTE: &str = "⚠ Some steps failed and were not recovered: {actions}";
+pub const UNVERIFIED_SUMMARY_NOTE: &str = "⚠ The changes were not verified with real proof.";
 pub const MILESTONE_GATE_LOG: &str = "🔎 Verify gate: unfinished milestones detected before done.";
 pub const SKILL_INSTALL_LOG: &str = "⬇ Skill '{name}' terpasang ({path})";
 pub const SKILL_INSTALL_FAILED_LOG: &str = "✕ Failed to install skill '{name}': {error}";

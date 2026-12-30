@@ -3,6 +3,8 @@ const RUN_BUTTON_RESUME_CLASS = 'run-btn on';
 const CONTROL_ICON_ATTRIBUTES = 'width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"';
 const PAUSE_BUTTON_HTML = '<svg ' + CONTROL_ICON_ATTRIBUTES + ' fill="none"><path d="M8 5v14M16 5v14"/></svg><span>Jeda</span>';
 const RESUME_BUTTON_HTML = '<svg ' + CONTROL_ICON_ATTRIBUTES + '><path d="M7 4l13 8-13 8z"/></svg><span>Lanjut</span>';
+const PROMPT_IDLE_TEXT = 'Tanya AISemut, atau suruh ia mengerjakan sesuatu';
+const PROMPT_STEER_TEXT = 'Tambahkan arahan untuk agent yang sedang bekerja (Stop untuk ganti tugas)';
 const HANDOFF_ICON_HTML = '<svg ' + CONTROL_ICON_ATTRIBUTES + ' fill="none"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
 
 document.getElementById('agentStop').onclick = () => send({ op: 'agentStop' });
@@ -26,6 +28,7 @@ function renderRunControls(state) {
   }
   if (sBtn) sBtn.hidden = !(state.running || state.paused || state.question);
   window.__agentRunning = Boolean(state.running);
+  document.getElementById('prompt').placeholder = state.running ? PROMPT_STEER_TEXT : PROMPT_IDLE_TEXT;
   markRunningStepsPaused(Boolean(state.paused) && !state.running);
 }
 

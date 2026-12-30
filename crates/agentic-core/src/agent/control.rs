@@ -3,6 +3,7 @@ use std::time::Instant;
 
 use serde_json::{Value, json};
 
+use super::milestones::visible_plan;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::{AgentRuntime, RUNNING_STATUS};
 use super::state::AgentState;
@@ -35,7 +36,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             }
             return;
         }
-        if self.parental_refuses_prompt(text) {
+        if self.parental_refuses_prompt(text) || self.steer(text) {
             return;
         }
         self.ui
@@ -125,7 +126,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "running": self.state.running,
             "paused": self.state.paused,
             "question": self.question_payload(),
-            "milestones": self.state.milestones,
+            "milestones": visible_plan(&self.state.milestones, self.state.todos.items()),
             "cycle": self.state.cycle,
             "handoffNotice": self.state.handoff_notice,
             "pending": pending.map(|p| p.detail()),

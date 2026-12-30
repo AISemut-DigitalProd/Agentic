@@ -10,8 +10,10 @@ use agentic_core::prompt::base_prompt;
 use agentic_core::settings::{AgentSettings, AppPaths, home_dir};
 use agentic_core::skills::SkillLibrary;
 use serde_json::Value;
+use tokio::runtime::Handle;
 
-use crate::stderr_ui::{HeadlessExecutor, StderrUi};
+use crate::headless_executor::HeadlessExecutor;
+use crate::stderr_ui::StderrUi;
 
 pub const TICK_SLEEP: Duration = Duration::from_millis(50);
 pub const MAX_TICKS: u32 = 1_000_000;
@@ -85,7 +87,8 @@ pub fn run_task<L: LlmPort>(
         )),
         sender,
     );
-    let mut runtime = AgentRuntime::new(HeadlessExecutor, llm, StderrUi, receiver)
+    let executor = HeadlessExecutor::new(Handle::try_current().ok());
+    let mut runtime = AgentRuntime::new(executor, llm, StderrUi, receiver)
         .with_approvals(Approvals::from_paths(paths, yes))
         .with_context_compress(settings.agent_context_compress)
         .with_base_prompt(base_prompt())

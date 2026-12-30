@@ -44,6 +44,21 @@ impl TodoStore {
         }
     }
 
+    pub fn finish_in_progress(&mut self) {
+        let finished: Vec<TodoItem> = self
+            .items
+            .iter()
+            .filter(|item| item.status == TodoStatus::InProgress)
+            .map(|item| TodoItem {
+                status: TodoStatus::Completed,
+                ..item.clone()
+            })
+            .collect();
+        if !finished.is_empty() {
+            self.write(finished, true);
+        }
+    }
+
     fn merged_with(&self, incoming: Vec<TodoItem>) -> Vec<TodoItem> {
         let mut combined = self.items.clone();
         for item in incoming {

@@ -2,6 +2,7 @@ mod action_mapping;
 mod batch_plan;
 mod browser_aliases;
 mod describe;
+mod headless;
 mod key_alias;
 mod read_only;
 mod schema;
@@ -15,6 +16,7 @@ pub use batch_plan::{
 };
 pub use browser_aliases::{DEFAULT_WAIT_MS, NETWORK_IDLE_CAP_MS, SCROLL_STEP_PX};
 pub use describe::describe_action;
+pub use headless::{BROWSER_HOST_TOOLS, headless_tools, is_browser_host_tool};
 pub use key_alias::key_alias_action;
 pub use read_only::is_read_only;
 pub use schema::{

@@ -3,7 +3,7 @@ const TOKEN_UNITS = [
   { limit: 1e3, suffix: 'k' }
 ];
 const TOKEN_DECIMALS = 1;
-const TOKEN_PANEL_FIELDS = { tokIn: 'input', tokOut: 'output', tokCache: 'cache', tokTotal: 'total' };
+const TOKEN_DETAIL_LABELS = { input: 'Masuk', output: 'Keluar', cache: 'Cache' };
 
 function emptyTokenTotals() {
   return { input: 0, output: 0, cache: 0 };
@@ -29,11 +29,12 @@ function addTokenTotals(totals, sample) {
 let sessionTokens = emptyTokenTotals();
 
 function renderTokenPanel() {
-  const values = { ...sessionTokens, total: sessionTokens.input + sessionTokens.output };
-  Object.entries(TOKEN_PANEL_FIELDS).forEach(([id, key]) => {
-    const cell = document.getElementById(id);
-    if (cell) cell.textContent = formatTokenCount(values[key]);
-  });
+  const total = document.getElementById('tokTotal');
+  const summary = document.getElementById('tokSummary');
+  if (total) total.textContent = formatTokenCount(sessionTokens.input + sessionTokens.output);
+  if (summary) summary.title = Object.entries(TOKEN_DETAIL_LABELS)
+    .map(([key, label]) => label + ': ' + formatTokenCount(sessionTokens[key]))
+    .join(' · ');
 }
 
 function resetSessionTokens() {

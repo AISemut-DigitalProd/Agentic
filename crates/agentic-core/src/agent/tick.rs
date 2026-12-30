@@ -78,8 +78,12 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             self.state.verified = true;
         }
         let mut not_before = now.max(observation.not_before);
-        if let Some(trace) = observation.trace {
-            self.note_trace(trace);
+        match observation.trace {
+            Some(trace) => self.note_trace(trace),
+            None if observation.failure.is_none() => {
+                self.trace_async_observation(&observation.text)
+            }
+            None => {}
         }
         if let Some(failure) = &observation.failure {
             if !self.retry_failed(&failure.key, &failure.detail, now) {

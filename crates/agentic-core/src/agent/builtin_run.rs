@@ -9,7 +9,7 @@ use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::question::Question;
 use super::runtime::AgentRuntime;
 use crate::diagnostics::{log_ai_error, path_error};
-use crate::guard::verify_gate;
+use crate::guard::{denial_gate, failure_gate, honest_summary, verify_gate};
 use crate::ui_text;
 pub use crate::ui_text::{AUTO_CONTINUE_OFF_LOG, AUTO_CONTINUE_OFF_STATUS};
 
@@ -17,6 +17,7 @@ pub const EMPTY_QUESTION: &str = "Supply a nonempty question to ask_user.";
 pub const EPISODE_SAVE_STAGE: &str = "agent.memory.episode";
 const CYCLE_LIMIT_OBSERVATION: &str = "ok: need_continuation — paused at the cycle limit";
 const DEFAULT_SUMMARY: &str = "done";
+const STEERING_BEFORE_DONE: &str = "Not finished yet: the user sent a new message while you were working. Read it and act on it before calling done.";
 const MODEL_CHECKPOINT: &str = "model checkpoint";
 const WAIT_FOR_DEFAULT_MS: u64 = 1200;
 const WAIT_FOR_MIN_MS: u64 = 200;
@@ -33,7 +34,15 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     pub(super) fn done(&mut self, action: &Value) -> ActionOutcome {
-        if let Some(nag) = verify_gate(&mut self.state) {
+        if !self.state.steering.is_empty() {
+            return ActionOutcome::Continue {
+                observation: STEERING_BEFORE_DONE.into(),
+            };
+        }
+        let nag = denial_gate(&mut self.state)
+            .or_else(|| failure_gate(&mut self.state))
+            .or_else(|| verify_gate(&mut self.state));
+        if let Some(nag) = nag {
             self.ui.log(nag.log);
             return ActionOutcome::Continue {
                 observation: nag.message,
@@ -47,11 +56,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 milestone.status = MilestoneStatus::Done;
             }
         }
+        self.state.todos.finish_in_progress();
         self.state.paused = false;
-        let summary = action["summary"]
-            .as_str()
-            .unwrap_or(DEFAULT_SUMMARY)
-            .to_string();
+        let claimed = action["summary"].as_str().unwrap_or(DEFAULT_SUMMARY);
+        let summary = honest_summary(&self.state, claimed);
         self.record_done_episode(&summary);
         ActionOutcome::Done { summary }
     }
