@@ -88,7 +88,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             ),
             _ => (
                 format!(
-                    "User declined this action ({name}). Do not repeat it; continue with another approach or explain the blocker."
+                    "User declined this action ({name}), so it did not run. Do not retry it and do not use a different tool to get the same result. Continue only with steps that do not need it; if the task cannot go on without it, stop and tell the user what is blocked."
                 ),
                 OTHER_SKIPPED,
             ),

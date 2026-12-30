@@ -73,7 +73,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     ) -> bool {
         self.refuses_repeated_denial(name, action, now)
             || self.hook_consent_held(name, action)
-            || self.held_for_consent(name, action)
+            || self.held_for_consent(name, action, now)
             || self.pre_hook_blocks(name, action, now)
     }
 

@@ -11,6 +11,10 @@ pub const ENTRIES: &[Entry] = &[
         "repeat_denied_log",
         "✕ Aksi yang sudah ditolak tidak dijalankan lagi.",
     ),
+    (
+        "denial_limit_log",
+        "✕ Pengguna sudah menolak beberapa aksi, jadi tidak ada permintaan izin lagi di run ini.",
+    ),
     ("granted_log", "✔ Izin diberikan untuk aksi ini."),
     (
         "save_failed_log",

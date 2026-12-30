@@ -49,6 +49,8 @@ pub const CONSENT_WAIT_LOG: &str = "🔐 Waiting for permission: {detail}";
 pub const APPROVAL_EXPIRED_LOG: &str = "Approval expired because the target tab or site changed.";
 pub const DENIED_LOG: &str = "✕ Action denied by user.";
 pub const REPEAT_DENIED_LOG: &str = "✕ Skipped an action the user already denied.";
+pub const DENIAL_LIMIT_LOG: &str =
+    "✕ The user declined several actions, so no more permission requests this run.";
 pub const GRANTED_LOG: &str = "✔ Permission granted for this action.";
 pub const SAVE_FAILED_LOG: &str = "Could not save permission. Retry or choose Allow once.";
 pub const RUN_ALWAYS_LOG: &str = "✔ Always allowed for this agent run. Stop the run to reset; use Settings → AI for persistent auto-allow.";

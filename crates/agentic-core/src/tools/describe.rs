@@ -1,8 +1,8 @@
 use serde_json::Value;
 
-const DESCRIBE_KEYS: [&str; 20] = [
+const DESCRIBE_KEYS: [&str; 22] = [
     "ref", "selector", "text", "keys", "key", "url", "x", "y", "to_x", "to_y", "dy", "path",
-    "from", "to", "command", "query", "server", "tool", "name", "task",
+    "from", "to", "command", "language", "code", "query", "server", "tool", "name", "task",
 ];
 const DESCRIBE_VALUE_CHARS: usize = 60;
 const ELLIPSIS: &str = "…";
@@ -25,9 +25,10 @@ pub fn describe_action(action: &Value) -> String {
 }
 
 fn shorten(text: &str) -> String {
+    let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
     if text.chars().count() > DESCRIBE_VALUE_CHARS {
         text.chars().take(DESCRIBE_VALUE_CHARS).collect::<String>() + ELLIPSIS
     } else {
-        text.to_string()
+        text
     }
 }

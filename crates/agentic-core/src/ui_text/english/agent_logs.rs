@@ -42,6 +42,7 @@ pub const ENTRIES: &[Entry] = &[
     ("approval_expired_log", APPROVAL_EXPIRED_LOG),
     ("denied_log", DENIED_LOG),
     ("repeat_denied_log", REPEAT_DENIED_LOG),
+    ("denial_limit_log", DENIAL_LIMIT_LOG),
     ("granted_log", GRANTED_LOG),
     ("save_failed_log", SAVE_FAILED_LOG),
     ("run_always_log", RUN_ALWAYS_LOG),

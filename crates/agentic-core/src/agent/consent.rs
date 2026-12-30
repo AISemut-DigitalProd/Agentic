@@ -1,3 +1,5 @@
+use std::time::Instant;
+
 use serde_json::Value;
 
 use super::approval_pending::{PendingApproval, is_view_bound};
@@ -38,7 +40,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         Some((request, view))
     }
 
-    pub(super) fn held_for_consent(&mut self, name: &str, action: &Value) -> bool {
+    pub(super) fn held_for_consent(&mut self, name: &str, action: &Value, now: Instant) -> bool {
         let Some((request, view)) = self.consent_request(name, action) else {
             return false;
         };
@@ -47,6 +49,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         }
         if self.smart_allows(name, action, &request) {
             return false;
+        }
+        if self.refuses_after_denials(name, now) {
+            return true;
         }
         self.hold(action, request, view);
         true

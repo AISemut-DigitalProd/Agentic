@@ -1,6 +1,7 @@
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::run_steps::is_procedural_run;
 use super::runtime::AgentRuntime;
+use crate::guard::unrecovered_failures;
 use crate::skills::{LearnedSkill, skill_markdown, skill_slug};
 use crate::ui_text::{self, SKILL_CREATE_FAILED_LOG, SKILL_CREATED_LOG, SKILL_DRAFT_LOG};
 
@@ -36,10 +37,14 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 skills.record_note(name, &note);
             }
         }
-        let worth_learning = is_procedural_run(&self.state.run_steps);
+        let worth_learning = is_procedural_run(&self.state.run_steps) && self.finished_cleanly();
         if ok && worth_learning && step >= SELF_LEARN_STEP && !self.state.skill_touched {
             self.draft_learned_skill();
         }
+    }
+
+    fn finished_cleanly(&self) -> bool {
+        self.state.denied_actions.is_empty() && unrecovered_failures(&self.state).is_empty()
     }
 
     fn draft_learned_skill(&mut self) {

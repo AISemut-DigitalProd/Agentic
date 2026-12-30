@@ -6,13 +6,14 @@ mod recording_ui;
 mod replies;
 
 use agentic_core::agent::DENIED_LOG;
-use agentic_core::ui_text::REPEAT_DENIED_LOG;
+use agentic_core::ui_text::{DENIAL_LIMIT_LOG, REPEAT_DENIED_LOG};
 use gate_harness::{gate_run, tool_messages};
 use replies::reply_with_call;
 use serde_json::json;
 use tempfile::tempdir;
 
 const SETTLE_TICKS: usize = 3;
+const DENIALS_BEFORE_LIMIT: usize = 3;
 
 #[test]
 fn a_denied_action_is_not_asked_for_again_in_the_same_run() {
@@ -43,4 +44,28 @@ fn a_different_action_after_a_denial_still_asks() {
         gate.rt.tick(gate.now);
     }
     assert!(gate.rt.state.pending_approval.is_some());
+}
+
+#[test]
+fn approvals_stop_after_the_denial_limit() {
+    let dir = tempdir().unwrap();
+    let click = |target: &str| reply_with_call("click", json!({"ref": target}));
+    let replies = vec![click("e1"), click("e2"), click("e3"), click("e4")];
+    let mut gate = gate_run(dir.path(), replies);
+    for _ in 0..DENIALS_BEFORE_LIMIT {
+        gate.rt.deny_pending(gate.now);
+        for _ in 0..SETTLE_TICKS {
+            gate.rt.tick(gate.now);
+        }
+    }
+    assert!(gate.rt.state.pending_approval.is_none());
+    assert!(gate.executor.names().is_empty());
+    assert!(gate.ui.lines().iter().any(|line| line == DENIAL_LIMIT_LOG));
+    let tools = tool_messages(&gate.rt);
+    assert!(
+        tools
+            .last()
+            .unwrap()
+            .starts_with("Not run: the user has already declined")
+    );
 }

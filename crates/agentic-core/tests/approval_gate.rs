@@ -157,7 +157,7 @@ fn deny_reports_to_the_model_and_skips_queued_calls() {
     assert!(gate.executor.names().is_empty());
     assert!(gate.ui.lines().iter().any(|line| line == DENIED_LOG));
     let tools = tool_messages(&gate.rt);
-    assert!(tools[0].starts_with("User declined this action (click)."));
+    assert!(tools[0].starts_with("User declined this action (click), so it did not run."));
     assert!(tools[1].starts_with("Skipped after another call was declined."));
     assert!(gate.rt.state.running);
 }
