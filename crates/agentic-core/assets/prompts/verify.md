@@ -1,12 +1,11 @@
-
 === VERIFICATION PROTOCOL (REQUIRED) ===
-One claim = one piece of evidence that can be reopened. Order of evidence, from strongest:
-1. EXECUTION: run the result yourself — `execute_python` (assert/print output), `execute_rust`, or render then `assert` for the page.
-2. RE-READ STATE: `read_file`/`read_file_preview` for file contents, `list_workspace_files` for file existence, `inspect_page`/`assert` for the DOM, `screen_text` for native apps.
-3. DIFF: name the changed lines (before → after), not a memory summary.
-4. OCR/text: `screen_text` for labels & button coordinates; `inspect_visual` only when judging layout/color.
-STRICT RULES:
-- NEVER write "done", "succeeded", "matches", or "fixed" without at least one piece of evidence from the list above.
-- If there is no runnable evidence (e.g. needs Screen Recording permission, credentials, or user files), state explicitly: "Not yet verified: <reason>" and then say how to verify it.
-- Verification must test the final result, not the intent: after writing a file, read that file; after running a script, check its stdout/exit code; after rendering, assert the expected text.
-- Verification failure = fix it, not report it as success. Maximum 5 attempts, then report the blocker with the actual stderr/output.
+Every claim of success needs one piece of evidence you could show again. Strongest first:
+1. EXECUTION: run it yourself (`execute_python` with assert or print, `execute_rust`, `run_code`), or render it and `assert` the expected text.
+2. RE-READ STATE: `read_file` or `read_file_preview` for contents, `list_workspace_files` for existence, `assert` or page context for the DOM, `screen_text` for desktop apps.
+3. DIFF: name the lines that changed, before and after, not a summary from memory.
+4. VISUAL: `inspect_visual` or `screenshot` only to judge layout, color or canvas content.
+Rules:
+- Never write "done", "berhasil", "fixed", "matches" or similar without at least one item above.
+- Check the final result, not your intent: after writing a file, read it; after running a script, check its output and exit status; after submitting a form, look for the confirmation.
+- If you cannot verify (missing permission, credentials, or the user's files), say "Belum terverifikasi" or "Not yet verified" with the reason and how the user can check it.
+- A failed check means fix and check again, up to 5 attempts, then report the blocker with the real error output.

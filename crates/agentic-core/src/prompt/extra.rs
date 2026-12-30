@@ -19,7 +19,7 @@ pub fn combined_extra(
     }
     if let Some(expect) = last_expect {
         out.push_str(&format!(
-            "\n=== LAST ACTION EXPECTED OUTCOME (VERIFY IN REFLECT) ===\n- {expect}\n"
+            "\n=== LAST ACTION EXPECTED OUTCOME (VERIFY IN THE CHECK STEP) ===\n- {expect}\n"
         ));
     }
     out

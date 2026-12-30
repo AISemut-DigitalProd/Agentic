@@ -6,13 +6,13 @@ pub(super) fn desktop_tools() -> Vec<Value> {
     vec![
         tool(
             "screen_text",
-            "Read on-screen text and coordinates via Apple Vision OCR.",
+            "Read on-screen text and its coordinates with OCR (tesseract), plus the focused app and cursor position.",
             json!({}),
             &[],
         ),
         tool(
             "desktop_move",
-            "Move the macOS mouse cursor to screen coordinates {x, y}.",
+            "Move the desktop mouse cursor to screen coordinates {x, y}.",
             json!({
                 "x": { "type": "number" },
                 "y": { "type": "number" }
@@ -21,7 +21,7 @@ pub(super) fn desktop_tools() -> Vec<Value> {
         ),
         tool(
             "desktop_click",
-            "Click at macOS screen coordinates {x, y}.",
+            "Click at desktop screen coordinates {x, y}.",
             json!({
                 "x": { "type": "number" },
                 "y": { "type": "number" },
@@ -31,7 +31,7 @@ pub(super) fn desktop_tools() -> Vec<Value> {
         ),
         tool(
             "desktop_type",
-            "Type Unicode text into the frontmost app of any macOS application. Uses the clipboard paste path; set restore_clipboard=false to keep the text on the clipboard.",
+            "Type Unicode text into the focused desktop application. Uses the clipboard paste path; set restore_clipboard=false to keep the text on the clipboard.",
             json!({
                 "text": { "type": "string" },
                 "restore_clipboard": { "type": "boolean" }
@@ -57,7 +57,7 @@ pub(super) fn desktop_tools() -> Vec<Value> {
         ),
         tool(
             "desktop_focus",
-            "Bring a running macOS app to the front by name or bundle id, so later typing and shortcuts land in it.",
+            "Bring a running desktop app to the front by name or desktop entry id, so later typing and shortcuts land in it.",
             json!({
                 "app": { "type": "string" }
             }),

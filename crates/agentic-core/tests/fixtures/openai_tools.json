@@ -887,7 +887,7 @@
   },
   {
     "function": {
-      "description": "Read on-screen text and coordinates via Apple Vision OCR.",
+      "description": "Read on-screen text and its coordinates with OCR (tesseract), plus the focused app and cursor position.",
       "name": "screen_text",
       "parameters": {
         "additionalProperties": true,
@@ -900,7 +900,7 @@
   },
   {
     "function": {
-      "description": "Move the macOS mouse cursor to screen coordinates {x, y}.",
+      "description": "Move the desktop mouse cursor to screen coordinates {x, y}.",
       "name": "desktop_move",
       "parameters": {
         "additionalProperties": true,
@@ -923,7 +923,7 @@
   },
   {
     "function": {
-      "description": "Click at macOS screen coordinates {x, y}.",
+      "description": "Click at desktop screen coordinates {x, y}.",
       "name": "desktop_click",
       "parameters": {
         "additionalProperties": true,
@@ -949,7 +949,7 @@
   },
   {
     "function": {
-      "description": "Type Unicode text into the frontmost app of any macOS application. Uses the clipboard paste path; set restore_clipboard=false to keep the text on the clipboard.",
+      "description": "Type Unicode text into the focused desktop application. Uses the clipboard paste path; set restore_clipboard=false to keep the text on the clipboard.",
       "name": "desktop_type",
       "parameters": {
         "additionalProperties": true,
@@ -1017,7 +1017,7 @@
   },
   {
     "function": {
-      "description": "Bring a running macOS app to the front by name or bundle id, so later typing and shortcuts land in it.",
+      "description": "Bring a running desktop app to the front by name or desktop entry id, so later typing and shortcuts land in it.",
       "name": "desktop_focus",
       "parameters": {
         "additionalProperties": true,
@@ -1381,7 +1381,7 @@
   },
   {
     "function": {
-      "description": "Open a macOS application by name or .app path. Requires approval.",
+      "description": "Open a desktop application by name or .desktop entry. Requires approval.",
       "name": "open_app",
       "parameters": {
         "additionalProperties": true,
@@ -1400,7 +1400,7 @@
   },
   {
     "function": {
-      "description": "Open a file or folder with its default macOS app (allowed folders only). Requires approval.",
+      "description": "Open a file or folder with its default desktop app (allowed folders only). Requires approval.",
       "name": "open_path",
       "parameters": {
         "additionalProperties": true,

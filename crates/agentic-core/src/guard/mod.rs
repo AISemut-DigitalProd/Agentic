@@ -1,6 +1,7 @@
 mod denial;
 mod empty_reply;
 mod failure;
+mod promise;
 mod repetition;
 mod retry;
 mod stagnation;
@@ -15,6 +16,7 @@ pub use empty_reply::{
     EMPTY_REPLY_SWITCH_AFTER, EmptyReplyGuard, EmptyVerdict, is_empty_failure, is_empty_reply,
 };
 pub use failure::{FailureKind, classify_failure, summarize_failure_human};
+pub use promise::{PROMISE_NAG, ends_with_promise, promise_gate};
 pub use repetition::{
     DOMINANCE_DIVISOR, MIN_REPEAT_COUNT, MIN_REPETITION_CHARS, REPEAT_WINDOW_CHARS, trim_repetition,
 };

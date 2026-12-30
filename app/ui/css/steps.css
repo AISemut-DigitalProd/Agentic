@@ -16,8 +16,8 @@
 .step-row{display:flex;align-items:flex-start;gap:10px;padding:3px 0;color:var(--dim);font-size:13px;line-height:1.55}
 .step-ico{flex:0 0 16px;height:20px;display:inline-flex;align-items:center;justify-content:center;color:var(--faint)}
 .step-row.k-ok .step-ico{color:var(--ok)}
-.think[data-state="running"] .think-body > .step-row:last-child:not(.live) .step-ico svg{display:none}
-.think[data-state="running"] .think-body > .step-row:last-child:not(.live) .step-ico::after{content:"";width:11px;height:11px;border:1.5px solid var(--line-2);border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite}
+.think[data-state="running"] .think-body > .step-row:last-child:not(.live):not(.thought) .step-ico svg{display:none}
+.think[data-state="running"] .think-body > .step-row:last-child:not(.live):not(.thought) .step-ico::after{content:"";width:11px;height:11px;border:1.5px solid var(--line-2);border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite}
 .step-ico svg{width:14px;height:14px}
 .step-row.k-err .step-ico{color:var(--danger)}
 .step-row.k-warn .step-ico{color:var(--warn)}
@@ -43,3 +43,6 @@
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes cursorBlink{50%{opacity:0}}
 @keyframes title-shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
+.step-row.thought .step-ico{color:var(--acc)}
+.step-row.thought .step-desc{color:var(--faint);font-style:italic}
+.step-row.thought .step-raw{max-height:280px;overflow-y:auto;font:12.5px/1.6 var(--font);color:var(--dim)}

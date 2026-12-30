@@ -11,8 +11,8 @@ use super::reply_slot::{ReplySlot, fill_slot};
 use super::saving_route::SavingHandle;
 use super::stream_buffer::StreamSink;
 use crate::llm::{
-    ChatRequest, LlmClient, MixtureConfig, ModelHints, SavingPolicy, SavingsReport, SavingsTracker,
-    apply_model_hints,
+    ChatRequest, LlmClient, MixtureConfig, ModelHints, ModelSpec, SavingPolicy, SavingsReport,
+    SavingsTracker, apply_model_hints,
 };
 use crate::settings::{cheap_model_first, priority_first};
 use crate::tools::visible_tools;
@@ -95,6 +95,11 @@ impl LlmBridge {
             priority_first(std::mem::take(&mut request.models), &preferred);
         request.models = models;
         request.priority_count = priority_count;
+    }
+
+    pub(super) fn free_tier_only(&self) -> bool {
+        let models = &self.request_template.models;
+        !models.is_empty() && models.iter().all(ModelSpec::is_free_tier)
     }
 
     pub(super) fn summary_request(&self, messages: Vec<Value>) -> ChatRequest {

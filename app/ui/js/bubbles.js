@@ -88,7 +88,7 @@ function resetWelcomeView() {
 
 function removeLiveStepRow() {
   const live = stepGroup && stepGroup.querySelector('.step-row.live');
-  if (live) live.remove();
+  if (live) settleLiveRow(live);
 }
 
 function removeLiveLine() {

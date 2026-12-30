@@ -10,6 +10,8 @@ const VISION_FIELD: usize = 5;
 const TAGS_FIELD: usize = 6;
 const VISION_TRUE_VALUES: [&str; 4] = ["1", "true", "yes", "vision"];
 const REDACTED: &str = "[REDACTED]";
+const FREE_TIER_SUFFIX: &str = ":free";
+const FREE_TIER_ROUTER: &str = "openrouter/free";
 
 const GEMINI_CONTEXT: u32 = 1_000_000;
 const CLAUDE_CONTEXT: u32 = 200_000;
@@ -103,6 +105,11 @@ impl ModelSpec {
     pub fn matches_label(&self, label: &str) -> bool {
         let label = label.trim();
         !label.is_empty() && self.display_label() == label
+    }
+
+    pub fn is_free_tier(&self) -> bool {
+        let model = self.model.trim().to_ascii_lowercase();
+        model == FREE_TIER_ROUTER || model.ends_with(FREE_TIER_SUFFIX)
     }
 
     pub fn is_configured(&self) -> bool {

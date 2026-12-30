@@ -28,6 +28,7 @@ function liveStepLine() {
 
 function showThinking(think) {
   const live = liveStepLine();
+  rememberLiveThought(live, think);
   const preview = think.replace(/\s+/g, ' ').trim();
   const streamEl = live.querySelector('.step-stream');
   const descEl = live.querySelector('.step-desc');

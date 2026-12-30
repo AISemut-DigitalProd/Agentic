@@ -4,6 +4,19 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Changed
+
+- The agent's instructions are rewritten as a clear behavior guide: who it is, how it works (understand, plan, act, check, answer), how it thinks, how it talks to the user, tool use, safety, and plain Do and Don't lists.
+- The agent replies in the language the user writes in and leads with the answer instead of a report about it.
+- Simple requests are answered directly; a plan is made only for multi-step tasks.
+- Desktop and file tool descriptions describe the Linux tools (tesseract OCR, desktop entries) instead of macOS.
+- When every configured model is a free one (`:free` or `openrouter/free`), the background memory review is skipped and long histories are shortened offline, so the shared free daily quota goes to the task itself.
+
+### Added
+
+- The model's reasoning stays in the step list as a collapsible "Pemikiran" row after it finishes.
+- A follow-through check: a final reply that only announces its next step is sent back once to do that work.
+
 ## [0.1.1]
 
 ### Security

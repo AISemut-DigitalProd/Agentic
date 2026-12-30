@@ -79,7 +79,7 @@ pub(super) fn file_desktop_tools() -> Vec<Value> {
         ),
         tool(
             "open_app",
-            "Open a macOS application by name or .app path. Requires approval.",
+            "Open a desktop application by name or .desktop entry. Requires approval.",
             json!({
                 "name_or_path": { "type": "string" }
             }),
@@ -87,7 +87,7 @@ pub(super) fn file_desktop_tools() -> Vec<Value> {
         ),
         tool(
             "open_path",
-            "Open a file or folder with its default macOS app (allowed folders only). Requires approval.",
+            "Open a file or folder with its default desktop app (allowed folders only). Requires approval.",
             json!({
                 "path": { "type": "string" }
             }),

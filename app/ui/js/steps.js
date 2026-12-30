@@ -13,7 +13,7 @@ const THINK_HEAD_HTML = '<button type="button" class="think-head" aria-expanded=
   '<span class="think-chev">' + CHAT_ICONS.chevron + '</span></button><div class="think-body"></div>';
 
 function stepCount(wrap) {
-  return wrap.querySelectorAll('.step-row:not(.live)').length;
+  return wrap.querySelectorAll('.step-row:not(.live):not(.thought)').length;
 }
 
 function updateStepTitle(wrap) {
@@ -54,7 +54,7 @@ function collapseStepUnlessUserToggled(wrap) {
 
 function settleStepGroup(wrap, label) {
   const live = wrap.querySelector('.step-row.live');
-  if (live) live.remove();
+  if (live) settleLiveRow(live);
   if (wrap.dataset.state === 'running') wrap.dataset.seconds = String(elapsedSecondsSince(Number(wrap.dataset.startTs)));
   wrap.dataset.state = label === STOPPED_LABEL ? 'stopped' : 'done';
   wrap.classList.add('done');

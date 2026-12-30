@@ -9,7 +9,7 @@ use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::question::Question;
 use super::runtime::AgentRuntime;
 use crate::diagnostics::{log_ai_error, path_error};
-use crate::guard::{denial_gate, failure_gate, honest_summary, verify_gate};
+use crate::guard::{denial_gate, failure_gate, honest_summary, promise_gate, verify_gate};
 use crate::ui_text;
 pub use crate::ui_text::{AUTO_CONTINUE_OFF_LOG, AUTO_CONTINUE_OFF_STATUS};
 
@@ -39,7 +39,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 observation: STEERING_BEFORE_DONE.into(),
             };
         }
-        let nag = denial_gate(&mut self.state)
+        let claimed = action["summary"].as_str().unwrap_or(DEFAULT_SUMMARY);
+        let nag = promise_gate(&mut self.state, claimed)
+            .or_else(|| denial_gate(&mut self.state))
             .or_else(|| failure_gate(&mut self.state))
             .or_else(|| verify_gate(&mut self.state));
         if let Some(nag) = nag {
@@ -58,7 +60,6 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         }
         self.state.todos.finish_in_progress();
         self.state.paused = false;
-        let claimed = action["summary"].as_str().unwrap_or(DEFAULT_SUMMARY);
         let summary = honest_summary(&self.state, claimed);
         self.record_done_episode(&summary);
         ActionOutcome::Done { summary }

@@ -119,3 +119,11 @@ fn reasoning_effort_is_opt_in_from_tags() {
     assert_eq!(reasoning_effort(&mk("effort=bogus"), None), None);
     assert_eq!(reasoning_effort(&mk(""), Some("low")), Some("low"));
 }
+
+#[test]
+fn free_tier_models_are_detected() {
+    assert!(spec_with_model("openrouter/free").is_free_tier());
+    assert!(spec_with_model("meta-llama/llama-3.3-70b-instruct:free").is_free_tier());
+    assert!(!spec_with_model("openai/gpt-4o-mini").is_free_tier());
+    assert!(!spec_with_model("free-model/paid").is_free_tier());
+}

@@ -41,6 +41,9 @@ impl LlmPort for LlmBridge {
     }
 
     fn summarize(&self, messages: Vec<Value>, sink: ReplySlot) -> bool {
+        if self.free_tier_only() {
+            return false;
+        }
         let client = Arc::clone(&self.client);
         let request = self.summary_request(messages);
         self.in_flight.spawn(&self.runtime, async move {
