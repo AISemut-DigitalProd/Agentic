@@ -58,6 +58,10 @@ pub trait LlmPort {
 
     fn set_plan_mode(&self, _enabled: bool) {}
 
+    fn context_window_tokens(&self) -> u32 {
+        0
+    }
+
     fn summarize(&self, _messages: Vec<Value>, _sink: ReplySlot) -> bool {
         false
     }

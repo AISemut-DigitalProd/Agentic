@@ -1,6 +1,7 @@
 pub mod args;
 pub mod auth;
 pub mod bind_warning;
+pub mod compact_command;
 pub mod doctor_command;
 pub mod drive;
 pub mod eval;
@@ -32,6 +33,8 @@ pub mod trust_command;
 
 #[cfg(test)]
 mod args_tests;
+#[cfg(test)]
+mod compact_command_tests;
 #[cfg(test)]
 mod doctor_command_tests;
 #[cfg(test)]

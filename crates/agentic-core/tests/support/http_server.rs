@@ -15,6 +15,8 @@ pub fn http_server(name: &str, mock: &MockServer) -> McpServer {
         env: BTreeMap::new(),
         headers: BTreeMap::new(),
         enabled: true,
+        origin: agentic_core::sandbox::Origin::Global,
+        sandbox: Default::default(),
     }
 }
 

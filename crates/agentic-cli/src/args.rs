@@ -7,7 +7,7 @@ use crate::skills_command::{SkillsAction, parse_skills};
 pub const DEFAULT_PORT: u16 = 8787;
 pub const LOOPBACK: &str = "127.0.0.1";
 pub const TOKEN_ENV: &str = "AGENTIC_API_TOKEN";
-pub const USAGE: &str = "usage: agentic run [--yes] [--json | --stream] [--plan] [--max-steps N] [--resume <run-id> | --continue | --fork <run-id>] <task> | agentic runs | agentic serve [--port N] [--host ADDR] [--token-file PATH] [--yes] | agentic mcp [--yes] | agentic export-trajectory (--session <id> | --all) --out <path> [--force] | agentic skills (list | pin <name> | unpin <name>) | agentic commands | agentic trust [path] | agentic doctor | agentic eval [--tasks <path>] [--filter <text>] [--timeout-secs <n>] [--model <label>] [--out-dir <dir>]";
+pub const USAGE: &str = "usage: agentic run [--yes] [--json | --stream] [--plan] [--max-steps N] [--resume <run-id> | --continue | --fork <run-id>] <task> | agentic runs | agentic compact <run-id> | agentic serve [--port N] [--host ADDR] [--token-file PATH] [--yes] | agentic mcp [--yes] | agentic export-trajectory (--session <id> | --all) --out <path> [--force] | agentic skills (list | pin <name> | unpin <name>) | agentic commands | agentic trust [path] | agentic doctor | agentic eval [--tasks <path>] [--filter <text>] [--timeout-secs <n>] [--model <label>] [--out-dir <dir>]";
 
 pub const VERSION_TEXT: &str = concat!("agentic ", env!("CARGO_PKG_VERSION"));
 const VERSION_NAMES: [&str; 3] = ["--version", "-V", "version"];
@@ -29,6 +29,9 @@ pub enum Command {
         resume: Option<ResumeTarget>,
     },
     Runs,
+    Compact {
+        run_id: String,
+    },
     RunHelp,
     Serve {
         host: String,
@@ -57,6 +60,7 @@ impl Command {
             Command::Run { yes, .. } | Command::Serve { yes, .. } | Command::Mcp { yes } => *yes,
             Command::ExportTrajectory(_)
             | Command::Runs
+            | Command::Compact { .. }
             | Command::Doctor
             | Command::Skills(_)
             | Command::Commands
@@ -86,6 +90,7 @@ pub fn parse(args: &[String]) -> Result<Command, String> {
         "mcp" => parse_mcp(rest),
         "export-trajectory" => parse_export(rest).map(Command::ExportTrajectory),
         "runs" if rest.is_empty() => Ok(Command::Runs),
+        "compact" => parse_compact(rest),
         "eval" => parse_eval(rest).map(Command::Eval),
         "doctor" if rest.is_empty() => Ok(Command::Doctor),
         "skills" => parse_skills(rest),
@@ -93,6 +98,15 @@ pub fn parse(args: &[String]) -> Result<Command, String> {
         "trust" => parse_trust(rest),
         name if rest.is_empty() && VERSION_NAMES.contains(&name) => Ok(Command::Version),
         name if rest.is_empty() && HELP_NAMES.contains(&name) => Ok(Command::Help),
+        _ => Err(USAGE.to_string()),
+    }
+}
+
+fn parse_compact(rest: &[String]) -> Result<Command, String> {
+    match rest {
+        [run_id] => Ok(Command::Compact {
+            run_id: run_id.clone(),
+        }),
         _ => Err(USAGE.to_string()),
     }
 }

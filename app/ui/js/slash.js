@@ -9,6 +9,7 @@ let lastSentPrompt = '';
 const SLASH_COMMANDS = [
   { name: 'new', hint: 'Mulai chat baru', run: () => document.getElementById('agentNew').click() },
   { name: 'stop', hint: 'Hentikan agen yang sedang bekerja', run: () => send({ op: 'agentStop' }) },
+  { name: 'compact', hint: 'Ringkas riwayat percakapan sekarang', run: () => send({ op: 'agentCompact' }) },
   { name: 'retry', hint: 'Kirim ulang pesan terakhir', run: slashRetry },
   { name: 'model', hint: 'Pilih model untuk chat ini', run: () => document.getElementById('modelBtn').click() },
   { name: 'models', hint: 'Kelola penyedia, API key, dan model', run: () => shellOpenByName('models') },

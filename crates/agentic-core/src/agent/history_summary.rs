@@ -8,7 +8,9 @@ use crate::context::hygiene::{
     needs_history_compression, summary_request,
 };
 use crate::todo::reinject_todos;
-use crate::ui_text::{SUMMARY_APPLIED_LOG, SUMMARY_STARTED_LOG};
+use crate::ui_text::{
+    NOTHING_TO_COMPACT_LOG, SUMMARY_APPLIED_LOG, SUMMARY_PENDING_LOG, SUMMARY_STARTED_LOG,
+};
 
 const TASK_INDEX: usize = 1;
 
@@ -32,9 +34,22 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             self.apply_pending_summary();
             return;
         }
-        if needs_history_compression(&self.state.messages) {
+        let context_tokens = self.llm.context_window_tokens();
+        if needs_history_compression(&self.state.messages, context_tokens) {
             self.request_summary();
         }
+    }
+
+    pub fn compact_now(&mut self) -> bool {
+        if self.state.pending_summary.is_some() {
+            self.ui.log(SUMMARY_PENDING_LOG);
+            return false;
+        }
+        if !self.request_summary() {
+            self.ui.log(NOTHING_TO_COMPACT_LOG);
+            return false;
+        }
+        true
     }
 
     fn apply_pending_summary(&mut self) {
@@ -61,10 +76,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self.ui.log(SUMMARY_APPLIED_LOG);
     }
 
-    fn request_summary(&mut self) {
+    fn request_summary(&mut self) -> bool {
         let messages = &self.state.messages;
         let Some(split) = history_split(messages, KEEP_TAIL_MESSAGES) else {
-            return;
+            return false;
         };
         let slot = ReplySlot::default();
         let request = summary_request(&messages[PINNED_HEAD..split]);
@@ -72,7 +87,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             let summary = deterministic_summary(&messages[PINNED_HEAD..split]);
             collapse_history(&mut self.state.messages, split, &summary);
             reinject_todos(&mut self.state.messages, &self.state.todos);
-            return;
+            self.ui.log(SUMMARY_APPLIED_LOG);
+            return true;
         }
         self.state.pending_summary = Some(PendingSummary {
             split,
@@ -81,5 +97,6 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             slot,
         });
         self.ui.log(SUMMARY_STARTED_LOG);
+        true
     }
 }

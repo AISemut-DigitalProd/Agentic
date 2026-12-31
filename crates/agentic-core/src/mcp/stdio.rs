@@ -13,6 +13,22 @@ use super::server::McpServer;
 use super::server_requests::ServerRequestHandler;
 use super::stdio_reader::{Pending, ReaderContext, SharedStdin, lock, spawn_reader, write_line};
 use crate::safety::inherited_child_env;
+use crate::sandbox::{LaunchEnv, launch_argv as sandboxed_argv};
+
+fn launch_argv(server: &McpServer, command: &str) -> Result<Vec<String>, String> {
+    let argv = std::iter::once(command.to_string())
+        .chain(server.args.iter().cloned())
+        .collect();
+    let cwd = std::env::current_dir().map_err(|error| format!("cwd: {error}"))?;
+    sandboxed_argv(
+        argv,
+        server.origin,
+        server.sandbox,
+        &cwd,
+        &LaunchEnv::detect(),
+    )
+    .map_err(|error| format!("MCP server '{}': {error}", server.name))
+}
 
 pub const INIT_TIMEOUT: Duration = Duration::from_secs(30);
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(120);
@@ -43,8 +59,9 @@ impl StdioSession {
 
     fn start(server: &McpServer, handler: Arc<dyn ServerRequestHandler>) -> Result<Self, String> {
         let command = server.command.as_deref().ok_or("no command")?;
-        let mut child = Command::new(command)
-            .args(&server.args)
+        let argv = launch_argv(server, command)?;
+        let mut child = Command::new(&argv[0])
+            .args(&argv[1..])
             .env_clear()
             .envs(inherited_child_env())
             .env("PATH", enriched_path())

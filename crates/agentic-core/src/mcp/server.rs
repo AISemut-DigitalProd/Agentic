@@ -2,6 +2,8 @@ use std::collections::BTreeMap;
 
 use serde_json::{Map, Value};
 
+use crate::sandbox::{Origin, SandboxConfig};
+
 const ROOT_KEYS: [&str; 3] = ["servers", "mcpServers", "mcp"];
 pub const MCP_SOURCE: &str = "aisemut-agentic";
 
@@ -14,6 +16,8 @@ pub struct McpServer {
     pub env: BTreeMap<String, String>,
     pub headers: BTreeMap<String, String>,
     pub enabled: bool,
+    pub origin: Origin,
+    pub sandbox: SandboxConfig,
 }
 
 impl McpServer {
@@ -37,14 +41,21 @@ impl McpServer {
 }
 
 pub fn parse_servers(config: &Value) -> Vec<McpServer> {
+    parse_servers_from(config, Origin::Global)
+}
+
+pub fn parse_servers_from(config: &Value, origin: Origin) -> Vec<McpServer> {
     ROOT_KEYS
         .iter()
         .filter_map(|key| config.get(*key).and_then(Value::as_object))
-        .flat_map(|map| map.iter().filter_map(|(name, cfg)| parse_server(name, cfg)))
+        .flat_map(|map| {
+            map.iter()
+                .filter_map(|(name, cfg)| parse_server(name, cfg, origin))
+        })
         .collect()
 }
 
-fn parse_server(name: &str, cfg: &Value) -> Option<McpServer> {
+fn parse_server(name: &str, cfg: &Value, origin: Origin) -> Option<McpServer> {
     let url = cfg["url"]
         .as_str()
         .or_else(|| cfg["serverUrl"].as_str())
@@ -62,6 +73,8 @@ fn parse_server(name: &str, cfg: &Value) -> Option<McpServer> {
         env: string_map(cfg["env"].as_object()),
         headers: string_map(cfg["headers"].as_object()),
         enabled: cfg["enabled"].as_bool().unwrap_or(!disabled),
+        origin,
+        sandbox: SandboxConfig::parse(cfg),
     })
 }
 

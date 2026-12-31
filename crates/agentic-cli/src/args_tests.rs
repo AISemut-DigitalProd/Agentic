@@ -186,3 +186,14 @@ fn trust_takes_an_optional_path() {
     assert!(parse(&strings(&["trust", "a", "b"])).is_err());
     assert!(!Command::Trust { path: None }.yes());
 }
+
+#[test]
+fn compact_takes_exactly_one_run_id() {
+    let run_id = "abc".to_string();
+    assert_eq!(
+        parse(&strings(&["compact", "abc"])),
+        Ok(Command::Compact { run_id })
+    );
+    assert!(parse(&strings(&["compact"])).is_err());
+    assert!(parse(&strings(&["compact", "a", "b"])).is_err());
+}

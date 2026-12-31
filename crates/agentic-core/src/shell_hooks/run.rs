@@ -9,6 +9,7 @@ use super::command::split_command_line;
 use super::outcome::{BLOCK_EXIT_CODE, DEFAULT_BLOCK_MESSAGE, HookOutcome};
 use super::response::{is_json_object, parse_response};
 use super::spec::HookSpec;
+use crate::sandbox::{LaunchEnv, launch_argv};
 
 const STDERR_MESSAGE_LIMIT: usize = 400;
 
@@ -25,6 +26,10 @@ pub enum SpawnResult {
 pub async fn spawn(spec: &HookSpec, stdin_json: &str, cwd: &Path) -> SpawnResult {
     let Some(argv) = split_command_line(&spec.command).filter(|argv| !argv.is_empty()) else {
         return SpawnResult::Failed(format!("command {:?} cannot be parsed", spec.command));
+    };
+    let argv = match launch_argv(argv, spec.origin, spec.sandbox, cwd, &LaunchEnv::detect()) {
+        Ok(argv) => argv,
+        Err(error) => return SpawnResult::Failed(format!("hook {}: {error}", spec.command)),
     };
     let mut child = match Command::new(&argv[0])
         .args(&argv[1..])

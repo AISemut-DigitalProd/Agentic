@@ -20,6 +20,8 @@ pub const ENTRIES: &[Entry] = &[
     ("review_memory_log", REVIEW_MEMORY_LOG),
     ("summary_started_log", SUMMARY_STARTED_LOG),
     ("summary_applied_log", SUMMARY_APPLIED_LOG),
+    ("summary_pending_log", SUMMARY_PENDING_LOG),
+    ("nothing_to_compact_log", NOTHING_TO_COMPACT_LOG),
     ("near_limit_log", NEAR_LIMIT_LOG),
     ("nothing_to_resume_log", NOTHING_TO_RESUME_LOG),
     ("resuming_log", RESUMING_LOG),

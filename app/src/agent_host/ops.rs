@@ -35,6 +35,9 @@ fn handle_op(app: AppHandle, payload: Value) {
         "agentAllow" => with_runtime(&app, |rt| rt.allow_pending(false, Instant::now())),
         "agentAlways" => with_runtime(&app, |rt| rt.allow_pending(true, Instant::now())),
         "agentDeny" => with_runtime(&app, |rt| rt.deny_pending(Instant::now())),
+        "agentCompact" => with_runtime(&app, |rt| {
+            rt.compact_now();
+        }),
         "agentPauseToggle" => with_runtime(&app, |rt| rt.toggle_pause(Instant::now())),
         "agentDeleteOutput" => {
             let id = payload["id"].as_str().unwrap_or_default().to_string();

@@ -48,4 +48,12 @@ pub const ENTRIES: &[Entry] = &[
         "stream_step_notice",
         "Langkah {step} — Memeriksa halaman & merencanakan…",
     ),
+    (
+        "summary_pending_log",
+        "🗜 Ringkasan riwayat sedang berjalan.",
+    ),
+    (
+        "nothing_to_compact_log",
+        "🗜 Riwayat belum cukup panjang untuk diringkas.",
+    ),
 ];

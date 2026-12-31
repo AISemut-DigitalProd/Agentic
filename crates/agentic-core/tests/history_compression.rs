@@ -79,11 +79,11 @@ fn fewer_than_a_block_of_bulky_results_is_left_alone() {
 
 #[test]
 fn history_compression_triggers_on_count_or_size() {
-    assert!(!needs_history_compression(&chatter(SHORT_HISTORY)));
-    assert!(needs_history_compression(&chatter(LONG_HISTORY)));
+    assert!(!needs_history_compression(&chatter(SHORT_HISTORY), 0));
+    assert!(needs_history_compression(&chatter(LONG_HISTORY), 0));
     let mut heavy = base();
     heavy.push(json!({ "role": "user", "content": "y".repeat(HISTORY_BUDGET_CHARS + 1) }));
-    assert!(needs_history_compression(&heavy));
+    assert!(needs_history_compression(&heavy, 0));
 }
 
 #[test]

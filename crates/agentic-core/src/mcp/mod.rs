@@ -50,7 +50,7 @@ pub use sampling::{
     CREATE_MESSAGE, LlmSampler, SAMPLING_ERROR_PREFIX, SampleFuture, SamplingHandler, SamplingPort,
     sampling_messages,
 };
-pub use server::{MCP_SOURCE, McpServer, parse_servers};
+pub use server::{MCP_SOURCE, McpServer, parse_servers, parse_servers_from};
 pub use server_requests::{HandlerFuture, RejectServerRequests, ServerRequestHandler};
 pub use stdio::{EXITED_ERROR, INIT_TIMEOUT, REQUEST_TIMEOUT, StdioSession, TIMEOUT_ERROR};
 pub use stdio_pool::StdioPool;

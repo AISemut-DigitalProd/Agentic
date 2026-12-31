@@ -40,6 +40,11 @@ impl ProjectGate {
         (self.trusted && dir.is_dir()).then_some(dir)
     }
 
+    pub fn mcp_file(&self) -> Option<PathBuf> {
+        let file = self.folder.join(PROJECT_MCP_FILE);
+        (self.trusted && file.is_file()).then_some(file)
+    }
+
     pub fn skipped_items(&self) -> Vec<&'static str> {
         if self.trusted {
             return Vec::new();

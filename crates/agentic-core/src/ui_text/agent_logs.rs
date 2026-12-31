@@ -18,6 +18,8 @@ pub const REVIEW_NOTHING_LOG: &str = "🔎 Tinjauan latar: tidak ada yang perlu 
 pub const REVIEW_MEMORY_LOG: &str = "🧠 tinjauan latar → memori: {out}";
 pub const SUMMARY_STARTED_LOG: &str = "🗜 Meringkas riwayat lama dengan model ringkas…";
 pub const SUMMARY_APPLIED_LOG: &str = "🗜 Riwayat lama diganti ringkasan.";
+pub const SUMMARY_PENDING_LOG: &str = "🗜 A history summary is already running.";
+pub const NOTHING_TO_COMPACT_LOG: &str = "🗜 History is not long enough to compact yet.";
 pub const NEAR_LIMIT_LOG: &str =
     "⏱ Mendekati batas siklus — sinyal isNearLimit aktif di system prompt.";
 pub const SIDE_ANSWER_LOG: &str = "💡 Jawaban sampingan (/btw) untuk \"{question}\":\n{answer}";

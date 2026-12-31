@@ -3,6 +3,7 @@ use std::sync::Arc;
 
 use agentic_cli::args::{Command, TOKEN_ENV, parse};
 use agentic_cli::bind_warning::bind_warning;
+use agentic_cli::compact_command::run_compact;
 use agentic_cli::doctor_command::run_doctor;
 use agentic_cli::eval::run_eval;
 use agentic_cli::export_trajectory::run_export;
@@ -37,6 +38,10 @@ async fn execute(command: Command, runner: Arc<dyn TaskRunner>) -> Result<(), St
         Command::Mcp { .. } => serve_stdio(runner.as_ref()).await,
         Command::Runs => {
             println!("{}", run_runs(&AppPaths::from_env()));
+            Ok(())
+        }
+        Command::Compact { run_id } => {
+            println!("{}", run_compact(&AppPaths::from_env(), &run_id)?);
             Ok(())
         }
         Command::Skills(action) => {

@@ -8,7 +8,8 @@ mod tool_results;
 mod visual;
 
 pub use budget::{
-    HISTORY_BUDGET_CHARS, NEAR_TOKEN_LIMIT_CHARS, estimate_messages_chars, history_chars,
+    CHARS_PER_TOKEN, COMPACT_WINDOW_PERCENT, HISTORY_BUDGET_CHARS, NEAR_TOKEN_LIMIT_CHARS,
+    estimate_history_tokens, estimate_messages_chars, exceeds_context_share, history_chars,
     near_token_limit, needs_history_compression,
 };
 pub use dedupe_results::{IDENTICAL_RESULT_MIN_CHARS, dedupe_identical_results};

@@ -2,6 +2,8 @@ use regex::Regex;
 use serde::Serialize;
 use serde_json::Value;
 
+use crate::sandbox::{Origin, SandboxConfig};
+
 pub const DEFAULT_TIMEOUT_SECONDS: u64 = 60;
 pub const MAX_TIMEOUT_SECONDS: u64 = 300;
 const PRE_TOOL_KEY: &str = "pre_tool_call";
@@ -50,6 +52,8 @@ pub struct HookSpec {
     pub matcher: Option<Regex>,
     pub timeout_seconds: u64,
     pub fail_closed: bool,
+    pub origin: Origin,
+    pub sandbox: SandboxConfig,
 }
 
 impl HookSpec {
@@ -71,7 +75,7 @@ fn parse_timeout(raw: &Value) -> u64 {
     }
 }
 
-fn parse_entry(event: HookEvent, raw: &Value) -> Option<HookSpec> {
+fn parse_entry(event: HookEvent, raw: &Value, origin: Origin) -> Option<HookSpec> {
     let command = raw.get("command")?.as_str()?.trim();
     if command.is_empty() {
         return None;
@@ -95,10 +99,16 @@ fn parse_entry(event: HookEvent, raw: &Value) -> Option<HookSpec> {
         matcher,
         timeout_seconds: parse_timeout(raw),
         fail_closed: fail_closed && event.is_blocking(),
+        origin,
+        sandbox: SandboxConfig::parse(raw),
     })
 }
 
 pub fn parse_hooks(config: &Value) -> Vec<HookSpec> {
+    parse_hooks_from(config, Origin::Global)
+}
+
+pub fn parse_hooks_from(config: &Value, origin: Origin) -> Vec<HookSpec> {
     EVENTS
         .into_iter()
         .flat_map(|event| {
@@ -107,7 +117,7 @@ pub fn parse_hooks(config: &Value) -> Vec<HookSpec> {
                 .and_then(Value::as_array)
                 .into_iter()
                 .flatten()
-                .filter_map(move |raw| parse_entry(event, raw))
+                .filter_map(move |raw| parse_entry(event, raw, origin))
         })
         .collect()
 }

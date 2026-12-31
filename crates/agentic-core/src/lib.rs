@@ -39,6 +39,7 @@ pub mod project_trust;
 pub mod prompt;
 pub mod replay;
 pub mod safety;
+pub mod sandbox;
 pub mod scheduler;
 pub mod screen_diff;
 pub mod script_rpc;

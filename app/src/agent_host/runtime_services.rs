@@ -9,6 +9,7 @@ use agentic_core::mcp::{
     StdioPool, cache_file, ensure_default_servers,
 };
 use agentic_core::memory::EmbeddingConfig;
+use agentic_core::project_trust::{ProjectGate, ProjectTrust};
 use agentic_core::replay::ReplayStore;
 use agentic_core::settings::{AgentSettings, AppPaths, load_secrets};
 use agentic_core::ui_text::{self, OSV_BLOCKED_LOG};
@@ -65,8 +66,9 @@ pub(super) fn mcp_runner(
     if settings.agent_mcp_osv_check {
         stdio = stdio.with_osv_guard(osv_guard(app, &paths));
     }
-    let hub =
-        McpHub::new(McpConfig::new(paths.mcp_file()), TokenStore::new(paths)).with_stdio(stdio);
+    let gate = ProjectGate::resolve(&ProjectTrust::for_paths(&paths), &paths.workspace_dir());
+    let config = McpConfig::new(paths.mcp_file()).with_project_file(gate.mcp_file());
+    let hub = McpHub::new(config, TokenStore::new(paths)).with_stdio(stdio);
     McpRunner {
         hub: Arc::new(hub),
         handle: tauri::async_runtime::handle().inner().clone(),

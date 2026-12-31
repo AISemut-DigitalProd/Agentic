@@ -5,7 +5,8 @@ use serde_json::{Map, Value, json};
 
 use super::endpoint::{sanitize_name, transport_url};
 use super::install::InstallRequest;
-use super::server::{MCP_SOURCE, McpServer, parse_servers};
+use super::server::{MCP_SOURCE, McpServer, parse_servers, parse_servers_from};
+use crate::sandbox::Origin;
 use crate::settings::write_private;
 
 const SERVERS_KEY: &str = "servers";
@@ -15,11 +16,20 @@ const NO_SERVERS: &str = "mcp.json has no servers";
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct McpConfig {
     path: PathBuf,
+    project_file: Option<PathBuf>,
 }
 
 impl McpConfig {
     pub fn new(path: PathBuf) -> Self {
-        Self { path }
+        Self {
+            path,
+            project_file: None,
+        }
+    }
+
+    pub fn with_project_file(mut self, project_file: Option<PathBuf>) -> Self {
+        self.project_file = project_file;
+        self
     }
 
     pub fn path(&self) -> &Path {
@@ -27,7 +37,23 @@ impl McpConfig {
     }
 
     pub fn servers(&self) -> Vec<McpServer> {
-        parse_servers(&self.read())
+        let mut servers = parse_servers(&self.read());
+        let project = self.project_servers();
+        let fresh: Vec<McpServer> = project
+            .into_iter()
+            .filter(|candidate| servers.iter().all(|known| known.name != candidate.name))
+            .collect();
+        servers.extend(fresh);
+        servers
+    }
+
+    fn project_servers(&self) -> Vec<McpServer> {
+        self.project_file
+            .as_deref()
+            .and_then(|file| fs::read_to_string(file).ok())
+            .and_then(|text| serde_json::from_str::<Value>(&text).ok())
+            .map(|config| parse_servers_from(&config, Origin::Project))
+            .unwrap_or_default()
     }
 
     pub fn enabled(&self) -> Vec<McpServer> {

@@ -45,6 +45,15 @@ impl LlmPort for LlmBridge {
         self.request_template.mode == SwitchMode::RoundRobin
     }
 
+    fn context_window_tokens(&self) -> u32 {
+        self.request_template
+            .models
+            .iter()
+            .map(|model| model.context_tokens)
+            .min()
+            .unwrap_or(0)
+    }
+
     fn summarize(&self, messages: Vec<Value>, sink: ReplySlot) -> bool {
         if self.free_tier_only() {
             return false;
