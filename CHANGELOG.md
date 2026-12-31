@@ -10,6 +10,10 @@ All notable changes to this project are listed here. The format follows [Keep a 
 - Project trust: a folder's `AGENTS.md`, `.agentic/shell-hooks.json` and `.mcp.json` load only after the folder is trusted. `agentic trust [path]` records trust; untrusted folders are skipped with one notice line.
 - Repeated-call guard: a third identical tool call in one run is not executed and the model is told to answer with what it has or change approach; `web_search` is refused after 8 calls in a run.
 - `agentic run --fork <run-id>` starts a new run from a copy of a saved run's history with the new task; the original run stays unchanged. It cannot be combined with `--resume` or `--continue`.
+- Command deobfuscation: shell commands are normalized before risk classification (base64 piped to a shell, `eval "$(...)"`, hex and octal escapes, `$'...'` quoting, quote and backslash splitting, `${IFS}`, `$(echo ...)`). An obfuscated command gets the same risk as its plain form, and a command that runs a payload it cannot decode statically is External and needs approval. `dd of=/dev/...`, `chmod 777 /` and `curl | sh` are now classified External.
+- Skill pinning: `agentic skills pin <name>`, `agentic skills unpin <name>` and `agentic skills list`. Pinned skills are listed first, are never archived by the curator, and the agent cannot delete, patch or evolve them.
+- Custom slash commands: `<name>.md` files in the app data `commands/` folder (and `.agentic/commands/` in trusted projects) expand `agentic run "/<name> args"` into the task, replacing `$ARGUMENTS`. Unknown `/x` is passed through unchanged. `agentic commands` lists them.
+- Unbacked-claim gate: when a final answer says a file was changed or code was run but no write or execute tool succeeded in that run, the agent is sent back once to do the work for real or to say plainly that nothing was changed.
 
 ### Changed
 

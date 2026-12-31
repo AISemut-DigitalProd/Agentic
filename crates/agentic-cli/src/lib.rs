@@ -21,6 +21,8 @@ pub mod runner;
 pub mod runs_command;
 mod runtime_setup;
 pub mod server;
+pub mod skills_command;
+pub mod slash_command;
 pub mod smart_setup;
 pub mod sse;
 pub mod stderr_ui;
@@ -54,6 +56,10 @@ mod run_outcome_tests;
 mod runs_command_tests;
 #[cfg(test)]
 mod server_tests;
+#[cfg(test)]
+mod skills_command_tests;
+#[cfg(test)]
+mod slash_command_tests;
 #[cfg(test)]
 mod stream_events_tests;
 #[cfg(test)]

@@ -5,6 +5,7 @@ use crate::context_files::load_project_block;
 use crate::files::HINT_FILENAME;
 
 pub const PROJECT_HOOKS_FILE: &str = ".agentic/shell-hooks.json";
+pub const PROJECT_COMMANDS_DIR: &str = ".agentic/commands";
 pub const PROJECT_MCP_FILE: &str = ".mcp.json";
 
 #[derive(Debug, Clone)]
@@ -32,6 +33,11 @@ impl ProjectGate {
     pub fn hooks_file(&self) -> Option<PathBuf> {
         let file = self.folder.join(PROJECT_HOOKS_FILE);
         (self.trusted && file.is_file()).then_some(file)
+    }
+
+    pub fn commands_dir(&self) -> Option<PathBuf> {
+        let dir = self.folder.join(PROJECT_COMMANDS_DIR);
+        (self.trusted && dir.is_dir()).then_some(dir)
     }
 
     pub fn skipped_items(&self) -> Vec<&'static str> {

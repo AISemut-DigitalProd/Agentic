@@ -143,3 +143,11 @@ Eval 30/31 with permission rules, project trust, background processes, plan mode
 Closed comparison gaps: plan mode, JSON repair, background delegates and processes, permission rules, project trust, resume and stream, session_start and stop hooks.
 
 Still open: token-based compaction, custom slash commands, MCP and hook sandboxing, session fork, skill pinning, command deobfuscation, tool-calling connection test, repeated `web_search` loop guard.
+
+## Status 2027-01-01 (run 7)
+
+Full eval 29/31. Both failures ended with an answer that claimed a file edit or a script result without any tool call. An unbacked-claim gate now sends such an answer back once; with it, both tasks pass when run again alone, for 31/31 combined. Report: `docs/evidence/eval-2026-12-31-run7.md`. The real desktop app was driven end to end: a web question was answered with a cited source.
+
+Closed since run 6: custom slash commands, session fork, skill pinning, command deobfuscation, repeated-call and `web_search` loop guard, unbacked-claim gate.
+
+Still open: token-based compaction and `/compact`, MCP and hook sandboxing, tool-calling connection test.

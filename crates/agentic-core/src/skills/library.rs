@@ -42,7 +42,13 @@ impl SkillLibrary {
             .filter_map(|item| skill_at(&item.path()))
             .filter(|entry| seen.insert(entry.name.clone()))
             .collect();
-        out.sort_by(|a, b| a.name.cmp(&b.name));
+        let pinned = self.pinned_names();
+        out.sort_by(|a, b| {
+            pinned
+                .contains(&b.name)
+                .cmp(&pinned.contains(&a.name))
+                .then_with(|| a.name.cmp(&b.name))
+        });
         out
     }
 

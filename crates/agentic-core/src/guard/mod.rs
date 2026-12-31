@@ -6,6 +6,7 @@ mod repetition;
 mod retry;
 mod stagnation;
 mod tool_loop;
+mod unbacked;
 mod unrecovered;
 mod verify;
 
@@ -30,5 +31,6 @@ pub use tool_loop::{
     NO_PROGRESS_WARN_AFTER, SAME_TOOL_FAILURE_HALT_AFTER, SAME_TOOL_FAILURE_WARN_AFTER,
     ToolCallSignature, ToolLoopGuard, ToolLoopNotice, ToolLoopVerdict, looks_failed,
 };
+pub use unbacked::{UNBACKED_CLAIM_NAG, claims_action, unbacked_claim_gate};
 pub use unrecovered::{FAILURE_ACTION_SEPARATOR, FAILURE_NAG, failure_gate, unrecovered_failures};
 pub use verify::{VERIFY_EVIDENCE_NAG, VerifyNag, verify_gate};

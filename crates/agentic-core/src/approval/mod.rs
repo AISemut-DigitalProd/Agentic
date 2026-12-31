@@ -3,6 +3,7 @@ mod audit;
 mod code_risk;
 mod consent_spec;
 mod credentials;
+mod deobfuscate;
 mod gate;
 mod glob;
 mod hosts;
@@ -17,7 +18,7 @@ mod url_host;
 
 pub use accounts::{AccountPolicy, AccountSites, normalize_site};
 pub use audit::{AUDIT_LOG_STAGE, AUDIT_MAX_BYTES, AUDIT_TAIL_BYTES, AuditEntry, AuditLog};
-pub use code_risk::{code_execution_risk, is_destructive_code};
+pub use code_risk::{code_execution_risk, command_execution_risk, is_destructive_code};
 pub use consent_spec::{ConsentSpec, HostSource, consent_spec};
 pub use credentials::{CREDENTIAL_REFUSAL, refuse_credential_entry};
 pub use gate::{Approvals, ConsentRequest, GateDecision, Grants};

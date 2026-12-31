@@ -45,6 +45,7 @@ pub mod script_rpc;
 pub mod settings;
 pub mod shell_hooks;
 pub mod skills;
+pub mod slash_commands;
 pub mod table_text;
 pub mod tabs;
 pub mod threads;

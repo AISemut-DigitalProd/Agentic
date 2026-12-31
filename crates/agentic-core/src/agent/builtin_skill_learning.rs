@@ -5,7 +5,7 @@ use super::completion::ActionOutcome;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use super::skill_provenance::tag_skill_file;
-use crate::skills::{LearnedSkill, evolve_skill_file, patch_skill_file};
+use crate::skills::{LearnedSkill, SKILL_PINNED, evolve_skill_file, patch_skill_file, skill_slug};
 use crate::ui_text;
 use crate::write_approval::SkillAuthor;
 
@@ -28,6 +28,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let Some(skills) = self.skills.clone() else {
             return continue_with(SKILLS_UNAVAILABLE);
         };
+        if skill_slug(&name).is_some_and(|slug| skills.is_pinned(&slug)) {
+            return continue_with(&pinned_message(&name));
+        }
         match skills.crystallize(&name, &skill) {
             Ok(path) => {
                 tag_skill_file(&path, SkillAuthor::AgentMade);
@@ -59,6 +62,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let target = optional_arg(action, "target");
         let replacement = optional_arg(action, "replacement");
         let skills = self.skills.clone();
+        if skills.as_ref().is_some_and(|s| s.is_pinned(&name)) {
+            return continue_with(&pinned_message(&name));
+        }
         let Some((skills, path)) = skills.and_then(|s| s.file_for(&name).map(|p| (s, p))) else {
             return continue_with(&format!(
                 "evolve_skill: skill '{name}' was not found in AISemut_Agentic's skills_dir."
@@ -92,6 +98,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let target = action["target"].as_str().unwrap_or_default();
         let replacement = action["replacement"].as_str().unwrap_or_default();
         let skills = self.skills.clone();
+        if skills.as_ref().is_some_and(|s| s.is_pinned(&name)) {
+            return continue_with(&pinned_message(&name));
+        }
         let Some((skills, path)) = skills.and_then(|s| s.file_for(&name).map(|p| (s, p))) else {
             return continue_with("Invalid skill name for patch_skill.");
         };
@@ -120,6 +129,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             .unwrap_or_else(|| SKILLS_UNAVAILABLE.to_string());
         continue_with(&out)
     }
+}
+
+fn pinned_message(name: &str) -> String {
+    format!("Skill '{name}' was left unchanged: {SKILL_PINNED}.")
 }
 
 fn continue_with(text: &str) -> ActionOutcome {

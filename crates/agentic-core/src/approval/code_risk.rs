@@ -3,11 +3,12 @@ use std::sync::LazyLock;
 use regex::Regex;
 use serde_json::Value;
 
+use super::deobfuscate::deobfuscate;
 use super::risk::Risk;
 
 const CODE_FIELD: &str = "code";
 const COMMAND_FIELD: &str = "command";
-const DESTRUCTIVE_CODE_PATTERN: &str = r"(?i)(\brm\s|\brmdir\b|\bunlink\b|\bshred\b|\bmkfs\b|\bdd\s+if=|\btruncate\b|remove_file|remove_dir|rmtree|os\.remove|os\.rmdir|path\.unlink|find\b.*-delete|>\s*/dev/)";
+const DESTRUCTIVE_CODE_PATTERN: &str = r"(?i)(\brm\s|\brmdir\b|\bunlink\b|\bshred\b|\bmkfs\b|\bdd\s+if=|\btruncate\b|remove_file|remove_dir|rmtree|os\.remove|os\.rmdir|path\.unlink|find\b.*-delete|>\s*/dev/|\bdd\s+[^|;&]*\bof=/dev/|\bchmod\s+(-\w+\s+)*0?777\s+/|\b(curl|wget)\b[^|;&]*\|\s*(sudo\s+)?(ba|z|da|k)?sh\b)";
 
 static DESTRUCTIVE_CODE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(DESTRUCTIVE_CODE_PATTERN).expect("destructive code pattern is valid")
@@ -26,13 +27,19 @@ pub fn command_execution_risk(action: &Value) -> Risk {
 }
 
 fn is_destructive_field(action: &Value, field: &str) -> bool {
+    action[field].as_str().is_some_and(|code| {
+        DESTRUCTIVE_CODE.is_match(code) || DESTRUCTIVE_CODE.is_match(&deobfuscate(code).text)
+    })
+}
+
+fn runs_unresolved_payload(action: &Value, field: &str) -> bool {
     action[field]
         .as_str()
-        .is_some_and(|code| DESTRUCTIVE_CODE.is_match(code))
+        .is_some_and(|code| deobfuscate(code).runs_unresolved_payload)
 }
 
 fn field_execution_risk(action: &Value, field: &str) -> Risk {
-    if is_destructive_field(action, field) {
+    if is_destructive_field(action, field) || runs_unresolved_payload(action, field) {
         Risk::External
     } else {
         Risk::Write

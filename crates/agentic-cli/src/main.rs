@@ -12,6 +12,8 @@ use agentic_cli::run_outcome::{RunReport, build_report, build_stream_final};
 use agentic_cli::runner::TaskRunner;
 use agentic_cli::runs_command::run_runs;
 use agentic_cli::server::serve;
+use agentic_cli::skills_command::run_skills;
+use agentic_cli::slash_command::{expand_task, run_commands};
 use agentic_cli::token_file::resolve_token;
 use agentic_cli::trust_command::run_trust;
 use agentic_core::settings::AppPaths;
@@ -22,6 +24,8 @@ async fn execute(command: Command, runner: Arc<dyn TaskRunner>) -> Result<(), St
         Command::Run {
             task, json, stream, ..
         } => {
+            let folder = std::env::current_dir().ok();
+            let task = expand_task(&AppPaths::from_env(), folder.as_deref(), &task);
             let result = runner.run(&task).await;
             let report = match stream {
                 true => build_stream_final(result),
@@ -33,6 +37,15 @@ async fn execute(command: Command, runner: Arc<dyn TaskRunner>) -> Result<(), St
         Command::Mcp { .. } => serve_stdio(runner.as_ref()).await,
         Command::Runs => {
             println!("{}", run_runs(&AppPaths::from_env()));
+            Ok(())
+        }
+        Command::Skills(action) => {
+            println!("{}", run_skills(&AppPaths::from_env(), &action)?);
+            Ok(())
+        }
+        Command::Commands => {
+            let folder = std::env::current_dir().ok();
+            println!("{}", run_commands(&AppPaths::from_env(), folder.as_deref()));
             Ok(())
         }
         Command::Doctor => {

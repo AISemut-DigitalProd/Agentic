@@ -2,11 +2,12 @@ use crate::eval::request::{EvalRequest, parse_eval};
 use crate::export_trajectory::{ExportRequest, parse_export};
 use crate::resume_target::ResumeTarget;
 use crate::run_args::{RUN_HELP, parse_run};
+use crate::skills_command::{SkillsAction, parse_skills};
 
 pub const DEFAULT_PORT: u16 = 8787;
 pub const LOOPBACK: &str = "127.0.0.1";
 pub const TOKEN_ENV: &str = "AGENTIC_API_TOKEN";
-pub const USAGE: &str = "usage: agentic run [--yes] [--json | --stream] [--plan] [--max-steps N] [--resume <run-id> | --continue | --fork <run-id>] <task> | agentic runs | agentic serve [--port N] [--host ADDR] [--token-file PATH] [--yes] | agentic mcp [--yes] | agentic export-trajectory (--session <id> | --all) --out <path> [--force] | agentic trust [path] | agentic doctor | agentic eval [--tasks <path>] [--filter <text>] [--timeout-secs <n>] [--model <label>] [--out-dir <dir>]";
+pub const USAGE: &str = "usage: agentic run [--yes] [--json | --stream] [--plan] [--max-steps N] [--resume <run-id> | --continue | --fork <run-id>] <task> | agentic runs | agentic serve [--port N] [--host ADDR] [--token-file PATH] [--yes] | agentic mcp [--yes] | agentic export-trajectory (--session <id> | --all) --out <path> [--force] | agentic skills (list | pin <name> | unpin <name>) | agentic commands | agentic trust [path] | agentic doctor | agentic eval [--tasks <path>] [--filter <text>] [--timeout-secs <n>] [--model <label>] [--out-dir <dir>]";
 
 pub const VERSION_TEXT: &str = concat!("agentic ", env!("CARGO_PKG_VERSION"));
 const VERSION_NAMES: [&str; 3] = ["--version", "-V", "version"];
@@ -40,6 +41,8 @@ pub enum Command {
     },
     ExportTrajectory(ExportRequest),
     Doctor,
+    Skills(SkillsAction),
+    Commands,
     Trust {
         path: Option<String>,
     },
@@ -55,6 +58,8 @@ impl Command {
             Command::ExportTrajectory(_)
             | Command::Runs
             | Command::Doctor
+            | Command::Skills(_)
+            | Command::Commands
             | Command::Trust { .. }
             | Command::Eval(_)
             | Command::Version
@@ -83,6 +88,8 @@ pub fn parse(args: &[String]) -> Result<Command, String> {
         "runs" if rest.is_empty() => Ok(Command::Runs),
         "eval" => parse_eval(rest).map(Command::Eval),
         "doctor" if rest.is_empty() => Ok(Command::Doctor),
+        "skills" => parse_skills(rest),
+        "commands" if rest.is_empty() => Ok(Command::Commands),
         "trust" => parse_trust(rest),
         name if rest.is_empty() && VERSION_NAMES.contains(&name) => Ok(Command::Version),
         name if rest.is_empty() && HELP_NAMES.contains(&name) => Ok(Command::Help),

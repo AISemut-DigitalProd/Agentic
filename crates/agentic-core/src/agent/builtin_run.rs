@@ -9,7 +9,9 @@ use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::question::Question;
 use super::runtime::AgentRuntime;
 use crate::diagnostics::{log_ai_error, path_error};
-use crate::guard::{denial_gate, failure_gate, honest_summary, promise_gate, verify_gate};
+use crate::guard::{
+    denial_gate, failure_gate, honest_summary, promise_gate, unbacked_claim_gate, verify_gate,
+};
 use crate::ui_text;
 pub use crate::ui_text::{AUTO_CONTINUE_OFF_LOG, AUTO_CONTINUE_OFF_STATUS};
 
@@ -41,6 +43,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         }
         let claimed = action["summary"].as_str().unwrap_or(DEFAULT_SUMMARY);
         let nag = promise_gate(&mut self.state, claimed)
+            .or_else(|| unbacked_claim_gate(&mut self.state, claimed))
             .or_else(|| denial_gate(&mut self.state))
             .or_else(|| failure_gate(&mut self.state))
             .or_else(|| verify_gate(&mut self.state));

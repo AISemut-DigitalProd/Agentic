@@ -79,6 +79,8 @@ pub const FAILED_SUMMARY_NOTE: &str = "⚠ Some steps failed and were not recove
 pub const UNVERIFIED_SUMMARY_NOTE: &str = "⚠ The changes were not verified with real proof.";
 pub const PROMISE_GATE_LOG: &str =
     "🔎 Follow-through gate: the answer only promised the next step, asking to do it now.";
+pub const UNBACKED_CLAIM_GATE_LOG: &str =
+    "🔎 Follow-through gate: the answer claims work no tool did, asking to do it now.";
 pub const MILESTONE_GATE_LOG: &str = "🔎 Verify gate: unfinished milestones detected before done.";
 pub const SKILL_INSTALL_LOG: &str = "⬇ Skill '{name}' terpasang ({path})";
 pub const SKILL_INSTALL_FAILED_LOG: &str = "✕ Failed to install skill '{name}': {error}";

@@ -2,6 +2,7 @@ use std::fs;
 use std::path::PathBuf;
 
 use super::library::{SkillLibrary, is_safe_name};
+use super::pin::SKILL_PINNED;
 use crate::settings::write_private;
 
 const SKILL_EXTENSION: &str = "md";
@@ -26,6 +27,9 @@ impl SkillLibrary {
     pub fn delete(&self, name: &str) -> Result<(), String> {
         if !is_safe_name(name) {
             return Err("Invalid skill name".into());
+        }
+        if self.is_pinned(name) {
+            return Err(SKILL_PINNED.into());
         }
         let path = self.dir().join(format!("{name}.{SKILL_EXTENSION}"));
         fs::remove_file(path).map_err(|error| error.to_string())?;
