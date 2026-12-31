@@ -15,6 +15,9 @@ pub const SETTINGS_RELOADED_MESSAGE: &str = "Tersimpan. Model baru siap dipakai.
 pub const SETTINGS_RELOAD_FAILED_MESSAGE: &str = "Tersimpan, tetapi model gagal dimuat: {error}";
 pub const SETTINGS_SAVE_FAILED_MESSAGE: &str = "Gagal menyimpan: {error}";
 pub const SETTINGS_CONNECTED_MESSAGE: &str = "Terhubung ke {name}";
+pub const CONNECTION_TOOLS_WORK: &str = "Tool calling works.";
+pub const CONNECTION_TOOLS_MISSING: &str =
+    "This model did not call a tool, so the agent will use the slower JSON action mode.";
 pub const SETTINGS_TEST_FAILED_MESSAGE: &str = "Gagal: {error}";
 pub const SETTINGS_TEST_HINTED_MESSAGE: &str = "Failed: {hint} Detail: {error}";
 pub const CONNECTION_QUOTA_HINT: &str = "Quota or credits at the provider are used up.";

@@ -50,6 +50,11 @@ pub const ENTRIES: &[Entry] = &[
     ),
     ("settings_save_failed_message", "Gagal menyimpan: {error}"),
     ("settings_connected_message", "Terhubung ke {name}"),
+    ("connection_tools_work", "Pemanggilan tool berfungsi."),
+    (
+        "connection_tools_missing",
+        "Model ini tidak memanggil tool, jadi agen memakai mode aksi JSON yang lebih lambat.",
+    ),
     ("settings_test_failed_message", "Gagal: {error}"),
     (
         "settings_test_hinted_message",

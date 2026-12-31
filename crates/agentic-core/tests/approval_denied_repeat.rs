@@ -89,10 +89,25 @@ fn the_first_workaround_after_a_denial_ends_the_run_with_a_final_answer() {
     assert!(!gate.rt.state.running);
     let answer = gate.rt.state.final_answer.clone().unwrap();
     assert!(answer.contains("You declined open_path"));
-    assert!(answer.contains("Nothing was done"));
+    assert!(answer.contains("Nothing more was done"));
     let blocked = tool_messages(&gate.rt)
         .iter()
         .filter(|message| message.starts_with("ok: done You declined open_path"))
         .count();
     assert_eq!(blocked, 1);
+}
+
+#[test]
+fn the_same_code_tool_with_new_code_after_a_denial_ends_the_run() {
+    let dir = tempdir().unwrap();
+    let run = |code: &str| reply_with_call("execute_rust", json!({"code": code}));
+    let mut gate = gate_run(dir.path(), vec![run("remove_all()"), run("remove_each()")]);
+    gate.rt.deny_pending(gate.now);
+    for _ in 0..SETTLE_TICKS {
+        gate.rt.tick(gate.now);
+    }
+    assert!(gate.executor.names().is_empty());
+    assert!(gate.rt.state.pending_approval.is_none());
+    let answer = gate.rt.state.final_answer.clone().unwrap();
+    assert!(answer.contains("You declined execute_rust"));
 }

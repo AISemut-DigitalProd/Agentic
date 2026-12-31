@@ -43,6 +43,7 @@ mod switch_mode;
 mod text_mode;
 mod think_scrubber;
 mod tool_call_parse;
+mod tool_probe;
 mod transport;
 mod usage_counts;
 
@@ -103,4 +104,5 @@ pub use switch_mode::{RoundRobinCursor, SwitchMode};
 pub use text_mode::{ACTION_CATALOG_PROMPT, text_mode_request};
 pub use think_scrubber::ThinkScrubber;
 pub use tool_call_parse::{INVALID_ARGUMENTS_KEY, parse_message_tool_calls};
+pub use tool_probe::{PROBE_TOOL_NAME, probe_tool, test_tool_calling};
 pub use transport::{CONNECT_TIMEOUT, REQUEST_TIMEOUT};

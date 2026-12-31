@@ -37,7 +37,7 @@ fn denial_limit_observation(name: &str) -> String {
 fn workaround_summary(name: &str, denied: &[String]) -> String {
     let declined = denied.join(", ");
     format!(
-        "You declined {declined}, so I stopped and did not try {name} or any other tool to get the same result. Nothing was done. Tell me how you want to continue."
+        "You declined {declined}, so I stopped and did not run {name} or any other tool to get the same result. Nothing more was done. Tell me how you want to continue."
     )
 }
 
@@ -82,8 +82,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         now: Instant,
     ) -> bool {
         let denied = denied_action_names(&self.state);
-        let is_other_tool = !denied.is_empty() && !denied.iter().any(|tool| tool == name);
-        if !is_other_tool || !is_workaround_candidate(name, request) {
+        if denied.is_empty() || !is_workaround_candidate(name, request) {
             return false;
         }
         self.ui.log(REPEAT_DENIED_LOG);

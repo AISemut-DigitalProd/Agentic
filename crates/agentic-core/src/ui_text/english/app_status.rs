@@ -27,6 +27,8 @@ pub const ENTRIES: &[Entry] = &[
     ),
     ("settings_save_failed_message", SETTINGS_SAVE_FAILED_MESSAGE),
     ("settings_connected_message", SETTINGS_CONNECTED_MESSAGE),
+    ("connection_tools_work", CONNECTION_TOOLS_WORK),
+    ("connection_tools_missing", CONNECTION_TOOLS_MISSING),
     ("settings_test_failed_message", SETTINGS_TEST_FAILED_MESSAGE),
     ("settings_test_hinted_message", SETTINGS_TEST_HINTED_MESSAGE),
     ("connection_quota_hint", CONNECTION_QUOTA_HINT),

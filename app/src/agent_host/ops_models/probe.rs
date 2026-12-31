@@ -1,11 +1,12 @@
 use agentic_core::llm::{
     CONNECTION_TEST_TIMEOUT, MODEL_LIST_TIMEOUT, ModelSpec, connection_failure_hint, list_models,
-    test_connection,
+    test_connection, test_tool_calling,
 };
 use agentic_core::settings::{ModelEntryForm, entry_probe, load_secrets, load_settings};
 use agentic_core::ui_text::{
-    SETTINGS_CONNECTED_MESSAGE, SETTINGS_INVALID_FORM_MESSAGE, SETTINGS_TEST_FAILED_MESSAGE,
-    SETTINGS_TEST_HINTED_MESSAGE, localize, render as render_text,
+    CONNECTION_TOOLS_MISSING, CONNECTION_TOOLS_WORK, SETTINGS_CONNECTED_MESSAGE,
+    SETTINGS_INVALID_FORM_MESSAGE, SETTINGS_TEST_FAILED_MESSAGE, SETTINGS_TEST_HINTED_MESSAGE,
+    localize, render as render_text,
 };
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
@@ -55,13 +56,26 @@ fn probe_spec(app: &AppHandle, entry: &ModelEntryForm) -> ModelSpec {
 }
 
 async fn test_body(model: ModelSpec) -> Value {
-    match test_connection(model, CONNECTION_TEST_TIMEOUT).await {
-        Ok(name) => json!({
-            "ok": true,
-            "text": render_text(SETTINGS_CONNECTED_MESSAGE, &[("name", &name)]),
-        }),
+    match test_connection(model.clone(), CONNECTION_TEST_TIMEOUT).await {
+        Ok(name) => {
+            let connected = render_text(SETTINGS_CONNECTED_MESSAGE, &[("name", &name)]);
+            let tools = tool_calling_text(model).await;
+            json!({ "ok": true, "text": format!("{connected}. {tools}") })
+        }
         Err(error) => json!({ "ok": false, "error": failure_text(&error) }),
     }
+}
+
+async fn tool_calling_text(model: ModelSpec) -> String {
+    let works = test_tool_calling(model, CONNECTION_TEST_TIMEOUT)
+        .await
+        .unwrap_or(false);
+    let text = if works {
+        CONNECTION_TOOLS_WORK
+    } else {
+        CONNECTION_TOOLS_MISSING
+    };
+    localize(text).to_string()
 }
 
 async fn list_body(model: ModelSpec) -> Value {

@@ -151,3 +151,11 @@ Full eval 29/31. Both failures ended with an answer that claimed a file edit or 
 Closed since run 6: custom slash commands, session fork, skill pinning, command deobfuscation, repeated-call and `web_search` loop guard, unbacked-claim gate.
 
 Still open: token-based compaction and `/compact`, MCP and hook sandboxing, tool-calling connection test.
+
+## Status 2027-01-01 (run 8)
+
+Full eval 26/31: three failures came from provider rate limits or a stalled provider reply. One was real: a denied code tool could be asked for again with different code. After a denial, any further code-execution or External action now ends the run, as Claude Code does after a rejection. All five pass when run again alone, for 31/31 combined. Report: `docs/evidence/eval-2027-01-01-run8.md`.
+
+Closed since run 7: token-aware compaction with `agentic compact` and `/compact`, bubblewrap sandbox for stdio MCP servers and shell hooks, loading a trusted project's `.mcp.json` as sandboxed project servers, tool-calling check in the connection test, stricter stop after a denial.
+
+Still open: none from the parity list.

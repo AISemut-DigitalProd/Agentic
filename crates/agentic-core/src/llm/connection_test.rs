@@ -1,7 +1,8 @@
 use std::time::Duration;
 
-use serde_json::json;
+use serde_json::{Value, json};
 
+use super::chat_reply::ChatReply;
 use super::client::{ChatRequest, LlmClient};
 use super::error_kind::{ErrorKind, classify_error, is_quota_exhausted, is_rate_limit_error};
 use super::model_spec::ModelSpec;
@@ -24,6 +25,16 @@ pub async fn test_connection(model: ModelSpec, timeout: Duration) -> Result<Stri
 }
 
 async fn request_reply(model: ModelSpec) -> Result<String, String> {
+    let messages = vec![json!({"role": "user", "content": CONNECTION_TEST_PROMPT})];
+    let reply = probe_chat(model, messages, Vec::new()).await?;
+    Ok(reply.model)
+}
+
+pub(super) async fn probe_chat(
+    model: ModelSpec,
+    messages: Vec<Value>,
+    tools: Vec<Value>,
+) -> Result<ChatReply, String> {
     let configured = configured_models(vec![model]).map_err(str::to_string)?;
     let http = reqwest::Client::builder()
         .connect_timeout(CONNECT_TIMEOUT)
@@ -36,11 +47,11 @@ async fn request_reply(model: ModelSpec) -> Result<String, String> {
     let request = ChatRequest {
         models,
         mode: SwitchMode::Priority,
-        messages: vec![json!({"role": "user", "content": CONNECTION_TEST_PROMPT})],
+        messages,
+        tools,
         ..ChatRequest::default()
     };
-    let reply = LlmClient::new(http).chat(request).await?;
-    Ok(reply.model)
+    LlmClient::new(http).chat(request).await
 }
 
 pub fn connection_failure_hint(error: &str) -> Option<&'static str> {
