@@ -12,4 +12,7 @@ pub const ENTRIES: &[Entry] = &[
     ("model_not_configured_error", MODEL_NOT_CONFIGURED_ERROR),
     ("no_models_error", NO_MODELS_ERROR),
     ("connection_timeout_error", CONNECTION_TIMEOUT_ERROR),
+    ("model_name_required_error", MODEL_NAME_REQUIRED_ERROR),
+    ("model_label_taken_error", MODEL_LABEL_TAKEN_ERROR),
+    ("model_entry_missing_error", MODEL_ENTRY_MISSING_ERROR),
 ];

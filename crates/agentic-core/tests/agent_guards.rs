@@ -93,34 +93,28 @@ fn drive(rt: &mut TestRuntime, from: Instant, ticks: u32) -> Instant {
     now
 }
 
-const NO_PROGRESS_WARNING: &str = "[Tool loop warning: no_progress_warning; count=2;";
-const TOOL_LOOP_ADVICE_KEY: &str = "tool_loop_advice";
-const NO_PROGRESS_BLOCK_LIMIT: usize = 5;
+const REPEAT_REFUSAL: &str = "already ran this exact click call";
+const EXECUTED_BEFORE_REFUSAL: usize = 2;
 
 #[test]
-fn repeated_identical_action_only_warns_in_interactive_runs_c14() {
+fn repeated_identical_action_is_refused_on_the_third_call_in_interactive_runs_c14() {
     let (mut rt, probe, _sender) = runtime(false);
     let start = Instant::now();
     rt.start("SYS", "task", start);
     drive(&mut rt, start, 12);
-    assert!(probe.executed_actions().len() > NO_PROGRESS_BLOCK_LIMIT);
-    let texts = contents(&rt);
-    assert!(texts.iter().any(|t| t.contains(NO_PROGRESS_WARNING)));
-    assert!(!texts.iter().any(|t| t.contains(TOOL_LOOP_ADVICE_KEY)));
-    assert!(rt.state.failed_actions.is_empty());
+    assert_eq!(probe.executed_actions().len(), EXECUTED_BEFORE_REFUSAL);
+    assert!(contents(&rt).iter().any(|t| t.contains(REPEAT_REFUSAL)));
     assert_ne!(rt.state.status_text, TOOL_LOOP_HALT_STATUS);
 }
 
 #[test]
-fn repeated_identical_action_is_blocked_in_scheduled_runs_c14() {
+fn repeated_identical_action_is_refused_on_the_third_call_in_scheduled_runs_c14() {
     let (mut rt, probe, _sender) = runtime(false);
     let start = Instant::now();
     rt.start_as(RunOrigin::Scheduled, "SYS", "task", start);
     drive(&mut rt, start, 12);
-    assert_eq!(probe.executed_actions().len(), NO_PROGRESS_BLOCK_LIMIT);
-    let texts = contents(&rt);
-    assert!(texts.iter().any(|t| t.contains(TOOL_LOOP_ADVICE_KEY)));
-    assert_eq!(rt.state.failed_actions, ["click(e5)"]);
+    assert_eq!(probe.executed_actions().len(), EXECUTED_BEFORE_REFUSAL);
+    assert!(contents(&rt).iter().any(|t| t.contains(REPEAT_REFUSAL)));
 }
 
 fn failed_click(now: Instant) -> CompletionEvent {

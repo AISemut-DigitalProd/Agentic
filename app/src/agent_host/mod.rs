@@ -10,6 +10,7 @@ mod gateway_setup;
 pub mod gateway_state;
 mod harness_setup;
 mod hydrate;
+mod install_outcome;
 mod integrations_setup;
 mod llm_services;
 pub(crate) mod local_clock;
@@ -19,7 +20,9 @@ mod narration;
 pub mod ops;
 mod ops_accounts;
 pub(crate) mod ops_bookmarks;
+mod ops_chat;
 mod ops_cli_agents;
+mod ops_curator;
 mod ops_doctor;
 mod ops_egress;
 mod ops_estop;
@@ -31,6 +34,7 @@ mod ops_llm_saving;
 mod ops_mcp;
 mod ops_mcp_import;
 mod ops_memory;
+mod ops_models;
 mod ops_pages;
 mod ops_pages_approvals;
 mod ops_pages_history;
@@ -80,6 +84,7 @@ use std::sync::mpsc::Sender;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use agentic_core::agent::{AgentRuntime, CompletionEvent, PageAwareLlm, StreamSink};
+use install_outcome::{InstallOutcome, PreparedRuntime};
 use llm_services::LlmServices;
 use serde_json::Value;
 use session::PanelSession;
@@ -174,17 +179,6 @@ impl AgentHost {
             *lock(&self.setup_error) = Some(error);
         }
     }
-}
-
-struct PreparedRuntime {
-    runtime: HostRuntime,
-    completions: Sender<CompletionEvent>,
-}
-
-enum InstallOutcome {
-    Installed,
-    Busy(Box<PreparedRuntime>),
-    Superseded,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {

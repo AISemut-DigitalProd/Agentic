@@ -1,5 +1,6 @@
 use serde_json::Value;
 
+use super::code_risk::{code_execution_risk, command_execution_risk};
 use super::outbound_data::outbound_data_spec;
 use super::risk::{Risk, page_action_risk};
 use crate::external::{
@@ -83,10 +84,19 @@ fn fixed_spec(name: &str, action: &Value) -> Option<ConsentSpec> {
         "open_path" => (External, "path.open", Fixed("local")),
         "write_file" => (Write, "file.write", Fixed("workspace")),
         "patch_file" => (Write, "file.patch", Fixed("workspace")),
-        "execute_rust" => (Write, "rust.execute", Fixed("local")),
-        "run_script" => (Write, "script.run", Fixed("local")),
-        "execute_python" => (Write, "python.execute", Fixed("session")),
-        "run_code" => (Write, "code.run", Fixed("local")),
+        "execute_rust" => (code_execution_risk(action), "rust.execute", Fixed("local")),
+        "run_script" => (code_execution_risk(action), "script.run", Fixed("local")),
+        "shell_start" => (
+            command_execution_risk(action),
+            "shell.start",
+            Fixed("local"),
+        ),
+        "execute_python" => (
+            code_execution_risk(action),
+            "python.execute",
+            Fixed("session"),
+        ),
+        "run_code" => (code_execution_risk(action), "code.run", Fixed("local")),
         "create_skill" => (Write, "agent.create_skill", Page),
         "install_skill" => (External, "agent.install_skill", Page),
         "delete_skill" => (Write, "agent.delete_skill", Page),

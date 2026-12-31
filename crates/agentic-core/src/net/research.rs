@@ -1,17 +1,17 @@
-use url::form_urlencoded::byte_serialize;
-
-use super::ddg::parse_ddg_results;
 use super::fetch::fetch_text;
 use super::page_extract::{compact_json_body, extract_title_and_links, is_http_url};
 use super::policy::FetchPolicy;
+use super::search_chain::search_with_fallback;
 
-pub const DDG_SEARCH_ENDPOINT: &str = "https://html.duckduckgo.com/html/";
+pub use super::search_chain::DDG_SEARCH_ENDPOINT;
+
 pub const DEFAULT_SEARCH_LIMIT: u64 = 5;
 pub const EMPTY_SEARCH_QUERY: &str = "web_search needs a non-empty query.";
 pub const INVALID_EXTRACT_URL: &str = "web_extract: url must start with http:// or https://";
 const EXTRACT_CHARS: usize = 8_000;
 const EXTRACT_LINKS: usize = 12;
 const EMPTY_QUERY: &str = "Search query is empty.";
+const GATHER_GATE: &str = "GATHER GATE: no real data was retrieved. Do NOT invent, estimate or guess results. Retry once with a different, shorter query or open a known source with web_extract; if that also fails, tell the user plainly that nothing was found.";
 
 pub async fn search_results(
     endpoint: &str,
@@ -23,9 +23,7 @@ pub async fn search_results(
     if trimmed.is_empty() {
         return Err(EMPTY_QUERY.into());
     }
-    let encoded: String = byte_serialize(trimmed.as_bytes()).collect();
-    let page = fetch_text(&format!("{endpoint}?q={encoded}"), policy).await?;
-    Ok(parse_ddg_results(&page.body, limit))
+    search_with_fallback(endpoint, trimmed, limit, policy).await
 }
 
 pub async fn web_search(
@@ -40,7 +38,7 @@ pub async fn web_search(
 
 pub(super) fn search_results_text(query: &str, results: &[String]) -> String {
     if results.is_empty() {
-        format!("No search results for '{query}'.")
+        format!("No search results for '{query}'.\n{GATHER_GATE}")
     } else {
         results.join("\n")
     }
@@ -58,7 +56,9 @@ pub async fn web_extract(url: &str, policy: &FetchPolicy) -> Result<String, Stri
         result.push_str(&format!("Title: {title}\n\n"));
     }
     if extract.text.is_empty() {
-        result.push_str(&format!("Page {trimmed} returned no readable text."));
+        result.push_str(&format!(
+            "Page {trimmed} returned no readable text.\n{GATHER_GATE}"
+        ));
     } else {
         result.push_str(&extract.text);
     }

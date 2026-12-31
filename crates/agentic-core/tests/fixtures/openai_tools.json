@@ -1525,6 +1525,61 @@
   },
   {
     "function": {
+      "description": "Start a long-running shell command (dev server, watcher, build, test loop) in the background inside the network-less sandbox and return a handle at once. Needs the same approval as other code execution. Read its new output with shell_output and stop it with shell_kill. At most 4 run at once and all are killed when the run ends.",
+      "name": "shell_start",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "command": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "command"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Read the output a background shell process produced since the last read, plus its status (running, exit code, killed). Without a handle, list every background process of this run.",
+      "name": "shell_output",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "handle": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
+      "description": "Stop a background shell process by handle and return its final output and status.",
+      "name": "shell_kill",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "handle": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "handle"
+        ],
+        "type": "object"
+      }
+    },
+    "type": "function"
+  },
+  {
+    "function": {
       "description": "Manage the task todo list (list, add, done, write). write replaces the whole list (or merges by id when merge is true) and returns the list with a revision number; the active list is restored after context compression.",
       "name": "todo",
       "parameters": {
@@ -1591,16 +1646,28 @@
   },
   {
     "function": {
-      "description": "Run an isolated sub-agent for research, web extraction, file work, or analysis (max 2 concurrent). In orchestration mode, optionally set role (researcher/coder/analyst/reviewer), pass inline context, and pick a worker model.",
+      "description": "Run an isolated sub-agent for research, web extraction, file work, or analysis (max 2 concurrent). In orchestration mode, optionally set role (researcher/coder/analyst/reviewer), pass inline context, and pick a worker model. Set background to true to get a handle immediately and keep working; then pass poll or cancel with that handle instead of a goal.",
       "name": "delegate_task",
       "parameters": {
         "additionalProperties": true,
         "properties": {
+          "background": {
+            "description": "Start the sub-agent in the background and return a handle at once.",
+            "type": "boolean"
+          },
+          "cancel": {
+            "description": "Handle of a background sub-agent to stop.",
+            "type": "string"
+          },
           "context": {
             "description": "Inline data, notes, or snippet to hand to the worker",
             "type": "string"
           },
           "goal": {
+            "type": "string"
+          },
+          "poll": {
+            "description": "Handle of a background sub-agent whose status or report to fetch.",
             "type": "string"
           },
           "role": {
@@ -1615,9 +1682,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "goal"
-        ],
+        "required": [],
         "type": "object"
       }
     },

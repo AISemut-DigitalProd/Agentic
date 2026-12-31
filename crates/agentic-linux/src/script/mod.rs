@@ -1,3 +1,4 @@
+mod background;
 mod prelude;
 mod process;
 
@@ -6,6 +7,7 @@ use std::path::PathBuf;
 use agentic_core::code::CancelFlag;
 use agentic_core::script_rpc::{ScriptLauncher, ScriptProcess};
 
+pub use background::LinuxProcessLauncher;
 pub use prelude::{python_program, shell_program};
 pub use process::LinuxScriptProcess;
 

@@ -19,7 +19,7 @@ const CONTENT_KEY: &str = "content";
 const ROLE_KEY: &str = "role";
 const CONTEXT_PREFIX: &str = "\n[hook context] ";
 
-struct SkipUnapproved;
+pub(super) struct SkipUnapproved;
 
 impl ConsentPort for SkipUnapproved {
     fn approve(&self, _event: HookEvent, _command: &str) -> ConsentFuture<'_> {
@@ -71,7 +71,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         action: &Value,
         now: Instant,
     ) -> bool {
-        self.refuses_repeated_denial(name, action, now)
+        self.blocked_by_rule(name, action, now)
+            || self.refuses_repeated_denial(name, action, now)
             || self.hook_consent_held(name, action)
             || self.held_for_consent(name, action, now)
             || self.pre_hook_blocks(name, action, now)

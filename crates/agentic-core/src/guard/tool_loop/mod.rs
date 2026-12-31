@@ -1,10 +1,12 @@
 mod controller;
+mod cycle;
 mod notice;
 mod signature;
 mod thresholds;
 mod tracker;
 
 pub use controller::{CallOutcome, ToolLoopGuard};
+pub use cycle::{CYCLE_HALT_AFTER, CYCLE_MAX_PERIOD, CYCLE_MIN_PERIOD, CYCLE_WARN_AFTER};
 pub use notice::{LoopSignal, ToolLoopNotice, ToolLoopVerdict};
 pub use signature::{ToolCallSignature, looks_failed};
 pub use thresholds::{

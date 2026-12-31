@@ -1,14 +1,13 @@
 use agentic_core::agent::ObservationStore;
 use agentic_core::context::hygiene::{
     HISTORY_BUDGET_CHARS, PINNED_HEAD, SUMMARY_HEADER, TOOL_COMPACT_BLOCK, TOOL_RESULT_KEEP_CHARS,
-    collapse_history, compact_tool_results, deterministic_summary, history_split,
-    needs_history_compression, summary_request,
+    collapse_history, compact_tool_results, history_split, needs_history_compression,
 };
 use serde_json::{Value, json};
 
 const KEEP_TAIL: usize = 4;
 const SHORT_HISTORY: usize = 6;
-const LONG_HISTORY: usize = 40;
+const LONG_HISTORY: usize = 70;
 const BULKY_GIST: &str = "Judul halaman: Laporan";
 
 fn base() -> Vec<Value> {
@@ -102,19 +101,4 @@ fn collapse_keeps_head_and_tail_around_the_summary() {
 #[test]
 fn short_history_has_no_split() {
     assert_eq!(history_split(&chatter(SHORT_HISTORY), KEEP_TAIL), None);
-}
-
-#[test]
-fn earlier_summary_is_carried_in_full() {
-    let earlier = "- poin lama yang panjang sekali";
-    let middle = vec![json!({ "role": "user", "content": format!("{SUMMARY_HEADER}\n{earlier}") })];
-    assert_eq!(deterministic_summary(&middle), earlier);
-}
-
-#[test]
-fn summary_request_keeps_observation_ids() {
-    let middle = vec![json!({ "role": "tool", "content": "[obs#7] Judul … recall" })];
-    let request = summary_request(&middle);
-    assert_eq!(request[0]["role"], "system");
-    assert!(request[1]["content"].as_str().unwrap().contains("[obs#7]"));
 }

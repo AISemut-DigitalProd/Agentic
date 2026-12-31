@@ -1,13 +1,11 @@
-use agentic_core::llm::{CONNECTION_TEST_TIMEOUT, connection_failure_hint, test_connection};
 use agentic_core::settings::{
-    SettingsForm, apply_form, apply_saved_locale, form_model, load_secrets, load_settings,
-    save_secrets, save_settings, secrets_in_plaintext, settings_view, validate_form,
+    SettingsForm, apply_form, apply_saved_locale, load_secrets, load_settings, save_secrets,
+    save_settings, secrets_in_plaintext, settings_view,
 };
 use agentic_core::ui_text::{
-    SETTINGS_BUSY_MESSAGE, SETTINGS_CONNECTED_MESSAGE, SETTINGS_INVALID_FORM_MESSAGE,
-    SETTINGS_RELOAD_FAILED_MESSAGE, SETTINGS_RELOADED_MESSAGE, SETTINGS_SAVE_FAILED_MESSAGE,
-    SETTINGS_SAVED_RELOADING_MESSAGE, SETTINGS_TEST_FAILED_MESSAGE, SETTINGS_TEST_HINTED_MESSAGE,
-    SETTINGS_TESTING_MESSAGE, localize, render as render_text,
+    SETTINGS_BUSY_MESSAGE, SETTINGS_INVALID_FORM_MESSAGE, SETTINGS_RELOAD_FAILED_MESSAGE,
+    SETTINGS_RELOADED_MESSAGE, SETTINGS_SAVE_FAILED_MESSAGE, SETTINGS_SAVED_RELOADING_MESSAGE,
+    localize, render as render_text,
 };
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
@@ -26,7 +24,6 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
     match op {
         "settingsPage" => render(app, ""),
         "settingsSave" => save(app, payload),
-        "settingsTest" => test(app, payload),
         _ => return false,
     }
     true
@@ -102,38 +99,4 @@ fn reload_models(app: &AppHandle) {
         let message = render_text(SETTINGS_RELOAD_FAILED_MESSAGE, &[("error", &failure)]);
         emit_status(&app, false, &message);
     });
-}
-
-fn test(app: &AppHandle, payload: &Value) {
-    let Some(form) = parse_form(payload) else {
-        return emit_status(app, false, localize(SETTINGS_INVALID_FORM_MESSAGE));
-    };
-    if let Err(error) = validate_form(&form) {
-        return emit_status(app, false, error);
-    }
-    let settings = load_settings(&app.state::<AppState>().paths);
-    let stored = settings.models.into_iter().next().unwrap_or_default();
-    let model = form_model(&form, &stored);
-    emit_status(app, true, localize(SETTINGS_TESTING_MESSAGE));
-    let app = app.clone();
-    tauri::async_runtime::spawn(async move {
-        match test_connection(model, CONNECTION_TEST_TIMEOUT).await {
-            Ok(name) => emit_status(
-                &app,
-                true,
-                &render_text(SETTINGS_CONNECTED_MESSAGE, &[("name", &name)]),
-            ),
-            Err(error) => emit_status(&app, false, &failure_text(&error)),
-        }
-    });
-}
-
-fn failure_text(error: &str) -> String {
-    match connection_failure_hint(error) {
-        Some(hint) => render_text(
-            SETTINGS_TEST_HINTED_MESSAGE,
-            &[("hint", localize(hint)), ("error", error)],
-        ),
-        None => render_text(SETTINGS_TEST_FAILED_MESSAGE, &[("error", error)]),
-    }
 }

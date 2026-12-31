@@ -1,4 +1,5 @@
 use std::collections::HashSet;
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, PoisonError};
 
 use serde_json::Value;
@@ -6,7 +7,7 @@ use serde_json::Value;
 use super::llm_bridge::LlmBridge;
 use super::ports::LlmPort;
 use super::reply_slot::{ReplySlot, fill_slot};
-use crate::llm::{MixtureStage, ModelHints};
+use crate::llm::{MixtureStage, ModelHints, SwitchMode};
 
 impl LlmPort for LlmBridge {
     fn start(&self, messages: Vec<Value>, sink: ReplySlot) {
@@ -38,6 +39,10 @@ impl LlmPort for LlmBridge {
             .models
             .iter()
             .any(|model| !skip.contains(&model.label))
+    }
+
+    fn rotates_models(&self) -> bool {
+        self.request_template.mode == SwitchMode::RoundRobin
     }
 
     fn summarize(&self, messages: Vec<Value>, sink: ReplySlot) -> bool {
@@ -77,5 +82,9 @@ impl LlmPort for LlmBridge {
             .loaded_tools
             .lock()
             .unwrap_or_else(PoisonError::into_inner) = names;
+    }
+
+    fn set_plan_mode(&self, enabled: bool) {
+        self.plan_mode.store(enabled, Ordering::SeqCst);
     }
 }

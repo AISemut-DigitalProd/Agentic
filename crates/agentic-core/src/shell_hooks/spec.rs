@@ -6,12 +6,25 @@ pub const DEFAULT_TIMEOUT_SECONDS: u64 = 60;
 pub const MAX_TIMEOUT_SECONDS: u64 = 300;
 const PRE_TOOL_KEY: &str = "pre_tool_call";
 const POST_TOOL_KEY: &str = "post_tool_call";
+const RUN_END_KEY: &str = "run_end";
+const SESSION_START_KEY: &str = "session_start";
+const STOP_KEY: &str = "stop";
+const EVENTS: [HookEvent; 5] = [
+    HookEvent::PreToolCall,
+    HookEvent::PostToolCall,
+    HookEvent::RunEnd,
+    HookEvent::SessionStart,
+    HookEvent::Stop,
+];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum HookEvent {
     PreToolCall,
     PostToolCall,
+    RunEnd,
+    SessionStart,
+    Stop,
 }
 
 impl HookEvent {
@@ -19,11 +32,14 @@ impl HookEvent {
         match self {
             HookEvent::PreToolCall => PRE_TOOL_KEY,
             HookEvent::PostToolCall => POST_TOOL_KEY,
+            HookEvent::RunEnd => RUN_END_KEY,
+            HookEvent::SessionStart => SESSION_START_KEY,
+            HookEvent::Stop => STOP_KEY,
         }
     }
 
     pub fn is_blocking(self) -> bool {
-        self == HookEvent::PreToolCall
+        matches!(self, HookEvent::PreToolCall | HookEvent::Stop)
     }
 }
 
@@ -83,7 +99,7 @@ fn parse_entry(event: HookEvent, raw: &Value) -> Option<HookSpec> {
 }
 
 pub fn parse_hooks(config: &Value) -> Vec<HookSpec> {
-    [HookEvent::PreToolCall, HookEvent::PostToolCall]
+    EVENTS
         .into_iter()
         .flat_map(|event| {
             config

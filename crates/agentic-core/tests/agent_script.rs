@@ -17,6 +17,7 @@ use std::time::{Duration, Instant};
 use agentic_core::agent::{AgentRuntime, SCRIPT_UNAVAILABLE, ScriptRunner};
 use agentic_core::code::CancelFlag;
 use agentic_core::llm::ChatReply;
+use agentic_core::safety::unfence;
 use agentic_core::script_rpc::{ScriptLauncher, ScriptProcess};
 use file_support::FileSandbox;
 use recording_ui::RecordingUi;
@@ -118,7 +119,7 @@ fn run_script_waits_for_consent_then_reports_the_run() {
     assert_eq!(*launched.lock().unwrap(), 0);
     rt.allow_pending(false, Instant::now());
     settle(&mut rt, |rt| !tool_contents(rt).is_empty());
-    let result: Value = serde_json::from_str(&tool_contents(&rt)[0]).unwrap();
+    let result: Value = serde_json::from_str(&unfence(&tool_contents(&rt)[0])).unwrap();
     assert_eq!(result["calls"], 1);
     assert_eq!(result["output"], SCRIPT_OUTPUT);
     assert_eq!(*launched.lock().unwrap(), 1);

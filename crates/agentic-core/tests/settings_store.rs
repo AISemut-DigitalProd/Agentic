@@ -49,7 +49,7 @@ fn corrupt_files_fall_back_to_defaults() {
     let s = load_settings(&paths);
     assert!(s.models[0].base_url.is_empty());
     assert!(s.models[0].model.is_empty());
-    assert_eq!(s.agent_max_steps, 40);
+    assert_eq!(s.agent_max_steps, 90);
     assert_eq!(s.agent_pointer_mode, "on_action");
 }
 

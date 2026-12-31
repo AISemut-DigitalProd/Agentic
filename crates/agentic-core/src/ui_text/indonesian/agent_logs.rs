@@ -2,6 +2,11 @@ use crate::ui_text::Entry;
 
 pub const ENTRIES: &[Entry] = &[
     (
+        "wrap_up_log",
+        "Anggaran langkah hampir habis — meminta model menyelesaikan jawaban.",
+    ),
+    ("model_switch_log", "Beralih ke model {label}"),
+    (
         "step_limit_log",
         "⏸ Batas langkah tercapai — klik Lanjutkan untuk meneruskan.",
     ),
@@ -125,13 +130,15 @@ pub const ENTRIES: &[Entry] = &[
         "model_retry_log",
         "⚠ {error} — mencoba lagi dalam {wait_secs} dtk ({attempt}/{max_retries})",
     ),
-    ("model_paused_log", "⚠ {error} — agent dijeda"),
+    (
+        "model_paused_log",
+        "⚠ Model tidak tersedia ({error}). Dihentikan tanpa memulai siklus baru. Coba lagi beberapa menit lagi atau ganti model di Pengaturan.",
+    ),
     ("paperbanana_log", "🍌 paperbanana {path}"),
     (
         "repetition_trimmed_log",
         "✂ Balasan model berulang — pengulangan dipotong sebelum disimpan.",
     ),
-    ("model_text_log", "🤖 {model}: {content}"),
     ("model_tools_log", "🤖 {model} [tools]: {names}"),
     (
         "skill_draft_log",
@@ -139,10 +146,6 @@ pub const ENTRIES: &[Entry] = &[
     ),
     ("skill_created_log", "Skill dibuat: {path}"),
     ("skill_create_failed_log", "Gagal membuat skill: {error}"),
-    (
-        "text_reply_final_log",
-        "Model membalas dengan teks biasa — dipakai sebagai jawaban akhir.",
-    ),
     (
         "tool_loop_block_log",
         "⚠ Loop tool: panggilan berulang dilewati dan agent diminta mengubah strategi.",

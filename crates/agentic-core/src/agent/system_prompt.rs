@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 
+use super::plan_mode::PLAN_MODE_NOTE;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use crate::context::hygiene::near_token_limit;
@@ -55,8 +56,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     pub(super) fn refresh_system_prompt(&mut self) {
-        let content =
+        let mut content =
             build_stable_system_prompt(&self.base_prompt, &self.state.extra_system_context);
+        if self.state.plan_mode {
+            content = format!("{content}\n\n{PLAN_MODE_NOTE}");
+        }
         let system = json!({"role": SYSTEM_ROLE, "content": content});
         match self.state.messages.first_mut() {
             Some(first) if first["role"] == SYSTEM_ROLE => *first = system,

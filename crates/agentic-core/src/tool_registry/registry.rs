@@ -6,6 +6,7 @@ use serde_json::Value;
 
 use super::adapters::{mcp_server_specs, webmcp_spec};
 use super::builtin::builtin_specs;
+use super::coerce::repair_arguments;
 use super::spec::{ToolSource, ToolSpec};
 use super::validate::{Rejection, validate};
 use crate::approval::{Approvals, AuditEntry, ConsentSpec, Risk, consent_spec};
@@ -70,6 +71,12 @@ impl ToolRegistry {
             .filter(|spec| spec.source == source)
             .map(|spec| spec.name.as_str())
             .collect()
+    }
+
+    pub fn repair(&self, name: &str, action: &Value) -> Value {
+        self.specs
+            .get(name)
+            .map_or_else(|| action.clone(), |spec| repair_arguments(spec, action))
     }
 
     pub fn admit(&self, name: &str, action: &Value) -> Admission {

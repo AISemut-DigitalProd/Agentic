@@ -29,22 +29,29 @@ pub struct McpImportReport {
     pub failed: Vec<String>,
 }
 
-pub fn discover_mcp_servers(home: &Path) -> Vec<DiscoveredServer> {
+pub fn discover_mcp_servers(home: &Path, include_project: bool) -> Vec<DiscoveredServer> {
     let mut found = Vec::new();
     for (source, file) in [
         (SOURCE_CLAUDE, CLAUDE_FILE),
         (SOURCE_CLAUDE_PROJECT, PROJECT_FILE),
         (SOURCE_CURSOR, CURSOR_FILE),
     ] {
+        if source == SOURCE_CLAUDE_PROJECT && !include_project {
+            continue;
+        }
         found.extend(json_servers(source, &home.join(file)));
     }
     found.extend(codex_servers(&home.join(CODEX_FILE)));
     found
 }
 
-pub fn import_mcp_servers(home: &Path, config: &McpConfig) -> McpImportReport {
+pub fn import_mcp_servers(
+    home: &Path,
+    config: &McpConfig,
+    include_project: bool,
+) -> McpImportReport {
     let mut report = McpImportReport::default();
-    for discovered in discover_mcp_servers(home) {
+    for discovered in discover_mcp_servers(home, include_project) {
         let name = discovered.request.name.clone();
         let known = config.servers().iter().any(|server| server.name == name);
         if known || report.imported.contains(&name) {

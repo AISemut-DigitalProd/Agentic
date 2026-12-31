@@ -111,7 +111,7 @@ impl ParentalService {
         }
     }
 
-    fn record_outcome(&self, area: &str, ok: bool) {
+    pub(super) fn record_outcome(&self, area: &str, ok: bool) {
         if ok {
             self.audit.decision(area, true);
             return;

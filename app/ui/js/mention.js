@@ -16,6 +16,7 @@ function mentionButton(box, label, insertText) {
 window.agentTabsRender = function (tabs) {
   const box = document.getElementById('mentionMenu');
   box.innerHTML = '';
+  box.dataset.mode = 'mention';
   box.appendChild(mentionButton(box, 'Semua tab (@all)', ' @all '));
   (tabs || []).forEach(function (t) {
     const b = mentionButton(box, t.index + '. ' + t.title, ' @tab ' + t.index + ' ');

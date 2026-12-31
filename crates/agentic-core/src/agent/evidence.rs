@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use super::observation_event::Observation;
 use super::observation_store::ObservationStore;
 
-pub const NO_VISION_MESSAGE: &str = "inspect_visual is unavailable because no vision-capable model is configured. Use screen_text for OCR/desktop text, or ask the user to add a model and pick it under Settings → AI → Vision / auxiliary model, then retry.";
+pub const NO_VISION_MESSAGE: &str = "inspect_visual is unavailable because no vision-capable model is configured. Use screen_text for OCR/desktop text, or ask the user to add a vision-capable model on the AI Models page, then retry.";
 pub const SCREENSHOT_FAILED: &str = "Screenshot failed; continue with DOM/canvas coordinates.";
 pub const VISUAL_FAILED: &str = "Visual snapshot failed; continue with DOM/canvas coordinates.";
 pub const RECALL_CHARS: usize = 6000;

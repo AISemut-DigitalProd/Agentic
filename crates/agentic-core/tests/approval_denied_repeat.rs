@@ -69,3 +69,30 @@ fn approvals_stop_after_the_denial_limit() {
             .starts_with("Not run: the user has already declined")
     );
 }
+
+const WORKAROUND_TOOLS: [&str; 4] = ["execute_rust", "run_script", "run_code", "execute_python"];
+
+#[test]
+fn the_first_workaround_after_a_denial_ends_the_run_with_a_final_answer() {
+    let dir = tempdir().unwrap();
+    let mut replies = vec![reply_with_call("open_path", json!({"path": "/tmp/x"}))];
+    for tool in WORKAROUND_TOOLS {
+        replies.push(reply_with_call(tool, json!({"code": "print(1)"})));
+    }
+    let mut gate = gate_run(dir.path(), replies);
+    gate.rt.deny_pending(gate.now);
+    for _ in 0..WORKAROUND_TOOLS.len() * SETTLE_TICKS {
+        gate.rt.tick(gate.now);
+    }
+    assert!(gate.executor.names().is_empty());
+    assert!(gate.rt.state.pending_approval.is_none());
+    assert!(!gate.rt.state.running);
+    let answer = gate.rt.state.final_answer.clone().unwrap();
+    assert!(answer.contains("You declined open_path"));
+    assert!(answer.contains("Nothing was done"));
+    let blocked = tool_messages(&gate.rt)
+        .iter()
+        .filter(|message| message.starts_with("ok: done You declined open_path"))
+        .count();
+    assert_eq!(blocked, 1);
+}

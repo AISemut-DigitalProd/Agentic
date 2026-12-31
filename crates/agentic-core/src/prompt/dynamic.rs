@@ -6,7 +6,7 @@ const UNLIMITED: &str = "∞";
 const EMPTY_URL: &str = "(empty)";
 const NO_MILESTONES: &str = "\n- Persistent Milestones: (none — create them with the \"plan\" action only for multi-step tasks; answer simple requests directly)";
 const RUNTIME_NOTE_HEADER: &str = "=== RUNTIME NOTE (NOT A USER MESSAGE) ===";
-const NEAR_LIMIT_BLOCK: &str = "\n\n=== CYCLE LIMIT WARNING (isNearLimit = TRUE) ===\nThe step cycle or context capacity is almost full! If the task is NOT finished:\n1. DO NOT stop and DO NOT call done.\n2. Immediately return JSON with status \"NEED_CONTINUATION\":\n{\"action\":\"need_continuation\",\"status\":\"NEED_CONTINUATION\",\"current_url\":\"<current URL>\",\"completed_milestones\":[...],\"current_state_summary\":\"<detailed current screen/slide state>\",\"next_exact_action\":\"<specific next action>\",\"remaining_milestones\":[...]}\nThe orchestrator will automatically open a continuation job with a clean context.";
+const NEAR_LIMIT_BLOCK: &str = "\n\n=== CYCLE LIMIT WARNING (isNearLimit = TRUE) ===\nThe step budget or context capacity is almost full.\n1. If you can finish in your next reply, finish now with the deliverable and say what is missing.\n2. If substantial work remains, call need_continuation instead of a partial answer:\n{\"action\":\"need_continuation\",\"status\":\"NEED_CONTINUATION\",\"current_url\":\"<current URL>\",\"completed_milestones\":[...],\"current_state_summary\":\"<detailed current state>\",\"next_exact_action\":\"<specific next action>\",\"remaining_milestones\":[...]}\nThe orchestrator then opens a continuation job with a clean context.";
 
 pub struct PromptContext<'a> {
     pub base_prompt: &'a str,

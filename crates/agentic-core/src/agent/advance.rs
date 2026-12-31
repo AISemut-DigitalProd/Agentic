@@ -1,3 +1,5 @@
+mod step_budget;
+
 use std::time::Instant;
 
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
@@ -11,8 +13,10 @@ use crate::context::hygiene::{
 use crate::llm::ModelHints;
 use crate::ui_text::{
     self, STATUS_JOB_STEP, STATUS_STEP, STEP_LIMIT_LOG, STEP_LIMIT_STATUS, STOPPED_STATUS,
-    STREAM_STEP_NOTICE, UNLIMITED_STEPS,
+    STREAM_STEP_NOTICE, UNLIMITED_STEPS, WRAP_UP_LOG,
 };
+pub(super) use step_budget::final_step;
+use step_budget::{grace_spent, step_notice, step_phase, wrap_up_step};
 
 const NO_STEP_LIMIT: u32 = 0;
 const STEP_LIMIT_HANDOFF: &str = "soft step limit";
@@ -20,7 +24,7 @@ const STEP_LIMIT_HANDOFF: &str = "soft step limit";
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn advance(&mut self, now: Instant) {
         let limit = self.state.max_steps;
-        if limit > NO_STEP_LIMIT && self.state.step >= limit {
+        if grace_spent(self.state.step, limit) {
             if !self.trigger_handoff(None, STEP_LIMIT_HANDOFF, now) {
                 self.pause_for_step_limit();
             }
@@ -41,7 +45,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if self.poll_mixture(now) {
             return;
         }
-        self.state.step += 1;
+        if self.state.model_retries == 0 {
+            self.state.step += 1;
+        }
         self.state.pending_at = None;
         let total = if limit == NO_STEP_LIMIT {
             UNLIMITED_STEPS.to_string()
@@ -76,13 +82,24 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self.refresh_system_prompt();
         let mut messages = self.state.messages.clone();
         messages.push(self.runtime_note_message());
+        messages.extend(self.step_budget_notice(step, limit));
         self.state.llm_in_flight = true;
         self.llm.set_model_hints(ModelHints {
             skip: self.state.bad_models.clone(),
             preferred: self.state.preferred_model.clone(),
         });
+        self.state.rotating_models = self.llm.rotates_models();
         self.llm.set_loaded_tools(self.state.loaded_tools.clone());
+        self.llm.set_plan_mode(self.state.plan_mode);
         self.llm.start(messages, self.state.reply.clone());
+    }
+
+    fn step_budget_notice(&mut self, step: u32, limit: u32) -> Option<serde_json::Value> {
+        let first_wrap_up = self.state.model_retries == 0 && step == wrap_up_step(limit);
+        if first_wrap_up && limit > NO_STEP_LIMIT {
+            self.ui.log(WRAP_UP_LOG);
+        }
+        step_notice(step_phase(step, limit))
     }
 
     fn clean_context(&mut self) {

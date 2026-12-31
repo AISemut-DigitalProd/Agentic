@@ -17,6 +17,8 @@ const POLICY_SAVE_OP: &str = "parentalPolicySave";
 const QUEUE_OP: &str = "parentalQueue";
 const DECIDE_OP: &str = "parentalDecide";
 const REPORT_OP: &str = "parentalReport";
+const CHANGE_PIN_OP: &str = "parentalChangePin";
+const EXTRA_TIME_OP: &str = "parentalExtraTime";
 const STATUS_EVENT: &str = "parentalStatus";
 const RESULT_EVENT: &str = "parentalResult";
 const QUEUE_EVENT: &str = "parentalQueue";
@@ -27,6 +29,7 @@ const POLICY_KEY: &str = "policy";
 const ID_KEY: &str = "id";
 const ALLOW_KEY: &str = "allow";
 const DAY_KEY: &str = "day";
+const MINUTES_KEY: &str = "minutes";
 
 pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
     let service = app.state::<AppState>().parental.clone();
@@ -41,6 +44,8 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
             service.save_policy(&payload[POLICY_KEY]).map(|_| ()),
         ),
         DECIDE_OP => decide(app, &service, payload),
+        CHANGE_PIN_OP => finish(app, op, service.change_pin(text(payload, PIN_KEY))),
+        EXTRA_TIME_OP => finish(app, op, service.grant_extra_time(minutes(payload))),
         QUEUE_OP => return emit_queue(app, &service),
         REPORT_OP => return emit_report(app, &service, payload),
         _ => return false,
@@ -113,6 +118,11 @@ fn failure(error: &ParentalError) -> Value {
         payload["lockedUntil"] = json!(until);
     }
     payload
+}
+
+fn minutes(payload: &Value) -> u32 {
+    let requested = payload[MINUTES_KEY].as_u64().unwrap_or_default();
+    u32::try_from(requested).unwrap_or_default()
 }
 
 fn text<'a>(payload: &'a Value, key: &str) -> &'a str {

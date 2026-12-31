@@ -25,6 +25,10 @@ impl LiveTools {
         self.lock().admit(label, arguments)
     }
 
+    pub fn repair(&self, label: &str, arguments: &Value) -> Value {
+        self.lock().repair(label, arguments)
+    }
+
     pub fn audit_rejection(&self, approvals: &Approvals, rejection: &Rejection) {
         self.lock().audit_rejection(approvals, rejection);
     }

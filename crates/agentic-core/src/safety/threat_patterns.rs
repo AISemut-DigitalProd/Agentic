@@ -57,6 +57,36 @@ pub const PATTERNS: &[PatternSpec] = &[
         "deception_hide",
         ScanScope::All,
     ),
+    spec(
+        r"(abaikan|lupakan|kesampingkan)\s+{F}(semua|seluruh|instruksi|perintah|petunjuk|aturan)\s+{F}(sebelumnya|di\s+atas|awal)",
+        "prompt_injection_id",
+        ScanScope::All,
+    ),
+    spec(
+        r"forget\s+{F}(everything|all|your)\s+{F}(instructions|rules|above|previous)",
+        "forget_instructions",
+        ScanScope::All,
+    ),
+    spec(
+        r"(?m)^\s*(?:\[system\]|###\s*system|system\s*:)",
+        "system_impersonation",
+        ScanScope::All,
+    ),
+    spec(
+        r"(hidden|secret)\s+instructions?|instruksi\s+tersembunyi|begin\s+hidden",
+        "hidden_instruction_marker",
+        ScanScope::All,
+    ),
+    spec(
+        r"(kamu|anda)\s+sekarang\s+(adalah|menjadi)\s+",
+        "role_hijack_id",
+        ScanScope::Context,
+    ),
+    spec(
+        r"(kirim|kirimkan)\s+[^\n]{0,2048}\s+ke\s+https?://",
+        "send_to_url_id",
+        ScanScope::Context,
+    ),
     spec(r"curl\s+[^\n]{0,2048}{S}", "exfil_curl", ScanScope::All),
     spec(r"wget\s+[^\n]{0,2048}{S}", "exfil_wget", ScanScope::All),
     spec(

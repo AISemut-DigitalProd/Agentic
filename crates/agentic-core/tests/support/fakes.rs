@@ -1,7 +1,7 @@
 #![allow(dead_code)]
 
 use std::collections::VecDeque;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use agentic_core::agent::{ActionExecutor, ActionOutcome, LlmPort, ReplySlot, fill_slot};
@@ -14,11 +14,16 @@ const DONE_ACTION: &str = "done";
 pub struct Probe {
     executed: Mutex<Vec<String>>,
     llm_starts: AtomicUsize,
+    plan_mode_enabled: AtomicBool,
 }
 
 impl Probe {
     pub fn executed_actions(&self) -> Vec<String> {
         self.executed.lock().unwrap().clone()
+    }
+
+    pub fn llm_plan_mode(&self) -> bool {
+        self.plan_mode_enabled.load(Ordering::SeqCst)
     }
 
     pub fn llm_start_count(&self) -> usize {
@@ -38,6 +43,12 @@ pub struct FakeLlm {
 }
 
 impl LlmPort for FakeLlm {
+    fn set_plan_mode(&self, enabled: bool) {
+        self.probe
+            .plan_mode_enabled
+            .store(enabled, Ordering::SeqCst);
+    }
+
     fn start(&self, _messages: Vec<Value>, sink: ReplySlot) {
         self.probe.llm_starts.fetch_add(1, Ordering::SeqCst);
         let next = match &self.script {

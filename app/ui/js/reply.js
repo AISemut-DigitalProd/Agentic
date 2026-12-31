@@ -70,12 +70,8 @@ function replySources(urls) {
 
 function replyMeta(stats) {
   if (!stats.steps) return '';
-  const parts = [stats.steps + ' langkah'];
-  if (stats.actions) parts.push(stats.actions + ' aksi');
-  if (stats.outputs) parts.push(stats.outputs + ' output');
   const seconds = elapsedSecondsSince(stats.startedAt);
-  if (seconds >= MIN_SHOWN_RUN_SECONDS) parts.push(formatDuration(seconds));
-  return parts.join(' · ');
+  return seconds >= MIN_SHOWN_RUN_SECONDS ? formatDuration(seconds) : '';
 }
 
 function setReplyCopyState(button, state) {

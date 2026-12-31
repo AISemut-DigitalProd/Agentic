@@ -32,15 +32,18 @@ pub(super) fn attach_automation(
     paths: &AppPaths,
     settings: &AgentSettings,
 ) -> HostRuntime {
-    let curator = Curator::new(
+    runtime
+        .with_estop(app_estop(paths))
+        .with_curator(app_curator(paths), local_clock())
+        .with_job_executor(Arc::new(job_executor(app, paths, settings)))
+}
+
+pub(super) fn app_curator(paths: &AppPaths) -> Curator {
+    Curator::new(
         skill_library(paths),
         CuratorConfig::default(),
         local_clock(),
-    );
-    runtime
-        .with_estop(app_estop(paths))
-        .with_curator(curator, local_clock())
-        .with_job_executor(Arc::new(job_executor(app, paths, settings)))
+    )
 }
 
 fn skill_library(paths: &AppPaths) -> SkillLibrary {

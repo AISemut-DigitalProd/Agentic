@@ -1,4 +1,9 @@
 const PAGES_MANIFEST = [
+  'model_editor_provider',
+  'model_editor_list',
+  'model_editor',
+  'model_keys',
+  'pages_models',
   'pages_doctor',
   'pages_mcp',
   'pages_mcp_import',
@@ -8,6 +13,7 @@ const PAGES_MANIFEST = [
   'pages_egress',
   'parental_policy',
   'parental_queue',
+  'parental_manage',
   'pages_parental',
   'pages_profiles',
   'pages_accounts',
@@ -30,7 +36,7 @@ const PAGES_MANIFEST = [
   'pages_history',
   'pages_usage',
   'pages_approvals',
-  'settings_provider',
+  'settings_curator',
   'pages_settings',
   'pages_cli_agents'
 ];

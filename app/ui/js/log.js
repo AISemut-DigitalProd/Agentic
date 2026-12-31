@@ -5,10 +5,6 @@ const QUESTION_MARK = '❓ ';
 const NARRATION_MARK = '💬 ';
 const NOTICE_MARK = '💡 ';
 const HIDDEN_LINE_PREFIXES = ['🤖 ', '🌐 Background fetch'];
-const HIDDEN_LINES = [
-  'Model replied in plain text — treating it as the final answer.',
-  'Model membalas dengan teks biasa — dipakai sebagai jawaban akhir.'
-];
 const STOP_LINE = /^(■|⚠|⛔)/;
 const GROUP_END_LINE = /^(✅|■|⚠)/;
 
@@ -20,7 +16,7 @@ function finishStepGroup(label) {
 }
 
 function isHiddenLine(message) {
-  return HIDDEN_LINE_PREFIXES.some(prefix => message.startsWith(prefix)) || HIDDEN_LINES.includes(message.trim());
+  return HIDDEN_LINE_PREFIXES.some(prefix => message.startsWith(prefix));
 }
 
 function logUserLine(text) {

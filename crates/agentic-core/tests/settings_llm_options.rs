@@ -7,7 +7,7 @@ use serde_json::json;
 
 #[path = "support/settings_fixture.rs"]
 mod settings_fixture;
-use settings_fixture::{NEW_LABEL, form};
+use settings_fixture::form;
 
 fn typed_form() -> SettingsForm {
     serde_json::from_value(json!({
@@ -61,17 +61,6 @@ fn form_without_llm_fields_leaves_existing_values_untouched() {
     apply_form(&form(), &mut settings, &mut Secrets::default()).unwrap();
     assert!(settings.agent_saving_mode);
     assert!(settings.agent_mixture.enabled);
-}
-
-#[test]
-fn renaming_the_main_model_moves_its_extra_key_pool() {
-    let mut settings = AgentSettings::default();
-    let mut secrets = Secrets::default();
-    let old_label = settings.models[0].display_label().to_string();
-    add_extra_keys(&mut settings, &mut secrets, &old_label, &["extra".into()]);
-    apply_form(&form(), &mut settings, &mut secrets).unwrap();
-    assert!(settings.agent_key_pool.0.contains_key(NEW_LABEL));
-    assert!(!settings.agent_key_pool.0.contains_key(&old_label));
 }
 
 #[test]

@@ -80,7 +80,7 @@ fn live_mcp_tools_reject_bad_arguments_before_consent() {
     let llm = QueueLlm::default();
     llm.0.lock().unwrap().extend([reply_with_call(
         "mcp",
-        json!({"server": SERVER, "tool": "read_file", "arguments": {"path": 3}}),
+        json!({"server": SERVER, "tool": "read_file", "arguments": {"path": ["a"]}}),
     )]);
     let (_sender, receiver) = channel();
     let mut rt = AgentRuntime::new(PageStub, llm, RecordingUi::default(), receiver)

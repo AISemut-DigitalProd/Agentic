@@ -1,3 +1,4 @@
+mod bing_rss;
 mod body;
 mod cache_key;
 mod cached_research;
@@ -14,12 +15,18 @@ mod policy;
 mod preflight;
 mod research;
 mod search_cache;
+mod search_chain;
+mod search_result;
 mod target;
 mod web_caches;
+mod wikipedia;
 
+pub use bing_rss::parse_bing_rss_results;
 pub use body::TOO_LARGE;
 pub use cache_key::{LIMIT_BUCKETS, bucket_limit, normalize_query, search_key};
-pub use cached_research::{cached_search_results, cached_web_extract, cached_web_search_report};
+pub use cached_research::{
+    cached_search_results, cached_web_extract, cached_web_extract_report, cached_web_search_report,
+};
 pub use ddg::{MAX_SEARCH_RESULTS, parse_ddg_results, unwrap_ddg_url};
 pub use extract_cache::{
     EXTRACT_CACHE_TTL, ExtractCache, MAX_CACHED_EXTRACT_BYTES, extract_cache_dir,
@@ -36,5 +43,7 @@ pub use research::{
     web_search_report,
 };
 pub use search_cache::{SEARCH_CACHE_TTL, SearchCache};
+pub use search_chain::{ResultParser, SearchProvider, search_through};
 pub use target::NOT_PUBLIC;
 pub use web_caches::WebCaches;
+pub use wikipedia::parse_wikipedia_results;

@@ -26,6 +26,7 @@ fn providers_match_spec() {
             "together",
             "fireworks",
             "gemini",
+            "zai",
             "ollama",
             "lmstudio",
             "custom"

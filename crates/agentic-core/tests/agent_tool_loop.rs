@@ -11,7 +11,7 @@ use agentic_core::agent::{
     TOOL_LOOP_HALT_STATUS, fill_slot,
 };
 use agentic_core::approval::Approvals;
-use agentic_core::guard::{EXACT_FAILURE_BLOCK_AFTER, SAME_TOOL_FAILURE_HALT_AFTER};
+use agentic_core::guard::SAME_TOOL_FAILURE_HALT_AFTER;
 use agentic_core::llm::{ChatReply, ToolCall};
 use null_ui::NullUi;
 use serde_json::{Value, json};
@@ -19,9 +19,9 @@ use serde_json::{Value, json};
 const TICKS: u32 = 30;
 const TICK_GAP: Duration = Duration::from_secs(4);
 const FAILED_CLICK: &str = "Error: element not found";
-const EXACT_BLOCK_CODE: &str = "repeated_exact_failure_block";
 const HALT_CODE: &str = "same_tool_failure_halt";
-const WARNING_LABEL: &str = "[Tool loop warning:";
+const REPEAT_REFUSAL: &str = "already ran this exact click call";
+const EXECUTED_BEFORE_REFUSAL: u32 = 2;
 
 #[derive(Default)]
 struct FailingClicks(Mutex<u32>);
@@ -99,27 +99,16 @@ fn any_message_contains(rt: &TestRuntime, needle: &str) -> bool {
 }
 
 #[test]
-fn interactive_run_keeps_retrying_a_failing_call_with_warnings() {
-    let (rt, clicks) = run(RunOrigin::Interactive, false);
-    assert!(clicks.count() > EXACT_FAILURE_BLOCK_AFTER);
-    assert!(any_message_contains(&rt, WARNING_LABEL));
-    assert!(!any_message_contains(&rt, EXACT_BLOCK_CODE));
-}
-
-#[test]
-fn scheduled_run_blocks_the_sixth_identical_failing_call() {
-    let (rt, clicks) = run(RunOrigin::Scheduled, false);
-    assert_eq!(clicks.count(), EXACT_FAILURE_BLOCK_AFTER);
-    assert!(any_message_contains(&rt, EXACT_BLOCK_CODE));
-    assert!(any_message_contains(&rt, "tool_loop_advice"));
-    assert_eq!(rt.state.failed_actions, ["click(e0)"]);
-}
-
-#[test]
-fn gateway_run_counts_as_unattended() {
-    let (rt, clicks) = run(RunOrigin::Gateway, false);
-    assert_eq!(clicks.count(), EXACT_FAILURE_BLOCK_AFTER);
-    assert!(any_message_contains(&rt, EXACT_BLOCK_CODE));
+fn identical_failing_call_is_refused_on_the_third_attempt_in_every_origin() {
+    for origin in [
+        RunOrigin::Interactive,
+        RunOrigin::Scheduled,
+        RunOrigin::Gateway,
+    ] {
+        let (rt, clicks) = run(origin, false);
+        assert_eq!(clicks.count(), EXECUTED_BEFORE_REFUSAL);
+        assert!(any_message_contains(&rt, REPEAT_REFUSAL));
+    }
 }
 
 #[test]

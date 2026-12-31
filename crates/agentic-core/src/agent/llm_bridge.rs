@@ -1,5 +1,6 @@
 use std::collections::HashSet;
 use std::future::Future;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use serde_json::Value;
@@ -7,6 +8,7 @@ use tokio::runtime::Handle;
 
 use super::llm_inflight::InFlightRequests;
 use super::mixture_caller::MixtureHandle;
+use super::plan_mode::plan_mode_tools;
 use super::reply_slot::{ReplySlot, fill_slot};
 use super::saving_route::SavingHandle;
 use super::stream_buffer::StreamSink;
@@ -26,6 +28,7 @@ pub struct LlmBridge {
     pub(super) hints: Arc<Mutex<ModelHints>>,
     preferred: Arc<Mutex<Vec<String>>>,
     pub(super) loaded_tools: Arc<Mutex<HashSet<String>>>,
+    pub(super) plan_mode: Arc<AtomicBool>,
     pub(super) mixture: MixtureHandle,
     saving: SavingHandle,
     pub(super) in_flight: InFlightRequests,
@@ -41,6 +44,7 @@ impl LlmBridge {
             hints: Arc::default(),
             preferred: Arc::default(),
             loaded_tools: Arc::default(),
+            plan_mode: Arc::default(),
             mixture: MixtureHandle::default(),
             saving: SavingHandle::default(),
             in_flight: InFlightRequests::default(),
@@ -134,6 +138,9 @@ impl LlmBridge {
             .loaded_tools
             .lock()
             .unwrap_or_else(PoisonError::into_inner);
+        if self.plan_mode.load(Ordering::SeqCst) {
+            request.tools = plan_mode_tools(&request.tools);
+        }
         request.tools = visible_tools(&request.tools, &loaded);
         drop(loaded);
         let hints = self.hints.lock().unwrap_or_else(PoisonError::into_inner);

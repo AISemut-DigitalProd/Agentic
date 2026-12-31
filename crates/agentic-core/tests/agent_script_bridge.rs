@@ -11,6 +11,7 @@ mod stub_ports;
 
 use std::time::Instant;
 
+use agentic_core::safety::unfence;
 use script_harness::{EXTRACTED, NAVIGATED, PAGE_URL, settle, start};
 use serde_json::{Value, json};
 use stub_ports::tool_contents;
@@ -20,7 +21,7 @@ fn run_to_result(requests: Vec<Value>, auto_allow: bool) -> (Value, Vec<String>)
     settle(&mut rt, |rt| rt.state.pending_approval.is_some());
     rt.allow_pending(false, Instant::now());
     settle(&mut rt, |rt| !tool_contents(rt).is_empty());
-    let result = serde_json::from_str(&tool_contents(&rt)[0]).unwrap();
+    let result = serde_json::from_str(&unfence(&tool_contents(&rt)[0])).unwrap();
     let executed = executed.lock().unwrap().clone();
     (result, executed)
 }

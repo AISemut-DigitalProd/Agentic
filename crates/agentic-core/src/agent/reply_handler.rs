@@ -2,6 +2,7 @@ use std::time::Instant;
 
 use serde_json::{Value, json};
 
+use super::advance::final_step;
 use super::empty_reply::apply_empty_reply;
 use super::extract_json::extract_json;
 use super::model_error::apply_model_error;
@@ -12,7 +13,7 @@ use super::text_reply::apply_text_reply;
 use crate::guard::{is_empty_reply, trim_repetition};
 use crate::llm::{ChatReply, ToolCall};
 pub use crate::ui_text::REPETITION_TRIMMED_LOG;
-use crate::ui_text::{self, MODEL_TEXT_LOG, MODEL_TOOLS_LOG, NARRATION_LOG};
+use crate::ui_text::{self, MODEL_SWITCH_LOG, MODEL_TOOLS_LOG, NARRATION_LOG};
 
 const ASK_USER_TOOL: &str = "ask_user";
 
@@ -52,18 +53,14 @@ fn apply_success(
         return apply_empty_reply(state, vec![reply.model], reply.input_tokens, now, ui);
     }
     state.empty_replies.reset();
-    state.model_retries = 0;
+    state.reset_model_retry_streak();
     if let Some(trimmed) = trim_repetition(&reply.content) {
         ui.log(REPETITION_TRIMMED_LOG);
         reply.content = trimmed;
     }
-    state.preferred_model = Some(reply.model.clone());
-    if reply.tool_calls.is_empty() {
-        ui.log(&ui_text::render(
-            MODEL_TEXT_LOG,
-            &[("model", &reply.model), ("content", &reply.content)],
-        ));
-        return apply_text_reply(state, &reply.content, ui);
+    note_model_switch(state, &reply.model, ui);
+    if reply.tool_calls.is_empty() || answers_on_final_step(state, &reply.content) {
+        return apply_text_reply(state, &reply.content);
     }
     log_narration(&reply.content, ui);
     let names: Vec<&str> = reply.tool_calls.iter().map(|c| c.name.as_str()).collect();
@@ -84,6 +81,17 @@ fn apply_success(
         state.tool_queue.push_front(question);
     }
     ReplyEffect::DispatchQueue
+}
+
+fn note_model_switch(state: &mut AgentState, model: &str, ui: &dyn AgentUi) {
+    let switched = state
+        .preferred_model
+        .as_deref()
+        .is_some_and(|previous| previous != model);
+    if switched && !state.rotating_models {
+        ui.log(&ui_text::render(MODEL_SWITCH_LOG, &[("label", model)]));
+    }
+    state.preferred_model = Some(model.to_string());
 }
 
 fn log_narration(content: &str, ui: &dyn AgentUi) {
@@ -110,4 +118,8 @@ fn tool_call_json(call: &ToolCall) -> Value {
         "type": "function",
         "function": {"name": call.name, "arguments": call.arguments.to_string()}
     })
+}
+
+fn answers_on_final_step(state: &AgentState, content: &str) -> bool {
+    final_step(state.step, state.max_steps) && !content.trim().is_empty()
 }

@@ -2,8 +2,8 @@ const SETUP_CARD_ID = 'setupCard';
 
 function setupCardHtml() {
   return '<div class="cx-setup" id="' + SETUP_CARD_ID + '" hidden>' +
-    '<b>Atur model dulu</b>' +
-    '<span>Isi provider, model, dan kunci API di Pengaturan.</span>' +
+    '<b>Hubungkan model AI</b>' +
+    '<span>Pilih penyedia, tempel API key, lalu pilih model. Setelah disimpan Anda langsung kembali ke chat.</span>' +
     setupOpenButton().outerHTML +
   '</div>';
 }
@@ -18,7 +18,7 @@ function setupOpenButton() {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'hbtn setup-open';
-  button.textContent = 'Buka Pengaturan';
+  button.textContent = 'Hubungkan model';
   return button;
 }
 
@@ -31,5 +31,5 @@ window.agentSetupBlocked = function (payload) {
 };
 
 document.getElementById('pane-agent').addEventListener('click', function (e) {
-  if (e.target.closest('.setup-open')) pgOpen(SETTINGS_PAGE);
+  if (e.target.closest('.setup-open')) MODELS_PAGE.startSetup();
 });

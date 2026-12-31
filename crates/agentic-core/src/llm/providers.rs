@@ -45,6 +45,7 @@ pub const PROVIDERS: &[Provider] = &[
         "Google Gemini (OpenAI-compat)",
         "https://generativelanguage.googleapis.com/v1beta/openai",
     ),
+    hosted("zai", "Z.ai (GLM)", "https://api.z.ai/api/paas/v4"),
     local("ollama", "Ollama (lokal)", "http://127.0.0.1:11434/v1"),
     local("lmstudio", "LM Studio (lokal)", "http://127.0.0.1:1234/v1"),
     hosted("custom", "Custom", ""),

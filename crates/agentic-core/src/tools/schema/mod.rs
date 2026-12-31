@@ -35,7 +35,7 @@ pub use tool_search::{
     tool_name, visible_tools,
 };
 
-pub const TOOL_COUNT: usize = 91;
+pub const TOOL_COUNT: usize = 94;
 pub const EXTENSION_TOOL_COUNT: usize = 15;
 pub const PRODUCT_NAME: &str = "AISemut_Agentic";
 

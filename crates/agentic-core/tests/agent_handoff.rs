@@ -40,7 +40,7 @@ fn soft_step_limit_starts_a_clean_next_job() {
     let now = Instant::now();
     rt.start("", "scroll the page", now);
     rt.state.max_steps = 2;
-    drive(&mut rt, now, 6);
+    drive(&mut rt, now, 10);
     assert_eq!(rt.state.cycle, 2);
     assert!(has_line(
         &ui.lines(),
@@ -59,7 +59,7 @@ fn soft_step_limit_starts_a_clean_next_job() {
 
 #[test]
 fn cycle_limit_pauses_instead_of_handing_off() {
-    let (rt, ui) = scripted(vec![scroll(1)]);
+    let (rt, ui) = scripted(vec![scroll(1), scroll(2)]);
     let mut rt = rt.with_continuation(Continuation {
         auto_continue: true,
         max_cycles: 1,
@@ -67,7 +67,7 @@ fn cycle_limit_pauses_instead_of_handing_off() {
     let now = Instant::now();
     rt.start("", "task", now);
     rt.state.max_steps = 1;
-    drive(&mut rt, now, 4);
+    drive(&mut rt, now, 8);
     assert!(rt.state.paused && !rt.state.running);
     assert_eq!(rt.state.cycle, 1);
     assert!(has_line(
@@ -90,25 +90,43 @@ fn context_limit_error_hands_off_when_history_is_short() {
 }
 
 #[test]
-fn exhausted_model_retries_hand_off_or_pause() {
-    let errors = || {
-        (0..4)
-            .map(|_| Err("connection reset".to_string()))
-            .collect::<Vec<_>>()
-    };
-    let (mut rt, ui) = scripted(errors());
+fn exhausted_model_retries_pause_without_starting_a_new_cycle() {
+    let errors = (0..4)
+        .map(|_| Err("connection reset".to_string()))
+        .collect::<Vec<_>>();
+    let (mut rt, ui) = scripted(errors);
     let now = Instant::now();
     rt.start("", "task", now);
-    drive(&mut rt, now, 8);
-    assert!(has_line(
-        &ui.lines(),
-        "↻ Auto-Continuing… Job #2 (model error recovery)"
-    ));
-    let (rt, _) = scripted(errors());
-    let mut rt = rt.with_continuation(OFF);
-    rt.start("", "task", now);
-    drive(&mut rt, now, 8);
+    drive(&mut rt, now, 16);
     assert_eq!(rt.state.status_text, "Paused (model error)");
+    assert_eq!(rt.state.cycle, 1);
+    assert!(
+        !ui.lines()
+            .iter()
+            .any(|line| line.contains("Auto-Continuing"))
+    );
+    assert!(
+        ui.lines()
+            .iter()
+            .any(|line| line.contains("Model unavailable"))
+    );
+}
+
+#[test]
+fn an_overloaded_model_never_starts_another_cycle() {
+    let errors = (0..12)
+        .map(|_| Err("service may be temporarily overloaded".to_string()))
+        .collect::<Vec<_>>();
+    let (mut rt, ui) = scripted(errors);
+    let now = Instant::now();
+    rt.start("", "task", now);
+    drive(&mut rt, now, 80);
+    assert_eq!(rt.state.cycle, 1);
+    assert!(
+        !ui.lines()
+            .iter()
+            .any(|line| line.contains("Auto-Continuing"))
+    );
 }
 
 #[test]

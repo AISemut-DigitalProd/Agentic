@@ -39,7 +39,7 @@ function llmCatalogCopyId(model) {
 
 function llmCatalogRow(model) {
   const context = model.contextWindow ? Math.round(model.contextWindow / LLM_TOKENS_PER_K) + 'K konteks' : 'konteks ?';
-  const copy = pgIconButton('note', 'Salin ID model untuk Pengaturan', () => llmCatalogCopyId(model));
+  const copy = pgIconButton('note', 'Salin ID model', () => llmCatalogCopyId(model));
   return pgRow(model.name || model.id, model.provider + ' · ' + context + ' · ' + llmCatalogPrice(model), [copy], 'layers');
 }
 

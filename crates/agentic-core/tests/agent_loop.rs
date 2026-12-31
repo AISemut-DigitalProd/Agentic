@@ -163,7 +163,7 @@ fn soft_step_limit_pauses_run() {
     run_ticks(&mut rt, &mut now, 40);
     assert!(rt.state.paused);
     assert!(!rt.state.running);
-    assert_eq!(probe.llm_start_count(), 3);
+    assert_eq!(probe.llm_start_count(), 4);
 }
 
 fn auto_allow() -> Approvals {

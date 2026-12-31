@@ -5,6 +5,7 @@ use agentic_core::agent::{
     AgentRuntime, CodeRunner, CompletionEvent, Continuation, LlmBridge, PageAwareLlm, ScriptRunner,
 };
 use agentic_core::approval::Approvals;
+use agentic_core::background_process::ProcessRegistry;
 use agentic_core::checkpoint::RunStore;
 use agentic_core::cli_agents::{CliAgentRunner, set_cli_configs};
 use agentic_core::context_files::SiteNotes;
@@ -13,18 +14,18 @@ use agentic_core::hot_bookmarks::HotBookmarks;
 use agentic_core::llm::{KeyPoolSet, LlmClient, ModelSpec, SavingPolicy};
 use agentic_core::mcp::{LlmSampler, McpConfig};
 use agentic_core::memory::MemoryStore;
-use agentic_core::prompt::base_prompt;
+use agentic_core::prompt::base_prompt_for_models;
 use agentic_core::settings::{AgentSettings, chat_request_template, home_dir, load_secrets};
 use agentic_core::skills::SkillLibrary;
 use agentic_core::tools::agent_tools;
 use agentic_core::usage::{TokenStats, UsageListener};
 use agentic_linux::audio::system_transcriber;
 use agentic_linux::code::LinuxCodeSandbox;
-use agentic_linux::script::LinuxScriptLauncher;
+use agentic_linux::script::{LinuxProcessLauncher, LinuxScriptLauncher};
 use tauri::{AppHandle, Manager};
 
 use super::automation_setup::{attach_automation, automation_scheduler};
-use super::delegate_setup::delegate_runner;
+use super::delegate_setup::{background_delegates, delegate_runner};
 use super::documents_setup::document_service;
 use super::harness_setup::harness_setup;
 use super::integrations_setup::{external_runner, fibo_runner};
@@ -65,6 +66,7 @@ pub(super) fn build_runtime(
     let external = external_runner(&app.state::<AppState>().paths, &completions);
     set_cli_configs(settings.agent_cli_agents.clone());
     let cli_agents = CliAgentRunner::new(completions.clone());
+    let base_prompt = base_prompt_for_models(&models);
     let has_vision = models.iter().any(|model| model.effective_vision());
     let documents = document_service(&http, models.clone());
     let template = chat_request_template(settings, models, agent_tools());
@@ -96,6 +98,7 @@ pub(super) fn build_runtime(
     let mcp = mcp_runner(app, settings, &completions, sampler);
     let smart = smart_approval(settings, &client, &template);
     let delegate = delegate_runner(settings, client.clone(), &template, &completions);
+    let background = background_delegates(client.clone(), &template);
     let code = CodeRunner::new(
         Arc::new(LinuxCodeSandbox::new(&settings.python_mode)),
         completions.clone(),
@@ -124,7 +127,7 @@ pub(super) fn build_runtime(
         .with_approvals(approvals)
         .with_clock(local_clock())
         .with_context_compress(settings.agent_context_compress)
-        .with_base_prompt(base_prompt())
+        .with_base_prompt(base_prompt)
         .with_run_store(RunStore::at(paths.runs_dir()))
         .with_memory(MemoryStore::at(paths.memory_dir()))
         .with_skills(SkillLibrary::new(
@@ -137,8 +140,10 @@ pub(super) fn build_runtime(
         .with_files(FileTools::new(paths, &home_dir()))
         .with_code_runner(code)
         .with_script_runner(script)
+        .with_process_registry(ProcessRegistry::new(Arc::new(LinuxProcessLauncher::new())))
         .with_harness(harness_setup(paths, settings))
         .with_delegate(delegate)
+        .with_background(background)
         .with_fibo(fibo)
         .with_external(external)
         .with_cli_agents(cli_agents)

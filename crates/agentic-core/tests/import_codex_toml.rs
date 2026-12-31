@@ -16,7 +16,7 @@ fn handles_multiline_arrays_inline_env_and_quoted_names() {
     let home = home_with_codex(
         "[mcp_servers.\"my.server\"]\ncommand = 'run'\nargs = [\n  \"a, b\",\n  \"c\",\n]\nenv = { TOKEN = \"x\" }\n\n[mcp_servers.empty]\nstartup_timeout_sec = 5\n",
     );
-    let found = discover_mcp_servers(home.path());
+    let found = discover_mcp_servers(home.path(), true);
     assert_eq!(found.len(), 1);
     let server = &found[0].request;
     assert_eq!(server.name, "my.server");
@@ -28,5 +28,5 @@ fn handles_multiline_arrays_inline_env_and_quoted_names() {
 #[test]
 fn invalid_toml_yields_no_servers() {
     let home = home_with_codex("[mcp_servers.x\ncommand = ");
-    assert!(discover_mcp_servers(home.path()).is_empty());
+    assert!(discover_mcp_servers(home.path(), true).is_empty());
 }

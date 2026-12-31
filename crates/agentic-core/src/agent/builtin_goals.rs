@@ -6,8 +6,10 @@ use super::runtime::AgentRuntime;
 use crate::checkpoint::unix_seconds;
 use crate::delegate::CardRef;
 use crate::goals::{GoalBoard, OP_DELEGATE_CARD, apply_card_report};
+use crate::safety::fence_untrusted_content;
 
 pub const GOALS_UNAVAILABLE: &str = "Goal board is not configured.";
+const GOAL_LABEL: &str = "goal_board";
 const ERROR_PREFIX: &str = "Error:";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
@@ -22,7 +24,12 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         };
         let now = unix_seconds();
         if action["op"].as_str() != Some(OP_DELEGATE_CARD) {
-            return observe(board.apply(action, now).unwrap_or_else(error_text));
+            return observe(
+                board
+                    .apply(action, now)
+                    .map(|text| fence_untrusted_content(GOAL_LABEL, &text))
+                    .unwrap_or_else(error_text),
+            );
         }
         let goal_id = action["goal_id"].as_str().unwrap_or_default().trim();
         let card_id = action["card_id"].as_str().unwrap_or_default().trim();

@@ -3,7 +3,7 @@ const APPROVAL_RISK_TEXT = { write: 'Mengubah data', external: 'Risiko tinggi', 
 const APPROVAL_ALWAYS_TEXT = { external: 'Izinkan tool ini selama run', standard: 'Selalu izinkan' };
 const APPROVAL_SCOPE_TEXT = {
   external: 'Hanya tool ini yang diizinkan otomatis sampai run berhenti; aksi berisiko tinggi lain tetap ditanyakan.',
-  standard: 'Aksi browser diingat per situs; file, aplikasi, Python, dan MCP berlaku sampai run ini berhenti. Izin otomatis permanen ada di Pengaturan → AI.'
+  standard: 'Aksi browser diingat per situs; file, aplikasi, Python, dan MCP berlaku sampai run ini berhenti. Izin otomatis permanen ada di Pengaturan → Agen.'
 };
 
 const approvalCard = document.getElementById('approval');

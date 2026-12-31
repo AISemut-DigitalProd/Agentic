@@ -123,6 +123,6 @@ fn runtime_state_lives_in_the_note_not_the_system_prompt() {
     assert!(!system.contains("=== RUNTIME STATE ==="));
     let note = rt.runtime_note(false);
     assert!(note.contains("=== RUNTIME STATE ===\n- Active Job/Cycle: #1"));
-    assert!(note.contains("- Step progress this cycle: 2/40"));
+    assert!(note.contains("- Step progress this cycle: 2/90"));
     assert!(note.contains("  0. [●] Buka (in_progress)\n  1. [○] Isi form (pending)"));
 }

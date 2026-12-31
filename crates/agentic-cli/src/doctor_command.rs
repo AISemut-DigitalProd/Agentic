@@ -1,5 +1,6 @@
 use agentic_core::doctor::{BROWSER_CHECK_ID, CheckResult, DoctorReport};
-use agentic_linux::doctor::run_local_doctor;
+use agentic_core::settings::{AppPaths, load_secrets, load_settings};
+use agentic_linux::doctor::{configured_key_statuses, run_local_doctor};
 
 const PASSED_MARK: &str = "ok";
 const FAILED_MARK: &str = "fail";
@@ -45,7 +46,10 @@ fn render_check(check: &CheckResult) -> String {
 }
 
 pub fn run_doctor() -> Result<String, String> {
-    let report = run_local_doctor(Vec::new(), false);
+    let paths = AppPaths::from_env();
+    let settings = load_settings(&paths);
+    let keys = configured_key_statuses(&settings, &load_secrets(&paths));
+    let report = run_local_doctor(keys, false);
     let text = render_report(&report);
     if is_healthy(&report) {
         return Ok(text);

@@ -20,9 +20,10 @@ use super::smart_consent::SmartApproval;
 use super::state::AgentState;
 use super::status::set_status;
 use crate::approval::Approvals;
+use crate::background_process::ProcessRegistry;
 use crate::checkpoint::{RunStore, ShadowCheckpoints};
 use crate::cli_agents::CliAgentRunner;
-use crate::delegate::DelegateRunner;
+use crate::delegate::{BackgroundDelegates, DelegateRunner};
 use crate::documents::DocumentService;
 use crate::external::{AudioTranscriber, ExternalRunner};
 use crate::fibo::FiboRunner;
@@ -66,12 +67,14 @@ pub struct AgentRuntime<E: ActionExecutor, L: LlmPort, U: AgentUi> {
     pub(super) files: Option<FileTools>,
     pub(super) code: Option<CodeRunner>,
     pub(super) script: Option<ScriptRunner>,
+    pub(super) processes: Option<ProcessRegistry>,
     pub(super) outputs: Vec<AgentOutput>,
     pub(super) harness: Option<HarnessSetup>,
     pub(super) scheduler: Option<Scheduler>,
     pub(super) automation: Automation,
     pub(super) last_schedule_check: u64,
     pub(super) delegate: Option<DelegateRunner>,
+    pub(super) background: Option<BackgroundDelegates>,
     pub(super) run_serial: u64,
     pub(super) hot_bookmarks: Option<HotBookmarks>,
     pub(super) fibo: Option<FiboRunner>,
@@ -115,12 +118,14 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             files: None,
             code: None,
             script: None,
+            processes: None,
             outputs: Vec::new(),
             harness: None,
             scheduler: None,
             automation: Automation::default(),
             last_schedule_check: 0,
             delegate: None,
+            background: None,
             run_serial: 0,
             hot_bookmarks: None,
             fibo: None,
@@ -155,6 +160,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if let Some(script) = &self.script {
             script.cancel_active();
         }
+        self.stop_background_processes();
         if let Some(code) = &self.code {
             code.cancel_active();
         }
@@ -166,9 +172,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self.begin_automation_run();
         self.begin_replay();
         let mut messages = self.carry_thread(task);
+        messages.extend(self.background_turn_messages());
         messages.push(self.task_message(task));
         self.state = AgentState {
             max_steps: self.state.max_steps,
+            plan_mode: self.state.plan_mode,
             todos: mem::take(&mut self.state.todos),
             messages,
             extra_system_context: self.knowledge_context(extra_context, task),
@@ -178,6 +186,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             ..AgentState::default()
         };
         self.new_run_file();
+        self.apply_session_start_hooks();
         self.log_orchestration();
         self.refresh_system_prompt();
         set_status(&mut self.state, &self.ui, RUNNING_STATUS);

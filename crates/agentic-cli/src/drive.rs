@@ -1,19 +1,17 @@
-use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
-use agentic_core::agent::{AgentRuntime, CodeRunner, Continuation, LlmPort};
-use agentic_core::approval::Approvals;
+use agentic_core::agent::{AgentRuntime, LlmPort};
 use agentic_core::checkpoint::RunStore;
-use agentic_core::files::FileTools;
-use agentic_core::memory::MemoryStore;
-use agentic_core::prompt::base_prompt;
-use agentic_core::settings::{AgentSettings, AppPaths, home_dir};
-use agentic_core::skills::SkillLibrary;
+use agentic_core::llm::ModelSpec;
+use agentic_core::prompt::{headless_prompt_for_model, primary_model_id};
+use agentic_core::settings::{AgentSettings, AppPaths};
 use serde_json::Value;
-use tokio::runtime::Handle;
 
-use crate::headless_executor::HeadlessExecutor;
-use crate::stderr_ui::StderrUi;
+use crate::resume_target::{NO_RUN_TO_RESUME, ResumeTarget};
+use crate::run_options::RunOptions;
+use crate::run_probe::RunProbe;
+use crate::runtime_setup::{HeadlessRuntime, build_runtime};
+use crate::stream_events::EventStream;
 
 pub const TICK_SLEEP: Duration = Duration::from_millis(50);
 pub const MAX_TICKS: u32 = 1_000_000;
@@ -24,7 +22,10 @@ const CONTENT_KEY: &str = "content";
 const ROLE_KEY: &str = "role";
 const SYSTEM_PROMPT_MARKER: &str = "SYS";
 const NO_ANSWER: &str = "run ended without a final answer";
-const NEEDS_INPUT: &str = "the agent needs input: ";
+pub const NEEDS_INPUT: &str = "the agent needs input: ";
+pub const MODEL_UNAVAILABLE: &str = "the model was unavailable: ";
+pub const RUN_PAUSED: &str = "the run paused: ";
+pub const RUN_CANCELLED: &str = "run cancelled";
 const TICK_LIMIT_REACHED: &str = "run exceeded the tick limit";
 const DENIED_NOTICE: &str = "denied (pass --yes to allow)";
 
@@ -67,10 +68,8 @@ where
     runtime.deny_pending(now);
 }
 
-fn skill_library(paths: &AppPaths) -> SkillLibrary {
-    let library = SkillLibrary::new(paths.skills_dir(), paths.skill_ledger_file());
-    library.ensure_default_skills();
-    library
+pub(crate) fn headless_prompt(models: &[ModelSpec]) -> String {
+    headless_prompt_for_model(primary_model_id(models))
 }
 
 pub fn run_task<L: LlmPort>(
@@ -80,32 +79,49 @@ pub fn run_task<L: LlmPort>(
     yes: bool,
     task: &str,
 ) -> Result<String, String> {
-    let (sender, receiver) = mpsc::channel();
-    let code_runner = CodeRunner::new(
-        std::sync::Arc::new(agentic_linux::code::LinuxCodeSandbox::new(
-            &settings.python_mode,
-        )),
-        sender,
-    );
-    let executor = HeadlessExecutor::new(Handle::try_current().ok());
-    let mut runtime = AgentRuntime::new(executor, llm, StderrUi, receiver)
-        .with_approvals(Approvals::from_paths(paths, yes))
-        .with_context_compress(settings.agent_context_compress)
-        .with_base_prompt(base_prompt())
-        .with_run_store(RunStore::at(paths.runs_dir()))
-        .with_memory(MemoryStore::at(paths.memory_dir()))
-        .with_skills(skill_library(paths))
-        .with_files(FileTools::new(paths, &home_dir()))
-        .with_code_runner(code_runner)
-        .with_continuation(Continuation {
-            auto_continue: settings.agent_auto_continue,
-            max_cycles: settings.agent_max_cycles,
-        });
-    runtime.state.max_steps = settings.agent_max_steps;
-    runtime.start(SYSTEM_PROMPT_MARKER, task, Instant::now());
+    run_task_probed(
+        llm,
+        paths,
+        settings,
+        RunOptions::new(yes),
+        task,
+        &RunProbe::default(),
+    )
+}
+
+pub fn run_task_probed<L: LlmPort>(
+    llm: L,
+    paths: &AppPaths,
+    settings: &AgentSettings,
+    options: RunOptions,
+    task: &str,
+    probe: &RunProbe,
+) -> Result<String, String> {
+    let RunOptions {
+        yes,
+        plan,
+        stream,
+        resume,
+        smart,
+    } = options;
+    let mut runtime = build_runtime(llm, paths, settings, yes, smart);
+    runtime.set_plan_mode(plan);
+    begin_run(&mut runtime, paths, resume.as_ref(), task)?;
+    let mut events =
+        stream.then(|| EventStream::new(std::io::stdout(), runtime.state.messages.len()));
     for _ in 0..MAX_TICKS {
         let now = Instant::now();
         runtime.tick(now);
+        probe.record(
+            runtime.state.run_model_retries,
+            runtime.state.run_model_wait,
+        );
+        if let Some(events) = events.as_mut() {
+            events.emit_new(&runtime.state.messages, runtime.state.step);
+        }
+        if probe.is_cancelled() {
+            return Err(RUN_CANCELLED.to_string());
+        }
         if runtime.state.pending_approval.is_some() {
             if yes {
                 runtime.allow_pending(false, now);
@@ -121,6 +137,28 @@ pub fn run_task<L: LlmPort>(
     Err(TICK_LIMIT_REACHED.to_string())
 }
 
+fn begin_run<L: LlmPort>(
+    runtime: &mut HeadlessRuntime<L>,
+    paths: &AppPaths,
+    resume: Option<&ResumeTarget>,
+    task: &str,
+) -> Result<(), String> {
+    let now = Instant::now();
+    let Some(target) = resume else {
+        runtime.start(SYSTEM_PROMPT_MARKER, task, now);
+        return Ok(());
+    };
+    let store = RunStore::at(paths.runs_dir());
+    let resumed = target.resolve(&store).is_some_and(|path| match target {
+        ResumeTarget::Fork(_) => runtime.fork_run_with_task(&path, task, now),
+        _ => runtime.resume_run_with_task(&path, task, now),
+    });
+    match resumed {
+        true => Ok(()),
+        false => Err(format!("{NO_RUN_TO_RESUME}{}", target.label())),
+    }
+}
+
 fn conclude<E, L, U>(runtime: &AgentRuntime<E, L, U>) -> Result<String, String>
 where
     E: agentic_core::agent::ActionExecutor,
@@ -130,5 +168,18 @@ where
     if let Some(question) = runtime.state.question.as_ref() {
         return Err(format!("{NEEDS_INPUT}{}", question.text));
     }
-    final_answer(&runtime.thread_messages()).ok_or_else(|| NO_ANSWER.to_string())
+    if let Some(failure) = runtime.state.model_failure.as_ref() {
+        return Err(format!("{MODEL_UNAVAILABLE}{failure}"));
+    }
+    if let Some(answer) = runtime.state.final_answer.clone() {
+        return Ok(answer);
+    }
+    final_answer(&runtime.thread_messages()).ok_or_else(|| no_answer_reason(&runtime.state))
+}
+
+fn no_answer_reason(state: &agentic_core::agent::AgentState) -> String {
+    if state.paused && !state.status_text.is_empty() {
+        return format!("{RUN_PAUSED}{}", state.status_text);
+    }
+    NO_ANSWER.to_string()
 }

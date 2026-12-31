@@ -2,7 +2,7 @@ use serde_json::Value;
 
 use super::schema::{agent_tools, tool_name};
 
-pub const BROWSER_HOST_TOOLS: [&str; 42] = [
+pub const BROWSER_HOST_TOOLS: [&str; 44] = [
     "click",
     "dblclick",
     "click_xy",
@@ -45,6 +45,8 @@ pub const BROWSER_HOST_TOOLS: [&str; 42] = [
     "open_app",
     "open_path",
     "read_ai_tab",
+    "navigate",
+    "open_tab",
 ];
 
 pub fn is_browser_host_tool(name: &str) -> bool {

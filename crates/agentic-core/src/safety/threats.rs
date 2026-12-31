@@ -8,10 +8,10 @@ use super::threat_patterns::{
 
 pub const MAX_SCAN_CHARS: usize = 65536;
 const INVISIBLE_PREFIX: &str = "invisible_unicode_";
-const INVISIBLE_CHARS: [char; 17] = [
+pub(super) const INVISIBLE_CHARS: [char; 21] = [
     '\u{200b}', '\u{200c}', '\u{200d}', '\u{2060}', '\u{2062}', '\u{2063}', '\u{2064}', '\u{feff}',
     '\u{202a}', '\u{202b}', '\u{202c}', '\u{202d}', '\u{202e}', '\u{2066}', '\u{2067}', '\u{2068}',
-    '\u{2069}',
+    '\u{2069}', '\u{00ad}', '\u{180e}', '\u{200e}', '\u{200f}',
 ];
 const REGEX_SIZE_LIMIT: usize = 256 * 1024 * 1024;
 const FULLWIDTH_START: u32 = 0xFF01;

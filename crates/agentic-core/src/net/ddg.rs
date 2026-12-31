@@ -2,6 +2,7 @@ use url::Url;
 
 use super::html_text::html_to_text;
 use super::page_extract::is_http_url;
+use super::search_result::format_result;
 
 pub const MAX_SEARCH_RESULTS: usize = 10;
 const RESULT_MARKER: &str = "class=\"result__a\"";
@@ -51,7 +52,7 @@ pub fn parse_ddg_results(html: &str, limit: usize) -> Vec<String> {
         let snippet = result_snippet(rest);
         if !title.is_empty() && !href.is_empty() {
             let number = results.len() + 1;
-            results.push(format!("{number}. {title}\n   {href}\n   {snippet}"));
+            results.push(format_result(number, &title, &href, &snippet));
         }
         if results.len() >= limit {
             break;

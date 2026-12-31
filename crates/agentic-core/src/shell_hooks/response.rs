@@ -63,6 +63,10 @@ fn parse_context(data: &Value) -> Option<HookOutcome> {
         .map(HookOutcome::Context)
 }
 
+fn parse_stop(data: &Value) -> Option<HookOutcome> {
+    parse_pre_tool(data).filter(|outcome| matches!(outcome, HookOutcome::Block(_)))
+}
+
 pub fn is_json_object(text: &str) -> bool {
     serde_json::from_str::<Value>(text).is_ok_and(|value| value.is_object())
 }
@@ -74,6 +78,8 @@ pub fn parse_response(event: HookEvent, stdout: &str) -> Option<HookOutcome> {
     }
     match event {
         HookEvent::PreToolCall => parse_pre_tool(&data),
-        HookEvent::PostToolCall => parse_context(&data),
+        HookEvent::PostToolCall | HookEvent::SessionStart => parse_context(&data),
+        HookEvent::Stop => parse_stop(&data),
+        HookEvent::RunEnd => None,
     }
 }

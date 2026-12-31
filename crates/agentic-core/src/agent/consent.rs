@@ -8,8 +8,10 @@ use super::ports::{ActionExecutor, AgentUi, LlmPort, PageView};
 use super::runtime::AgentRuntime;
 use super::status::set_status;
 use crate::approval::{
-    ConsentRequest, ConsentSpec, GateDecision, HostSource, consent_spec, host_of_url, is_web_url,
+    ConsentRequest, ConsentSpec, GateDecision, HostSource, RuleEffect, consent_spec, host_of_url,
+    is_web_url,
 };
+use crate::tools::is_browser_host_tool;
 use crate::ui_text::{self, CONSENT_WAIT_LOG, WAITING_PERMISSION_STATUS};
 
 const WAITING_STATUS: &str = WAITING_PERMISSION_STATUS;
@@ -41,13 +43,24 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     pub(super) fn held_for_consent(&mut self, name: &str, action: &Value, now: Instant) -> bool {
+        if self.approvals.headless && is_browser_host_tool(name) {
+            return false;
+        }
         let Some((request, view)) = self.consent_request(name, action) else {
             return false;
         };
-        if self.approvals.decide(&mut self.state.grants, &request) == GateDecision::Allow {
+        if self.refuses_denial_workaround(name, &request, now) {
+            return true;
+        }
+        let effect = self.rule_effect(name, action);
+        if self
+            .approvals
+            .decide(&mut self.state.grants, &request, effect)
+            == GateDecision::Allow
+        {
             return false;
         }
-        if self.smart_allows(name, action, &request) {
+        if effect != Some(RuleEffect::Ask) && self.smart_allows(name, action, &request) {
             return false;
         }
         if self.refuses_after_denials(name, now) {

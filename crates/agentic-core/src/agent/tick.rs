@@ -12,7 +12,6 @@ use super::reply_slot::take_slot;
 use super::runtime::{AgentRuntime, STALL_TICK_LIMIT};
 use crate::ui_text::RETRY_STEP_LOG;
 const CONTEXT_HANDOFF: &str = "API/context limit";
-const RECOVERY_HANDOFF: &str = "model error recovery";
 const MODEL_HANDOFF_DELAY: Duration = Duration::from_secs(3);
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
@@ -44,6 +43,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             return;
         }
         if !self.state.running {
+            self.stop_idle_processes();
             self.run_curator_check();
             self.run_due_schedule(now);
             return;
@@ -137,10 +137,6 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 self.apply_effect(effect, now);
             }
             ReplyEffect::ModelGaveUp(error) => {
-                if self.trigger_handoff(None, RECOVERY_HANDOFF, now) {
-                    self.state.pending_at = Some(now + MODEL_HANDOFF_DELAY);
-                    return;
-                }
                 pause_for_model_error(&mut self.state, &error, &self.ui);
             }
             ReplyEffect::EmptyReplyFallback(models) => self.switch_after_empty_reply(models, now),

@@ -48,3 +48,14 @@ pub async fn cached_web_extract(
         .get_or_fetch(trimmed, || web_extract(trimmed, policy))
         .await
 }
+
+pub async fn cached_web_extract_report(
+    cache: &ExtractCache,
+    url: &str,
+    policy: &FetchPolicy,
+) -> String {
+    match cached_web_extract(cache, url, policy).await {
+        Ok(page) => format!("web_extract '{url}':\n{page}"),
+        Err(error) => format!("web_extract '{url}' error: {error}"),
+    }
+}

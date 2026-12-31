@@ -6,13 +6,11 @@ use agentic_core::ui_text::{
     CHAT_ECHO_LOG, Locale, RUNNING_STATUS, active_locale, localize, render, set_active_locale,
 };
 
-const FORM_BASE_URL: &str = "http://127.0.0.1:8080/v1";
 const FORM_SANDBOX: &str = "auto";
 const INDONESIAN_RUNNING: &str = "Berjalan";
 
 fn form_with_locale(locale: &str) -> SettingsForm {
     SettingsForm {
-        base_url: FORM_BASE_URL.into(),
         sandbox_mode: FORM_SANDBOX.into(),
         locale: locale.into(),
         ..SettingsForm::default()

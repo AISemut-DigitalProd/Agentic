@@ -30,15 +30,18 @@ pub(super) fn orchestration_tools() -> Vec<Value> {
         ),
         tool(
             "delegate_task",
-            "Run an isolated sub-agent for research, web extraction, file work, or analysis (max 2 concurrent). In orchestration mode, optionally set role (researcher/coder/analyst/reviewer), pass inline context, and pick a worker model.",
+            "Run an isolated sub-agent for research, web extraction, file work, or analysis (max 2 concurrent). In orchestration mode, optionally set role (researcher/coder/analyst/reviewer), pass inline context, and pick a worker model. Set background to true to get a handle immediately and keep working; then pass poll or cancel with that handle instead of a goal.",
             json!({
                 "goal": { "type": "string" },
                 "role": { "type": "string", "description": "Subtask role: researcher, coder, analyst, reviewer, worker" },
                 "context": { "type": "string", "description": "Inline data, notes, or snippet to hand to the worker" },
                 "url": { "type": "string" },
-                "worker": { "type": "string", "description": "Preferred worker model label (optional)" }
+                "worker": { "type": "string", "description": "Preferred worker model label (optional)" },
+                "background": { "type": "boolean", "description": "Start the sub-agent in the background and return a handle at once." },
+                "poll": { "type": "string", "description": "Handle of a background sub-agent whose status or report to fetch." },
+                "cancel": { "type": "string", "description": "Handle of a background sub-agent to stop." }
             }),
-            &["goal"],
+            &[],
         ),
         tool(
             "schedule",

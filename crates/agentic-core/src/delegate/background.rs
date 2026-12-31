@@ -1,8 +1,9 @@
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex};
 
 use serde_json::{Value, json};
 use tokio::runtime::Handle;
+use tokio::task::AbortHandle;
 
 use super::brief::{DelegateBrief, worker_messages, worker_report};
 use super::contract::run_contracted;
@@ -29,10 +30,17 @@ impl BackgroundResult {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum BackgroundStatus {
+    Running,
+    Finished(String),
+    Unknown,
+}
+
 #[derive(Default)]
 struct State {
     next: usize,
-    running: usize,
+    running: HashMap<String, AbortHandle>,
     finished: VecDeque<BackgroundResult>,
 }
 
@@ -53,7 +61,7 @@ impl BackgroundDelegates {
     }
 
     pub fn running(&self) -> usize {
-        self.state.lock().unwrap().running
+        self.state.lock().unwrap().running.len()
     }
 
     pub fn start(
@@ -62,14 +70,39 @@ impl BackgroundDelegates {
         models: Vec<ModelSpec>,
         schema: Option<Value>,
     ) -> Result<String, String> {
-        let handle = self.reserve()?;
+        let mut state = self.state.lock().unwrap();
+        if state.running.len() >= MAX_ACTIVE_WORKERS {
+            return Err(BACKGROUND_LIMIT_ERROR.to_string());
+        }
+        state.next += 1;
+        let handle = format!("{HANDLE_PREFIX}{}", state.next);
         let this = self.clone();
         let id = handle.clone();
-        self.runtime.spawn(async move {
+        let task = self.runtime.spawn(async move {
             let report = this.execute(brief, models, schema).await;
             this.finish(BackgroundResult { handle: id, report });
         });
+        state.running.insert(handle.clone(), task.abort_handle());
         Ok(handle)
+    }
+
+    pub fn poll(&self, handle: &str) -> BackgroundStatus {
+        let state = self.state.lock().unwrap();
+        if state.running.contains_key(handle) {
+            return BackgroundStatus::Running;
+        }
+        match state.finished.iter().find(|result| result.handle == handle) {
+            Some(result) => BackgroundStatus::Finished(result.report.clone()),
+            None => BackgroundStatus::Unknown,
+        }
+    }
+
+    pub fn cancel(&self, handle: &str) -> bool {
+        let Some(task) = self.state.lock().unwrap().running.remove(handle) else {
+            return false;
+        };
+        task.abort();
+        true
     }
 
     pub fn take_for_new_turn(&self, turn_active: bool) -> Vec<BackgroundResult> {
@@ -79,20 +112,11 @@ impl BackgroundDelegates {
         self.state.lock().unwrap().finished.drain(..).collect()
     }
 
-    fn reserve(&self) -> Result<String, String> {
-        let mut state = self.state.lock().unwrap();
-        if state.running >= MAX_ACTIVE_WORKERS {
-            return Err(BACKGROUND_LIMIT_ERROR.to_string());
-        }
-        state.running += 1;
-        state.next += 1;
-        Ok(format!("{HANDLE_PREFIX}{}", state.next))
-    }
-
     fn finish(&self, result: BackgroundResult) {
         let mut state = self.state.lock().unwrap();
-        state.running -= 1;
-        state.finished.push_back(result);
+        if state.running.remove(&result.handle).is_some() {
+            state.finished.push_back(result);
+        }
     }
 
     async fn execute(

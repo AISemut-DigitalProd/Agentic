@@ -49,7 +49,6 @@ pub const ENTRIES: &[Entry] = &[
         "Tersimpan, tetapi model gagal dimuat: {error}",
     ),
     ("settings_save_failed_message", "Gagal menyimpan: {error}"),
-    ("settings_testing_message", "Menguji koneksi…"),
     ("settings_connected_message", "Terhubung ke {name}"),
     ("settings_test_failed_message", "Gagal: {error}"),
     (

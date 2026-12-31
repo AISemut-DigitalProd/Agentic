@@ -16,6 +16,7 @@ use super::payload::build_payload;
 use super::reply_scrub::scrub_reply;
 use super::route::route_models;
 use super::stream_reader::ChunkSink;
+use super::text_mode::text_mode_request;
 use super::transport::send_once;
 use super::usage_counts::fill_missing_usage;
 use crate::cli_agents::{is_cli_base_url, run_cli_chat};
@@ -131,7 +132,8 @@ async fn try_cli_model(
     sink: Option<&mut ChunkSink<'_>>,
 ) -> Result<ChatReply, LlmError> {
     let cli_spec = spec.clone();
-    let messages = request.messages.clone();
+    let messages = text_mode_request(request, false)
+        .map_or_else(|| request.messages.clone(), |text| text.messages);
     let mut reply =
         tokio::task::spawn_blocking(move || run_cli_chat(&cli_spec, &messages, &mut |_: Chunk| {}))
             .await
@@ -153,6 +155,8 @@ async fn attempt(
     sink: Option<&mut ChunkSink<'_>>,
 ) -> Result<ChatReply, LlmError> {
     let tools: &[Value] = if with_tools { &request.tools } else { &[] };
+    let text_request = text_mode_request(request, with_tools);
+    let request = text_request.as_ref().unwrap_or(request);
     if let Some(sink) = sink {
         return stream_with_ladder(client, request, spec, tools, sink).await;
     }

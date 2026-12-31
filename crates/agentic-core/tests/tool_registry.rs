@@ -135,7 +135,7 @@ fn mcp_server_tools_are_adapted_with_schema_validation() {
     assert!(registry.admit(REMOTE_LABEL, &json!({"path": "a"})) != Admission::Unregistered);
     let missing = rejection_message(registry.admit(REMOTE_LABEL, &json!({})));
     assert!(missing.contains("path"));
-    let wrong = rejection_message(registry.admit(REMOTE_LABEL, &json!({"path": 3})));
+    let wrong = rejection_message(registry.admit(REMOTE_LABEL, &json!({"path": ["a"]})));
     assert!(wrong.contains("must be string"));
 }
 

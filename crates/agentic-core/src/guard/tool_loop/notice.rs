@@ -5,9 +5,11 @@ pub enum LoopSignal {
     ExactFailureWarning,
     SameToolFailureWarning,
     NoProgressWarning,
+    CycleWarning,
     ExactFailureBlock,
     NoProgressBlock,
     SameToolFailureHalt,
+    CycleHalt,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -31,9 +33,11 @@ impl LoopSignal {
             Self::ExactFailureWarning => "repeated_exact_failure_warning",
             Self::SameToolFailureWarning => "same_tool_failure_warning",
             Self::NoProgressWarning => "no_progress_warning",
+            Self::CycleWarning => "alternating_call_cycle_warning",
             Self::ExactFailureBlock => "repeated_exact_failure_block",
             Self::NoProgressBlock => "no_progress_block",
             Self::SameToolFailureHalt => "same_tool_failure_halt",
+            Self::CycleHalt => "alternating_call_cycle_halt",
         }
     }
 }
@@ -57,11 +61,17 @@ impl ToolLoopNotice {
             LoopSignal::NoProgressWarning => format!(
                 "{tool} returned the same result {count} times. Use the result already provided or change the arguments instead of repeating it unchanged."
             ),
+            LoopSignal::CycleWarning => format!(
+                "The calls [{tool}] have repeated in the same order {count} times with identical arguments and results. This looks like a loop; stop alternating and change approach: use what you already have, try different arguments or a different tool, or explain the blocker."
+            ),
             LoopSignal::ExactFailureBlock => format!(
                 "{tool} was not run again: the same call failed {count} times with identical arguments. Stop retrying it unchanged; change strategy or explain the blocker."
             ),
             LoopSignal::NoProgressBlock => format!(
                 "{tool} was not run again: the same call returned the same result {count} times. Use the result already provided or try different arguments or a different tool."
+            ),
+            LoopSignal::CycleHalt => format!(
+                "The calls [{tool}] repeated in the same order {count} times with identical results and no progress. The run is stopping so a person can choose a different approach; report honestly what was tried and what is still unresolved."
             ),
             LoopSignal::SameToolFailureHalt => format!(
                 "{tool} failed {count} times in this run. Stop retrying the same failing tool path; the run is stopping so a person can choose a different approach."

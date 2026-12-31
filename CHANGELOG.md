@@ -4,18 +4,47 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+
+- Permission rules: `permissions.json` in the app data folder holds `deny`, `ask` and `allow` lists of `{"tool", "match"}` globs. Deny beats every mode including allow-all, `--yes` and smart approval; ask always prompts; allow skips the prompt except for External actions.
+- Project trust: a folder's `AGENTS.md`, `.agentic/shell-hooks.json` and `.mcp.json` load only after the folder is trusted. `agentic trust [path]` records trust; untrusted folders are skipped with one notice line.
+- Repeated-call guard: a third identical tool call in one run is not executed and the model is told to answer with what it has or change approach; `web_search` is refused after 8 calls in a run.
+- `agentic run --fork <run-id>` starts a new run from a copy of a saved run's history with the new task; the original run stays unchanged. It cannot be combined with `--resume` or `--continue`.
+
 ### Changed
 
 - The agent's instructions are rewritten as a clear behavior guide: who it is, how it works (understand, plan, act, check, answer), how it thinks, how it talks to the user, tool use, safety, and plain Do and Don't lists.
 - The agent replies in the language the user writes in and leads with the answer instead of a report about it.
 - Simple requests are answered directly; a plan is made only for multi-step tasks.
 - Desktop and file tool descriptions describe the Linux tools (tesseract OCR, desktop entries) instead of macOS.
+- Model setup is provider first: pick a provider, paste the API key and pick a model from the list the provider returns for that key. The URL field shows only for Custom.
+- A model retry keeps the same step number and shows a short error without the "All models failed" prefix or log path.
+- Switching provider no longer carries the previous provider's saved key to the new one.
 - When every configured model is a free one (`:free` or `openrouter/free`), the background memory review is skipped and long histories are shortened offline, so the shared free daily quota goes to the task itself.
+- Models live on one "Model AI" page: a list of connections, each with its own provider, key and backup keys. Add, edit, remove or make any of them primary; the order is the fallback chain.
+- The first-run card in chat opens the same add-model form and returns to chat after the first save.
+- Settings no longer holds a model card. It shows the primary model with a "Kelola model" button, and embeddings, sandbox and Mixture of Agents sit under "Lanjutan".
+- The old "Model AI" page is now "Hemat & katalog" with saving mode and the model catalog only.
+- The chat model picker hides "Otomatis" when only one model exists and ends with "Kelola model…".
+
+- A reply with no tool call is the final answer. The prompt now tells the model to answer in plain text when finished (the `done` action still works), to batch independent tool calls, and not to narrate calls the user can already see.
+- The default step budget is 90. At 80% the model is told to stop discovery and finish, and it gets one last call after the limit before the run pauses.
+- Model retries wait with jittered exponential backoff (2s up to 60s) and honor a Retry-After hint; errors are sorted into rate limit, overloaded, quota, auth, context overflow or other in one place.
+- The JSON action catalog is sent only to models without native tool calling, so tool-calling models see a short prompt and real tools.
+- On the last allowed step a reply with text is taken as the final answer even if it also asks for tools.
+- Long histories are compressed later (60 messages or 100k characters) into a sectioned summary: objective, requirements, decisions, work state, next move, files and URLs.
+- A web search that returns nothing no longer counts as gathered evidence, so the agent cannot answer from an empty page.
+- The CLI prints the final answer once.
+- The reply footer shows only the run time; the step count stays in the step group.
 
 ### Added
 
+- A short "Beralih ke model" line shows when the agent moves to another model.
 - The model's reasoning stays in the step list as a collapsible "Pemikiran" row after it finishes.
+- Z.ai (GLM) provider preset.
+- The model list is loaded from the provider's `/models` endpoint with the entered or saved key.
 - A follow-through check: a final reply that only announces its next step is sent back once to do that work.
+- Slash commands in the chat box: /new, /stop, /retry, /model, /models, /settings, /skills, /memory, /history, /usage, /copy and /help, with a filtered menu while typing.
 
 ## [0.1.1]
 

@@ -1,14 +1,17 @@
 const SETTINGS_SAVED_PLACEHOLDER = 'tersimpan — ketik untuk mengganti';
 const SETTINGS_EMPTY_KEY_PLACEHOLDER = 'belum ada';
 const SETTINGS_PLAINTEXT_WARNING = 'Keyring sistem tidak tersedia, jadi API key tersimpan sebagai teks biasa di folder data aplikasi (hanya bisa dibaca akun Anda). Pasang dan buka keyring, misalnya GNOME Keyring atau KWallet, lalu simpan ulang agar key dipindah ke sana.';
-const SETTINGS_MODEL_CARD = { title: 'Model utama', description: 'Model AI yang menjalankan agent.' };
-const SETTINGS_EMBED_CARD = { title: 'Embeddings', description: 'Dipakai untuk pencarian memori yang cerdas.' };
+const SETTINGS_MODEL_CARD = { title: 'Model AI', description: 'Model yang menjalankan agent.' };
+const SETTINGS_EMBED_CARD = { title: 'Embeddings', description: 'Dipakai untuk pencarian memori yang cerdas.', advanced: true };
+const SETTINGS_EXECUTION_CARD = { title: 'Eksekusi', description: 'Isolasi kode dan gabungan beberapa model.', advanced: true };
+const SETTINGS_ADVANCED_LABEL = 'Lanjutan';
+const SETTINGS_NO_MODEL_TEXT = 'Belum ada model. Tambahkan penyedia dan API key dulu.';
 const SETTINGS_AGENT_CARD = { title: 'Agen', description: 'Cara agent bekerja di komputer Anda.' };
 const SETTINGS_SAFETY_CARD = { title: 'Keamanan', description: 'Lapisan pengaman sebelum agent bertindak.' };
 const SETTINGS_VOICE_CARD = { title: 'Suara', description: 'Menyalin suara menjadi teks dan narasi aksi agent.' };
 const SETTINGS_LOCALE_LABELS = { id: 'Bahasa Indonesia', en: 'English' };
 const SETTINGS_TOGGLES = [
-  { key: 'mixtureEnabled', label: 'Mixture of Agents', hint: 'Beberapa model menjawab bersamaan lalu digabung. Lebih teliti, lebih mahal.', card: SETTINGS_AGENT_CARD },
+  { key: 'mixtureEnabled', label: 'Mixture of Agents', hint: 'Beberapa model menjawab bersamaan lalu digabung. Lebih teliti, lebih mahal.', card: SETTINGS_EXECUTION_CARD },
   { key: 'autoAllow', label: 'Izinkan otomatis tanpa bertanya', hint: 'Agent langsung bertindak tanpa meminta persetujuan. Pakai dengan hati-hati.', card: SETTINGS_AGENT_CARD },
   { key: 'smartApproval', label: 'Persetujuan pintar', hint: 'AI membantu menilai aksi berisiko sebelum menanyakan Anda.', card: SETTINGS_SAFETY_CARD },
   { key: 'mcpOsvCheck', label: 'Cek malware server MCP', hint: 'Periksa paket server MCP terhadap database kerentanan.', card: SETTINGS_SAFETY_CARD },
@@ -17,10 +20,6 @@ const SETTINGS_TOGGLES = [
   { key: 'voiceNarration', label: 'Narasi suara', hint: 'Agent menyebutkan aksinya dengan suara. Langsung berlaku, tanpa memuat ulang model.', card: SETTINGS_VOICE_CARD }
 ];
 const SETTINGS_TEXT_FIELDS = [
-  { key: 'label', label: 'Nama model', hint: 'Nama yang tampil di pemilih model.', card: SETTINGS_MODEL_CARD },
-  { key: 'baseUrl', label: 'URL model', hint: 'Alamat API yang kompatibel dengan OpenAI.' },
-  { key: 'model', label: 'ID model', hint: 'Contoh: gpt-4o atau nama model di server Anda.' },
-  { key: 'apiKey', label: 'API key', secret: 'apiKeySaved', hint: 'Disimpan aman, tidak ditampilkan lagi.' },
   { key: 'embedBase', label: 'URL embeddings', card: SETTINGS_EMBED_CARD },
   { key: 'embedModel', label: 'Model embeddings' },
   { key: 'embedApiKey', label: 'API key embeddings', secret: 'embedApiKeySaved' },
@@ -31,7 +30,7 @@ const SETTINGS_PAGE = {
   name: 'settings',
   group: 'system',
   icon: 'cog',
-  description: 'Model AI, embeddings, sandbox, dan keamanan.',
+  description: 'Cara agent bekerja, keamanan, suara, dan opsi lanjutan.',
   title: 'Pengaturan',
   inputs: {},
   mixture: null,
@@ -42,29 +41,51 @@ const SETTINGS_PAGE = {
     this.vaultWarning = pgEl('div', 'pg-status sys-warn', SETTINGS_PLAINTEXT_WARNING);
     this.vaultWarning.setAttribute('role', 'status');
     this.vaultWarning.hidden = true;
-    this.form.append(this.vaultWarning);
+    this.form.append(this.vaultWarning, this.buildModelSummary());
+    this.advanced = pgEl('details', 'pg-advanced');
+    this.advanced.append(pgEl('summary', '', SETTINGS_ADVANCED_LABEL), pgEl('div', 'pg-stack-list'));
+    [SETTINGS_AGENT_CARD, SETTINGS_SAFETY_CARD, SETTINGS_VOICE_CARD].forEach(definition => this.cardFor(definition));
     let card = null;
     SETTINGS_TEXT_FIELDS.forEach(field => {
       if (field.card) card = this.cardFor(field.card);
       this.addTextField(card, field);
     });
-    SETTINGS_PROVIDER.mount(this.cardFor(SETTINGS_MODEL_CARD), this.inputs);
+    SETTINGS_CURATOR.setup(this.cardFor(SETTINGS_CURATOR_CARD));
     this.addSandboxField();
     this.addLocaleField();
     this.addToggles();
+    this.form.append(this.advanced);
     this.addActions();
     view.body.append(this.form);
+  },
+  buildModelSummary() {
+    const card = pgCard(SETTINGS_MODEL_CARD.title, SETTINGS_MODEL_CARD.description);
+    this.modelSummary = pgEl('div', 'pg-status');
+    const actions = pgEl('div', 'pg-actions');
+    actions.append(pgButton('Kelola model', 'secondary', () => pgOpen(MODELS_PAGE), 'cpu'));
+    card.append(this.modelSummary, actions);
+    return card;
+  },
+  showModelSummary(settings) {
+    const configured = Boolean(String(settings.baseUrl ?? '').trim());
+    if (!configured) {
+      this.modelSummary.textContent = SETTINGS_NO_MODEL_TEXT;
+      return;
+    }
+    const name = String(settings.label || settings.model || '');
+    this.modelSummary.textContent = 'Utama: ' + name + (settings.model && settings.model !== name ? ' (' + settings.model + ')' : '');
   },
   cardFor(definition) {
     if (this.cards.has(definition)) return this.cards.get(definition);
     const card = pgCard(definition.title, definition.description);
     this.cards.set(definition, card);
-    this.form.append(card);
+    if (definition.advanced) this.advanced.lastChild.append(card);
+    else this.form.append(card);
     return card;
   },
   addSandboxField() {
     this.sandbox = pgEl('select', 'pg-input');
-    this.cardFor(SETTINGS_AGENT_CARD).append(pgField('Mode sandbox Python', this.sandbox, 'Seberapa terisolasi kode Python yang dijalankan agent.'));
+    this.cardFor(SETTINGS_EXECUTION_CARD).append(pgField('Mode sandbox Python', this.sandbox, 'Seberapa terisolasi kode Python yang dijalankan agent.'));
   },
   addLocaleField() {
     this.locale = pgEl('select', 'pg-input');
@@ -80,8 +101,7 @@ const SETTINGS_PAGE = {
   addActions() {
     const actions = pgEl('div', 'pg-actions');
     actions.append(
-      pgButton('Simpan', 'primary', () => send({ op: 'settingsSave', form: this.values() }), 'check'),
-      pgButton('Tes koneksi', 'secondary', () => send({ op: 'settingsTest', form: this.values() }), 'zap')
+      pgButton('Simpan', 'primary', () => send({ op: 'settingsSave', form: this.values() }), 'check')
     );
     this.status = pgEl('div', 'pg-status');
     this.status.hidden = true;
@@ -102,7 +122,10 @@ const SETTINGS_PAGE = {
     SETTINGS_TEXT_FIELDS.forEach(field => { form[field.key] = this.inputs[field.key].value.trim(); });
     return form;
   },
-  open() { send({ op: 'settingsPage' }); }
+  open() {
+    send({ op: 'settingsPage' });
+    send({ op: 'curatorStatus' });
+  }
 };
 
 function settingsFill(settings) {
@@ -115,7 +138,7 @@ function settingsFill(settings) {
     input.value = '';
     input.placeholder = settings[field.secret] ? SETTINGS_SAVED_PLACEHOLDER : SETTINGS_EMPTY_KEY_PLACEHOLDER;
   });
-  SETTINGS_PROVIDER.fill(settings.providers);
+  SETTINGS_PAGE.showModelSummary(settings);
   const modes = Array.isArray(settings.sandboxModes) ? settings.sandboxModes : [];
   SETTINGS_PAGE.sandbox.replaceChildren(...modes.map(mode => {
     const option = pgEl('option', '', mode);

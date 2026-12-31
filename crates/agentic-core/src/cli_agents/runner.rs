@@ -10,7 +10,8 @@ use crate::agent::{CompletionEvent, Failure, Observation, ToolTrace};
 use crate::safety::fence_untrusted_content;
 
 pub const TOOL_NAME: &str = "ask_cli_agent";
-const DISABLED_REPORT: &str = "is not enabled. Ask the user to enable it in Settings → AI & Models → CLI Agents, or answer without it.";
+const DISABLED_REPORT: &str =
+    "is not enabled. Ask the user to enable it in the CLI Agents page, or answer without it.";
 
 #[derive(Debug, Clone)]
 pub struct CliAgentRunner {

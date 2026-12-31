@@ -18,6 +18,16 @@ pub struct EndpointCapabilities {
     pub total_slots: Option<usize>,
 }
 
+pub async fn fetch_model_ids(
+    http: &reqwest::Client,
+    base_url: &str,
+    api_key: &str,
+) -> Result<Vec<String>, String> {
+    let base = base_url.trim_end_matches('/');
+    let models = get_json(http, &format!("{base}{MODELS_PATH}"), api_key).await?;
+    Ok(model_ids(&model_rows(&models)))
+}
+
 pub async fn probe_capabilities(
     http: &reqwest::Client,
     base_url: &str,
@@ -25,12 +35,9 @@ pub async fn probe_capabilities(
 ) -> Result<EndpointCapabilities, String> {
     let base = base_url.trim_end_matches('/');
     let models = get_json(http, &format!("{base}{MODELS_PATH}"), api_key).await?;
-    let rows = models["data"].as_array().cloned().unwrap_or_default();
+    let rows = model_rows(&models);
     let mut caps = EndpointCapabilities {
-        model_ids: rows
-            .iter()
-            .filter_map(|row| row["id"].as_str().map(str::to_string))
-            .collect(),
+        model_ids: model_ids(&rows),
         context_tokens: rows.iter().find_map(context_from_model),
         vision: rows.iter().any(model_accepts_images),
         total_slots: None,
@@ -52,6 +59,16 @@ pub fn apply_capabilities(spec: &mut ModelSpec, caps: &EndpointCapabilities) {
     if !spec.vision {
         spec.vision = caps.vision;
     }
+}
+
+fn model_rows(models: &Value) -> Vec<Value> {
+    models["data"].as_array().cloned().unwrap_or_default()
+}
+
+fn model_ids(rows: &[Value]) -> Vec<String> {
+    rows.iter()
+        .filter_map(|row| row["id"].as_str().map(str::to_string))
+        .collect()
 }
 
 fn context_from_model(row: &Value) -> Option<u32> {

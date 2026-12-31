@@ -14,7 +14,7 @@ use crate::approval::refuse_credential_entry;
 use crate::tool_registry::{Admission, ToolRegistry};
 use crate::tools::{changes_page_state, describe_action, tool_call_to_action};
 use crate::ui_text::{
-    self, DISPATCH_DONE_LOG, DISPATCH_QUESTION_LOG, DISPATCH_STOP_LOG, DONE_STATUS, STOPPED_STATUS,
+    self, DISPATCH_QUESTION_LOG, DISPATCH_STOP_LOG, DONE_STATUS, STOPPED_STATUS,
     WAITING_REPLY_STATUS,
 };
 
@@ -43,7 +43,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
 
     pub(super) fn take_next_call(&mut self) -> Option<Value> {
         let call = self.state.tool_queue.pop_front()?;
-        let action = tool_call_to_action(&call.name, &call.arguments);
+        let arguments = self.repaired_arguments(&call.name, &call.arguments);
+        let action = tool_call_to_action(&call.name, &arguments);
         self.state.loaded_tools.insert(call.name);
         self.state.active_tool_call_id = Some(call.id);
         Some(action)
@@ -75,10 +76,16 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
 
     pub(super) fn admit_action(&mut self, name: &str, action: &Value, now: Instant) -> bool {
         self.state.tool_loop.clear_pending();
+        if self.plan_mode_refuses(name, action, now) {
+            return false;
+        }
         let guarded =
             self.state.grants.allow_once.is_none() && !UNSUMMARIZED_ACTIONS.contains(&name);
         if guarded {
             self.state.last_summary = format!("{name} {}", describe_action(action));
+            if self.refuses_repeated_call(name, action, now) {
+                return false;
+            }
             if !self.tool_loop_allows(name, action, now) {
                 return false;
             }
@@ -94,13 +101,8 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             self.apply_outcome(ActionOutcome::Continue { observation }, now);
             return false;
         }
-        if let Some(message) = self.reject_live_mcp_action(name, action) {
-            self.apply_outcome(
-                ActionOutcome::Continue {
-                    observation: message,
-                },
-                now,
-            );
+        if let Some(observation) = self.reject_live_mcp_action(name, action) {
+            self.apply_outcome(ActionOutcome::Continue { observation }, now);
             return false;
         }
         if let Some(refusal) = refuse_credential_entry(name, action) {
@@ -138,19 +140,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 self.launch_queued_delegate(now);
             }
             ActionOutcome::Handled => {}
-            ActionOutcome::Done { summary } => {
-                self.settle_skills(true);
-                self.reflect_on_done();
-                if self.state.active_tool_call_id.is_some() {
-                    push_observation(&mut self.state, format!("ok: done {summary}"));
-                }
-                self.state.final_answer = Some(summary.clone());
-                self.finish_run(DONE_STATUS);
-                self.ui.log(&ui_text::render(
-                    DISPATCH_DONE_LOG,
-                    &[("summary", &summary)],
-                ));
-            }
+            ActionOutcome::Done { summary } => self.complete_run(summary, now),
             ActionOutcome::AskUser { question } => self.wait_for_answer(question),
             ActionOutcome::Pause {
                 observation,
@@ -194,5 +184,6 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self.state.pending_at = None;
         set_status(&mut self.state, &self.ui, status);
         self.save_run(status == DONE_STATUS);
+        self.run_end_shell_hooks(status);
     }
 }

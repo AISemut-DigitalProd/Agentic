@@ -50,7 +50,7 @@ async fn search_without_results_says_so() {
         .await;
     let endpoint = format!("{}/html/", server.uri());
     let report = web_search_report(&endpoint, "zzz", 5, &local_policy()).await;
-    assert_eq!(report, "web_search 'zzz':\nNo search results for 'zzz'.");
+    assert!(report.starts_with("web_search 'zzz':\nNo search results for 'zzz'.\nGATHER GATE"));
 }
 
 #[tokio::test]

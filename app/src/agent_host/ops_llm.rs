@@ -13,7 +13,7 @@ use super::ops_pages_settings::agent_running;
 use super::panel_ui::emit;
 use super::primary_key::primary_key_status;
 use super::setup::spawn_setup;
-use super::{AgentHost, ops_llm_catalog, ops_llm_saving};
+use super::{AgentHost, ops_llm_catalog, ops_llm_saving, ops_models};
 use crate::state::AppState;
 
 const KEYS_EVENT: &str = "llmKeys";
@@ -30,7 +30,8 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
         "llmKeysRemove" => remove_key(app, payload),
         _ => {
             return ops_llm_saving::handle(app, op, payload)
-                || ops_llm_catalog::handle(app, op, payload);
+                || ops_llm_catalog::handle(app, op, payload)
+                || ops_models::handle(app, op, payload);
         }
     }
     true

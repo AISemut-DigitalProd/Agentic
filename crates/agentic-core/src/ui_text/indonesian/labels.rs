@@ -29,10 +29,16 @@ pub const ENTRIES: &[Entry] = &[
     ),
     (
         "no_models_error",
-        "Belum ada model AI yang diatur. Buka Sistem → Model AI.",
+        "Belum ada model AI yang terhubung. Buka halaman Model AI lalu tambahkan model.",
     ),
     (
         "connection_timeout_error",
         "Waktu habis menunggu jawaban model.",
     ),
+    ("model_name_required_error", "Pilih atau isi nama model."),
+    (
+        "model_label_taken_error",
+        "Nama tampilan ini sudah dipakai model lain.",
+    ),
+    ("model_entry_missing_error", "Model tidak ditemukan."),
 ];

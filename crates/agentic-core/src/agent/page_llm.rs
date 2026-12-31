@@ -118,8 +118,16 @@ impl LlmPort for PageAwareLlm {
         self.inner.has_fallback(skip)
     }
 
+    fn rotates_models(&self) -> bool {
+        self.inner.rotates_models()
+    }
+
     fn set_loaded_tools(&self, names: HashSet<String>) {
         self.inner.set_loaded_tools(names);
+    }
+
+    fn set_plan_mode(&self, enabled: bool) {
+        self.inner.set_plan_mode(enabled);
     }
 
     fn mixture(&self, stage: MixtureStage, messages: Vec<Value>, sink: ReplySlot) -> bool {

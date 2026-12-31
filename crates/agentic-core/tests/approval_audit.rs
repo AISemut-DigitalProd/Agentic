@@ -34,9 +34,9 @@ fn decisions_are_audited_without_arguments() {
     let paths = AppPaths::at(dir.path());
     let approvals = Approvals::from_paths(&paths, false);
     let mut grants = Grants::default();
-    approvals.decide(&mut grants, &request("browser.type", "example.test"));
+    approvals.decide(&mut grants, &request("browser.type", "example.test"), None);
     grants.allow_once = Some(("browser.type".into(), "example.test".into()));
-    approvals.decide(&mut grants, &request("browser.type", "example.test"));
+    approvals.decide(&mut grants, &request("browser.type", "example.test"), None);
     let lines = audit_lines(&paths);
     assert_eq!(lines.len(), 2);
     assert_eq!(
@@ -79,6 +79,10 @@ fn audit_is_cut_after_one_mebibyte() {
 fn auto_allow_setting_skips_the_prompt() {
     let dir = tempdir().unwrap();
     let approvals = Approvals::from_paths(&AppPaths::at(dir.path()), true);
-    let decision = approvals.decide(&mut Grants::default(), &request("file.write", "workspace"));
+    let decision = approvals.decide(
+        &mut Grants::default(),
+        &request("file.write", "workspace"),
+        None,
+    );
     assert_eq!(decision, agentic_core::approval::GateDecision::Allow);
 }

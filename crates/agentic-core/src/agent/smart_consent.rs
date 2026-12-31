@@ -11,7 +11,13 @@ use crate::cli_agents::ASK_CLI_AGENT_TOOL;
 use crate::external::opencli_args;
 use crate::ui_text::{self, SMART_APPROVED_LOG};
 
-const CODE_TOOLS: [&str; 4] = ["execute_python", "execute_rust", "run_code", "run_script"];
+const CODE_TOOLS: [&str; 5] = [
+    "execute_python",
+    "execute_rust",
+    "run_code",
+    "run_script",
+    "shell_start",
+];
 const PROMPT_KEY: &str = "prompt";
 const OPENCLI: &str = "opencli";
 const CODE_KEY: &str = "code";

@@ -11,7 +11,7 @@ mod worktree;
 mod worktree_git;
 
 pub use background::{
-    BACKGROUND_LIMIT_ERROR, BackgroundDelegates, BackgroundResult, HANDLE_PREFIX,
+    BACKGROUND_LIMIT_ERROR, BackgroundDelegates, BackgroundResult, BackgroundStatus, HANDLE_PREFIX,
 };
 pub use brief::{
     CONTEXT_CHARS, DEFAULT_ROLE, DelegateBrief, EXTRACT_CHARS, GOAL_REQUIRED, WORKER_FAILED_MARKER,

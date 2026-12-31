@@ -14,7 +14,6 @@ pub const SETTINGS_SAVED_RELOADING_MESSAGE: &str = "Tersimpan. Memuat ulang mode
 pub const SETTINGS_RELOADED_MESSAGE: &str = "Tersimpan. Model baru siap dipakai.";
 pub const SETTINGS_RELOAD_FAILED_MESSAGE: &str = "Tersimpan, tetapi model gagal dimuat: {error}";
 pub const SETTINGS_SAVE_FAILED_MESSAGE: &str = "Gagal menyimpan: {error}";
-pub const SETTINGS_TESTING_MESSAGE: &str = "Menguji koneksi…";
 pub const SETTINGS_CONNECTED_MESSAGE: &str = "Terhubung ke {name}";
 pub const SETTINGS_TEST_FAILED_MESSAGE: &str = "Gagal: {error}";
 pub const SETTINGS_TEST_HINTED_MESSAGE: &str = "Failed: {hint} Detail: {error}";

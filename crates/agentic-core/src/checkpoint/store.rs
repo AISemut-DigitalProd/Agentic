@@ -7,8 +7,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use super::run_checkpoint::RunCheckpoint;
 use crate::settings::write_private;
 
-const RUN_PREFIX: &str = "run-";
+pub(super) const RUN_PREFIX: &str = "run-";
 const RUN_EXTENSION: &str = "json";
+pub(super) const RUN_SUFFIX: &str = ".json";
 
 static LAST_STAMP: AtomicU64 = AtomicU64::new(0);
 

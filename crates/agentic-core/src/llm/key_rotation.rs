@@ -1,4 +1,3 @@
-use std::future::Future;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
@@ -37,7 +36,9 @@ fn mentions(message: &str, markers: &[&str]) -> bool {
 }
 
 pub fn classify_key_failure(error: &LlmError) -> KeyFailure {
-    if mentions(&error.message, &QUOTA_MARKERS) {
+    if matches!(error.kind, ErrorKind::DailyQuota | ErrorKind::Billing)
+        || mentions(&error.message, &QUOTA_MARKERS)
+    {
         return KeyFailure::QuotaExhausted(error.reset_after);
     }
     if error.kind == ErrorKind::Transient && mentions(&error.message, &RATE_LIMIT_MARKERS) {
@@ -69,21 +70,6 @@ fn apply_failure(pool: &SharedKeyPool, index: usize, failure: KeyFailure) {
         KeyFailure::QuotaExhausted(reset) => guard.record_exhausted(index, now, reset),
         KeyFailure::Rejected => guard.record_rejected(index),
         KeyFailure::Other => {}
-    }
-}
-
-pub async fn with_rotation<T, F, Fut>(pool: &SharedKeyPool, mut attempt: F) -> Result<T, LlmError>
-where
-    F: FnMut(KeyLease) -> Fut,
-    Fut: Future<Output = Result<T, LlmError>>,
-{
-    loop {
-        let lease = lease_key(pool)?;
-        let index = lease.index;
-        let result = attempt(lease).await;
-        if !settle_key(pool, index, &result) {
-            return result;
-        }
     }
 }
 

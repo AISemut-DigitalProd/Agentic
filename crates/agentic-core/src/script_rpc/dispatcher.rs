@@ -5,7 +5,8 @@ use super::limits::{MAX_CALLS_PER_SCRIPT, MAX_OUTPUT_BYTES};
 use super::port::{ApprovalPort, ToolHost};
 use super::protocol::RpcRequest;
 use crate::approval::{
-    Approvals, ConsentRequest, GateDecision, Grants, Risk, carries_bulk_data, host_of_url,
+    Approvals, ConsentRequest, GateDecision, Grants, Risk, RuleEffect, carries_bulk_data,
+    host_of_url,
 };
 
 const URL_ARG: &str = "url";
@@ -85,7 +86,12 @@ impl<'a, H: ToolHost, A: ApprovalPort> Dispatcher<'a, H, A> {
             tool: request.tool.clone(),
             host: consent_host(request, policy),
         };
-        let decision = self.approvals.decide(&mut self.grants, &consent);
+        let subject = request.args.to_string();
+        let effect = self.approvals.rules.effect(&request.tool, &subject);
+        if effect == Some(RuleEffect::Deny) {
+            return Err(ScriptError::NotApproved);
+        }
+        let decision = self.approvals.decide(&mut self.grants, &consent, effect);
         if decision == GateDecision::Allow || self.approver.confirm(&consent) {
             return Ok(());
         }

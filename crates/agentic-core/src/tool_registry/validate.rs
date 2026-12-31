@@ -1,5 +1,6 @@
 use serde_json::{Map, Value};
 
+use super::coerce::repair_arguments;
 use super::spec::ToolSpec;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -9,7 +10,8 @@ pub struct Rejection {
 }
 
 pub fn validate(spec: &ToolSpec, args: &Value) -> Result<(), Rejection> {
-    let Some(detail) = first_problem(spec, args) else {
+    let repaired = repair_arguments(spec, args);
+    let Some(detail) = first_problem(spec, &repaired) else {
         return Ok(());
     };
     let message = spec
@@ -40,7 +42,13 @@ fn missing_field(spec: &ToolSpec, object: &Map<String, Value>) -> Option<String>
 fn wrong_kind(spec: &ToolSpec, object: &Map<String, Value>) -> Option<String> {
     spec.kinds.iter().find_map(|(field, kind)| {
         let value = object.get(field).filter(|value| !value.is_null())?;
-        (!kind.accepts(value)).then(|| format!("field '{field}' must be {}", kind.label()))
+        (!kind.accepts(value)).then(|| {
+            format!(
+                "field '{field}' must be {} but got {}",
+                kind.label(),
+                value_kind(value)
+            )
+        })
     })
 }
 
@@ -56,5 +64,16 @@ fn is_missing(spec: &ToolSpec, value: Option<&Value>) -> bool {
         None | Some(Value::Null) => true,
         Some(Value::String(text)) => spec.reject_blank && text.trim().is_empty(),
         Some(_) => false,
+    }
+}
+
+fn value_kind(value: &Value) -> &'static str {
+    match value {
+        Value::Null => "null",
+        Value::Bool(_) => "boolean",
+        Value::Number(_) => "number",
+        Value::String(_) => "string",
+        Value::Array(_) => "array",
+        Value::Object(_) => "object",
     }
 }

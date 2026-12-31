@@ -52,11 +52,18 @@ impl ApprovalStore {
             .collect()
     }
 
+    pub fn denies(&self, tool: &str, host: &str) -> bool {
+        self.rules()
+            .iter()
+            .any(|rule| !rule.allow && rule.tool == tool && rule.host == host)
+    }
+
     pub fn need(&self, risk: Risk, tool: &str, host: &str) -> Need {
         if risk == Risk::Read {
             return Need::Auto;
         }
-        let granted = can_remember(risk, tool, host)
+        let granted = !self.denies(tool, host)
+            && can_remember(risk, tool, host)
             && self
                 .rules()
                 .iter()

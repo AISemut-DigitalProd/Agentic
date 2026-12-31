@@ -111,7 +111,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let state = &mut self.state;
         state.cycle = cycle;
         state.step = 0;
-        state.model_retries = 0;
+        state.reset_model_retry_streak();
         state.tool_loop.reset();
         state.retry_budget.reset();
         state.tool_queue.clear();

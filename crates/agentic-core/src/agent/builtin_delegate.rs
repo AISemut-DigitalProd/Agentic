@@ -22,11 +22,17 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     pub(super) fn delegate_task(&mut self, action: &Value) -> ActionOutcome {
+        if let Some(outcome) = self.background_request(action) {
+            return outcome;
+        }
         let brief = match DelegateBrief::from_action(action) {
             Ok(brief) => brief,
             Err(observation) => return ActionOutcome::Continue { observation },
         };
-        self.launch_brief(brief)
+        match action["background"].as_bool().unwrap_or_default() {
+            true => self.start_background(brief),
+            false => self.launch_brief(brief),
+        }
     }
 
     pub(super) fn launch_brief(&mut self, brief: DelegateBrief) -> ActionOutcome {

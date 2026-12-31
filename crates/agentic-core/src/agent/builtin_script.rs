@@ -6,12 +6,14 @@ use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use super::script_runner::{ScriptJob, ScriptRunner};
 use crate::code::{MAX_SOURCE_BYTES, SCRIPT_DEFAULT_TIMEOUT, SCRIPT_MAX_TIMEOUT};
+use crate::safety::fence_untrusted_content;
 
 pub const SCRIPT_UNAVAILABLE: &str = "Script sandbox is not configured.";
 pub const SCRIPT_TOO_LARGE: &str = "Script source is too large.";
 pub const SCRIPT_LANGUAGE_UNSUPPORTED: &str = "language must be python or sh.";
 pub const SCRIPT_LANGUAGES: [&str; 2] = ["python", "sh"];
 const SCRIPT_DONE_LOG: &str = "Script finished.";
+const SCRIPT_LABEL: &str = "run_script_output";
 const DEFAULT_LANGUAGE: &str = "python";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
@@ -32,7 +34,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn script_done(&mut self, result: &Value) -> ActionOutcome {
         self.ui.log(SCRIPT_DONE_LOG);
         ActionOutcome::Continue {
-            observation: result.to_string(),
+            observation: fence_untrusted_content(SCRIPT_LABEL, &result.to_string()),
         }
     }
 

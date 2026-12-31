@@ -43,7 +43,7 @@ fn spec_from_schema(tool: &Value) -> ToolSpec {
     let parameters = &tool["function"]["parameters"];
     let spec = ToolSpec::new(name, source_of(name), base_risk(name));
     if name != MCP_CALL {
-        return spec;
+        return typed(spec, parameters);
     }
     let mut spec = spec.require(required_fields(parameters));
     for (field, kind) in kind_map(parameters) {
@@ -52,6 +52,12 @@ fn spec_from_schema(tool: &Value) -> ToolSpec {
         }
     }
     harden_mcp_call(spec)
+}
+
+fn typed(spec: ToolSpec, parameters: &Value) -> ToolSpec {
+    kind_map(parameters)
+        .into_iter()
+        .fold(spec, |spec, (field, kind)| spec.with_kind(&field, kind))
 }
 
 fn harden_mcp_call(spec: ToolSpec) -> ToolSpec {

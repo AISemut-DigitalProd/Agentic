@@ -1,6 +1,7 @@
 pub mod agent;
 pub mod ai_tab;
 pub mod approval;
+pub mod background_process;
 pub mod checkpoint;
 pub mod clarify;
 pub mod cli_agents;
@@ -34,6 +35,7 @@ pub mod openui;
 pub mod output;
 pub mod parental;
 pub mod profiles;
+pub mod project_trust;
 pub mod prompt;
 pub mod replay;
 pub mod safety;

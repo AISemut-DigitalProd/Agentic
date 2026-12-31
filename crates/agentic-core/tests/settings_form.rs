@@ -7,42 +7,27 @@ use agentic_core::settings::{
 #[path = "support/settings_fixture.rs"]
 mod settings_fixture;
 
-use settings_fixture::{
-    EMBED_KEY, NEW_KEY, NEW_LABEL, NEW_SECRET_NAME, OLD_KEY, OLD_SECRET_NAME, form, stored_secrets,
-};
+use settings_fixture::{EMBED_KEY, NEW_KEY, OLD_KEY, OLD_SECRET_NAME, form, stored_secrets};
 
 #[test]
-fn form_fills_main_model_and_agent_fields() {
+fn form_sets_agent_fields_and_leaves_models_alone() {
     let mut settings = AgentSettings::default();
-    let mut secrets = Secrets::default();
+    let mut secrets = stored_secrets();
     apply_form(&form(), &mut settings, &mut secrets).unwrap();
-    let main = &settings.models[0];
-    assert_eq!(main.label, NEW_LABEL);
-    assert_eq!(main.base_url, "http://127.0.0.1:8080/v1");
-    assert_eq!(main.model, "qwen");
     assert_eq!(settings.python_mode, "docker");
     assert!(settings.agent_auto_allow);
-}
-
-#[test]
-fn blank_key_keeps_stored_key_under_new_label() {
-    let mut settings = AgentSettings::default();
-    let mut secrets = stored_secrets();
-    apply_form(&form(), &mut settings, &mut secrets).unwrap();
-    assert_eq!(settings.models[0].api_key, OLD_KEY);
-    assert_eq!(secrets.get(OLD_SECRET_NAME), None);
-}
-
-#[test]
-fn typed_key_replaces_stored_key() {
-    let mut settings = AgentSettings::default();
-    let mut secrets = stored_secrets();
-    let typed = SettingsForm {
-        api_key: NEW_KEY.into(),
-        ..form()
-    };
-    apply_form(&typed, &mut settings, &mut secrets).unwrap();
-    assert_eq!(settings.models[0].api_key, NEW_KEY);
+    assert_eq!(
+        settings.models,
+        AgentSettings::default()
+            .models
+            .into_iter()
+            .map(|mut model| {
+                model.api_key = OLD_KEY.into();
+                model
+            })
+            .collect::<Vec<_>>()
+    );
+    assert_eq!(secrets.get(OLD_SECRET_NAME), Some(OLD_KEY));
 }
 
 #[test]
@@ -103,12 +88,10 @@ fn view_maps_legacy_local_mode_to_bwrap() {
 #[test]
 fn form_debug_redacts_keys() {
     let typed = SettingsForm {
-        api_key: NEW_KEY.into(),
         embed_api_key: EMBED_KEY.into(),
         ..form()
     };
     let printed = format!("{typed:?}");
-    assert!(!printed.contains(NEW_KEY));
     assert!(!printed.contains(EMBED_KEY));
 }
 
@@ -122,10 +105,10 @@ fn saved_form_round_trips_through_store() {
     apply_form(&form(), &mut settings, &mut secrets).unwrap();
     save_secrets(&paths, &secrets).unwrap();
     save_settings(&paths, &settings).unwrap();
-    let reloaded = load_secrets(&paths);
-    assert_eq!(reloaded.get(NEW_SECRET_NAME), Some(OLD_KEY));
-    assert_eq!(reloaded.get(OLD_SECRET_NAME), None);
-    assert_eq!(load_settings(&paths).models[0].api_key, OLD_KEY);
+    assert_eq!(load_secrets(&paths).get(OLD_SECRET_NAME), Some(OLD_KEY));
+    let reloaded = load_settings(&paths);
+    assert_eq!(reloaded.models[0].api_key, OLD_KEY);
+    assert_eq!(reloaded.python_mode, "docker");
     let plain = std::fs::read_to_string(paths.settings_file()).unwrap();
     assert!(!plain.contains(OLD_KEY));
 }

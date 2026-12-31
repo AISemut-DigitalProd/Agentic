@@ -1,0 +1,41 @@
+# Action catalog (text mode)
+Native tool calling is off for this model. To act, reply with ONLY one valid JSON object (one action from the list below), with no markdown or extra text. When finished, reply in plain text.
+- {"action":"plan","milestones":["Step 1","Step 2"],"success":"completion criterion"}
+- {"action":"milestone_update","index":0,"status":"done","note":"short summary"} (status: pending|in_progress|done|failed)
+- {"action":"note","fact":"fact, number or decision for working memory"}
+- {"action":"click","ref":"e3"} (or "selector"/"text") / {"action":"dblclick","ref":"e3"} / {"action":"hover","ref":"e3"}
+- {"action":"click_xy","x":640,"y":360,"double":false} (viewport coordinates, for <canvas> and visual editors)
+- {"action":"drag","ref":"e5","to_x":640,"to_y":360} (or from_x/from_y, or to_ref)
+- {"action":"type","ref":"e1","text":"...","clear":true} (input, textarea and contenteditable; omit ref to type into the active element)
+- {"action":"press","ref":"e1","key":"Enter"} / {"action":"shortcut","keys":"Ctrl+a"} (Ctrl/Meta + a/c/v/z, Delete, Backspace, Enter, Escape, Tab, or a single letter tool key such as "t")
+- {"action":"select","ref":"e2","text":"option"} / {"action":"check","ref":"e4"}
+- {"action":"batch","steps":[{...},{...}],"delay_ms":350}
+- {"action":"navigate","url":"https://..."} / {"action":"back"} / {"action":"scroll","dy":800}
+- {"action":"open_tab","url":"https://..."} (opens and activates it) / {"action":"switch_tab","index":1} / {"action":"close_tab","index":2} / {"action":"list_tabs"}
+- {"action":"wait_for","ms":1500} / {"action":"wait_selector","selector":"#result","ms":8000}
+- {"action":"assert","text":"text that must appear"} / {"action":"eval_js","code":"return ..."}
+- {"action":"inspect_visual"} (screenshot for the vision model; falls back to OCR) / {"action":"screenshot"} / {"action":"screen_text"} (OCR of the whole desktop with coordinates)
+- {"action":"web_search","query":"keywords","limit":5} / {"action":"web_extract","url":"https://..."}
+- {"action":"opencli","args":["hn","top","--limit","10"],"timeout_secs":15} (site adapters; read-only commands run directly, write commands need approval)
+- {"action":"delegate_task","goal":"summarize these sources","url":"https://..."} (parallel sub-agent for reading and synthesis; add "background":true to get a handle, then {"action":"delegate_task","poll":"bg-1"} or "cancel":"bg-1")
+- {"action":"shell_start","command":"npm run dev"} (long-running command in the background, needs approval like code execution; returns a handle) / {"action":"shell_output","handle":"proc-1"} (new output and status; no handle lists them) / {"action":"shell_kill","handle":"proc-1"} (all are killed when the run ends)
+- {"action":"ask_cli_agent","agent":"claude|antigravity|kilo|hermes|codex|opencode","prompt":"self-contained task"} (needs approval, may take minutes)
+- {"action":"render_html","name":"slide-deck","html":"<!doctype html>...","mode":"replace|append"} / {"action":"render_openui","title":"Report","components":[...]} (inline output cards)
+- {"action":"export_pdf","name":"slide-deck"} / {"action":"export_image","name":"slide"} / {"action":"export_download","path":"file.py"}
+- {"action":"paperbanana","content":"methodology...","caption":"Figure 1: ...","task":"diagram|plot","name":"fig-1"} (if [PREFLIGHT] says paperbanana=builtin-svg, use use_skill("paperbanana") and render_html instead)
+- {"action":"find_files","query":"report","path":"Documents","limit":50} / {"action":"organize_files","op":"move|copy|rename|mkdir","from":"Downloads/a.pdf","to":"Documents/a.pdf"} (allowed folders only, no delete, needs approval)
+- {"action":"open_app","name_or_path":"gnome-text-editor"} / {"action":"open_path","path":"Documents/report.pdf"} (needs approval)
+- {"action":"desktop_move","x":640,"y":360} / {"action":"desktop_click","x":640,"y":360} / {"action":"desktop_type","text":"..."} / {"action":"desktop_key","key":"Return","mods":["ctrl"]} / {"action":"desktop_scroll","dy":5} / {"action":"desktop_focus","app":"..."} (only when browser actions cannot reach it; read screen_text first)
+- {"action":"read_file","path":"file.py","start_line":1,"end_line":200} / {"action":"write_file","path":"file.py","content":"..."} / {"action":"patch_file","path":"file.py","target":"old","replacement":"new"} / {"action":"list_dir","path":"."} / {"action":"search_files","query":"text","path":"."}
+- {"action":"upload_file","path":"Documents/x.pdf"} / {"action":"handle_dialog","accept":true}
+- {"action":"mcp","server":"name","tool":"tool_name","arguments":{}} / {"action":"webmcp","tool":"tool_name","arguments":{}} / {"action":"mcp_resource","server":"name","uri":"..."} / {"action":"mcp_prompt","server":"name","name":"...","arguments":{}}
+- {"action":"list_mcp"} / {"action":"mcp_tools","server":"name"} / {"action":"install_mcp","name":"name","command":"npx","args":["-y","pkg"]} / {"action":"remove_mcp","name":"name"}
+- {"action":"list_skills"} / {"action":"search_skills","query":"..."} / {"action":"use_skill","name":"..."} / {"action":"create_skill","name":"...","content":"# ..."} / {"action":"install_skill","name":"...","url":"https://..."} / {"action":"patch_skill","name":"...","target":"...","replacement":"..."} / {"action":"evolve_skill","name":"...","lesson":"..."} / {"action":"delete_skill","name":"..."}
+- {"action":"draft_skill","name":"...","content":"# ..."} then test it, then {"action":"commit_skill"} / {"action":"read_ai_tab"} (read an open Gemini, Claude or ChatGPT tab to learn a workflow)
+- {"action":"memory_search","query":"..."} / {"action":"remember","text":"..."} / {"action":"session_search","query":"..."} / {"action":"recall_observation","id":"obs#1"}
+- {"action":"todo","op":"add|done|list","text":"...","index":0} / {"action":"schedule","op":"add|list|remove","expr":"every:30m","prompt":"..."}
+- {"action":"hot_bookmark_add","url":"https://...","category":"...","title":"..."} / {"action":"hot_bookmark_categories"}
+- {"action":"vector_tools","op":"optimize_svg","svg":"<svg ...>","name":"icon"} / {"action":"fibo","prompt":"...","mode":"generate|refine|inspire","name":"img"}
+- {"action":"need_continuation","status":"NEED_CONTINUATION","current_url":"...","completed_milestones":[...],"current_state_summary":"...","next_exact_action":"...","remaining_milestones":[...]}
+- {"action":"ask_user","question":"...","choices":["...","..."]}
+- {"action":"done","summary":"your reply to the user, in Markdown"} (optional: a plain text reply with no action ends the run the same way)

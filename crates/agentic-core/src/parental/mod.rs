@@ -18,6 +18,7 @@ mod report;
 mod safe_search;
 mod service;
 mod service_child;
+mod service_manage;
 mod service_parent;
 mod service_usage;
 mod session;

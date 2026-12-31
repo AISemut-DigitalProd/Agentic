@@ -89,13 +89,15 @@ fn prose_reply_becomes_the_final_answer_and_stays_in_history() {
 }
 
 #[test]
-fn model_error_backs_off_2_4_8_then_gives_up() {
+fn model_error_backs_off_exponentially_with_jitter_then_gives_up() {
     let mut state = running_state();
     let now = Instant::now();
-    for secs in [2, 4, 8] {
+    for base_secs in [2, 4, 8] {
         let effect = apply_reply(&mut state, Err(UNREACHABLE.into()), now, &NullUi);
         assert_eq!(effect, ReplyEffect::Scheduled);
-        assert_eq!(state.pending_at, Some(now + Duration::from_secs(secs)));
+        let wait = state.pending_at.unwrap() - now;
+        assert!(wait >= Duration::from_secs(base_secs));
+        assert!(wait <= Duration::from_secs(base_secs) * 3 / 2);
     }
     let last = apply_reply(&mut state, Err(UNREACHABLE.into()), now, &NullUi);
     assert_eq!(last, ReplyEffect::ModelGaveUp(UNREACHABLE.into()));

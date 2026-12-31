@@ -26,7 +26,6 @@ pub const ENTRIES: &[Entry] = &[
         SETTINGS_RELOAD_FAILED_MESSAGE,
     ),
     ("settings_save_failed_message", SETTINGS_SAVE_FAILED_MESSAGE),
-    ("settings_testing_message", SETTINGS_TESTING_MESSAGE),
     ("settings_connected_message", SETTINGS_CONNECTED_MESSAGE),
     ("settings_test_failed_message", SETTINGS_TEST_FAILED_MESSAGE),
     ("settings_test_hinted_message", SETTINGS_TEST_HINTED_MESSAGE),

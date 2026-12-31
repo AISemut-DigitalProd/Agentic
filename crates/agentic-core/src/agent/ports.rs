@@ -50,7 +50,13 @@ pub trait LlmPort {
         false
     }
 
+    fn rotates_models(&self) -> bool {
+        false
+    }
+
     fn set_loaded_tools(&self, _names: HashSet<String>) {}
+
+    fn set_plan_mode(&self, _enabled: bool) {}
 
     fn summarize(&self, _messages: Vec<Value>, _sink: ReplySlot) -> bool {
         false

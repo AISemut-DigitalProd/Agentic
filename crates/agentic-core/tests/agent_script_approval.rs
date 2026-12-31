@@ -12,6 +12,7 @@ mod stub_ports;
 use std::time::{Duration, Instant};
 
 use agentic_core::agent::SCRIPT_APPROVAL_TIMEOUT;
+use agentic_core::safety::unfence;
 use script_harness::{BridgeRuntime, Recorded, settle, start};
 use serde_json::{Value, json};
 use stub_ports::tool_contents;
@@ -33,7 +34,7 @@ fn reach_script_approval() -> (BridgeRuntime, Recorded) {
 
 fn script_result(rt: &mut BridgeRuntime) -> Value {
     settle(rt, |rt| !tool_contents(rt).is_empty());
-    serde_json::from_str(&tool_contents(rt)[0]).unwrap()
+    serde_json::from_str(&unfence(&tool_contents(rt)[0])).unwrap()
 }
 
 #[test]

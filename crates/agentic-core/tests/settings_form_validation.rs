@@ -1,6 +1,6 @@
 use agentic_core::settings::{
-    AgentSettings, BASE_URL_REQUIRED_ERROR, BASE_URL_SCHEME_ERROR, EMBED_PAIR_ERROR,
-    EMBED_URL_SCHEME_ERROR, SANDBOX_MODE_ERROR, SettingsForm, apply_form, validate_form,
+    AgentSettings, EMBED_PAIR_ERROR, EMBED_URL_SCHEME_ERROR, SANDBOX_MODE_ERROR, SettingsForm,
+    apply_form, validate_form,
 };
 
 #[path = "support/settings_fixture.rs"]
@@ -11,20 +11,6 @@ use settings_fixture::{form, stored_secrets};
 #[test]
 fn validation_rejects_bad_fields() {
     let cases = [
-        (
-            SettingsForm {
-                base_url: " ".into(),
-                ..form()
-            },
-            BASE_URL_REQUIRED_ERROR,
-        ),
-        (
-            SettingsForm {
-                base_url: "ftp://x".into(),
-                ..form()
-            },
-            BASE_URL_SCHEME_ERROR,
-        ),
         (
             SettingsForm {
                 sandbox_mode: "local".into(),
@@ -59,7 +45,7 @@ fn invalid_form_leaves_settings_untouched() {
     let mut settings = AgentSettings::default();
     let mut secrets = stored_secrets();
     let bad = SettingsForm {
-        base_url: String::new(),
+        sandbox_mode: "local".into(),
         ..form()
     };
     assert!(apply_form(&bad, &mut settings, &mut secrets).is_err());

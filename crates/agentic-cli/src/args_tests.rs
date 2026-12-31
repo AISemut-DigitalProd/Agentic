@@ -20,7 +20,12 @@ fn run_joins_words() {
         parsed,
         Ok(Command::Run {
             task: "open the page".into(),
-            yes: false
+            yes: false,
+            json: false,
+            stream: false,
+            plan: false,
+            max_steps: None,
+            resume: None,
         })
     );
 }
@@ -32,7 +37,12 @@ fn run_accepts_yes_anywhere() {
         parsed,
         Command::Run {
             task: "list files".into(),
-            yes: true
+            yes: true,
+            json: false,
+            stream: false,
+            plan: false,
+            max_steps: None,
+            resume: None,
         }
     );
     assert!(parsed.yes());
@@ -110,4 +120,69 @@ fn help_flags_parse_to_help() {
         assert_eq!(parse(&strings(&[flag])), Ok(Command::Help));
     }
     assert_eq!(Command::Help.info_text(), Some(USAGE));
+}
+
+#[test]
+fn run_reads_json_and_max_steps() {
+    let parsed = parse(&strings(&["run", "--json", "--max-steps", "7", "go"])).unwrap();
+    assert_eq!(
+        parsed,
+        Command::Run {
+            task: "go".into(),
+            yes: false,
+            json: true,
+            stream: false,
+            plan: false,
+            max_steps: Some(7),
+            resume: None,
+        }
+    );
+}
+
+#[test]
+fn run_rejects_bad_max_steps() {
+    assert!(parse(&strings(&["run", "--max-steps", "x", "go"])).is_err());
+    assert!(parse(&strings(&["run", "--max-steps", "0", "go"])).is_err());
+    assert!(parse(&strings(&["run", "go", "--max-steps"])).is_err());
+}
+
+#[test]
+fn run_help_documents_exit_codes() {
+    let parsed = parse(&strings(&["run", "--help"])).unwrap();
+    assert_eq!(parsed, Command::RunHelp);
+    let text = parsed.info_text().unwrap();
+    assert!(text.contains("130") && text.contains("needs input"));
+}
+
+#[test]
+fn run_reads_plan_flag() {
+    let parsed = parse(&strings(&["run", "--plan", "fix", "it"])).unwrap();
+    assert_eq!(
+        parsed,
+        Command::Run {
+            task: "fix it".into(),
+            yes: false,
+            json: false,
+            stream: false,
+            plan: true,
+            max_steps: None,
+            resume: None,
+        }
+    );
+}
+
+#[test]
+fn trust_takes_an_optional_path() {
+    assert_eq!(
+        parse(&strings(&["trust"])),
+        Ok(Command::Trust { path: None })
+    );
+    assert_eq!(
+        parse(&strings(&["trust", "/work/app"])),
+        Ok(Command::Trust {
+            path: Some("/work/app".to_string())
+        })
+    );
+    assert!(parse(&strings(&["trust", "a", "b"])).is_err());
+    assert!(!Command::Trust { path: None }.yes());
 }

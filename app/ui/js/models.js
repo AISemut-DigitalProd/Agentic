@@ -5,6 +5,8 @@ const MODEL_MENU_MIN_HEIGHT = 140;
 const MODEL_MENU_EDGE = 8;
 const MODEL_MENU_GAP = 6;
 const AUTO_MODEL_LABEL = 'auto';
+const MODEL_AUTO_MIN_COUNT = 2;
+const MODEL_MANAGE_LABEL = 'Kelola model…';
 
 let chosenModel = '';
 let modelFilter = '';
@@ -43,7 +45,7 @@ function modelRow(menu, list, label, value) {
 function rebuildModelRows(menu, rows, list) {
   rows.innerHTML = '';
   const q = modelFilter.trim().toLowerCase();
-  rows.appendChild(modelRow(menu, list, 'Otomatis (bergiliran)', ''));
+  if ((list || []).length >= MODEL_AUTO_MIN_COUNT) rows.appendChild(modelRow(menu, list, 'Otomatis (bergiliran)', ''));
   const shown = (list || []).filter(m => !q || String(m).toLowerCase().includes(q));
   shown.forEach(m => rows.appendChild(modelRow(menu, list, m, m)));
   if (!shown.length && q) {
@@ -52,6 +54,18 @@ function rebuildModelRows(menu, rows, list) {
     empty.textContent = 'Tidak ada model yang cocok dengan “' + modelFilter + '”.';
     rows.appendChild(empty);
   }
+  rows.appendChild(manageModelsRow(menu));
+}
+
+function manageModelsRow(menu) {
+  const row = document.createElement('div');
+  row.className = 'mi mmanage';
+  row.textContent = MODEL_MANAGE_LABEL;
+  row.onclick = () => {
+    menu.classList.remove('open');
+    pgOpen(MODELS_PAGE);
+  };
+  return row;
 }
 
 function renderModels(list) {

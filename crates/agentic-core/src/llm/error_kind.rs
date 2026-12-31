@@ -1,6 +1,9 @@
 use std::fmt;
 use std::time::Duration;
 
+use super::error_markers::{is_billing_exhausted, is_daily_quota, specific_error_kind};
+use super::marker_match::contains_any;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ErrorKind {
     Transient,
@@ -8,6 +11,12 @@ pub enum ErrorKind {
     ToolsUnsupported,
     PermanentModel,
     BadRequest,
+    DailyQuota,
+    Billing,
+    ContentPolicy,
+    PayloadTooLarge,
+    ModelNotFound,
+    ThinkingSignature,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -45,7 +54,6 @@ impl fmt::Display for LlmError {
 }
 
 const HTTP_BAD_REQUEST: u16 = 400;
-const HTTP_PAYLOAD_TOO_LARGE: u16 = 413;
 const HTTP_CLIENT_ERRORS: std::ops::Range<u16> = 400..500;
 const PERMANENT_STATUSES: [u16; 3] = [401, 403, 404];
 const TRANSIENT_STATUSES: [u16; 6] = [408, 429, 500, 502, 503, 504];
@@ -106,33 +114,14 @@ const CONTEXT_OR_LIMIT_MARKERS: [&str; 13] = [
     "quota",
 ];
 
-const QUOTA_EXHAUSTED_MARKERS: [&str; 6] = [
-    "per-day",
-    "per day",
-    "daily_limit",
-    "daily limit",
-    "insufficient_quota",
-    "insufficient credits",
-];
 const RATE_LIMIT_MARKERS: [&str; 4] = ["429", "rate limit", "rate_limit", "too many requests"];
 
-fn contains_any(haystack: &str, markers: &[&str]) -> bool {
-    markers
-        .iter()
-        .any(|marker| contains_marker(haystack, marker))
-}
-
-fn contains_marker(haystack: &str, marker: &str) -> bool {
-    haystack.match_indices(marker).any(|(start, _)| {
-        let before = haystack[..start].chars().next_back();
-        let after = haystack[start + marker.len()..].chars().next();
-        !before.is_some_and(|c| c.is_ascii_digit()) && !after.is_some_and(|c| c.is_ascii_digit())
-    })
-}
-
 pub fn classify_error(http_status: u16, message: &str) -> ErrorKind {
+    if let Some(kind) = specific_error_kind(http_status, message) {
+        return kind;
+    }
     let lower = message.to_ascii_lowercase();
-    if http_status == HTTP_PAYLOAD_TOO_LARGE || contains_any(&lower, &CONTEXT_LIMIT_MARKERS) {
+    if contains_any(&lower, &CONTEXT_LIMIT_MARKERS) {
         return ErrorKind::ContextLimit;
     }
     if http_status == HTTP_BAD_REQUEST && contains_any(&lower, &TOOLS_UNSUPPORTED_MARKERS) {
@@ -155,7 +144,7 @@ pub fn is_context_or_limit_error(message: &str) -> bool {
 }
 
 pub fn is_quota_exhausted(message: &str) -> bool {
-    contains_any(&message.to_ascii_lowercase(), &QUOTA_EXHAUSTED_MARKERS)
+    is_daily_quota(message) || is_billing_exhausted(message)
 }
 
 pub fn is_rate_limit_error(message: &str) -> bool {

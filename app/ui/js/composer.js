@@ -11,6 +11,8 @@ function submitPrompt(choice) {
   const text = typeof choice === 'string' ? choice : ta.value.trim();
   if (window.agentApprovalPending()) { document.getElementById('apprDeny').focus(); return; }
   if (!text && (!attached || pendingQuestionId !== null)) return;
+  if (!attached && runSlashCommand(text)) return;
+  rememberSentPrompt(text);
   stepGroup = null;
   const hp = document.getElementById('histPanel');
   if (hp) hp.style.display = 'none';

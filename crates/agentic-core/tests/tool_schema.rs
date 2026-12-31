@@ -11,7 +11,7 @@ const VALID_TYPES: [&str; 6] = ["string", "number", "integer", "boolean", "array
 const ALTERNATIVE_KEYS: [&str; 3] = ["enum", "oneOf", "anyOf"];
 
 #[test]
-fn exactly_ninety_one_tools_match_golden() {
+fn exactly_ninety_four_tools_match_golden() {
     let golden: Vec<Value> = serde_json::from_str(GOLDEN).unwrap();
     let tools = openai_tools();
     assert_eq!(tools.len(), TOOL_COUNT);

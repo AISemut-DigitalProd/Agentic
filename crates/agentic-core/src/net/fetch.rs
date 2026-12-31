@@ -6,7 +6,7 @@ use super::body::read_limited;
 use super::policy::FetchPolicy;
 use super::target::{Pinned, checked_port, pin_address};
 
-const USER_AGENT: &str = concat!("Mozilla/5.0 AISemut-Agentic/", env!("CARGO_PKG_VERSION"));
+const USER_AGENT: &str = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
 const TEXT_MIME_PREFIX: &str = "text/";
 const TEXT_MIMES: [&str; 3] = [
     "application/json",

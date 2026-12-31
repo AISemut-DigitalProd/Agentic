@@ -4,7 +4,7 @@ use agentic_core::llm::{CircuitBreaker, ErrorKind, classify_error, is_context_or
 
 #[test]
 fn classifies_known_errors() {
-    assert_eq!(classify_error(413, ""), ErrorKind::ContextLimit);
+    assert_eq!(classify_error(413, ""), ErrorKind::PayloadTooLarge);
     assert_eq!(
         classify_error(400, "maximum context length exceeded"),
         ErrorKind::ContextLimit
@@ -19,7 +19,7 @@ fn classifies_known_errors() {
     );
     assert_eq!(
         classify_error(0, "model_not_found"),
-        ErrorKind::PermanentModel
+        ErrorKind::ModelNotFound
     );
     assert_eq!(classify_error(503, ""), ErrorKind::Transient);
     assert_eq!(

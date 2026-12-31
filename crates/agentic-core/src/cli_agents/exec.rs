@@ -34,7 +34,7 @@ pub fn execute_cli(
     let config = cli_config(agent.id);
     let Some(binary) = detect_binary(agent.id, &config.command) else {
         let message = format!(
-            "{} not found. Install `{}` or set its path in Settings → AI & Models → CLI Agents.",
+            "{} not found. Install `{}` or set its path in the CLI Agents page.",
             agent.label, agent.default_bin
         );
         return Err(LlmError::new(message, ErrorKind::PermanentModel));

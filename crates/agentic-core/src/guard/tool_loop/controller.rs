@@ -2,6 +2,7 @@ use std::collections::{HashMap, HashSet};
 use std::hash::Hash;
 
 use super::super::stagnation::StagnationGuard;
+use super::cycle::{CYCLE_HALT_AFTER, CycleDetector};
 use super::notice::{LoopSignal, ToolLoopNotice, ToolLoopVerdict};
 use super::signature::{ToolCallSignature, result_digest};
 use super::thresholds::{
@@ -23,6 +24,7 @@ pub struct ToolLoopGuard {
     same_tool_failures: HashMap<String, u32>,
     progress_since_failure: HashSet<ToolCallSignature>,
     no_progress: HashMap<ToolCallSignature, (u64, u32)>,
+    cycles: CycleDetector,
     pub(super) pending: Option<PendingToolCall>,
     pub(super) halt: Option<ToolLoopNotice>,
     pub(super) stagnation: StagnationGuard,
@@ -60,10 +62,29 @@ impl ToolLoopGuard {
         outcome: CallOutcome,
         hard_stop: bool,
     ) -> ToolLoopVerdict {
-        if outcome.failed {
-            return self.after_failure(signature, hard_stop);
+        self.cycles
+            .record(signature, result_digest(outcome.progress_marker));
+        let verdict = if outcome.failed {
+            self.after_failure(signature, hard_stop)
+        } else {
+            self.after_success(signature, outcome.progress_marker)
+        };
+        match (verdict, self.cycle_verdict(hard_stop)) {
+            (ToolLoopVerdict::Allow, Some(cycle)) => cycle,
+            (ToolLoopVerdict::Warn(_), Some(cycle)) => cycle,
+            (verdict, _) => verdict,
         }
-        self.after_success(signature, outcome.progress_marker)
+    }
+
+    fn cycle_verdict(&self, hard_stop: bool) -> Option<ToolLoopVerdict> {
+        let cycle = self.cycles.detect()?;
+        let tools = cycle.tools.join(" -> ");
+        if hard_stop && cycle.cycles >= CYCLE_HALT_AFTER {
+            let notice = ToolLoopNotice::new(LoopSignal::CycleHalt, &tools, cycle.cycles);
+            return Some(ToolLoopVerdict::Halt(notice));
+        }
+        let notice = ToolLoopNotice::new(LoopSignal::CycleWarning, &tools, cycle.cycles);
+        Some(ToolLoopVerdict::Warn(notice))
     }
 
     fn after_failure(&mut self, signature: &ToolCallSignature, hard_stop: bool) -> ToolLoopVerdict {

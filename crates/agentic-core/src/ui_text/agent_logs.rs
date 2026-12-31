@@ -1,3 +1,5 @@
+pub const WRAP_UP_LOG: &str = "Step budget nearly used up — asking the model to wrap up.";
+pub const MODEL_SWITCH_LOG: &str = "Switching to model {label}";
 pub const STEP_LIMIT_LOG: &str = "⏸ Step soft limit reached — click Resume to continue.";
 pub const TOKEN_BUDGET_LOG: &str = "⏸ This run used {used} tokens, over its {limit}-token budget — click Resume to allow another budget.";
 pub const AUTO_CONTINUE_OFF_LOG: &str =
@@ -48,12 +50,15 @@ pub const RETRY_BUDGET_REASON: &str =
 pub const CONSENT_WAIT_LOG: &str = "🔐 Waiting for permission: {detail}";
 pub const APPROVAL_EXPIRED_LOG: &str = "Approval expired because the target tab or site changed.";
 pub const DENIED_LOG: &str = "✕ Action denied by user.";
+pub const REPEAT_CALL_LOG: &str = "✕ Skipped a call that already ran with the same arguments.";
+pub const SEARCH_BUDGET_LOG: &str =
+    "✕ Skipped a web search: the search limit for this run was reached.";
 pub const REPEAT_DENIED_LOG: &str = "✕ Skipped an action the user already denied.";
 pub const DENIAL_LIMIT_LOG: &str =
     "✕ The user declined several actions, so no more permission requests this run.";
 pub const GRANTED_LOG: &str = "✔ Permission granted for this action.";
 pub const SAVE_FAILED_LOG: &str = "Could not save permission. Retry or choose Allow once.";
-pub const RUN_ALWAYS_LOG: &str = "✔ Always allowed for this agent run. Stop the run to reset; use Settings → AI for persistent auto-allow.";
+pub const RUN_ALWAYS_LOG: &str = "✔ Always allowed for this agent run. Stop the run to reset; use Settings → Agent for persistent auto-allow.";
 pub const RUN_ALWAYS_TOOL_LOG: &str =
     "✔ {tool} is allowed for the rest of this run. Other high-risk tools still ask first.";
 pub const ALWAYS_ALLOWED_LOG: &str =
@@ -76,19 +81,24 @@ pub const CONTEXT_COMPRESSED_LOG: &str =
 pub const CONTEXT_LIMIT_LOG: &str =
     "⚠ Limit API/konteks terdeteksi ({error}) — memicu Auto-Handoff…";
 pub const MODEL_RETRY_LOG: &str = "⚠ {error} — retrying in {wait_secs}s ({attempt}/{max_retries})";
-pub const MODEL_PAUSED_LOG: &str = "⚠ {error} — agent paused";
+pub const MODEL_PAUSED_LOG: &str = "⚠ Model unavailable ({error}). Stopped without starting a new cycle. Try again in a few minutes or switch the model in Settings.";
 pub const QUOTA_EXHAUSTED_LOG: &str = "⛔ Model quota is used up ({error}). Add credits at the provider or pick another model in System → AI Model, then continue.";
+pub const BILLING_EXHAUSTED_LOG: &str = "⛔ The provider says credits or balance ran out ({error}). Top up the account or pick another model in System → AI Model, then continue.";
+pub const CONTENT_POLICY_LOG: &str = "⛔ The provider refused this request on content policy grounds ({error}). Rephrase the task or pick another model, then continue.";
+pub const MODEL_NOT_FOUND_LOG: &str =
+    "⚠ Model not available ({error}) — switching to another model.";
+pub const IMAGES_DROPPED_LOG: &str =
+    "🗜 Request too large — images removed from the conversation, retrying…";
+pub const REASONING_STRIPPED_LOG: &str =
+    "🧠 Provider rejected the saved reasoning — it was removed, retrying…";
 pub const PAPERBANANA_LOG: &str = "🍌 paperbanana {path}";
 pub const REPETITION_TRIMMED_LOG: &str =
     "✂ Balasan model berulang — pengulangan dipotong sebelum disimpan.";
-pub const MODEL_TEXT_LOG: &str = "🤖 {model}: {content}";
 pub const MODEL_TOOLS_LOG: &str = "🤖 {model} [tools]: {names}";
 pub const NARRATION_LOG: &str = "💬 {text}";
 pub const SKILL_DRAFT_LOG: &str = "💡 Self-learning: skill draft '{slug}' is ready — save it from Skills or call learn_skill to crystallize it.";
 pub const SKILL_CREATED_LOG: &str = "Skill dibuat: {path}";
 pub const SKILL_CREATE_FAILED_LOG: &str = "Failed to create skill: {error}";
-pub const TEXT_REPLY_FINAL_LOG: &str =
-    "Model replied in plain text — treating it as the final answer.";
 pub const TOOL_LOOP_BLOCK_LOG: &str =
     "⚠ Tool loop: a repeated call was skipped and the agent was asked to change strategy.";
 pub const TOOL_LOOP_HALT_LOG: &str =

@@ -1,3 +1,8 @@
+mod failure_class;
+mod outage;
+mod recovery;
+mod retry_backoff;
+
 use std::time::{Duration, Instant};
 
 use super::empty_reply::apply_empty_reply;
@@ -7,18 +12,21 @@ use super::state::AgentState;
 use super::status::set_status;
 use crate::context::hygiene::compress_history;
 use crate::guard::is_empty_failure;
-use crate::llm::{is_context_or_limit_error, is_quota_exhausted, is_rate_limit_error};
 use crate::ui_text::{
-    self, CONTEXT_COMPRESSED_LOG, CONTEXT_LIMIT_LOG, MODEL_PAUSED_LOG, MODEL_RETRY_LOG,
-    PAUSED_MODEL_ERROR_STATUS, QUOTA_EXHAUSTED_LOG,
+    self, BILLING_EXHAUSTED_LOG, CONTENT_POLICY_LOG, CONTEXT_COMPRESSED_LOG, CONTEXT_LIMIT_LOG,
+    IMAGES_DROPPED_LOG, MODEL_NOT_FOUND_LOG, MODEL_PAUSED_LOG, MODEL_RETRY_LOG,
+    PAUSED_MODEL_ERROR_STATUS, QUOTA_EXHAUSTED_LOG, REASONING_STRIPPED_LOG,
 };
+use failure_class::{
+    FAILURE_SEPARATOR, FailureClass, classify_failure, failing_labels, failure_segments,
+    retry_after,
+};
+pub use outage::MAX_MODEL_RETRIES;
+use outage::{streak_limit, within_budget};
+use recovery::{drop_images, strip_reasoning};
+use retry_backoff::jittered_backoff;
 
-pub const MAX_MODEL_RETRIES: u32 = 3;
-const BACKOFF_BASE_SECS: u64 = 2;
-const ALL_FAILED_PREFIX: &str = "All models failed — ";
-const FAILURE_SEPARATOR: &str = " | ";
 const LABEL_SEPARATOR: &str = ": ";
-const BAD_MODEL_MARKERS: [&str; 3] = ["401", "404", "invalid"];
 const UNKNOWN_INPUT_TOKENS: u64 = 0;
 const SENTENCE_END: &str = ". ";
 const LOG_HINT_START: &str = " (log: ";
@@ -36,18 +44,57 @@ pub fn apply_model_error(
         let models = failed_labels(error).map(str::to_string).collect();
         return apply_empty_reply(state, models, UNKNOWN_INPUT_TOKENS, now, ui);
     }
-    if is_quota_exhausted(error) {
-        pause_with_log(state, QUOTA_EXHAUSTED_LOG, &brief_model_error(error), ui);
-        return ReplyEffect::Stopped;
+    let class = classify_failure(error);
+    let brief = brief_model_error(error);
+    match class {
+        FailureClass::Quota => stop_with_log(state, QUOTA_EXHAUSTED_LOG, &brief, ui),
+        FailureClass::Billing => stop_with_log(state, BILLING_EXHAUSTED_LOG, &brief, ui),
+        FailureClass::ContentPolicy => stop_with_log(state, CONTENT_POLICY_LOG, &brief, ui),
+        FailureClass::ThinkingSignature => {
+            if strip_reasoning(&mut state.messages) {
+                return retry_soon(state, REASONING_STRIPPED_LOG, now, ui);
+            }
+            retry_model_error(state, error, now, ui)
+        }
+        FailureClass::PayloadTooLarge if drop_images(&mut state.messages) => {
+            retry_soon(state, IMAGES_DROPPED_LOG, now, ui)
+        }
+        FailureClass::PayloadTooLarge | FailureClass::ContextOverflow => {
+            shorten_history(state, error, now, ui)
+        }
+        FailureClass::ModelNotFound => {
+            ui.log(&ui_text::render(MODEL_NOT_FOUND_LOG, &[("error", &brief)]));
+            retry_model_error(state, error, now, ui)
+        }
+        _ => retry_model_error(state, error, now, ui),
     }
-    if is_rate_limit_error(error) || !is_context_or_limit_error(error) {
-        return retry_model_error(state, error, now, ui);
-    }
+}
+
+fn stop_with_log(
+    state: &mut AgentState,
+    template: &str,
+    brief: &str,
+    ui: &dyn AgentUi,
+) -> ReplyEffect {
+    pause_with_log(state, template, brief, ui);
+    ReplyEffect::Stopped
+}
+
+fn retry_soon(state: &mut AgentState, log: &str, now: Instant, ui: &dyn AgentUi) -> ReplyEffect {
+    ui.log(log);
+    state.pending_at = Some(now + COMPRESSED_RETRY);
+    ReplyEffect::Scheduled
+}
+
+fn shorten_history(
+    state: &mut AgentState,
+    error: &str,
+    now: Instant,
+    ui: &dyn AgentUi,
+) -> ReplyEffect {
     if compress_history(&mut state.messages, CONTEXT_KEEP_TAIL, None) {
         state.pending_summary = None;
-        ui.log(CONTEXT_COMPRESSED_LOG);
-        state.pending_at = Some(now + COMPRESSED_RETRY);
-        return ReplyEffect::Scheduled;
+        return retry_soon(state, CONTEXT_COMPRESSED_LOG, now, ui);
     }
     ui.log(&ui_text::render(CONTEXT_LIMIT_LOG, &[("error", error)]));
     ReplyEffect::ContextLimit(error.to_string())
@@ -61,22 +108,34 @@ pub fn retry_model_error(
 ) -> ReplyEffect {
     record_bad_models(state, error);
     state.model_retries += 1;
-    if state.model_retries <= MAX_MODEL_RETRIES {
-        let wait_secs =
-            BACKOFF_BASE_SECS.saturating_pow(state.model_retries.min(MAX_MODEL_RETRIES));
-        ui.log(&ui_text::render(
-            MODEL_RETRY_LOG,
-            &[
-                ("error", error),
-                ("wait_secs", &wait_secs.to_string()),
-                ("attempt", &state.model_retries.to_string()),
-                ("max_retries", &MAX_MODEL_RETRIES.to_string()),
-            ],
-        ));
-        state.pending_at = Some(now + Duration::from_secs(wait_secs));
-        return ReplyEffect::Scheduled;
+    state.run_model_retries += 1;
+    let backoff = jittered_backoff(state.model_retries);
+    let wait = retry_after(error).map_or(backoff, |asked| asked.max(backoff));
+    let wait = Duration::from_secs(wait.as_secs().max(1));
+    let class = classify_failure(error);
+    let affordable = within_budget(
+        class,
+        state.model_retries,
+        state.run_model_retries,
+        state.model_retry_waited,
+        wait,
+    );
+    if !affordable {
+        return ReplyEffect::ModelGaveUp(error.to_string());
     }
-    ReplyEffect::ModelGaveUp(error.to_string())
+    state.model_retry_waited += wait;
+    state.run_model_wait += wait;
+    ui.log(&ui_text::render(
+        MODEL_RETRY_LOG,
+        &[
+            ("error", &brief_model_error(error)),
+            ("wait_secs", &wait.as_secs().to_string()),
+            ("attempt", &state.model_retries.to_string()),
+            ("max_retries", &streak_limit(class).to_string()),
+        ],
+    ));
+    state.pending_at = Some(now + wait);
+    ReplyEffect::Scheduled
 }
 
 pub fn pause_for_model_error(state: &mut AgentState, error: &str, ui: &dyn AgentUi) {
@@ -85,22 +144,16 @@ pub fn pause_for_model_error(state: &mut AgentState, error: &str, ui: &dyn Agent
 
 fn pause_with_log(state: &mut AgentState, template: &str, error: &str, ui: &dyn AgentUi) {
     ui.log(&ui_text::render(template, &[("error", error)]));
+    state.model_failure = Some(error.to_string());
     state.running = false;
     state.paused = true;
     set_status(state, ui, PAUSED_MODEL_ERROR_STATUS);
 }
 
 fn record_bad_models(state: &mut AgentState, error: &str) {
-    let lower = error.to_lowercase();
-    if !BAD_MODEL_MARKERS
-        .iter()
-        .any(|marker| lower.contains(marker))
-    {
-        return;
-    }
-    for label in failed_labels(error) {
-        if !state.bad_models.iter().any(|known| known == label) {
-            state.bad_models.push(label.to_string());
+    for label in failing_labels(error, FailureClass::skips_the_failed_model) {
+        if !state.bad_models.contains(&label) {
+            state.bad_models.push(label);
         }
     }
 }
@@ -120,13 +173,6 @@ fn first_sentence(text: &str) -> &str {
     sentence.trim().trim_end_matches('.')
 }
 
-fn failure_segments(error: &str) -> impl Iterator<Item = &str> {
-    error
-        .strip_prefix(ALL_FAILED_PREFIX)
-        .unwrap_or(error)
-        .split(FAILURE_SEPARATOR)
-}
-
 fn failed_labels(error: &str) -> impl Iterator<Item = &str> {
     failure_segments(error)
         .filter_map(|failure| failure.split_once(LABEL_SEPARATOR))
@@ -135,15 +181,6 @@ fn failed_labels(error: &str) -> impl Iterator<Item = &str> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::brief_model_error;
-
-    #[test]
-    fn quota_error_keeps_only_the_first_sentence_per_model() {
-        let error = "All models failed — OpenRouter Free: Rate limit exceeded: free-models-per-day. Add 10 credits: https://openrouter.ai/settings/credits?utm_source=api (log: /home/u/agentic-ai.log)";
-        assert_eq!(
-            brief_model_error(error),
-            "OpenRouter Free: Rate limit exceeded: free-models-per-day"
-        );
-    }
-}
+mod tests;
+#[cfg(test)]
+mod wait_tests;

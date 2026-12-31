@@ -1,4 +1,5 @@
 mod budget;
+mod dedupe_results;
 mod history;
 mod image_eviction;
 mod page;
@@ -10,6 +11,7 @@ pub use budget::{
     HISTORY_BUDGET_CHARS, NEAR_TOKEN_LIMIT_CHARS, estimate_messages_chars, history_chars,
     near_token_limit, needs_history_compression,
 };
+pub use dedupe_results::{IDENTICAL_RESULT_MIN_CHARS, dedupe_identical_results};
 pub use history::{
     PINNED_HEAD, SUMMARY_HEADER, collapse_history, compress_history, deterministic_summary,
     history_split,
@@ -24,5 +26,5 @@ pub use tool_results::{TOOL_COMPACT_BLOCK, TOOL_RESULT_KEEP_CHARS, compact_tool_
 pub use visual::prune_visual_context;
 
 pub const KEEP_PAGE_CONTEXTS: usize = 1;
-pub const COMPRESS_ABOVE_MESSAGES: usize = 30;
+pub const COMPRESS_ABOVE_MESSAGES: usize = 60;
 pub const KEEP_TAIL_MESSAGES: usize = 10;

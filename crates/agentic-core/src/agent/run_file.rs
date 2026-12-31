@@ -3,6 +3,7 @@ use std::path::Path;
 use std::time::Instant;
 
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
+use super::resume_fence::fence_resumed_history;
 use super::runtime::{AgentRuntime, RUNNING_STATUS};
 use super::state::AgentState;
 use super::status::set_status;
@@ -55,6 +56,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             return false;
         };
         let mut messages = checkpoint.messages;
+        fence_resumed_history(&mut messages);
         close_dangling_tool_calls(&mut messages, checkpoint.pending.is_some());
         self.state = AgentState {
             max_steps: self.state.max_steps,

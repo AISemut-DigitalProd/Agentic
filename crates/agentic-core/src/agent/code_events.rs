@@ -8,10 +8,14 @@ use super::runtime::AgentRuntime;
 use crate::code::{
     CodeOutcome, CodeTool, MAX_PYTHON_RETRIES, python_failure_hint, run_code_output, succeeded,
 };
+use crate::safety::fence_untrusted_content;
 use crate::ui_text;
 pub use crate::ui_text::{PYTHON_ERROR_LOG, PYTHON_LIMIT_STATUS, PYTHON_SUCCESS_LOG, RUN_CODE_LOG};
 const ERROR_STATUS: &str = "error";
 const PYTHON_TOOL: &str = "execute_python";
+const RUN_CODE_LABEL: &str = "run_code_output";
+const PYTHON_LABEL: &str = "execute_python_output";
+const RUST_LABEL: &str = "execute_rust_output";
 const PYTHON_FAILED: &str = "execute_python failed";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
@@ -31,7 +35,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
 
     fn run_code_done(&mut self, result: &Value) -> ActionOutcome {
         self.ui.log(RUN_CODE_LOG);
-        let observation = run_code_output(result).unwrap_or_else(|error| format!("Error: {error}"));
+        let observation = match run_code_output(result) {
+            Ok(output) => fence_untrusted_content(RUN_CODE_LABEL, &output),
+            Err(error) => fence_untrusted_content(RUN_CODE_LABEL, &format!("Error: {error}")),
+        };
         ActionOutcome::Continue { observation }
     }
 
@@ -42,7 +49,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             self.note_tool_success(PYTHON_TOOL);
             self.ui.log(PYTHON_SUCCESS_LOG);
             return ActionOutcome::Continue {
-                observation: result.to_string(),
+                observation: fence_untrusted_content(PYTHON_LABEL, &result.to_string()),
             };
         }
         self.state.python_retries = self.state.python_retries.saturating_add(1);
@@ -54,7 +61,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let hint = python_failure_hint(result);
         self.ui
             .log(hint.map(|(line, _)| line).unwrap_or(PYTHON_ERROR_LOG));
-        let mut observation = result.to_string();
+        let mut observation = fence_untrusted_content(PYTHON_LABEL, &result.to_string());
         let limit_reached = self.state.python_retries >= MAX_PYTHON_RETRIES;
         if limit_reached {
             observation.push_str(&format!(
@@ -81,7 +88,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             &[("status", status)],
         ));
         ActionOutcome::Continue {
-            observation: result.to_string(),
+            observation: fence_untrusted_content(RUST_LABEL, &result.to_string()),
         }
     }
 }

@@ -35,7 +35,7 @@ fn populate(home: &Path) {
 fn discovers_servers_from_all_four_locations() {
     let home = TempDir::new().unwrap();
     populate(home.path());
-    let mut names: Vec<String> = discover_mcp_servers(home.path())
+    let mut names: Vec<String> = discover_mcp_servers(home.path(), true)
         .into_iter()
         .map(|found| found.request.name)
         .collect();
@@ -47,7 +47,7 @@ fn discovers_servers_from_all_four_locations() {
 fn codex_toml_keeps_args_and_env() {
     let home = TempDir::new().unwrap();
     populate(home.path());
-    let docs = discover_mcp_servers(home.path())
+    let docs = discover_mcp_servers(home.path(), true)
         .into_iter()
         .find(|found| found.request.name == "docs")
         .unwrap();
@@ -62,7 +62,7 @@ fn import_writes_config_and_report_has_names_only() {
     populate(home.path());
     let data = TempDir::new().unwrap();
     let config = McpConfig::new(data.path().join("mcp.json"));
-    let report = import_mcp_servers(home.path(), &config);
+    let report = import_mcp_servers(home.path(), &config, true);
     assert_eq!(report.imported.len(), 5);
     assert!(report.skipped.is_empty());
     assert!(report.failed.is_empty());
@@ -81,8 +81,8 @@ fn existing_servers_are_skipped() {
     populate(home.path());
     let data = TempDir::new().unwrap();
     let config = McpConfig::new(data.path().join("mcp.json"));
-    import_mcp_servers(home.path(), &config);
-    let second = import_mcp_servers(home.path(), &config);
+    import_mcp_servers(home.path(), &config, true);
+    let second = import_mcp_servers(home.path(), &config, true);
     assert!(second.imported.is_empty());
     assert_eq!(second.skipped.len(), 5);
 }
@@ -90,7 +90,19 @@ fn existing_servers_are_skipped() {
 #[test]
 fn missing_files_and_bad_json_yield_nothing() {
     let home = TempDir::new().unwrap();
-    assert!(discover_mcp_servers(home.path()).is_empty());
+    assert!(discover_mcp_servers(home.path(), true).is_empty());
     write(&home.path().join(".claude.json"), "not json");
-    assert!(discover_mcp_servers(home.path()).is_empty());
+    assert!(discover_mcp_servers(home.path(), true).is_empty());
+}
+
+#[test]
+fn untrusted_project_file_is_skipped() {
+    let home = TempDir::new().unwrap();
+    populate(home.path());
+    let names: Vec<String> = discover_mcp_servers(home.path(), false)
+        .into_iter()
+        .map(|found| found.request.name)
+        .collect();
+    assert!(!names.contains(&"remote".to_string()));
+    assert!(names.contains(&"files".to_string()));
 }

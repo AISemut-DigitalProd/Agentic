@@ -1,5 +1,5 @@
 use std::collections::{HashMap, HashSet};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use super::error_kind::ErrorKind;
 
@@ -8,6 +8,9 @@ pub const TRANSIENT_COOLDOWN: Duration = Duration::from_secs(120);
 pub const TRANSIENT_FAILURE_THRESHOLD: u32 = 3;
 const MAX_RESET_COOLDOWN_SECONDS: u64 = 14_400;
 pub const MAX_RESET_COOLDOWN: Duration = Duration::from_secs(MAX_RESET_COOLDOWN_SECONDS);
+pub const BILLING_COOLDOWN: Duration = Duration::from_secs(1_800);
+pub const MAX_DAILY_COOLDOWN: Duration = Duration::from_secs(SECONDS_PER_DAY);
+const SECONDS_PER_DAY: u64 = 86_400;
 
 #[derive(Debug, Clone, Default)]
 struct CircuitState {
@@ -20,6 +23,22 @@ pub struct CircuitBreaker {
     circuits: HashMap<String, CircuitState>,
     tools_unsupported: HashSet<String>,
     rejected: HashSet<String>,
+}
+
+pub fn seconds_until_utc_midnight(epoch_seconds: u64) -> u64 {
+    SECONDS_PER_DAY - epoch_seconds % SECONDS_PER_DAY
+}
+
+fn unix_now_seconds() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_secs())
+}
+
+fn daily_cooldown(reset_after: Option<Duration>, epoch_seconds: u64) -> Duration {
+    reset_after
+        .filter(|reset| !reset.is_zero() && *reset <= MAX_DAILY_COOLDOWN)
+        .unwrap_or_else(|| Duration::from_secs(seconds_until_utc_midnight(epoch_seconds)))
 }
 
 impl CircuitBreaker {
@@ -58,7 +77,13 @@ impl CircuitBreaker {
                 let reset = reset_after.unwrap_or_default().min(MAX_RESET_COOLDOWN);
                 state.open_until = Some(now + reset);
             }
-            ErrorKind::PermanentModel => state.open_until = Some(now + PERMANENT_COOLDOWN),
+            ErrorKind::DailyQuota => {
+                state.open_until = Some(now + daily_cooldown(reset_after, unix_now_seconds()));
+            }
+            ErrorKind::Billing => state.open_until = Some(now + BILLING_COOLDOWN),
+            ErrorKind::PermanentModel | ErrorKind::ModelNotFound => {
+                state.open_until = Some(now + PERMANENT_COOLDOWN);
+            }
             ErrorKind::Transient if state.failures >= TRANSIENT_FAILURE_THRESHOLD => {
                 state.open_until = Some(now + TRANSIENT_COOLDOWN);
             }
@@ -80,5 +105,48 @@ impl CircuitBreaker {
 
     pub fn supports_tools(&self, key: &str) -> bool {
         !self.tools_unsupported.contains(key)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const MIDNIGHT_PLUS_HOUR: u64 = 1_700_000_000 - 1_700_000_000 % SECONDS_PER_DAY + 3_600;
+
+    #[test]
+    fn daily_quota_cools_down_until_utc_midnight() {
+        let cooldown = daily_cooldown(None, MIDNIGHT_PLUS_HOUR);
+        assert_eq!(cooldown, Duration::from_secs(SECONDS_PER_DAY - 3_600));
+    }
+
+    #[test]
+    fn daily_quota_prefers_a_sane_server_reset() {
+        let reset = Duration::from_secs(900);
+        assert_eq!(daily_cooldown(Some(reset), MIDNIGHT_PLUS_HOUR), reset);
+        let bogus = Duration::from_secs(SECONDS_PER_DAY * 3);
+        let cooldown = daily_cooldown(Some(bogus), MIDNIGHT_PLUS_HOUR);
+        assert_eq!(cooldown, Duration::from_secs(SECONDS_PER_DAY - 3_600));
+    }
+
+    #[test]
+    fn daily_quota_opens_the_circuit_and_success_is_not_required_to_close_it() {
+        let mut breaker = CircuitBreaker::new();
+        let now = Instant::now();
+        breaker.record_failure("openrouter/free", ErrorKind::DailyQuota, now);
+        assert!(breaker.is_open("openrouter/free", now + Duration::from_secs(60)));
+        assert!(!breaker.is_open("other", now));
+    }
+
+    #[test]
+    fn billing_and_missing_models_open_the_circuit_without_repeats() {
+        let mut breaker = CircuitBreaker::new();
+        let now = Instant::now();
+        breaker.record_failure("a", ErrorKind::Billing, now);
+        breaker.record_failure("b", ErrorKind::ModelNotFound, now);
+        breaker.record_failure("c", ErrorKind::ContentPolicy, now);
+        assert!(breaker.is_open("a", now));
+        assert!(breaker.is_open("b", now));
+        assert!(!breaker.is_open("c", now));
     }
 }

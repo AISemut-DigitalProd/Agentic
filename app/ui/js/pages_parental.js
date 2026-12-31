@@ -31,7 +31,7 @@ const PARENTAL_PAGE = {
     if (unlocked) this.view.actions.append(pgButton('Kunci ke mode anak', 'danger small', () => send({ op: 'parentalLock' }), 'lock'));
     this.parent.hidden = !unlocked;
     if (unlocked && status.policy) {
-      this.parent.replaceChildren(parentalPolicyCard(status.policy), parentalQueueCard(), parentalReportCard());
+      this.parent.replaceChildren(parentalPolicyCard(status.policy), parentalManageCard(status), parentalQueueCard(), parentalReportCard());
       send({ op: 'parentalQueue' });
     }
   },

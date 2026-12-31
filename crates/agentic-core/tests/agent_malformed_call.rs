@@ -16,7 +16,7 @@ use serde_json::{Value, json};
 
 const TICKS: u32 = 10;
 const TICK_GAP: Duration = Duration::from_secs(4);
-const TRUNCATED_ARGUMENTS: &str = "{\"ref\": \"e1";
+const TRUNCATED_ARGUMENTS: &str = "click on e1";
 const RESEND_HINT: &str = "were not valid JSON";
 
 struct CountingExecutor(Arc<Mutex<u32>>);

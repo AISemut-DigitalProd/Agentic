@@ -20,8 +20,8 @@ use serde_json::{Value, json};
 use stub_ports::tool_contents;
 
 const TICKS: usize = 12;
-const LONG_TICKS: usize = 120;
-const NOTE_CALLS: usize = 16;
+const LONG_TICKS: usize = 240;
+const NOTE_CALLS: usize = 32;
 
 fn write_call(todos: Value, merge: bool) -> ChatReply {
     reply_with_call(

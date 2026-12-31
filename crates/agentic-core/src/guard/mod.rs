@@ -25,10 +25,10 @@ pub use stagnation::{
     STAGNATION_NOTICE, STAGNATION_WARN_AFTER, StagnationGuard, is_stagnation_signal,
 };
 pub use tool_loop::{
-    CallOutcome, EXACT_FAILURE_BLOCK_AFTER, EXACT_FAILURE_WARN_AFTER, LoopSignal,
-    NO_PROGRESS_BLOCK_AFTER, NO_PROGRESS_WARN_AFTER, SAME_TOOL_FAILURE_HALT_AFTER,
-    SAME_TOOL_FAILURE_WARN_AFTER, ToolCallSignature, ToolLoopGuard, ToolLoopNotice,
-    ToolLoopVerdict, looks_failed,
+    CYCLE_HALT_AFTER, CYCLE_MAX_PERIOD, CYCLE_MIN_PERIOD, CYCLE_WARN_AFTER, CallOutcome,
+    EXACT_FAILURE_BLOCK_AFTER, EXACT_FAILURE_WARN_AFTER, LoopSignal, NO_PROGRESS_BLOCK_AFTER,
+    NO_PROGRESS_WARN_AFTER, SAME_TOOL_FAILURE_HALT_AFTER, SAME_TOOL_FAILURE_WARN_AFTER,
+    ToolCallSignature, ToolLoopGuard, ToolLoopNotice, ToolLoopVerdict, looks_failed,
 };
 pub use unrecovered::{FAILURE_ACTION_SEPARATOR, FAILURE_NAG, failure_gate, unrecovered_failures};
 pub use verify::{VERIFY_EVIDENCE_NAG, VerifyNag, verify_gate};

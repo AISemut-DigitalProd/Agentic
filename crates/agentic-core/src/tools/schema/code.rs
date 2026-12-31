@@ -48,6 +48,24 @@ pub(super) fn code_tools() -> Vec<Value> {
             }),
             &["filename"],
         ),
+        tool(
+            "shell_start",
+            "Start a long-running shell command (dev server, watcher, build, test loop) in the background inside the network-less sandbox and return a handle at once. Needs the same approval as other code execution. Read its new output with shell_output and stop it with shell_kill. At most 4 run at once and all are killed when the run ends.",
+            json!({ "command": { "type": "string" } }),
+            &["command"],
+        ),
+        tool(
+            "shell_output",
+            "Read the output a background shell process produced since the last read, plus its status (running, exit code, killed). Without a handle, list every background process of this run.",
+            json!({ "handle": { "type": "string" } }),
+            &[],
+        ),
+        tool(
+            "shell_kill",
+            "Stop a background shell process by handle and return its final output and status.",
+            json!({ "handle": { "type": "string" } }),
+            &["handle"],
+        ),
     ]
 }
 

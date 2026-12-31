@@ -37,6 +37,7 @@ const ENV_ASSIGNMENT: &str =
     r#"\b([A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL)S?\s*=\s*["']?)([^\s"']+)"#;
 const JSON_FIELD: &str = r#"(?i)("(?:api_?key|token|secret|password|access_token|refresh_token|client_secret)"\s*:\s*")([^"]+)"#;
 const AUTH_HEADER: &str = r#"(?i)(authorization\s*:\s*(?:bearer\s+|basic\s+|token\s+)?)([^\s"']+)"#;
+const BEARER_TOKEN: &str = r"(?i)(\bbearer\s+)([A-Za-z0-9._~+/=-]{16,})";
 const PRIVATE_KEY_BLOCK: &str =
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----";
 
@@ -65,7 +66,7 @@ fn redactor() -> &'static Redactor {
     REDACTOR.get_or_init(|| Redactor {
         private_key: compile(PRIVATE_KEY_BLOCK),
         prefixed: compile(&format!("(^|[^A-Za-z0-9_-])({})", PREFIX_BODIES.join("|"))),
-        labelled: [AUTH_HEADER, ENV_ASSIGNMENT, JSON_FIELD]
+        labelled: [AUTH_HEADER, BEARER_TOKEN, ENV_ASSIGNMENT, JSON_FIELD]
             .into_iter()
             .map(compile)
             .collect(),

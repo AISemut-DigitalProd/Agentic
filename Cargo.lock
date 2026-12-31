@@ -25,7 +25,9 @@ version = "0.1.1"
 dependencies = [
  "agentic-core",
  "agentic-linux",
+ "regex",
  "reqwest",
+ "serde",
  "serde_json",
  "tempfile",
  "tokio",

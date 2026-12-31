@@ -1,9 +1,12 @@
+use crate::eval::request::{EvalRequest, parse_eval};
 use crate::export_trajectory::{ExportRequest, parse_export};
+use crate::resume_target::ResumeTarget;
+use crate::run_args::{RUN_HELP, parse_run};
 
 pub const DEFAULT_PORT: u16 = 8787;
 pub const LOOPBACK: &str = "127.0.0.1";
 pub const TOKEN_ENV: &str = "AGENTIC_API_TOKEN";
-pub const USAGE: &str = "usage: agentic run [--yes] <task> | agentic serve [--port N] [--host ADDR] [--token-file PATH] [--yes] | agentic mcp [--yes] | agentic export-trajectory (--session <id> | --all) --out <path> [--force] | agentic doctor";
+pub const USAGE: &str = "usage: agentic run [--yes] [--json | --stream] [--plan] [--max-steps N] [--resume <run-id> | --continue | --fork <run-id>] <task> | agentic runs | agentic serve [--port N] [--host ADDR] [--token-file PATH] [--yes] | agentic mcp [--yes] | agentic export-trajectory (--session <id> | --all) --out <path> [--force] | agentic trust [path] | agentic doctor | agentic eval [--tasks <path>] [--filter <text>] [--timeout-secs <n>] [--model <label>] [--out-dir <dir>]";
 
 pub const VERSION_TEXT: &str = concat!("agentic ", env!("CARGO_PKG_VERSION"));
 const VERSION_NAMES: [&str; 3] = ["--version", "-V", "version"];
@@ -11,14 +14,21 @@ const HELP_NAMES: [&str; 3] = ["--help", "-h", "help"];
 const PORT_FLAG: &str = "--port";
 const HOST_FLAG: &str = "--host";
 const TOKEN_FILE_FLAG: &str = "--token-file";
-const YES_FLAG: &str = "--yes";
+pub(crate) const YES_FLAG: &str = "--yes";
 
 #[derive(Debug, PartialEq)]
 pub enum Command {
     Run {
         task: String,
         yes: bool,
+        json: bool,
+        stream: bool,
+        plan: bool,
+        max_steps: Option<u32>,
+        resume: Option<ResumeTarget>,
     },
+    Runs,
+    RunHelp,
     Serve {
         host: String,
         port: u16,
@@ -30,6 +40,10 @@ pub enum Command {
     },
     ExportTrajectory(ExportRequest),
     Doctor,
+    Trust {
+        path: Option<String>,
+    },
+    Eval(EvalRequest),
     Version,
     Help,
 }
@@ -38,9 +52,14 @@ impl Command {
     pub fn yes(&self) -> bool {
         match self {
             Command::Run { yes, .. } | Command::Serve { yes, .. } | Command::Mcp { yes } => *yes,
-            Command::ExportTrajectory(_) | Command::Doctor | Command::Version | Command::Help => {
-                false
-            }
+            Command::ExportTrajectory(_)
+            | Command::Runs
+            | Command::Doctor
+            | Command::Trust { .. }
+            | Command::Eval(_)
+            | Command::Version
+            | Command::Help
+            | Command::RunHelp => false,
         }
     }
 
@@ -48,6 +67,7 @@ impl Command {
         match self {
             Command::Version => Some(VERSION_TEXT),
             Command::Help => Some(USAGE),
+            Command::RunHelp => Some(RUN_HELP),
             _ => None,
         }
     }
@@ -60,26 +80,24 @@ pub fn parse(args: &[String]) -> Result<Command, String> {
         "serve" => parse_serve(rest),
         "mcp" => parse_mcp(rest),
         "export-trajectory" => parse_export(rest).map(Command::ExportTrajectory),
+        "runs" if rest.is_empty() => Ok(Command::Runs),
+        "eval" => parse_eval(rest).map(Command::Eval),
         "doctor" if rest.is_empty() => Ok(Command::Doctor),
+        "trust" => parse_trust(rest),
         name if rest.is_empty() && VERSION_NAMES.contains(&name) => Ok(Command::Version),
         name if rest.is_empty() && HELP_NAMES.contains(&name) => Ok(Command::Help),
         _ => Err(USAGE.to_string()),
     }
 }
 
-fn parse_run(rest: &[String]) -> Result<Command, String> {
-    let (flags, words): (Vec<&str>, Vec<&str>) = rest
-        .iter()
-        .map(String::as_str)
-        .partition(|word| *word == YES_FLAG);
-    let task = words.join(" ");
-    if task.trim().is_empty() {
-        return Err(USAGE.to_string());
+fn parse_trust(rest: &[String]) -> Result<Command, String> {
+    match rest {
+        [] => Ok(Command::Trust { path: None }),
+        [path] => Ok(Command::Trust {
+            path: Some(path.clone()),
+        }),
+        _ => Err(USAGE.to_string()),
     }
-    Ok(Command::Run {
-        task,
-        yes: !flags.is_empty(),
-    })
 }
 
 fn parse_mcp(rest: &[String]) -> Result<Command, String> {

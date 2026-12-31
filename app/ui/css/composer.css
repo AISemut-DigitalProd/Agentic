@@ -27,6 +27,9 @@
 .mention-menu{max-height:180px;overflow:auto;padding:4px;border-radius:var(--r);background:var(--surface-2);border:1px solid var(--line)}
 .mention-item{display:block;width:100%;padding:7px 10px;border-radius:var(--r-sm);color:var(--fg-2);font-size:13px;text-align:left}
 .mention-item:hover{background:var(--hover);color:var(--fg)}
+.slash-item{display:flex;gap:10px;align-items:baseline}
+.slash-item b{color:var(--fg);font-weight:600;min-width:72px}
+.slash-item span{color:var(--fg-2);font-size:12px}
 .modelmenu{position:fixed;left:12px;width:min(380px,calc(100vw - 24px));max-height:min(55vh,360px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r);box-shadow:var(--shadow-lg);display:none;z-index:9999}
 .modelmenu.open{display:block}
 .modelmenu .msearch{position:sticky;top:0;z-index:2;width:100%;padding:10px 14px;border:0;border-bottom:1px solid var(--line);background:var(--surface);color:var(--fg);font-size:13px;outline:none}
@@ -34,6 +37,7 @@
 .modelmenu .mi{padding:9px 14px;color:var(--fg-2);font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .modelmenu .mi:hover{background:var(--hover);color:var(--fg)}
 .modelmenu .mi.on{color:var(--acc-hover)}
+.modelmenu .mi.mmanage{border-top:1px solid var(--line);color:var(--acc)}
 .modelmenu .mempty{padding:12px 14px;color:var(--dim);font-size:13px}
 .thumbstrip{display:flex;gap:8px}
 .thumbstrip:empty{display:none}

@@ -1,6 +1,7 @@
 use serde_json::{Value, json};
 
 use super::chat_reply::ToolCall;
+use super::json_repair::repair_json;
 
 pub fn default_call_id(index: usize) -> String {
     format!("call_{index}")
@@ -12,8 +13,12 @@ pub fn parse_arguments_text(raw: &str) -> Value {
     if raw.trim().is_empty() {
         return json!({});
     }
-    serde_json::from_str(raw)
-        .unwrap_or_else(|error| json!({ INVALID_ARGUMENTS_KEY: error.to_string() }))
+    match serde_json::from_str(raw) {
+        Ok(value) => value,
+        Err(error) => repair_json(raw)
+            .filter(Value::is_object)
+            .unwrap_or_else(|| json!({ INVALID_ARGUMENTS_KEY: error.to_string() })),
+    }
 }
 
 pub fn parse_message_tool_calls(message: &Value) -> Vec<ToolCall> {

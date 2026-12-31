@@ -1,10 +1,10 @@
 use std::path::Path;
 
-use serde::Serialize;
 use serde_json::Value;
 
 use super::consent::{ConsentPort, ConsentStore};
 use super::outcome::HookOutcome;
+use super::payload::tool_payload;
 use super::run::{evaluate, spawn};
 use super::spec::{HookEvent, HookSpec};
 
@@ -17,29 +17,9 @@ pub struct HookCall<'a> {
     pub cwd: &'a Path,
 }
 
-#[derive(Serialize)]
-struct Payload<'a> {
-    hook_event_name: &'static str,
-    tool_name: &'a str,
-    tool_input: &'a Value,
-    session_id: &'a str,
-    cwd: String,
-}
-
 pub struct ShellHooks {
-    specs: Vec<HookSpec>,
-    consent: ConsentStore,
-}
-
-fn serialize_payload(call: &HookCall<'_>) -> String {
-    let payload = Payload {
-        hook_event_name: call.event.as_str(),
-        tool_name: call.tool_name,
-        tool_input: call.tool_input,
-        session_id: call.session_id,
-        cwd: call.cwd.display().to_string(),
-    };
-    serde_json::to_string(&payload).unwrap_or_default()
+    pub(super) specs: Vec<HookSpec>,
+    pub(super) consent: ConsentStore,
 }
 
 impl ShellHooks {
@@ -63,7 +43,7 @@ impl ShellHooks {
         self.consent.record(spec.event, &spec.command)
     }
 
-    async fn is_permitted(&self, spec: &HookSpec, port: &dyn ConsentPort) -> bool {
+    pub(super) async fn is_permitted(&self, spec: &HookSpec, port: &dyn ConsentPort) -> bool {
         if self.consent.is_approved(spec.event, &spec.command) {
             return true;
         }
@@ -74,7 +54,7 @@ impl ShellHooks {
     }
 
     pub async fn run(&self, call: HookCall<'_>, port: &dyn ConsentPort) -> HookOutcome {
-        let payload = serialize_payload(&call);
+        let payload = tool_payload(&call);
         let mut context = Vec::new();
         let mut current_input = call.tool_input.clone();
         for spec in &self.specs {

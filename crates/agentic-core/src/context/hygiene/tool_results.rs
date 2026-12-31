@@ -1,5 +1,6 @@
 use serde_json::Value;
 
+use super::dedupe_results::dedupe_identical_results;
 use crate::agent::ObservationStore;
 
 pub const TOOL_RESULT_KEEP_CHARS: usize = 400;
@@ -13,11 +14,12 @@ pub fn compact_tool_results(
     keep_tail: usize,
 ) -> usize {
     let boundary = messages.len().saturating_sub(keep_tail);
+    let deduped = dedupe_identical_results(&mut messages[..boundary]);
     let bulky: Vec<usize> = (0..boundary)
         .filter(|&index| is_bulky_tool_result(&messages[index]))
         .collect();
     if bulky.len() < TOOL_COMPACT_BLOCK {
-        return 0;
+        return deduped;
     }
     for &index in &bulky {
         let text = messages[index]["content"]
@@ -27,7 +29,7 @@ pub fn compact_tool_results(
         let id = store.insert(text.clone());
         messages[index]["content"] = Value::String(stub(&id, &text));
     }
-    bulky.len()
+    bulky.len() + deduped
 }
 
 fn is_bulky_tool_result(message: &Value) -> bool {

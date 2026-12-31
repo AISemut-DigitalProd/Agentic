@@ -12,3 +12,5 @@ pub const OSV_BLOCKED_LOG: &str =
     "⛔ Server MCP '{server}' diblokir: paket berisi malware yang dikenal ({detail})";
 pub const HOOK_BLOCKED_LOG: &str = "⛔ Hook shell memblokir {tool}: {message}";
 pub const HOOK_CONTEXT_LOG: &str = "🪝 Hook shell menambahkan konteks setelah {tool}.";
+pub const HOOK_STOP_LOG: &str = "🪝 Hook shell menahan jawaban akhir: {message}";
+pub const HOOK_SESSION_LOG: &str = "🪝 Hook shell menambahkan konteks awal sesi.";

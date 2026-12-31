@@ -53,3 +53,13 @@ fn leaves_plain_text_untouched() {
     let text = "nothing secret here, just a skeleton-key idea";
     assert_eq!(redact_secrets(text), text);
 }
+
+#[test]
+fn redacts_bearer_tokens_and_jwts_outside_headers() {
+    let bearer = redact_secrets("curl -H 'x: Bearer abcdefghijklmnop1234567890'");
+    assert!(!bearer.contains("abcdefghijklmnop1234567890"));
+    let jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijklmnop";
+    assert!(!redact_secrets(&format!("token {jwt}")).contains(jwt));
+    let aws = redact_secrets("key AKIAABCDEFGHIJKLMNOP end");
+    assert!(!aws.contains("AKIAABCDEFGHIJKLMNOP"));
+}

@@ -21,7 +21,7 @@ fn request(risk: Risk, host: &str) -> ConsentRequest {
 }
 
 fn decide(approvals: &Approvals, grants: &mut Grants, risk: Risk, host: &str) -> GateDecision {
-    approvals.decide(grants, &request(risk, host))
+    approvals.decide(grants, &request(risk, host), None)
 }
 
 #[test]
