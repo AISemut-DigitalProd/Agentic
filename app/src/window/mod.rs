@@ -88,10 +88,11 @@ pub fn apply_layout(window: &Window, mode: PanelMode) -> tauri::Result<()> {
             let active = win
                 .try_state::<AppState>()
                 .and_then(|state| state.registry().active().map(|tab| tab.id));
-            let full = mode == PanelMode::Full;
+            let full = mode == PanelMode::Full || mode == PanelMode::Ide;
+            let show_strip = mode != PanelMode::Ide;
             for webview in win.webviews() {
                 let (rect, visible) = match webview.label() {
-                    TAB_STRIP_LABEL => (layout.tab_strip, true),
+                    TAB_STRIP_LABEL => (layout.tab_strip, show_strip),
                     AGENT_LABEL => (layout.panel, true),
                     label if label.starts_with(TAB_LABEL_PREFIX) => {
                         let tab_id = label

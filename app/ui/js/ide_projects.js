@@ -32,16 +32,24 @@ function ideOpenNewProjectModal() {
   ).join('');
   scrim.innerHTML =
     '<div class="pg-dialog ide-proj-dialog" role="dialog" aria-modal="true" aria-labelledby="ideNewProjTitle">' +
-      '<h3 class="pg-card-title" id="ideNewProjTitle">Create Code Project</h3>' +
-      '<p class="pg-card-desc">Start a new coding workspace and open it in Full IDE mode with AI assistance.</p>' +
+      '<h3 class="pg-card-title" id="ideNewProjTitle">Create or Open Code Project</h3>' +
+      '<p class="pg-card-desc">Choose a folder first so MochiAgent saves and streams every generated file directly into your IDE workspace.</p>' +
+      '<div style="display:flex;gap:8px;align-items:center">' +
+        '<button type="button" class="pg-btn secondary" id="ideProjOpenExisting">Open Existing Folder…</button>' +
+        '<span class="pg-hint" style="margin:0">or create a new project folder below</span>' +
+      '</div>' +
       '<label class="pg-field"><span class="pg-label">Project name</span>' +
         '<input class="pg-input" id="ideProjName" placeholder="my-awesome-app" autocomplete="off" /></label>' +
-      '<label class="pg-field"><span class="pg-label">Parent folder</span>' +
-        '<input class="pg-input" id="ideProjParent" placeholder="/path/to/projects" value="' + escHtml(ideProjectsState.defaultRoot) + '" autocomplete="off" /></label>' +
+      '<label class="pg-field"><span class="pg-label">Project folder (required)</span>' +
+        '<div class="ide-folder-row">' +
+          '<input class="pg-input" id="ideProjParent" placeholder="Click Browse… to select a folder" autocomplete="off" />' +
+          '<button type="button" class="pg-btn secondary" id="ideProjBrowse">Browse…</button>' +
+        '</div>' +
+      '</label>' +
       '<div class="pg-field"><span class="pg-label">Template</span>' +
         '<div class="ide-tpl-grid">' + templatesHtml + '</div></div>' +
-      '<label class="pg-toggle"><span class="pg-toggle-text"><span class="pg-label">Open in Full IDE</span>' +
-        '<span class="pg-hint">Expand editor to fill the entire window immediately.</span></span>' +
+      '<label class="pg-toggle"><span class="pg-toggle-text"><span class="pg-label">Open in IDE Mode</span>' +
+        '<span class="pg-hint">IDE replaces the Browser area while live Project Chat stays open on the right.</span></span>' +
         '<input type="checkbox" class="pg-switch" id="ideProjFullIde" checked /></label>' +
       '<div id="ideProjErr" class="pg-status pg-error" hidden></div>' +
       '<div class="pg-actions pg-dialog-actions">' +
@@ -53,6 +61,14 @@ function ideOpenNewProjectModal() {
   const close = () => scrim.remove();
   scrim.addEventListener('click', e => { if (e.target === scrim) close(); });
   scrim.querySelector('#ideProjCancel').onclick = close;
+  scrim.querySelector('#ideProjBrowse').onclick = () => {
+    send({ op: 'idePickFolder', target: 'parent', prompt: 'Choose parent folder for your new project' });
+  };
+  scrim.querySelector('#ideProjOpenExisting').onclick = () => {
+    const openFullIde = scrim.querySelector('#ideProjFullIde').checked;
+    send({ op: 'idePickFolder', target: 'workspace', prompt: 'Choose an existing project folder', openAfter: true, openFullIde });
+    close();
+  };
   scrim.querySelectorAll('[data-tpl]').forEach(btn => {
     btn.onclick = () => {
       ideProjectsState.selectedTemplate = btn.dataset.tpl;
@@ -68,6 +84,12 @@ function ideOpenNewProjectModal() {
       err.hidden = false;
       err.textContent = 'Enter a project name.';
       scrim.querySelector('#ideProjName').focus();
+      return;
+    }
+    if (!parentDir) {
+      err.hidden = false;
+      err.textContent = 'Please choose a folder first using Browse….';
+      scrim.querySelector('#ideProjBrowse').focus();
       return;
     }
     err.hidden = true;
@@ -261,6 +283,29 @@ window.ideProjectsRender = function (p) {
     if (typeof ideRenderPage === 'function' && document.getElementById('pane-ide') && !document.getElementById('pane-ide').hidden) {
       ideRenderPage();
     }
+  }
+};
+
+window.ideFolderPicked = function (p) {
+  if (!p) return;
+  if (!p.ok) {
+    if (!p.cancelled && p.error) {
+      const errEl = document.getElementById('ideProjErr');
+      if (errEl) { errEl.hidden = false; errEl.textContent = p.error; }
+      else if (typeof ideState !== 'undefined') { ideState.error = p.error; if (typeof ideRenderPage === 'function') ideRenderPage(); }
+    }
+    return;
+  }
+  if (p.target === 'parent') {
+    const inp = document.getElementById('ideProjParent');
+    if (inp) {
+      inp.value = p.path;
+      const errEl = document.getElementById('ideProjErr');
+      if (errEl) errEl.hidden = true;
+    }
+  } else if (p.target === 'workspace') {
+    const wsInp = document.getElementById('ide-ws-input');
+    if (wsInp) wsInp.value = p.path;
   }
 };
 

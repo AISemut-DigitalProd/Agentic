@@ -181,11 +181,26 @@ fn start_with_mentions(
     let text = payload["text"].as_str().unwrap_or_default();
     let plan = plan_mentions(app, text);
     let paths = &app.state::<AppState>().paths;
+    let ide_ws = super::ops_extras::ops_ide::resolve_workspace(paths);
+    runtime.set_workspace_dir(ide_ws.clone());
     let mut extra = compose_context(
-        &paths.workspace_dir(),
+        &ide_ws,
         &paths.config_dir,
         &join_context(&plan.system_extra, references_context(payload)),
     );
+    let tree_preview: Vec<String> = agentic_core::ide::list_tree(&ide_ws, 40)
+        .into_iter()
+        .map(|n| if n.is_dir { format!("{}/", n.path) } else { n.path })
+        .collect();
+    let tree_line = if tree_preview.is_empty() {
+        "(empty folder)".to_string()
+    } else {
+        tree_preview.join(", ")
+    };
+    extra.push_str(&format!(
+        "\n\n=== ACTIVE IDE WORKSPACE ===\n- Project folder: {}\n- Files (first 40): {tree_line}\n- Save all project code with `write_file`/`patch_file`/`apply_multi_patch` directly inside this folder (relative paths).\n- If the user requests React/Vite/Next/Vue/Node/Python/Rust, create a REAL multi-file project (never a single `*-react.html` shortcut).",
+        ide_ws.display()
+    ));
     if super::ops_extras::ops_pilot::is_pilot_active() {
         extra.push_str(&super::ops_extras::ops_pilot::pilot_prompt());
     }

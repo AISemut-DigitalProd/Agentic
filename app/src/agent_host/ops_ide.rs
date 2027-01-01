@@ -1,18 +1,19 @@
 use std::path::PathBuf;
 
 use agentic_core::checkpoint::{CliGit, ShadowCheckpoints};
-use agentic_core::ide::{compute_line_diff, list_tree, read_file_text, safe_resolve, write_file_text};
+use agentic_core::ide::{
+    compute_line_diff, git_status_summary, list_tree, read_file_text, safe_resolve, write_file_text,
+};
 use agentic_core::settings::{AppPaths, load_settings, save_settings};
-use agentic_linux::sandbox::{Availability, SandboxSpec, configured_mode, resolve_mode, run_sandboxed};
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
+use crate::agent_host::AgentHost;
 use crate::agent_host::panel_ui::emit;
 use crate::state::AppState;
 
 const IDE_RUN_ID: &str = "ide-studio";
 const TREE_LIMIT: usize = 350;
-const TERMINAL_TIMEOUT_SECS: u64 = 45;
 
 pub fn resolve_workspace(paths: &AppPaths) -> PathBuf {
     let settings = load_settings(paths);
@@ -32,6 +33,14 @@ pub fn resolve_workspace(paths: &AppPaths) -> PathBuf {
     ws
 }
 
+pub(super) fn sync_runtime_workspace(app: &AppHandle, dir: &PathBuf) {
+    if let Some(host) = app.try_state::<AgentHost>()
+        && let Some(rt) = host.runtime().as_mut()
+    {
+        rt.set_workspace_dir(dir.clone());
+    }
+}
+
 fn ide_shadow(paths: &AppPaths, workspace: &PathBuf) -> ShadowCheckpoints {
     use std::hash::{DefaultHasher, Hash, Hasher};
     let mut hash = DefaultHasher::new();
@@ -48,13 +57,12 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
         "ideSaveFile" => save_file(app, payload),
         "ideRollback" => rollback(app, payload),
         "ideDiff" => diff_text(app, payload),
-        "ideTerminal" => run_terminal(app, payload),
         _ => return false,
     }
     true
 }
 
-fn emit_page(app: &AppHandle, notice: Option<String>, error: Option<String>) {
+pub(super) fn emit_page(app: &AppHandle, notice: Option<String>, error: Option<String>) {
     let paths = app.state::<AppState>().paths.clone();
     let workspace = resolve_workspace(&paths);
     let ws_str = workspace.to_string_lossy().into_owned();
@@ -76,11 +84,21 @@ fn emit_page(app: &AppHandle, notice: Option<String>, error: Option<String>) {
     } else {
         settings.models.first().map(|m| m.display_label().to_string()).unwrap_or_else(|| "Unconfigured".into())
     };
+    let projects = super::ops_ide_projects::project_store(&paths).list();
+    let default_root = super::ops_ide_projects::default_projects_root(&paths).to_string_lossy().into_owned();
+    let git_status = git_status_summary(&workspace);
+    let term_cwd = super::ops_ide_terminal::current_cwd(&workspace).to_string_lossy().into_owned();
     emit(app, "ideRender", json!({
         "workspace": ws_str,
         "tree": tree,
         "checkpoints": checkpoints,
         "fastModel": fast_model,
+        "projects": projects,
+        "defaultRoot": default_root,
+        "gitBranch": git_status.branch,
+        "gitIsRepo": git_status.is_repo,
+        "gitChangedCount": git_status.files.len(),
+        "termCwd": term_cwd,
         "notice": notice,
         "error": error,
     }));
@@ -96,6 +114,7 @@ fn set_workspace(app: &AppHandle, payload: &Value) {
     let mut settings = load_settings(paths);
     settings.ide_workspace_dir = path.to_string_lossy().into_owned();
     let _ = save_settings(paths, &settings);
+    sync_runtime_workspace(app, &path);
     emit_page(app, Some(format!("Opened workspace: {}", settings.ide_workspace_dir)), None);
 }
 
@@ -176,36 +195,4 @@ fn diff_text(app: &AppHandle, payload: &Value) {
         "ok": true, "workspace": payload["workspace"], "path": path, "title": title,
         "original": original, "proposed": proposed, "diff": diff,
     }));
-}
-
-fn run_terminal(app: &AppHandle, payload: &Value) {
-    let cmd = payload["command"].as_str().unwrap_or_default().trim().to_string();
-    if cmd.is_empty() {
-        return;
-    }
-    let paths = app.state::<AppState>().paths.clone();
-    let Some(ws) = checked_workspace(app, payload) else { return };
-    let workspace = ws.clone();
-    let settings = load_settings(&paths);
-    let requested = configured_mode(&settings.python_mode);
-    let app = app.clone();
-    tauri::async_runtime::spawn(async move {
-        let res = tokio::task::spawn_blocking(move || {
-            let mode = resolve_mode(&requested, Availability::probe())?;
-            let spec = SandboxSpec::new(vec!["/bin/sh".into(), "-c".into(), cmd.clone()], ws, TERMINAL_TIMEOUT_SECS);
-            let out = run_sandboxed(mode, &spec);
-            Ok::<_, String>(json!({
-                "ok": out.success(), "command": cmd, "exitCode": out.exit_code,
-                "timedOut": out.timed_out, "stdout": out.stdout, "stderr": out.stderr,
-            }))
-        })
-        .await
-        .unwrap_or_else(|e| Err(e.to_string()));
-        let mut body = match res {
-            Ok(val) => val,
-            Err(err) => json!({ "ok": false, "stderr": err }),
-        };
-        body["workspace"] = json!(workspace);
-        emit(&app, "ideTerminalResult", body);
-    });
 }

@@ -194,7 +194,7 @@ pub fn reload_tab_webview(app: &AppHandle, id: u64) -> tauri::Result<()> {
 
 pub fn show_only_active(app: &AppHandle) -> tauri::Result<()> {
     let state = app.state::<AppState>();
-    let full = state.panel_mode() == PanelMode::Full;
+    let full = matches!(state.panel_mode(), PanelMode::Full | PanelMode::Ide);
     let active = state.registry().active().map(|tab| tab.id);
     for (label, webview) in app.webviews() {
         let Some(id) = tab_id_of(&label) else {

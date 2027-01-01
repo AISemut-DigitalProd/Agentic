@@ -109,6 +109,7 @@ pub fn tab_snapshot(app: &AppHandle) -> Value {
         PanelMode::Full => "full",
         PanelMode::Split => "split",
         PanelMode::Side => "side",
+        PanelMode::Ide => "ide",
     };
     if let Some(obj) = decorated.as_object_mut() {
         obj.insert("mode".into(), json!(mode));

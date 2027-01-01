@@ -10,6 +10,7 @@ use crate::window::{MAIN_WINDOW, TAB_STRIP_LABEL, apply_layout};
 
 const FULL_MODE: &str = "full";
 const SPLIT_MODE: &str = "split";
+const IDE_MODE: &str = "ide";
 
 pub(super) fn sync_running(app: &AppHandle) {
     let running = app
@@ -30,11 +31,13 @@ pub(super) fn set_layout(app: &AppHandle, mode: &str) {
     let mode_enum = match mode {
         FULL_MODE => PanelMode::Full,
         SPLIT_MODE => PanelMode::Split,
+        IDE_MODE => PanelMode::Ide,
         _ => PanelMode::Side,
     };
     let mode_str = match mode_enum {
         PanelMode::Full => "full",
         PanelMode::Split => "split",
+        PanelMode::Ide => "ide",
         PanelMode::Side => "side",
     };
     app.state::<AppState>().set_panel_mode(mode_enum);

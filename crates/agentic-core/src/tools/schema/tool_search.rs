@@ -11,7 +11,7 @@ const CATALOG_SUMMARY_CHARS: usize = 50;
 const SENTENCE_END: &str = ". ";
 const TOOL_SEARCH_INTRO: &str = "Load the full schema of tools that are not listed yet, then call them by name. Query \"select:name1,name2\" for exact names or keywords to search. You may also call a listed name directly. Deferred tools:";
 
-pub const CORE_TOOLS: [&str; 26] = [
+pub const CORE_TOOLS: [&str; 33] = [
     "plan",
     "milestone_update",
     "todo",
@@ -34,7 +34,14 @@ pub const CORE_TOOLS: [&str; 26] = [
     "use_skill",
     "read_file",
     "write_file",
+    "patch_file",
     "list_dir",
+    "search_files",
+    "terminal",
+    "repo_map",
+    "apply_multi_patch",
+    "render_html",
+    "render_openui",
     "need_continuation",
     "ask_user",
     "done",

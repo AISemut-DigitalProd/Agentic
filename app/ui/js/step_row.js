@@ -24,7 +24,7 @@ function stepDetailNodes(parsed, elapsedSec) {
   if (parsed.diffAdd) nodes.push(stepEl('span', 'step-diff-add', parsed.diffAdd));
   if (parsed.diffDel) nodes.push(stepEl('span', 'step-diff-del', parsed.diffDel));
   if (typeof elapsedSec === 'number' && elapsedSec >= MIN_SHOWN_ELAPSED_SEC) {
-    nodes.push(stepEl('span', 'step-dur', elapsedSec + ' dtk'));
+    nodes.push(stepEl('span', 'step-dur', elapsedSec + 's'));
   }
   return nodes;
 }

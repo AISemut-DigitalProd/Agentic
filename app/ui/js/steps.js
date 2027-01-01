@@ -1,4 +1,4 @@
-const STEP_TITLE_RUNNING = 'Bekerja…';
+const STEP_TITLE_RUNNING = 'Working…';
 const STEP_TITLE_PAUSED = 'Paused';
 const STEP_TITLE_WAITING = 'Waiting for approval';
 const STEP_TITLE_STOPPED = 'Stopped';

@@ -30,6 +30,7 @@ function outputIcon(paths) {
 }
 
 function fullButtonLabel() {
+  if (document.body.classList.contains('ide-full') && window.ideOpenPreviewTab) return 'Open in IDE tab';
   return window.openAgentOutput ? 'Open in pane' : 'Open in full tab';
 }
 
@@ -98,7 +99,7 @@ function outputCardFoot() {
   foot.className = 'ag-out-foot';
   const hint = document.createElement('span');
   hint.className = 'ag-out-hint';
-  hint.textContent = 'Pratinjau ringkas';
+  hint.textContent = 'Quick preview';
   const fullBtn = document.createElement('button');
   fullBtn.className = 'ag-out-fullbtn';
   fullBtn.type = 'button';

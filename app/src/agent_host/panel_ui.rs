@@ -50,6 +50,50 @@ impl AgentUi for PanelUi {
     fn output_removed(&self, id: &str) {
         emit(&self.app, OUTPUT_REMOVE_EVENT, id);
     }
+
+    fn file_changed(&self, path: &str, content: Option<&str>, op: &str) {
+        emit_live_file(&self.app, path, content, op);
+    }
+}
+
+pub fn emit_live_file(app: &AppHandle, raw_path: &str, content: Option<&str>, op: &str) {
+    let Some(state) = app.try_state::<crate::state::AppState>() else {
+        return;
+    };
+    let ws = super::ops_extras::ops_ide::resolve_workspace(&state.paths);
+    let cleaned = raw_path.trim();
+    if cleaned.is_empty() {
+        return;
+    }
+    let full = {
+        let candidate = std::path::PathBuf::from(cleaned);
+        if candidate.is_absolute() {
+            candidate
+        } else {
+            ws.join(cleaned)
+        }
+    };
+    let rel = full
+        .strip_prefix(&ws)
+        .map(|p| p.to_string_lossy().replace('\\', "/"))
+        .unwrap_or_else(|_| cleaned.replace('\\', "/"));
+    let text = match content {
+        Some(t) => t.to_string(),
+        None => std::fs::read_to_string(&full).unwrap_or_default(),
+    };
+    let lang = agentic_core::ide::detect_language(&rel);
+    emit(
+        app,
+        "ideLiveFile",
+        json!({
+            "workspace": ws.to_string_lossy(),
+            "path": rel,
+            "fullPath": full.to_string_lossy(),
+            "content": text,
+            "language": lang,
+            "op": op,
+        }),
+    );
 }
 
 pub fn emit_log(app: &AppHandle, line: &str) {

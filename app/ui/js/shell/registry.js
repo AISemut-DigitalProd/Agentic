@@ -37,6 +37,17 @@ function shellShowPane(name) {
 }
 
 window.plPane = function (name) {
+  if (name !== 'ide' && name !== SHELL_AGENT_PANE && document.body.classList.contains('ide-full') && typeof window.setPanelLayout === 'function') {
+    window.setPanelLayout('full');
+  }
+  if (name === SHELL_AGENT_PANE && document.body.classList.contains('ide-full')) {
+    document.body.classList.remove('ide-chat-hidden');
+    if (typeof ideState !== 'undefined') ideState.aiOpen = true;
+    document.getElementById('prompt')?.focus();
+    if (typeof ideRenderPage === 'function') ideRenderPage();
+    shellRender();
+    return;
+  }
   shellShowPane(name);
   Shell.active = name;
   const page = shellPage(name);

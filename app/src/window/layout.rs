@@ -10,6 +10,7 @@ pub enum PanelMode {
     Side,
     Split,
     Full,
+    Ide,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -42,6 +43,11 @@ pub fn compute_layout(width: u32, height: u32, scale: f64, mode: PanelMode) -> S
             docked_layout(width, height, panel_width, chrome_height, below_chrome)
         }
         PanelMode::Full => full_layout(width, height, scale, strip_height, below_strip),
+        PanelMode::Ide => ShellLayout {
+            tab_strip: Rect { x: 0, y: 0, w: 0, h: 0 },
+            page: Rect { x: 0, y: 0, w: 0, h: 0 },
+            panel: Rect { x: 0, y: 0, w: width, h: height },
+        },
     }
 }
 

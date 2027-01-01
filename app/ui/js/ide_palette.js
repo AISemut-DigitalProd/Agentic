@@ -16,6 +16,7 @@ function idePaletteCommands(actions) {
     { label: 'Diagnostics: Run Workspace Check', hint: '', run: () => { ideState.drawerOpen = true; ideState.drawerTab = 'problems'; ideSend({ op: 'ideDiagnostics', path: ideState.activePath }); ideRenderPage(); } },
     { label: 'Shadow: Undo Last Checkpoint', hint: '', run: () => ideSend({ op: 'ideRollback', step: 0 }) },
     { label: 'Terminal: Open Integrated Terminal', hint: '⌘J', run: () => { ideState.drawerOpen = true; ideState.drawerTab = 'terminal'; ideRenderPage(); setTimeout(() => document.getElementById('ide-term-cmd')?.focus(), 20); } },
+    { label: 'Browser: Open Preview URL in IDE Tab…', hint: 'localhost', run: () => document.getElementById('ide-preview-btn')?.click() },
     { label: 'Theme: Cycle Editor Color Theme', hint: ideGetThemeMeta(ideGetTheme()).label, run: () => ideCycleTheme() }
   ];
   IDE_THEMES.forEach(t => {

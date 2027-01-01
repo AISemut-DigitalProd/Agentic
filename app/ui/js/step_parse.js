@@ -9,19 +9,19 @@ const PERMISSION_MARK = '🔐 ';
 const PERMISSION_LABEL_END = ': ';
 
 const ACTION_VERBS = {
-  click: ['Mengeklik', 'click'],
-  type: ['Mengetik', 'edit'],
+  click: ['Clicking', 'click'],
+  type: ['Typing', 'edit'],
   press: ['Pressing key', 'term'],
-  scroll: ['Menggulir', 'browser'],
+  scroll: ['Scrolling', 'browser'],
   wait: ['Waiting', 'think'],
   extract: ['Fetching data', 'search'],
   read_page: ['Reading page', 'think'],
   inspect_visual: ['Inspecting view', 'think'],
   batch: ['Running batch', 'term'],
   open_tab: ['Opening tab', 'browser'],
-  switch_tab: ['Berpindah tab', 'browser'],
-  close_tab: ['Menutup tab', 'browser'],
-  assert: ['Memverifikasi', 'ok'],
+  switch_tab: ['Switching tab', 'browser'],
+  close_tab: ['Closing tab', 'browser'],
+  assert: ['Verifying', 'ok'],
   eval: ['Running script', 'term'],
   run_js: ['Running script', 'term'],
   web_search: ['Searching web', 'search'],
@@ -29,10 +29,10 @@ const ACTION_VERBS = {
 };
 
 const GLYPH_RULES = [
-  { prefixes: ['💭 '], kind: 'think', verb: 'Menganalisis' },
+  { prefixes: ['💭 '], kind: 'think', verb: 'Thinking' },
   { prefixes: ['🔎 '], kind: 'search', verb: 'Inspecting' },
   { prefixes: ['📑 ', '🪟 '], kind: 'browser', verb: BROWSER_TAG, badge: BROWSER_TAG },
-  { prefixes: ['🤝 '], kind: 'plug', verb: 'Sub-agen' },
+  { prefixes: ['🤝 '], kind: 'plug', verb: 'Sub-agent' },
   { prefixes: ['✔ '], kind: 'ok', verb: 'Done' },
   { prefixes: ['⛔ '], kind: 'warn', verb: 'Paused' }
 ];

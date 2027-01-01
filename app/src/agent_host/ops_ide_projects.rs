@@ -8,7 +8,7 @@ use agentic_core::settings::{AppPaths, load_settings, save_settings};
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
-use super::ops_ide::{checked_workspace, resolve_workspace};
+use super::ops_ide::{checked_workspace, resolve_workspace, sync_runtime_workspace};
 use crate::agent_host::panel_ui::emit;
 use crate::state::AppState;
 
@@ -25,6 +25,7 @@ pub fn default_projects_root(paths: &AppPaths) -> PathBuf {
 pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
     match op {
         "ideProjectsList" => emit_projects(app, None, None),
+        "idePickFolder" => pick_folder(app, payload),
         "ideCreateProject" => create_project(app, payload),
         "ideOpenProject" => open_project(app, payload),
         "ideRemoveProject" => remove_project(app, payload),
@@ -36,6 +37,66 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
         _ => return false,
     }
     true
+}
+
+fn pick_folder(app: &AppHandle, payload: &Value) {
+    let target = payload["target"].as_str().unwrap_or("parent").to_string();
+    let prompt = payload["prompt"]
+        .as_str()
+        .unwrap_or("Select project folder")
+        .replace('"', "'");
+    let open_after = payload["openAfter"].as_bool().unwrap_or(false);
+    let open_full_ide = payload["openFullIde"].as_bool().unwrap_or(true);
+    let app = app.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        #[cfg(target_os = "macos")]
+        let result = std::process::Command::new("/usr/bin/osascript")
+            .args([
+                "-e",
+                &format!("POSIX path of (choose folder with prompt \"{prompt}\")"),
+            ])
+            .output();
+        #[cfg(not(target_os = "macos"))]
+        let result: Result<std::process::Output, std::io::Error> = Err(std::io::Error::new(
+            std::io::ErrorKind::Unsupported,
+            "Native folder picker is only supported on macOS.",
+        ));
+        match result {
+            Ok(out) if out.status.success() => {
+                let raw = String::from_utf8_lossy(&out.stdout).trim().to_string();
+                let path = raw.trim_end_matches('/').to_string();
+                let path = if path.is_empty() { "/".to_string() } else { path };
+                emit(&app, "ideFolderPicked", json!({
+                    "ok": true, "path": path, "target": target, "cancelled": false
+                }));
+                if open_after {
+                    let name = std::path::Path::new(&path)
+                        .file_name()
+                        .and_then(|s| s.to_str())
+                        .unwrap_or("Project")
+                        .to_string();
+                    open_project(&app, &json!({
+                        "path": path,
+                        "name": name,
+                        "openFullIde": open_full_ide,
+                    }));
+                }
+            }
+            Ok(out) => {
+                let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
+                let cancelled = err.contains("-128") || err.to_ascii_lowercase().contains("cancel");
+                emit(&app, "ideFolderPicked", json!({
+                    "ok": false, "target": target, "cancelled": cancelled,
+                    "error": if cancelled { "" } else { err.as_str() }
+                }));
+            }
+            Err(err) => {
+                emit(&app, "ideFolderPicked", json!({
+                    "ok": false, "target": target, "cancelled": false, "error": err.to_string()
+                }));
+            }
+        }
+    });
 }
 
 pub fn emit_projects(app: &AppHandle, notice: Option<String>, error: Option<String>) {
@@ -69,6 +130,7 @@ fn create_project(app: &AppHandle, payload: &Value) {
             let mut settings = load_settings(&paths);
             settings.ide_workspace_dir = dir.to_string_lossy().into_owned();
             let _ = save_settings(&paths, &settings);
+            sync_runtime_workspace(app, &dir);
             let notice = format!("Created project '{name}' ({})", tpl.id());
             emit_projects(app, Some(notice.clone()), None);
             super::ops_ide::handle(app, "idePage", &json!({}));
@@ -96,6 +158,7 @@ fn open_project(app: &AppHandle, payload: &Value) {
     let mut settings = load_settings(&paths);
     settings.ide_workspace_dir = dir.to_string_lossy().into_owned();
     let _ = save_settings(&paths, &settings);
+    sync_runtime_workspace(app, &dir);
     emit_projects(app, Some(format!("Opened project: {}", settings.ide_workspace_dir)), None);
     super::ops_ide::handle(app, "idePage", &json!({}));
     emit(app, "ideProjectOpened", json!({

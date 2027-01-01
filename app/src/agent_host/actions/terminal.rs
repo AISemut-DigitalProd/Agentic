@@ -44,7 +44,7 @@ pub fn run_terminal(executor: &PageExecutor, action: &Value) -> ActionOutcome {
     let paths = executor.app.state::<AppState>().paths.clone();
     let settings = load_settings(&paths);
     let requested = configured_mode(&settings.python_mode);
-    let work_dir = paths.workspace_dir();
+    let work_dir = super::super::ops_extras::ops_ide::resolve_workspace(&paths);
     let _ = std::fs::create_dir_all(&work_dir);
     executor.log(&format!("$ {command}"));
     send_when_ready(executor.completions.clone(), async move {
@@ -90,7 +90,7 @@ fn start_proc(executor: &PageExecutor, action: &Value) -> String {
         return "process_manage: command is required to start.".to_string();
     }
     let paths = executor.app.state::<AppState>().paths.clone();
-    let work_dir = paths.workspace_dir();
+    let work_dir = super::super::ops_extras::ops_ide::resolve_workspace(&paths);
     let _ = std::fs::create_dir_all(&work_dir);
     let avail = Availability::probe();
     let mode = match resolve_mode("auto", avail) {

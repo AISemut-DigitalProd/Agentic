@@ -139,7 +139,17 @@ pub(super) fn build_runtime(
         .with_default_skills()
         .with_mcp_config(McpConfig::new(paths.mcp_file()))
         .with_mcp(mcp)
-        .with_files(FileTools::new(paths, &home_dir()))
+        .with_files({
+            let mut ft = FileTools::new(paths, &home_dir());
+            let configured = settings.ide_workspace_dir.trim();
+            if !configured.is_empty() {
+                let dir = std::path::PathBuf::from(configured);
+                if dir.is_dir() {
+                    ft.workspace = dir;
+                }
+            }
+            ft
+        })
         .with_code_runner(code)
         .with_script_runner(script)
         .with_harness(harness_setup(paths, settings))

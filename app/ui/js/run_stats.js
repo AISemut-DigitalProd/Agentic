@@ -59,10 +59,10 @@ function elapsedSecondsSince(startedAt) {
 }
 
 function formatDuration(seconds) {
-  if (seconds < SECONDS_PER_MINUTE) return seconds + ' dtk';
+  if (seconds < SECONDS_PER_MINUTE) return seconds + 's';
   const minutes = Math.floor(seconds / SECONDS_PER_MINUTE);
   const rest = seconds % SECONDS_PER_MINUTE;
-  return rest ? minutes + ' mnt ' + rest + ' dtk' : minutes + ' mnt';
+  return rest ? minutes + 'm ' + rest + 's' : minutes + 'm';
 }
 
 resetRunStats();

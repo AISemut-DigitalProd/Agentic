@@ -31,6 +31,7 @@ function updateSummary(card, summaryText) {
 }
 
 function refreshOpenOutputFrame(id, freshUrl) {
+  if (window.ideRefreshPreviewTab) window.ideRefreshPreviewTab(id, freshUrl);
   if (window.__cxOutputId !== id) return;
   const frame = document.getElementById('cxOutputFrame');
   if (frame) assignSource(frame, freshUrl);

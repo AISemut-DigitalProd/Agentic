@@ -2,13 +2,20 @@ const ideState = {
   workspace: '', tree: [], filter: '', tabs: [], activePath: '',
   checkpoints: [], fastModel: '', fimAuto: true, fimSeq: 0, fimPending: false,
   ghost: null, inlineOpen: false, inlineDraft: '', proposal: null,
-  diagnostics: [], diagSummary: '', drawerTab: 'problems', pendingLine: 0,
+  diagnostics: [], diagSummary: '', drawerTab: 'terminal', drawerOpen: true, pendingLine: 0,
   symOpen: false, symQuery: '', symbols: [],
+  activity: 'explorer', sidebarOpen: true, aiOpen: true,
+  projects: [], searchQuery: '', searchHits: [],
+  gitIsRepo: false, gitBranch: '', gitFiles: [], gitChangedCount: 0, gitDiffText: '', gitCommitMsg: '', gitNotice: '',
+  cursorLine: 1, cursorCol: 1,
+  termCwd: '', termRunning: false, termEntries: [], termHistory: [], termHistIdx: -1,
   termLastCmd: '', termOutput: '', busy: false, notice: '', error: ''
 };
 
 const ideDrafts = new Map();
 let ideSaveSeq = 0;
+let ideStreamRaf = 0;
+let ideStreamJob = null;
 
 function ideSend(payload) {
   send({ ...payload, workspace: ideState.workspace });
@@ -28,6 +35,7 @@ function ideCloseTab(path, discard = false) {
   if (tab.dirty && !discard) {
     ideState.closing = path;
   } else {
+    if (ideStreamJob && ideStreamJob.path === path) ideFinishLiveStream();
     ideState.closing = '';
     ideState.tabs = ideState.tabs.filter(t => t !== tab);
     if (ideState.activePath === path) ideSelectTab(ideState, ideState.tabs[0]?.path || '');
@@ -36,33 +44,197 @@ function ideCloseTab(path, discard = false) {
 }
 
 function ideCanChangeFile() {
+  if (!ideState.activePath) {
+    ideState.error = 'Open a file first.';
+    ideRenderPage();
+    return false;
+  }
   const tab = ideState.tabs.find(t => t.path === ideState.activePath);
-  if (!tab) return false;
+  if (!tab) {
+    ideState.error = 'Open a file first.';
+    ideRenderPage();
+    return false;
+  }
   if (!tab.dirty && !tab.saving) return true;
   ideState.error = 'Save your changes first.';
   ideRenderPage();
   return false;
 }
 
+function ideFinishLiveStream() {
+  if (ideStreamRaf) {
+    cancelAnimationFrame(ideStreamRaf);
+    ideStreamRaf = 0;
+  }
+  if (!ideStreamJob) return;
+  const job = ideStreamJob;
+  ideStreamJob = null;
+  const tab = ideState.tabs.find(t => t.path === job.path);
+  if (tab) {
+    tab.content = job.full;
+    tab.original = job.full;
+    tab.dirty = false;
+    tab.streaming = false;
+  }
+}
+
+function ideEnsureTreeEntry(relPath) {
+  const clean = String(relPath || '').replace(/^\/+/, '');
+  if (!clean) return;
+  const parts = clean.split('/');
+  const existing = new Set((ideState.tree || []).map(n => n.path));
+  let changed = false;
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts.slice(0, i + 1).join('/');
+    if (!existing.has(p)) {
+      ideState.tree.push({
+        name: parts[i],
+        path: p,
+        is_dir: i < parts.length - 1,
+        depth: i
+      });
+      existing.add(p);
+      changed = true;
+    }
+  }
+  if (changed) {
+    ideState.tree.sort((a, b) => a.path.localeCompare(b.path));
+  }
+}
+
+function ideStartLiveStream(tab, fullContent) {
+  ideFinishLiveStream();
+  const full = ideNormalizeText(fullContent);
+  tab.streaming = true;
+  tab.dirty = false;
+  tab.original = fullContent;
+  tab.content = '';
+  const total = full.length;
+  if (!total) {
+    tab.streaming = false;
+    ideRenderPage();
+    return;
+  }
+  // Stream smoothly over ~0.8s–1.8s depending on file length
+  const targetFrames = Math.max(12, Math.min(75, Math.ceil(total / 28)));
+  const stepSize = Math.max(16, Math.ceil(total / targetFrames));
+  ideStreamJob = { path: tab.path, full, pos: 0, stepSize };
+
+  ideRenderPage();
+  const tick = () => {
+    if (!ideStreamJob) return;
+    const job = ideStreamJob;
+    job.pos = Math.min(job.full.length, job.pos + job.stepSize);
+    const cur = ideState.tabs.find(t => t.path === job.path);
+    if (!cur) {
+      ideStreamJob = null;
+      return;
+    }
+    cur.content = job.full.slice(0, job.pos);
+    const ta = document.getElementById('ide-ta');
+    const hl = document.getElementById('ide-hl');
+    const gutter = document.getElementById('ide-gutter');
+    if (ta && ta.dataset.path === job.path && ideState.activePath === job.path) {
+      ta.value = cur.content;
+      ta.scrollTop = ta.scrollHeight;
+      if (typeof ideSyncEditorOverlay === 'function') {
+        ideSyncEditorOverlay(ta, hl, gutter, cur.language);
+      }
+      if (gutter) gutter.scrollTop = ta.scrollTop;
+      if (hl) { hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft; }
+    }
+    if (job.pos < job.full.length) {
+      ideStreamRaf = requestAnimationFrame(tick);
+    } else {
+      cur.streaming = false;
+      cur.content = job.full;
+      ideStreamJob = null;
+      ideStreamRaf = 0;
+      const pill = document.querySelector('.ide-tab.active .ide-live-pill');
+      if (pill) pill.remove();
+    }
+  };
+  ideStreamRaf = requestAnimationFrame(tick);
+}
+
 const IDE_PAGE = {
   name: 'ide', group: 'automation', icon: 'terminal', title: 'IDE Studio',
-  description: 'Tab Supercomplete FIM, ⌘I Inline Command, ⌘P Symbol Jump, Visual Diff, Shadow Rollback, Auto-Fix, and Terminal.',
+  description: 'VSCode-style workbench with native folder picker, live code streaming, syntax themes, git, and interactive terminal.',
   setup(view) {
     this.badge = pgEl('span', 'pg-badge acc', 'FIM: Auto');
-    view.actions.append(this.badge, pgButton('Refresh', 'secondary small', () => this.open(), 'refresh'));
+    view.actions.append(
+      this.badge,
+      pgButton('New Project', 'secondary small', () => ideOpenNewProjectModal(), 'plus'),
+      pgButton('IDE Mode', 'primary small', () => ideEnterFullMode(), 'terminal'),
+      pgButton('Refresh', 'secondary small', () => this.open(), 'refresh')
+    );
     this.host = pgEl('div', 'ide-host');
     view.body.append(this.host);
   },
   open() { ideSend({ op: 'idePage' }); }
 };
 
-function ideRenderPage() {
-  const host = IDE_PAGE.host;
-  if (!host) return;
-  if (IDE_PAGE.badge) IDE_PAGE.badge.textContent = 'FIM: ' + (ideState.fastModel || 'Auto');
-  const old = host.querySelector('#ide-ta');
-  const restore = old && old.dataset.path === ideState.activePath && !ideState.pendingLine;
-  const focused = restore && document.activeElement === old;
+function ideRenderSidePanel() {
+  if (!ideState.sidebarOpen) return '';
+  const act = ideState.activity;
+  if (act === 'search') {
+    const hitsHtml = (ideState.searchHits || []).map(h =>
+      '<button type="button" class="ide-hit-row" data-ide-hit="' + escHtml(h.path) + '" data-ide-line="' + h.line + '">' +
+        '<b>' + escHtml(h.path + ':' + h.line) + '</b>' +
+        '<small>' + escHtml(h.preview) + '</small>' +
+      '</button>'
+    ).join('');
+    return '<aside class="ide-tree">' +
+      '<div class="ide-side-head"><span>Search</span></div>' +
+      '<form class="ide-search-form" id="ide-search-form">' +
+        '<input class="ide-tree-filter" id="ide-search-input" value="' + escHtml(ideState.searchQuery) + '" placeholder="Find in workspace files…" />' +
+      '</form>' +
+      '<div class="ide-tree-list">' + (hitsHtml || '<div class="pg-meta" style="padding:8px">' + (ideState.searchQuery ? 'No matches found.' : 'Type a query and press Enter.') + '</div>') + '</div>' +
+    '</aside>';
+  }
+  if (act === 'git') {
+    const filesHtml = (ideState.gitFiles || []).map(f =>
+      '<button type="button" class="ide-hit-row" data-git-file="' + escHtml(f.path) + '">' +
+        '<span><span class="pg-badge warn">' + escHtml(f.code || 'M') + '</span> <b>' + escHtml(f.path) + '</b></span>' +
+      '</button>'
+    ).join('');
+    return '<aside class="ide-tree">' +
+      '<div class="ide-side-head"><span>Source Control</span><button type="button" class="ide-btn ghost icon sm" id="ide-git-refresh" title="Refresh Git status">' + ideIcon('refresh', 13) + '</button></div>' +
+      (ideState.gitIsRepo ? (
+        '<div class="ide-git-box">' +
+          '<input class="ide-tree-filter" id="ide-git-msg" value="' + escHtml(ideState.gitCommitMsg) + '" placeholder="Commit message…" />' +
+          '<button type="button" class="ide-btn primary sm" id="ide-git-commit">' + ideIcon('check', 13) + '<span>Commit All</span></button>' +
+          (ideState.gitNotice ? '<div class="pg-meta">' + escHtml(ideState.gitNotice) + '</div>' : '') +
+        '</div>' +
+        '<div class="ide-tree-list">' + (filesHtml || '<div class="pg-meta" style="padding:8px">Working tree clean.</div>') + '</div>'
+      ) : '<div class="pg-meta" style="padding:10px">Not a git repository. Run <code>git init</code> in Terminal to enable Source Control.</div>') +
+    '</aside>';
+  }
+  if (act === 'symbols') {
+    const rows = (ideState.symbols || []).map(s =>
+      '<button type="button" class="ide-hit-row" data-sym-jump="' + escHtml(s.path) + '" data-sym-line="' + s.line + '">' +
+        '<b>' + escHtml(s.label) + '</b>' +
+        '<small>' + escHtml(s.path + ':' + s.line) + '</small>' +
+      '</button>'
+    ).join('');
+    return '<aside class="ide-tree">' +
+      '<div class="ide-side-head"><span>Symbols</span></div>' +
+      '<input class="ide-tree-filter" id="ide-sym-input" value="' + escHtml(ideState.symQuery) + '" placeholder="Filter symbols (⌘P)…" />' +
+      '<div class="ide-tree-list">' + (rows || '<div class="pg-meta" style="padding:8px">No symbols loaded.</div>') + '</div>' +
+    '</aside>';
+  }
+  if (act === 'shadow') {
+    const cps = (ideState.checkpoints || []).map(c =>
+      '<div class="ide-shadow-row">' +
+        '<div><span class="pg-badge acc">#' + c.step + '</span> <small>' + escHtml((c.files || []).join(', ')) + '</small></div>' +
+        '<button type="button" class="ide-btn sm" data-ide-rollback="' + c.step + '">' + ideIcon('history', 12) + '<span>Restore</span></button>' +
+      '</div>'
+    ).join('');
+    return '<aside class="ide-tree">' +
+      '<div class="ide-side-head"><span>Shadow History</span></div>' +
+      '<div class="ide-tree-list">' + (cps || '<div class="pg-meta" style="padding:8px">No checkpoints yet.</div>') + '</div>' +
+    '</aside>';
+  }
   const q = ideState.filter.toLowerCase();
   const nodes = (ideState.tree || []).filter(n => !q || n.path.toLowerCase().includes(q));
   const treeHtml = nodes.map(n => {
@@ -70,30 +242,107 @@ function ideRenderPage() {
     const pad = 8 + (n.depth || 0) * 12;
     return '<div class="' + cls + '" style="padding-left:' + pad + 'px" ' +
       (n.is_dir ? '' : 'data-ide-open="' + escHtml(n.path) + '"') + '>' +
-      (n.is_dir ? '▸ ' : '• ') + escHtml(n.name) + '</div>';
+      '<span class="ide-ico ' + ideFileIconClass(n.name, n.is_dir) + '">' + ideFileIcon(n.name, n.is_dir) + '</span>' +
+      '<span class="ide-node-name">' + escHtml(n.name) + '</span></div>';
   }).join('');
-  const banner = ideState.error
-    ? '<span class="pg-badge danger">' + escHtml(ideState.error) + '</span>'
-    : ideState.notice ? '<span class="pg-badge ok">' + escHtml(ideState.notice) + '</span>' : '';
-  host.innerHTML = '<div class="ide-shell">' +
-    '<div class="ide-bar">' +
-      '<input class="ide-ws" id="ide-ws-input" value="' + escHtml(ideState.workspace) + '" placeholder="/path/to/workspace" />' +
-      '<button class="btn sm" id="ide-ws-open">Open</button>' +
-      '<button class="btn sm" id="ide-check-btn">Check</button>' +
-      '<button class="btn sm" id="ide-sym-btn">⌘P Symbols</button>' +
-      '<button class="btn sm" id="ide-inline-btn">⌘I Inline</button>' +
-      '<button class="btn sm' + (ideState.fimAuto ? ' primary' : '') + '" id="ide-fim-toggle">Tab FIM: ' + (ideState.fimAuto ? 'On' : 'Off') + '</button>' +
-      '<button class="btn primary sm" id="ide-save-btn">Save ⌘S</button>' +
-      '<button class="btn sm" id="ide-undo-btn">Undo Shadow</button>' + banner +
-    '</div>' + ideRenderSymbolsBar(ideState) +
-    '<div class="ide-main">' +
-      '<div class="ide-tree">' +
-        '<div style="display:flex;gap:4px;padding:6px 8px 0"><button class="btn sm" id="ide-new-file">+ New</button><button class="btn sm" id="ide-ren-file">Ren</button><button class="btn sm" id="ide-del-file">Del</button></div>' +
-        '<input class="ide-tree-filter" id="ide-tree-filter" value="' + escHtml(ideState.filter) + '" placeholder="Filter files..." />' +
-        '<div class="ide-tree-list">' + (treeHtml || '<div class="pg-meta" style="padding:8px">Empty workspace</div>') + '</div>' +
+  return '<aside class="ide-tree">' +
+    '<div class="ide-side-head"><span>Explorer</span>' +
+      '<div class="ide-side-acts">' +
+        '<button type="button" id="ide-new-file" title="New file">' + ideIcon('file-plus', 14) + '</button>' +
+        '<button type="button" id="ide-new-folder" title="New folder">' + ideIcon('folder-plus', 14) + '</button>' +
+        '<button type="button" id="ide-ren-file" title="Rename active file">' + ideIcon('pencil', 13) + '</button>' +
+        '<button type="button" id="ide-del-file" title="Delete active file">' + ideIcon('trash', 13) + '</button>' +
       '</div>' +
+    '</div>' +
+    '<input class="ide-tree-filter" id="ide-tree-filter" value="' + escHtml(ideState.filter) + '" placeholder="Filter files…" />' +
+    '<div class="ide-tree-list">' + (treeHtml || '<div class="pg-meta" style="padding:8px">Empty workspace</div>') + '</div>' +
+  '</aside>';
+}
+
+function ideRenderPage() {
+  const host = IDE_PAGE.host;
+  if (!host) return;
+  const isFull = document.body.classList.contains('ide-full');
+  if (IDE_PAGE.badge) IDE_PAGE.badge.textContent = 'FIM: ' + (ideState.fastModel || 'Auto');
+
+  const prevFocusedId = document.activeElement?.id || '';
+  const prevSelStart = document.activeElement?.selectionStart;
+  const prevSelEnd = document.activeElement?.selectionEnd;
+
+  const old = host.querySelector('#ide-ta');
+  const restore = old && old.dataset.path === ideState.activePath && !ideState.pendingLine;
+  const focused = restore && document.activeElement === old;
+  const active = ideState.tabs.find(t => t.path === ideState.activePath);
+
+  const projOpts = (ideState.projects || []).map(p =>
+    '<option value="' + escHtml(p.path) + '"' + (p.path === ideState.workspace ? ' selected' : '') + '>' + escHtml(p.name) + '</option>'
+  ).join('');
+  const curOpt = (ideState.projects || []).some(p => p.path === ideState.workspace)
+    ? ''
+    : '<option value="' + escHtml(ideState.workspace) + '" selected>' + escHtml(ideProjectName(ideState.workspace)) + '</option>';
+
+  const banner = ideState.error
+    ? '<span class="ide-banner danger" title="' + escHtml(ideState.error) + '">' + ideIcon('alert', 12) + ' ' + escHtml(ideState.error) + '</span>'
+    : ideState.notice ? '<span class="ide-banner ok" title="' + escHtml(ideState.notice) + '">' + ideIcon('check', 12) + ' ' + escHtml(ideState.notice) + '</span>' : '';
+
+  const actBtn = (id, label, iconName, badge) =>
+    '<button type="button" class="ide-act-btn' + (ideState.sidebarOpen && ideState.activity === id ? ' on' : '') + '" data-ide-act="' + id + '" title="' + label + '" aria-label="' + label + '">' +
+      ideIcon(iconName, 19) + (badge ? '<i class="ide-act-badge">' + badge + '</i>' : '') +
+    '</button>';
+
+  const curTheme = ideGetTheme();
+  const themeMeta = ideGetThemeMeta(curTheme);
+  const themeOpts = IDE_THEMES.map(t =>
+    '<option value="' + escHtml(t.id) + '"' + (t.id === curTheme ? ' selected' : '') + '>' + escHtml(t.label) + '</option>'
+  ).join('');
+  const chatVisible = isFull ? !document.body.classList.contains('ide-chat-hidden') : false;
+
+  host.innerHTML = '<div class="ide-shell' + (isFull ? ' is-full' : '') + '" data-ide-theme="' + escHtml(curTheme) + '">' +
+    '<div class="ide-bar">' +
+      '<button type="button" class="ide-btn ghost icon" id="ide-menu-btn" title="Open navigation menu" aria-label="Menu">' + ideIcon('menu', 16) + '</button>' +
+      '<select class="ide-proj-select" id="ide-proj-select" title="Switch project">' + curOpt + projOpts + '</select>' +
+      '<button type="button" class="ide-btn icon" id="ide-new-proj-btn" title="New Code Project">' + ideIcon('plus', 15) + '</button>' +
+      '<button type="button" class="ide-btn icon" id="ide-pick-folder-btn" title="Pick project folder…">' + ideIcon('folder-open', 14) + '</button>' +
+      '<span class="ide-bar-sep"></span>' +
+      '<input class="ide-ws" id="ide-ws-input" value="' + escHtml(ideState.workspace) + '" placeholder="/path/to/workspace" />' +
+      '<button type="button" class="ide-btn sm" id="ide-ws-open" title="Open workspace path">Open</button>' +
+      banner +
+      '<span class="ide-bar-spacer"></span>' +
+      '<select class="ide-theme-select" id="ide-theme-select" title="Editor color theme">' + themeOpts + '</select>' +
+      '<button type="button" class="ide-btn icon" id="ide-preview-btn" title="Open Browser Preview tab in IDE">' + ideIcon('globe', 14) + '</button>' +
+      '<button type="button" class="ide-btn icon" id="ide-palette-btn" title="Command Palette (⌘⇧P)">' + ideIcon('command', 14) + '</button>' +
+      '<button type="button" class="ide-btn" id="ide-check-btn" title="Run diagnostics">' + ideIcon('check', 13) + '<span>Check</span></button>' +
+      '<button type="button" class="ide-btn' + (ideState.fimAuto ? ' on' : '') + '" id="ide-fim-toggle" title="Toggle AI Tab Autocomplete">' + ideIcon('sparkles', 13) + '<span>FIM</span></button>' +
+      '<button type="button" class="ide-btn primary" id="ide-save-btn" title="Save active file (⌘S)">' + ideIcon('save', 13) + '<span>Save</span></button>' +
+      '<span class="ide-bar-sep"></span>' +
+      '<button type="button" class="ide-btn' + (chatVisible ? ' on' : '') + '" id="ide-ai-toggle" title="Toggle live Project Chat panel (⌘⇧L)">' + ideIcon('chat', 13) + '<span>Chat</span></button>' +
+      '<button type="button" class="ide-btn" id="ide-full-toggle" title="' + (isFull ? 'Switch back to Browser + Chat view' : 'Open IDE + Chat view') + '">' + ideIcon(isFull ? 'minimize' : 'maximize', 13) + '<span>' + (isFull ? 'Browser' : 'IDE Mode') + '</span></button>' +
+    '</div>' +
+    '<div class="ide-main">' +
+      '<nav class="ide-activity" aria-label="IDE Activity Bar">' +
+        actBtn('explorer', 'Explorer (⌘B)', 'files') +
+        actBtn('search', 'Search (⌘⇧F)', 'search') +
+        actBtn('git', 'Source Control (⌘⇧G)', 'git', ideState.gitChangedCount || 0) +
+        actBtn('symbols', 'Symbols (⌘P)', 'symbols') +
+        actBtn('shadow', 'Shadow History', 'history') +
+        '<div class="ide-act-spacer"></div>' +
+        '<button type="button" class="ide-act-btn' + (ideState.drawerOpen ? ' on' : '') + '" id="ide-term-toggle" title="Toggle Terminal Drawer (⌘J)" aria-label="Terminal">' + ideIcon('terminal', 19) + '</button>' +
+      '</nav>' +
+      ideRenderSidePanel() +
       '<div class="ide-center">' + ideRenderEditorArea(ideState) + ideRenderDrawer(ideState) + '</div>' +
-    '</div></div>';
+    '</div>' +
+    '<footer class="ide-statusbar">' +
+      '<span class="ide-st-item acc">' + ideIcon('folder', 12) + '<span>' + escHtml(ideProjectName(ideState.workspace)) + '</span></span>' +
+      (ideState.gitIsRepo ? '<span class="ide-st-item">' + ideIcon('branch', 12) + '<span>' + escHtml(ideState.gitBranch || 'HEAD') + (ideState.gitChangedCount ? ' *' + ideState.gitChangedCount : '') + '</span></span>' : '') +
+      '<button type="button" class="ide-st-btn" id="ide-st-diag" title="Open Problems">' + ideIcon('alert', 12) + '<span>' + ideState.diagnostics.length + '</span></button>' +
+      '<span class="ide-st-spacer"></span>' +
+      '<button type="button" class="ide-st-btn theme" id="ide-st-theme" title="Click to cycle editor color theme">' + ideIcon('palette', 12) + '<span>' + escHtml(themeMeta.label) + '</span></button>' +
+      '<span class="ide-st-item" id="ide-status-cursor">Ln ' + ideState.cursorLine + ', Col ' + ideState.cursorCol + '</span>' +
+      '<span class="ide-st-item">' + escHtml(ideLangLabel(active?.language || 'text')) + '</span>' +
+      '<span class="ide-st-item">UTF-8</span>' +
+      '<span class="ide-st-item">' + escHtml(ideState.fastModel || 'Auto') + '</span>' +
+    '</footer>' +
+  '</div>';
 
   const actions = {
     render: ideRenderPage,
@@ -131,40 +380,100 @@ function ideRenderPage() {
       ideSend({ op: 'ideAutoFix', path: t.path, content: t.content, diagnostics: ideState.diagnostics });
     }
   };
+
+  host.querySelector('#ide-menu-btn')?.addEventListener('click', () => { if (typeof toggleSidebar === 'function') toggleSidebar(); });
+  host.querySelector('#ide-proj-select')?.addEventListener('change', e => {
+    const path = e.target.value;
+    const found = (ideState.projects || []).find(p => p.path === path);
+    ideOpenProjectByPath(path, found?.name, isFull);
+  });
+  host.querySelector('#ide-new-proj-btn')?.addEventListener('click', () => ideOpenNewProjectModal());
+  host.querySelector('#ide-pick-folder-btn')?.addEventListener('click', () => {
+    send({ op: 'idePickFolder', target: 'workspace', prompt: 'Choose project folder', openAfter: true, openFullIde: isFull });
+  });
   host.querySelector('#ide-ws-open')?.addEventListener('click', () => ideSend({ op: 'ideSetWorkspace', path: host.querySelector('#ide-ws-input')?.value.trim() }));
+  host.querySelector('#ide-ws-input')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); ideSend({ op: 'ideSetWorkspace', path: e.target.value.trim() }); }
+  });
+  host.querySelector('#ide-theme-select')?.addEventListener('change', e => ideSetTheme(e.target.value));
+  host.querySelector('#ide-st-theme')?.addEventListener('click', () => ideCycleTheme());
+  host.querySelector('#ide-preview-btn')?.addEventListener('click', () => {
+    const raw = window.prompt('Open URL in IDE Browser Preview tab:', 'http://localhost:5173');
+    if (raw && raw.trim()) {
+      const url = /^https?:\/\/|^agentic-artifact:\/\//i.test(raw.trim()) ? raw.trim() : 'http://' + raw.trim();
+      window.ideOpenPreviewTab({ id: 'url-' + Date.now(), title: url.replace(/^https?:\/\//, '').slice(0, 26), kind: 'web', url });
+    }
+  });
+  host.querySelector('#ide-palette-btn')?.addEventListener('click', () => ideOpenCommandPalette(actions));
+  host.querySelector('#ide-check-btn')?.addEventListener('click', () => {
+    ideState.notice = 'Running diagnostics...'; ideState.drawerOpen = true; ideState.drawerTab = 'problems'; ideRenderPage();
+    ideSend({ op: 'ideDiagnostics', path: ideState.activePath });
+  });
+  host.querySelector('#ide-fim-toggle')?.addEventListener('click', () => { ideCancelFim(ideState); ideState.fimAuto = !ideState.fimAuto; ideRenderPage(); });
+  host.querySelector('#ide-save-btn')?.addEventListener('click', actions.saveActive);
+  host.querySelector('#ide-ai-toggle')?.addEventListener('click', () => ideToggleChat());
+  host.querySelector('#ide-full-toggle')?.addEventListener('click', () => isFull ? ideExitFullMode() : ideEnterFullMode());
+  host.querySelector('#ide-term-toggle')?.addEventListener('click', () => { ideState.drawerOpen = !ideState.drawerOpen; ideRenderPage(); });
+  host.querySelector('#ide-st-diag')?.addEventListener('click', () => { ideState.drawerOpen = true; ideState.drawerTab = 'problems'; ideRenderPage(); });
+
+  host.querySelectorAll('[data-ide-act]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.ideAct;
+      if (ideState.sidebarOpen && ideState.activity === next) ideState.sidebarOpen = false;
+      else { ideState.sidebarOpen = true; ideState.activity = next; }
+      if (next === 'git') ideSend({ op: 'ideGitStatus' });
+      if (next === 'symbols') ideSend({ op: 'ideSymbols', query: ideState.symQuery || '' });
+      ideRenderPage();
+    });
+  });
+
   host.querySelector('#ide-tree-filter')?.addEventListener('input', ev => {
     ideState.filter = ev.target.value; ideRenderPage();
     const inp = document.getElementById('ide-tree-filter');
     if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
   });
   host.querySelectorAll('[data-ide-open]').forEach(el => el.addEventListener('click', () => actions.openFile(el.dataset.ideOpen)));
-  host.querySelector('#ide-check-btn')?.addEventListener('click', () => {
-    ideState.notice = 'Running diagnostics...'; ideState.drawerTab = 'problems'; ideRenderPage();
-    ideSend({ op: 'ideDiagnostics', path: ideState.activePath });
-  });
-  host.querySelector('#ide-inline-btn')?.addEventListener('click', () => {
-    ideState.inlineOpen = !ideState.inlineOpen; ideRenderPage(); host.querySelector('#ide-inline-input')?.focus();
-  });
-  host.querySelector('#ide-fim-toggle')?.addEventListener('click', () => { ideCancelFim(ideState); ideState.fimAuto = !ideState.fimAuto; ideRenderPage(); });
-  host.querySelector('#ide-save-btn')?.addEventListener('click', actions.saveActive);
-  host.querySelector('#ide-undo-btn')?.addEventListener('click', () => ideSend({ op: 'ideRollback', step: 0 }));
-  host.querySelector('#ide-sym-btn')?.addEventListener('click', () => {
-    ideState.symOpen = !ideState.symOpen;
-    if (ideState.symOpen) ideSend({ op: 'ideSymbols', query: ideState.symQuery });
-    ideRenderPage();
-  });
-  host.querySelector('#ide-sym-close')?.addEventListener('click', () => { ideState.symOpen = false; ideRenderPage(); });
-  host.querySelector('#ide-sym-input')?.addEventListener('input', ev => { ideState.symQuery = ev.target.value; ideSend({ op: 'ideSymbols', query: ideState.symQuery }); });
-  host.querySelectorAll('[data-sym-jump]').forEach(r => r.addEventListener('click', () => { ideState.symOpen = false; actions.openFile(r.dataset.symJump, r.dataset.symLine); }));
   host.querySelector('#ide-new-file')?.addEventListener('click', () => { const p = window.prompt('New file relative path:'); if (p) ideSend({ op: 'ideCreateFile', path: p.trim() }); });
+  host.querySelector('#ide-new-folder')?.addEventListener('click', () => { const p = window.prompt('New folder relative path:'); if (p) ideSend({ op: 'ideCreateFolder', path: p.trim() }); });
   host.querySelector('#ide-ren-file')?.addEventListener('click', () => { if (!ideCanChangeFile()) return; const to = window.prompt('Rename to:', ideState.activePath); if (to && to !== ideState.activePath) ideSend({ op: 'ideRenameFile', from: ideState.activePath, to: to.trim() }); });
   host.querySelector('#ide-del-file')?.addEventListener('click', () => { if (ideCanChangeFile() && window.confirm('Delete ' + ideState.activePath + '?')) ideSend({ op: 'ideDeleteFile', path: ideState.activePath }); });
+
+  host.querySelector('#ide-search-form')?.addEventListener('submit', e => {
+    e.preventDefault();
+    ideState.searchQuery = host.querySelector('#ide-search-input')?.value.trim() || '';
+    ideSend({ op: 'ideSearch', query: ideState.searchQuery });
+  });
+  host.querySelectorAll('[data-ide-hit]').forEach(btn => btn.addEventListener('click', () => actions.openFile(btn.dataset.ideHit, btn.dataset.ideLine)));
+
+  host.querySelector('#ide-git-refresh')?.addEventListener('click', () => ideSend({ op: 'ideGitStatus' }));
+  host.querySelector('#ide-git-msg')?.addEventListener('input', e => { ideState.gitCommitMsg = e.target.value; });
+  host.querySelector('#ide-git-msg')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); host.querySelector('#ide-git-commit')?.click(); }
+  });
+  host.querySelector('#ide-git-commit')?.addEventListener('click', () => {
+    const msg = host.querySelector('#ide-git-msg')?.value.trim() || ideState.gitCommitMsg.trim();
+    if (!msg) return;
+    ideState.gitNotice = 'Committing…';
+    ideSend({ op: 'ideGitCommit', message: msg });
+    ideRenderPage();
+  });
+  host.querySelectorAll('[data-git-file]').forEach(btn => btn.addEventListener('click', () => {
+    ideState.drawerOpen = true;
+    ideState.drawerTab = 'gitdiff';
+    ideSend({ op: 'ideGitDiff', path: btn.dataset.gitFile });
+    ideRenderPage();
+  }));
+
+  host.querySelector('#ide-sym-input')?.addEventListener('input', ev => { ideState.symQuery = ev.target.value; ideSend({ op: 'ideSymbols', query: ideState.symQuery }); });
+  host.querySelectorAll('[data-sym-jump]').forEach(r => r.addEventListener('click', () => actions.openFile(r.dataset.symJump, r.dataset.symLine)));
+
   host.querySelector('#ide-close-save')?.addEventListener('click', () => {
     ideSaveTab(ideState.tabs.find(t => t.path === ideState.closing), true);
     ideRenderPage();
   });
   host.querySelector('#ide-close-discard')?.addEventListener('click', () => ideCloseTab(ideState.closing, true));
   host.querySelector('#ide-close-cancel')?.addEventListener('click', () => { ideState.closing = ''; ideRenderPage(); });
+
   const ta = host.querySelector('#ide-ta');
   if (ta) {
     ta.dataset.path = ideState.activePath;
@@ -178,21 +487,126 @@ function ideRenderPage() {
   }
   ideWireEditor(host, ideState, actions);
   ideWireDiffAndDrawer(host, ideState, actions);
+
+  // Never steal focus away from Chat composer (#prompt) when IDE re-renders!
+  if (prevFocusedId === 'prompt') {
+    const pEl = document.getElementById('prompt');
+    if (pEl) {
+      pEl.focus();
+      if (prevSelStart != null && prevSelEnd != null) {
+        try { pEl.setSelectionRange(prevSelStart, prevSelEnd); } catch (_) {}
+      }
+    }
+  }
+  IDE_PAGE.__actions = actions;
 }
+
+document.addEventListener('keydown', ev => {
+  const pane = document.getElementById('pane-ide');
+  if (!pane || pane.hidden) return;
+  const mod = ev.metaKey || ev.ctrlKey;
+  if (!mod) return;
+  const k = ev.key.toLowerCase();
+  if (ev.shiftKey && k === 'p') { ev.preventDefault(); ideOpenCommandPalette(IDE_PAGE.__actions); }
+  else if (ev.shiftKey && k === 'f') { ev.preventDefault(); ideState.sidebarOpen = true; ideState.activity = 'search'; ideRenderPage(); setTimeout(() => document.getElementById('ide-search-input')?.focus(), 20); }
+  else if (ev.shiftKey && k === 'g') { ev.preventDefault(); ideState.sidebarOpen = true; ideState.activity = 'git'; ideSend({ op: 'ideGitStatus' }); ideRenderPage(); }
+  else if (ev.shiftKey && k === 'l') { ev.preventDefault(); ideToggleChat(); }
+  else if (k === 'b') { ev.preventDefault(); ideState.sidebarOpen = !ideState.sidebarOpen; ideRenderPage(); }
+  else if (k === 'j') { ev.preventDefault(); ideState.drawerOpen = !ideState.drawerOpen; ideRenderPage(); }
+  else if (k === '\\') { ev.preventDefault(); document.body.classList.contains('ide-full') ? ideExitFullMode() : ideEnterFullMode(); }
+  else if (k === 'p') { ev.preventDefault(); ideState.sidebarOpen = true; ideState.activity = 'symbols'; ideSend({ op: 'ideSymbols', query: ideState.symQuery || '' }); ideRenderPage(); setTimeout(() => document.getElementById('ide-sym-input')?.focus(), 20); }
+});
 
 window.ideRender = p => {
   if (ideState.workspace !== p.workspace) {
+    ideFinishLiveStream();
     ideDrafts.set(ideState.workspace, ideState.tabs.filter(t => t.dirty || t.saving));
     const tabs = ideDrafts.get(p.workspace) || [];
-    ideDrafts.delete(p.workspace);
+    ideDrafts.delete(ideState.workspace);
     ideSelectTab(ideState, tabs[0]?.path || '');
     Object.assign(ideState, { tabs, diagnostics: [], diagSummary: '', symbols: [], symOpen: false,
-      symQuery: '', termOutput: '', termLastCmd: '', filter: '', closing: '', pendingLine: 0 });
+      symQuery: '', termOutput: '', termLastCmd: '', termEntries: [], termRunning: false,
+      filter: '', closing: '', pendingLine: 0, searchHits: [], gitFiles: [], gitDiffText: '' });
   }
   ideState.workspace = p.workspace || ''; ideState.tree = p.tree || []; ideState.checkpoints = p.checkpoints || [];
   ideState.fastModel = p.fastModel || ''; ideState.notice = p.notice || ''; ideState.error = p.error || '';
+  if (p.termCwd) ideState.termCwd = p.termCwd;
+  if (Array.isArray(p.projects)) {
+    ideState.projects = p.projects;
+    if (typeof ideProjectsState !== 'undefined') {
+      ideProjectsState.list = p.projects;
+      if (p.defaultRoot) ideProjectsState.defaultRoot = p.defaultRoot;
+      ideProjectsState.activeWorkspace = ideState.workspace;
+      if (typeof ideRenderSidebarProjects === 'function') ideRenderSidebarProjects();
+    }
+  }
+  if (typeof p.gitIsRepo === 'boolean') ideState.gitIsRepo = p.gitIsRepo;
+  if (p.gitBranch != null) ideState.gitBranch = p.gitBranch;
+  if (typeof p.gitChangedCount === 'number') ideState.gitChangedCount = p.gitChangedCount;
   ideRenderPage();
 };
+
+window.ideOpenPreviewTab = function (item) {
+  if (!item || !item.url) return;
+  const tabPath = '__preview__:' + String(item.id || item.url);
+  const existing = ideState.tabs.find(t => t.path === tabPath);
+  const badgeMap = { html: 'HTML', openui: 'OpenUI', '3d': '3D', diagram: 'Diagram', image: 'Image', web: 'Browser' };
+  const badge = badgeMap[String(item.kind || 'html').toLowerCase()] || 'Preview';
+  if (existing) {
+    existing.url = item.url;
+    existing.title = String(item.title || existing.title || 'Preview');
+    existing.badge = badge;
+  } else {
+    ideState.tabs.push({
+      path: tabPath,
+      kind: 'preview',
+      outId: String(item.id || ''),
+      outKind: String(item.kind || 'html'),
+      title: String(item.title || 'Preview'),
+      badge,
+      url: String(item.url),
+      dirty: false
+    });
+  }
+  ideSelectTab(ideState, tabPath);
+  ideRenderPage();
+};
+
+window.ideRefreshPreviewTab = function (id, freshUrl) {
+  const tabPath = '__preview__:' + String(id || '');
+  const existing = ideState.tabs.find(t => t.path === tabPath);
+  if (!existing) return;
+  existing.url = freshUrl;
+  if (ideState.activePath === tabPath) {
+    const frame = document.getElementById('ide-preview-frame');
+    if (frame) frame.src = freshUrl;
+  }
+};
+
+window.ideLiveFile = p => {
+  if (!p || !p.path) return;
+  if (p.workspace && ideState.workspace && p.workspace !== ideState.workspace) {
+    ideState.workspace = p.workspace;
+  }
+  ideEnsureTreeEntry(p.path);
+  let tab = ideState.tabs.find(t => t.path === p.path);
+  const lang = p.language || tab?.language || 'text';
+  if (!tab) {
+    tab = { path: p.path, language: lang, content: '', original: p.content || '', dirty: false, streaming: true };
+    ideState.tabs.push(tab);
+  } else {
+    tab.language = lang;
+  }
+  ideSelectTab(ideState, p.path);
+  ideState.notice = (p.op === 'patch' ? 'Updated ' : 'Created ') + p.path;
+  ideState.error = '';
+  ideState.sidebarOpen = true;
+  ideState.activity = 'explorer';
+  ideStartLiveStream(tab, p.content || '');
+  // Refresh full workspace tree/git count silently
+  ideSend({ op: 'idePage' });
+};
+
 window.ideFileLoaded = p => {
   if (p.workspace !== ideState.workspace) return;
   if (!p.ok) { ideState.error = p.error || 'Failed to read file.'; return ideRenderPage(); }
@@ -208,7 +622,7 @@ window.ideFileLoaded = p => {
 };
 window.ideFileChanged = p => {
   if (p.workspace !== ideState.workspace) return;
-  ideCloseTab(p.from);
+  ideCloseTab(p.from, true);
   if (p.to) ideSend({ op: 'ideReadFile', path: p.to });
 };
 window.ideFileSaved = p => {
@@ -250,19 +664,89 @@ window.ideDiagnosticsResult = p => {
   const rep = p.report;
   ideState.diagnostics = rep ? (rep.items || []) : [];
   ideState.diagSummary = rep ? (rep.tool + ': ' + rep.raw_summary) : 'Diagnostics failed.';
-  ideState.notice = ''; ideState.drawerTab = 'problems'; ideRenderPage();
+  ideState.notice = ''; ideState.drawerOpen = true; ideState.drawerTab = 'problems'; ideRenderPage();
+};
+window.ideTermChunk = p => {
+  if (!p || (p.workspace && p.workspace !== ideState.workspace)) return;
+  ideState.drawerOpen = true;
+  ideState.drawerTab = 'terminal';
+  ideTermAppend(ideState, { kind: p.stream === 'stderr' ? 'stderr' : 'stdout', text: p.text || '' });
+};
+window.ideTermState = p => {
+  if (!p || (p.workspace && p.workspace !== ideState.workspace)) return;
+  if (p.cwd) ideState.termCwd = p.cwd;
+  ideState.termRunning = Boolean(p.running);
+  if (p.cleared) ideState.termEntries = [];
+  else if (!p.running && p.exitCode != null) {
+    const tone = p.exitCode === 0 ? 'ok' : 'err';
+    const label = p.killed ? '[stopped · exit 130]' : '[exit ' + p.exitCode + ']';
+    ideTermAppend(ideState, { kind: 'meta', tone, text: label });
+  }
+  const promptEl = document.getElementById('ide-term-prompt');
+  if (promptEl && ideState.drawerTab === 'terminal') {
+    promptEl.textContent = ideTermShortCwd(ideState) + ' ❯';
+    // Update running controls cleanly without losing terminal output
+    ideRenderPage();
+    document.getElementById('ide-term-cmd')?.focus();
+  }
 };
 window.ideTerminalResult = p => {
   if (p.workspace !== ideState.workspace) return;
-  ideState.termOutput = '$ ' + (p.command || ideState.termLastCmd) + '  [exit ' + (p.exitCode ?? '?') + ']\n' + (p.stdout || '') + (p.stderr ? '\n' + p.stderr : '');
-  ideState.drawerTab = 'terminal'; ideRenderPage();
+  if (p.stdout) ideTermAppend(ideState, { kind: 'stdout', text: p.stdout });
+  if (p.stderr) ideTermAppend(ideState, { kind: 'stderr', text: p.stderr });
+  ideState.termRunning = false;
+  ideState.drawerOpen = true; ideState.drawerTab = 'terminal'; ideRenderPage();
+  document.getElementById('ide-term-cmd')?.focus();
 };
 window.ideRolledBack = p => { if (p.workspace === ideState.workspace && p.ok && ideState.activePath) ideSend({ op: 'ideReadFile', path: ideState.activePath }); };
 window.ideSymbolsResult = p => {
   if (p.workspace !== ideState.workspace) return;
-  ideState.symbols = p?.items || []; ideRenderPage();
+  const old = document.getElementById('ide-sym-input');
+  const selStart = old?.selectionStart;
+  const selEnd = old?.selectionEnd;
+  ideState.symbols = p?.items || [];
+  ideRenderPage();
   const inp = document.getElementById('ide-sym-input');
-  if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+  if (inp) { inp.focus(); inp.setSelectionRange(selStart ?? inp.value.length, selEnd ?? inp.value.length); }
+};
+window.ideSearchResult = p => {
+  if (p.workspace !== ideState.workspace) return;
+  const old = document.getElementById('ide-search-input');
+  const selStart = old?.selectionStart;
+  const selEnd = old?.selectionEnd;
+  ideState.searchHits = p?.hits || [];
+  ideRenderPage();
+  const inp = document.getElementById('ide-search-input');
+  if (inp) { inp.focus(); inp.setSelectionRange(selStart ?? inp.value.length, selEnd ?? inp.value.length); }
+};
+window.ideGitStatusResult = p => {
+  if (p.workspace !== ideState.workspace || !p.status) return;
+  const gitInp = document.getElementById('ide-git-msg');
+  const wasFocused = document.activeElement === gitInp;
+  const selStart = gitInp?.selectionStart;
+  const selEnd = gitInp?.selectionEnd;
+  ideState.gitIsRepo = Boolean(p.status.is_repo);
+  ideState.gitBranch = p.status.branch || '';
+  ideState.gitFiles = p.status.files || [];
+  ideState.gitChangedCount = ideState.gitFiles.length;
+  ideRenderPage();
+  if (wasFocused) {
+    const inp = document.getElementById('ide-git-msg');
+    if (inp) { inp.focus(); inp.setSelectionRange(selStart ?? inp.value.length, selEnd ?? inp.value.length); }
+  }
+};
+window.ideGitDiffResult = p => {
+  if (p.workspace !== ideState.workspace) return;
+  ideState.gitDiffText = p.ok ? (p.diff || 'No unstaged diff for ' + p.path) : ('Error: ' + (p.error || 'diff failed'));
+  ideState.drawerOpen = true;
+  ideState.drawerTab = 'gitdiff';
+  ideRenderPage();
+};
+window.ideGitCommitResult = p => {
+  if (p.workspace !== ideState.workspace) return;
+  if (p.ok) { ideState.gitCommitMsg = ''; ideState.gitNotice = p.message || 'Committed.'; }
+  else ideState.gitNotice = 'Error: ' + (p.error || 'commit failed');
+  ideRenderPage();
 };
 
 pgRegister(IDE_PAGE);

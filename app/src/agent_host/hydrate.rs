@@ -53,6 +53,7 @@ fn merge_session_fields(app: &AppHandle, payload: &mut Value, lists: Lists) {
         crate::window::layout::PanelMode::Full => "full",
         crate::window::layout::PanelMode::Split => "split",
         crate::window::layout::PanelMode::Side => "side",
+        crate::window::layout::PanelMode::Ide => "ide",
     };
     fields.insert("theme".into(), json!(settings.agent_theme));
     fields.insert("locale".into(), json!(locale));

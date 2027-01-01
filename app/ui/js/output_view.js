@@ -25,6 +25,11 @@ window.agentCloseOutputPane = function () {
 
 window.openAgentOutput = function (item) {
   if (!item || typeof item.url !== 'string' || !LOOPBACK_URL.test(item.url)) return;
+  if (document.body.classList.contains('ide-full') && window.ideOpenPreviewTab) {
+    window.ideOpenPreviewTab(item);
+    markActiveCard(String(item.id || ''));
+    return;
+  }
   if (!window.isFullLayout()) window.setPanelLayout(LAYOUT_FULL);
   const frame = document.getElementById('cxOutputFrame');
   document.getElementById('cxOutBadge').textContent = outputViewLabel(item.kind);

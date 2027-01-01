@@ -16,6 +16,12 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         self
     }
 
+    pub fn set_workspace_dir(&mut self, dir: std::path::PathBuf) {
+        if let Some(files) = self.files.as_mut() {
+            files.workspace = dir;
+        }
+    }
+
     pub(super) fn file_output(
         &self,
         run: impl FnOnce(&FileTools) -> Result<String, String>,
@@ -48,7 +54,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let content = text(action, "content");
         let agent = self.session_id();
         let out = self.file_output(|files| files.write_file_as(&agent, path, content));
+        let ok = !out.starts_with(ERROR_PREFIX);
         let out = self.with_subdir_hints(path, out);
+        if ok {
+            self.ui.file_changed(path, Some(content), "write");
+        }
         self.ui
             .log(&ui_text::render(ui_text::WRITE_FILE_LOG, &[("path", path)]));
         ActionOutcome::Continue { observation: out }
@@ -61,7 +71,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let replacement = text(action, "replacement");
         let agent = self.session_id();
         let out = self.file_output(|files| files.patch_file_as(&agent, path, target, replacement));
+        let ok = !out.starts_with(ERROR_PREFIX);
         let out = self.with_subdir_hints(path, out);
+        if ok {
+            self.ui.file_changed(path, None, "patch");
+        }
         self.ui
             .log(&ui_text::render(ui_text::PATCH_FILE_LOG, &[("path", path)]));
         ActionOutcome::Continue { observation: out }

@@ -8,6 +8,10 @@ pub mod ops_hermes_memory;
 pub mod ops_ide;
 #[path = "ops_ide_ai.rs"]
 pub mod ops_ide_ai;
+#[path = "ops_ide_projects.rs"]
+pub mod ops_ide_projects;
+#[path = "ops_ide_terminal.rs"]
+pub mod ops_ide_terminal;
 #[path = "ops_marketplace.rs"]
 pub mod ops_marketplace;
 #[path = "ops_obsidian.rs"]
@@ -33,6 +37,8 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
         || ops_hermes_memory::handle(app, op, payload)
         || ops_ide::handle(app, op, payload)
         || ops_ide_ai::handle(app, op, payload)
+        || ops_ide_projects::handle(app, op, payload)
+        || ops_ide_terminal::handle(app, op, payload)
         || ops_marketplace::handle(app, op, payload)
         || ops_obsidian::handle(app, op, payload)
         || ops_orchestrate::handle(app, op, payload)
