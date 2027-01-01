@@ -58,3 +58,28 @@ fn garbage_session_gives_empty_registry() {
     assert!(r.tabs().is_empty());
     assert!(r.active().is_none());
 }
+
+#[test]
+fn rename_persists_across_page_updates_and_resets_when_empty() {
+    let mut r = TabRegistry::default();
+    let a = r.open("about:blank", "New Tab");
+    assert!(r.rename(a, Some("  Kerjaan Utama  ")));
+    assert_eq!(r.active().unwrap().custom_title.as_deref(), Some("Kerjaan Utama"));
+
+    r.update(a, Some("https://example.com"), Some("Example Domain"));
+    assert_eq!(r.active().unwrap().title, "Example Domain");
+    assert_eq!(r.active().unwrap().custom_title.as_deref(), Some("Kerjaan Utama"));
+
+    let session = r.to_session();
+    let decorated = agentic_core::tabs::decorate_session(session.clone(), &Default::default());
+    assert_eq!(decorated["tabs"][0]["customTitle"], "Kerjaan Utama");
+    assert_eq!(decorated["tabs"][0]["tidyTitle"], "Kerjaan Utama");
+
+    let mut restored = TabRegistry::from_session(&session);
+    assert_eq!(restored.active().unwrap().custom_title.as_deref(), Some("Kerjaan Utama"));
+    assert!(restored.rename(a, Some("   ")));
+    assert!(restored.active().unwrap().custom_title.is_none());
+
+    let after_reset = agentic_core::tabs::decorate_session(restored.to_session(), &Default::default());
+    assert_eq!(after_reset["tabs"][0]["tidyTitle"], "Example Domain");
+}

@@ -59,7 +59,8 @@ const AGENT_EVENT_HANDLERS = {
   hermesMemoryNotice: payload => window.hermesMemoryNotice && window.hermesMemoryNotice(payload),
   cliAgentsRender: payload => window.cliAgentsRender(payload),
   cliAgentsStatus: payload => window.cliAgentsStatus(payload),
-  themeChanged: payload => window.themeChanged(payload)
+  themeChanged: payload => window.themeChanged(payload),
+  localeChanged: payload => window.localeChanged && window.localeChanged(payload)
 };
 
 function listenToAgentEvents() {

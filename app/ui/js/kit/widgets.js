@@ -100,8 +100,8 @@ function pgConfirm(title, body, confirmLabel, onConfirm, variant) {
     scrim.remove();
     if (opener && opener.focus) opener.focus();
   };
-  const cancel = pgButton(KIT_CANCEL_LABEL, 'ghost', close);
-  const confirm = pgButton(confirmLabel || KIT_CONFIRM_LABEL, variant || 'danger', () => { close(); onConfirm(); });
+  const cancel = pgButton(typeof t === 'function' ? t('kit.cancel') : KIT_CANCEL_LABEL, 'ghost', close);
+  const confirm = pgButton(confirmLabel || (typeof t === 'function' ? t('kit.continue') : KIT_CONFIRM_LABEL), variant || 'danger', () => { close(); onConfirm(); });
   actions.append(cancel, confirm);
   dialog.append(actions);
   scrim.append(dialog);

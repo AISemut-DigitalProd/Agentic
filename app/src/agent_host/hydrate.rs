@@ -26,12 +26,13 @@ fn current_payload(app: &AppHandle, lists: Lists) -> Value {
 
 fn merge_session_fields(app: &AppHandle, payload: &mut Value, lists: Lists) {
     let host = app.state::<AgentHost>();
-    let (logs, active_thread, force_reset) = {
+    let (logs, active_thread, force_reset, tokens) = {
         let mut session = host.session();
         (
             session.logs(),
             session.active_thread(),
             session.take_force_reset(),
+            session.tokens(),
         )
     };
     let Some(fields) = payload.as_object_mut() else {
@@ -40,13 +41,22 @@ fn merge_session_fields(app: &AppHandle, payload: &mut Value, lists: Lists) {
     fields.insert("logs".into(), json!(logs));
     fields.insert("activeThreadId".into(), json!(active_thread));
     fields.insert("forceReset".into(), json!(force_reset));
+    fields.insert("sessionTokens".into(), json!(tokens));
     fields.insert(
         "parental".into(),
         app.state::<AppState>().parental.summary_json(),
     );
     let paths = &app.state::<AppState>().paths;
-    let theme = agentic_core::settings::load_settings(paths).agent_theme;
-    fields.insert("theme".into(), json!(theme));
+    let settings = agentic_core::settings::load_settings(paths);
+    let locale = agentic_core::settings::saved_locale(&settings).code();
+    let layout = match app.state::<AppState>().panel_mode() {
+        crate::window::layout::PanelMode::Full => "full",
+        crate::window::layout::PanelMode::Split => "split",
+        crate::window::layout::PanelMode::Side => "side",
+    };
+    fields.insert("theme".into(), json!(settings.agent_theme));
+    fields.insert("locale".into(), json!(locale));
+    fields.insert("layout".into(), json!(layout));
     if lists == Lists::Include {
         fields.insert("recentPrompts".into(), json!(recent_prompts(app)));
         fields.insert("threads".into(), json!(thread_summaries(app)));
@@ -57,12 +67,26 @@ pub fn send_hydrate(app: &AppHandle) {
     let payload = current_payload(app, Lists::Include);
     remember(app, &payload);
     emit_hydrate(app, &payload);
+    use tauri::Emitter;
     if let Some(theme) = payload["theme"].as_str() {
-        use tauri::Emitter;
         let _ = app.emit_to(
             crate::window::TAB_STRIP_LABEL,
             "themeChanged",
             json!({ "theme": theme }),
+        );
+    }
+    if let Some(locale) = payload["locale"].as_str() {
+        let _ = app.emit_to(
+            crate::window::TAB_STRIP_LABEL,
+            "localeChanged",
+            json!({ "locale": locale }),
+        );
+    }
+    if let Some(layout) = payload["layout"].as_str() {
+        let _ = app.emit_to(
+            crate::window::TAB_STRIP_LABEL,
+            "layoutChanged",
+            json!({ "mode": layout }),
         );
     }
 }

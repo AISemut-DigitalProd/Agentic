@@ -3,8 +3,8 @@ use agentic_core::llm::{
 };
 use agentic_core::settings::{
     AgentSettings, SettingsForm, apply_form, apply_saved_locale, form_model, load_secrets,
-    load_settings, normalize_base, normalize_theme, save_secrets, save_settings,
-    secrets_in_plaintext, settings_view, validate_form,
+    load_settings, normalize_base, normalize_locale_code, normalize_theme, save_secrets,
+    save_settings, secrets_in_plaintext, settings_view, validate_form,
 };
 use agentic_core::ui_text::{
     SETTINGS_BUSY_MESSAGE, SETTINGS_CONNECTED_MESSAGE, SETTINGS_INVALID_FORM_MESSAGE,
@@ -25,6 +25,7 @@ const RENDER_EVENT: &str = "settingsRender";
 const STATUS_EVENT: &str = "settingsStatus";
 const MODELS_LOADED_EVENT: &str = "settingsModelsLoaded";
 const THEME_EVENT: &str = "themeChanged";
+const LOCALE_EVENT: &str = "localeChanged";
 const FORM_FIELD: &str = "form";
 const PLAINTEXT_FIELD: &str = "plaintextSecrets";
 
@@ -35,6 +36,7 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
         "settingsTest" => test(app, payload),
         "settingsFetchModels" => fetch_models(app, payload),
         "themeSet" => set_theme(app, payload),
+        "localeSet" => set_locale(app, payload),
         _ => return false,
     }
     true
@@ -44,6 +46,26 @@ fn emit_theme(app: &AppHandle, theme: &str) {
     let normalized = normalize_theme(theme);
     emit(app, THEME_EVENT, json!({ "theme": normalized }));
     let _ = app.emit_to(TAB_STRIP_LABEL, THEME_EVENT, json!({ "theme": normalized }));
+}
+
+fn emit_locale(app: &AppHandle, locale: &str) {
+    let normalized = normalize_locale_code(locale).unwrap_or("en");
+    emit(app, LOCALE_EVENT, json!({ "locale": normalized }));
+    let _ = app.emit_to(TAB_STRIP_LABEL, LOCALE_EVENT, json!({ "locale": normalized }));
+}
+
+fn set_locale(app: &AppHandle, payload: &Value) {
+    let raw = payload["locale"].as_str().unwrap_or("en");
+    let Some(code) = normalize_locale_code(raw) else {
+        return;
+    };
+    let paths = &app.state::<AppState>().paths;
+    let mut settings = load_settings(paths);
+    settings.agent_locale = code.to_string();
+    if save_settings(paths, &settings).is_ok() {
+        apply_saved_locale(&settings);
+        emit_locale(app, code);
+    }
 }
 
 fn set_theme(app: &AppHandle, payload: &Value) {
@@ -111,7 +133,8 @@ fn store_form(app: &AppHandle, form: &SettingsForm) -> Result<(), String> {
     apply_form(form, &mut settings, &mut secrets).map_err(|error| localize(error).to_string())?;
     save_secrets(paths, &secrets).map_err(|error| error.to_string())?;
     save_settings(paths, &settings).map_err(|error| error.to_string())?;
-    apply_saved_locale(&settings);
+    let locale = apply_saved_locale(&settings);
+    emit_locale(app, locale.code());
     emit_theme(app, &settings.agent_theme);
     Ok(())
 }

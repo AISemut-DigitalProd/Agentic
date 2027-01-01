@@ -1,4 +1,5 @@
 pub const TAB_STRIP_HEIGHT: f64 = 40.0;
+pub const NAV_BAR_HEIGHT: f64 = 40.0;
 pub const AGENT_PANEL_WIDTH: f64 = 420.0;
 pub const RAIL_WIDTH: f64 = 76.0;
 const SPLIT_DIVISOR: u32 = 2;
@@ -28,15 +29,17 @@ pub struct ShellLayout {
 
 pub fn compute_layout(width: u32, height: u32, scale: f64, mode: PanelMode) -> ShellLayout {
     let strip_height = to_physical(TAB_STRIP_HEIGHT, scale).min(height);
+    let chrome_height = to_physical(TAB_STRIP_HEIGHT + NAV_BAR_HEIGHT, scale).min(height);
     let below_strip = height.saturating_sub(strip_height);
+    let below_chrome = height.saturating_sub(chrome_height);
     match mode {
         PanelMode::Side => {
             let panel_width = to_physical(AGENT_PANEL_WIDTH, scale).min(width);
-            docked_layout(width, height, panel_width, strip_height, below_strip)
+            docked_layout(width, height, panel_width, chrome_height, below_chrome)
         }
         PanelMode::Split => {
             let panel_width = width - width / SPLIT_DIVISOR;
-            docked_layout(width, height, panel_width, strip_height, below_strip)
+            docked_layout(width, height, panel_width, chrome_height, below_chrome)
         }
         PanelMode::Full => full_layout(width, height, scale, strip_height, below_strip),
     }

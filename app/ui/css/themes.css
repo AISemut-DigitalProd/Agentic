@@ -119,3 +119,37 @@
 .theme-swatch-dots{display:inline-flex;flex-shrink:0;border-radius:4px;overflow:hidden;border:1px solid rgba(128,128,128,.28)}
 .theme-swatch-dots i{display:block;width:10px;height:18px}
 @media (max-width:640px){.theme-swatches{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.locale-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
+.locale-card{
+  display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;
+  border:1px solid var(--line);background:var(--bg-2);color:var(--fg-2);
+  font:inherit;font-size:12px;text-align:start;cursor:pointer;position:relative;
+  transition:border-color .16s ease,background .16s ease,transform .12s ease,color .16s ease;
+}
+.locale-card:hover{border-color:var(--line-2);transform:translateY(-1px);color:var(--fg)}
+.locale-card.on{border-color:var(--acc);background:var(--acc-soft);color:var(--fg)}
+.locale-badge{
+  display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+  width:28px;height:28px;border-radius:7px;font-size:11px;font-weight:700;letter-spacing:.02em;
+  background:rgba(128,128,128,.14);color:var(--fg);border:1px solid var(--line);
+}
+.locale-card.on .locale-badge{background:var(--acc);color:var(--bg);border-color:transparent}
+.locale-meta{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.locale-name{font-size:12px;font-weight:600;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.locale-sub{font-size:10px;color:var(--fg-2);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.locale-rtl-tag{
+  position:absolute;top:5px;inset-inline-end:6px;padding:1px 4px;border-radius:4px;
+  font-size:9px;font-weight:700;letter-spacing:.04em;
+  background:var(--acc-soft);color:var(--acc);border:1px solid var(--acc);
+}
+@media (max-width:860px){.locale-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){.locale-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+[dir="rtl"] .shell-ctx-head,
+[dir="rtl"] .topbar,
+[dir="rtl"] .pg-item,
+[dir="rtl"] .pg-toggle,
+[dir="rtl"] .pg-actions{direction:rtl}
+[dir="rtl"] .pg-item-text,
+[dir="rtl"] .subp-titles{text-align:right}

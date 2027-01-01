@@ -35,7 +35,7 @@ function logUserLine(text) {
 
 function logFinalLine(text) {
   finishStepGroup('Completed');
-  hideLiveStrip();
+  finishLiveStrip();
   appendToBotTurn(buildReply(text));
   endBotTurn();
 }
@@ -69,7 +69,7 @@ function logStepLine(line, message) {
   body.appendChild(buildStepRow(line, elapsedSec));
   body.scrollTop = body.scrollHeight;
   updateStepTitle(stepGroup);
-  if (STOP_LINE.test(message)) hideLiveStrip();
+  if (STOP_LINE.test(message)) finishLiveStrip();
   if (message.startsWith(QUOTA_PAUSE_MARK)) markRunningStepsPaused(true);
   if (GROUP_END_LINE.test(message)) finishStepGroup(message.startsWith('■') ? 'Stopped' : 'Completed');
 }

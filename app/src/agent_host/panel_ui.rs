@@ -84,6 +84,9 @@ pub fn emit_hydrate(app: &AppHandle, payload: &Value) {
 }
 
 pub fn emit_usage(app: &AppHandle, input: u64, output: u64, cache: u64) {
+    if let Some(host) = app.try_state::<AgentHost>() {
+        host.session().record_usage(input, output, cache);
+    }
     emit(
         app,
         USAGE_EVENT,

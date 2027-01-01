@@ -9,6 +9,7 @@ mod english;
 mod indonesian;
 mod labels;
 mod locale;
+mod locales;
 #[cfg(test)]
 mod locale_tests;
 mod safety_logs;

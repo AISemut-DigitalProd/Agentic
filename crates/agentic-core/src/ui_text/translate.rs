@@ -1,10 +1,18 @@
 use super::locale::{FALLBACK_LOCALE, Locale, active_locale};
-use super::{Entry, english, indonesian, render_literal};
+use super::{Entry, english, indonesian, locales, render_literal};
 
 fn tables(locale: Locale) -> &'static [&'static [Entry]] {
     match locale {
         Locale::English => english::TABLES,
         Locale::Indonesian => indonesian::TABLES,
+        Locale::Spanish => locales::es::TABLES,
+        Locale::French => locales::fr::TABLES,
+        Locale::German => locales::de::TABLES,
+        Locale::Portuguese => locales::pt::TABLES,
+        Locale::Chinese => locales::zh::TABLES,
+        Locale::Japanese => locales::ja::TABLES,
+        Locale::Korean => locales::ko::TABLES,
+        Locale::Arabic => locales::ar::TABLES,
     }
 }
 

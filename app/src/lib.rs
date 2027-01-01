@@ -20,7 +20,10 @@ use agent_host::gateway_state::GatewayHost;
 use agent_host::ops::agent_op;
 use bridge::recorder::{recorder_start, recorder_stop};
 use state::AppState;
-use tabs::commands::{tab_close, tab_list, tab_menu, tab_new, tab_select};
+use tabs::commands::{
+    tab_back, tab_close, tab_forward, tab_home, tab_list, tab_menu, tab_navigate, tab_new,
+    tab_reload, tab_rename, tab_select,
+};
 use window::{MAIN_WINDOW, apply_layout, build_main_window};
 
 pub fn run() {
@@ -46,6 +49,12 @@ pub fn run() {
             tab_new,
             tab_select,
             tab_close,
+            tab_rename,
+            tab_navigate,
+            tab_back,
+            tab_forward,
+            tab_reload,
+            tab_home,
             tab_list,
             tab_menu,
             agent_op,

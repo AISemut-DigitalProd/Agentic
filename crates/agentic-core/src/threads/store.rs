@@ -16,6 +16,22 @@ const THREAD_EXTENSION: &str = "json";
 
 static SUMMARY_CACHE: LazyLock<FileCache<Option<ThreadSummary>>> = LazyLock::new(FileCache::new);
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ThreadTokens {
+    pub input: u64,
+    pub output: u64,
+    pub cache: u64,
+}
+
+impl ThreadTokens {
+    pub fn add(&mut self, input: u64, output: u64, cache: u64) {
+        self.input = self.input.saturating_add(input);
+        self.output = self.output.saturating_add(output);
+        self.cache = self.cache.saturating_add(cache);
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AgentThread {
@@ -32,6 +48,8 @@ pub struct AgentThread {
     pub todos: Vec<TodoItem>,
     #[serde(default)]
     pub todo_revision: u64,
+    #[serde(default)]
+    pub tokens: ThreadTokens,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

@@ -2,12 +2,15 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 const FIRST_TAB_ID: u64 = 1;
+const MAX_CUSTOM_TITLE_CHARS: usize = 80;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Tab {
     pub id: u64,
     pub url: String,
     pub title: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub custom_title: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -43,6 +46,7 @@ impl TabRegistry {
             id,
             url: url.to_string(),
             title: title.to_string(),
+            custom_title: None,
         });
         self.active = Some(id);
         id
@@ -80,6 +84,21 @@ impl TabRegistry {
         if let Some(title) = title {
             tab.title = title.to_string();
         }
+    }
+
+    pub fn rename(&mut self, id: u64, custom_title: Option<&str>) -> bool {
+        let Some(tab) = self.tabs.iter_mut().find(|t| t.id == id) else {
+            return false;
+        };
+        let next = custom_title
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(|s| s.chars().take(MAX_CUSTOM_TITLE_CHARS).collect::<String>());
+        if tab.custom_title == next {
+            return false;
+        }
+        tab.custom_title = next;
+        true
     }
 
     pub fn active(&self) -> Option<&Tab> {

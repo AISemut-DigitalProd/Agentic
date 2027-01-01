@@ -23,8 +23,18 @@ pub fn decorate_session(mut session: Value, topics: &TopicLabels) -> Value {
 
 fn decorate_tab(tab: &mut Value, topics: &TopicLabels, groups: &mut Vec<String>) {
     let url = tab["url"].as_str().unwrap_or_default().to_string();
-    let title = tab["title"].as_str().unwrap_or_default();
-    tab["tidyTitle"] = Value::from(tidy(title, TIDY_TITLE_MAX));
+    let custom = tab["custom_title"]
+        .as_str()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string);
+    if let Some(custom_title) = custom {
+        tab["customTitle"] = Value::from(custom_title.clone());
+        tab["tidyTitle"] = Value::from(custom_title);
+    } else {
+        let title = tab["title"].as_str().unwrap_or_default();
+        tab["tidyTitle"] = Value::from(tidy(title, TIDY_TITLE_MAX));
+    }
     let Some(group) = group_name(&url, topics) else {
         return;
     };

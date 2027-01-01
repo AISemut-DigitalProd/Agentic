@@ -13,6 +13,21 @@ const SETTINGS_THEME_SWATCHES = {
   emerald: ['#070d0c', '#13201c', '#10b981']
 };
 
+function settingsThemeLabel(mode) {
+  if (typeof t === 'function') {
+    const key = 'settings.theme.' + mode;
+    const translated = t(key);
+    if (translated !== key) return translated;
+  }
+  return SETTINGS_THEME_LABELS[mode] || mode;
+}
+
+function settingsThemeLabels() {
+  const map = {};
+  Object.keys(SETTINGS_THEME_LABELS).forEach(mode => { map[mode] = settingsThemeLabel(mode); });
+  return map;
+}
+
 function renderThemeSwatches(themes, active) {
   if (!SETTINGS_PAGE.themeSwatches) return;
   SETTINGS_PAGE.themeSwatches.replaceChildren(...themes.map(mode => {
@@ -22,7 +37,7 @@ function renderThemeSwatches(themes, active) {
     btn.dataset.themeMode = mode;
     const dots = pgEl('span', 'theme-swatch-dots');
     colors.forEach(c => { const i = pgEl('i'); i.style.background = c; dots.append(i); });
-    btn.append(dots, pgEl('span', '', SETTINGS_THEME_LABELS[mode] || mode));
+    btn.append(dots, pgEl('span', '', settingsThemeLabel(mode)));
     btn.onclick = () => {
       SETTINGS_PAGE.theme.value = mode;
       if (typeof shellApplyTheme === 'function') shellApplyTheme(mode);

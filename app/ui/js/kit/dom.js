@@ -10,7 +10,8 @@ function pgEl(tag, className, text) {
 }
 
 function pgTime(seconds) {
-  return seconds ? new Date(seconds * KIT_MILLIS_PER_SECOND).toLocaleString(KIT_LOCALE) : '';
+  const loc = typeof i18nGetLocale === 'function' ? i18nGetLocale() : KIT_LOCALE;
+  return seconds ? new Date(seconds * KIT_MILLIS_PER_SECOND).toLocaleString(loc) : '';
 }
 
 function pgButton(label, variant, onClick, icon) {

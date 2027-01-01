@@ -93,7 +93,24 @@ fn locale_codes_parse_with_region_and_case() {
     assert_eq!(Locale::from_code("id"), Some(Locale::Indonesian));
     assert_eq!(Locale::from_code(" ID_id.UTF-8 "), Some(Locale::Indonesian));
     assert_eq!(Locale::from_code("en-US"), Some(Locale::English));
-    assert_eq!(Locale::from_code("fr"), None);
+    assert_eq!(Locale::from_code("fr"), Some(Locale::French));
+    assert_eq!(Locale::from_code("zh-CN"), Some(Locale::Chinese));
+    assert_eq!(Locale::from_code("ja_JP"), Some(Locale::Japanese));
+    assert_eq!(Locale::from_code("ko-KR"), Some(Locale::Korean));
+    assert_eq!(Locale::from_code("es-MX"), Some(Locale::Spanish));
+    assert_eq!(Locale::from_code("de-DE"), Some(Locale::German));
+    assert_eq!(Locale::from_code("pt-BR"), Some(Locale::Portuguese));
+    assert_eq!(Locale::from_code("ar-SA"), Some(Locale::Arabic));
+    assert_eq!(Locale::from_code("xx"), None);
+}
+
+#[test]
+fn all_locales_render_placeholders_and_have_non_empty_values() {
+    for locale in Locale::ALL {
+        assert!(!tr_in(locale, KNOWN_KEY).is_empty(), "{locale:?}");
+        let rendered = tr_render_in(locale, PLACEHOLDER_KEY, &STEP_VALUES);
+        assert!(rendered.contains("3/9"), "{locale:?}: {rendered}");
+    }
 }
 
 #[test]

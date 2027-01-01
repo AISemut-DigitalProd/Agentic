@@ -22,15 +22,38 @@ function shellBadgeNode(count) {
   return badge;
 }
 
+function shellGroupLabel(group) {
+  return typeof t === 'function' ? t('group.' + group.id) : group.title;
+}
+
+function shellPageTitle(page) {
+  if (typeof t === 'function') {
+    const key = 'page.' + page.name + '.title';
+    const translated = t(key);
+    if (translated !== key) return translated;
+  }
+  return page.title;
+}
+
+function shellPageDesc(page) {
+  if (typeof t === 'function') {
+    const key = 'page.' + page.name + '.desc';
+    const translated = t(key);
+    if (translated !== key) return translated;
+  }
+  return page.description || '';
+}
+
 function shellRailButton(group) {
+  const label = shellGroupLabel(group);
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'shell-rail-btn';
-  button.title = group.title;
-  button.setAttribute('aria-label', group.title);
+  button.title = label;
+  button.setAttribute('aria-label', label);
   button.classList.toggle('on', Shell.group === group.id);
   button.innerHTML = uiIcon(group.icon, 20) + '<span class="shell-rail-label"></span>';
-  button.querySelector('.shell-rail-label').textContent = group.title;
+  button.querySelector('.shell-rail-label').textContent = label;
   const count = shellGroupBadge(group.id);
   if (count) button.append(shellBadgeNode(count));
   button.onclick = () => shellOpenGroup(group.id);
@@ -50,7 +73,7 @@ function shellPageRow(page) {
   row.className = 'shell-page-row';
   row.classList.toggle('on', Shell.active === page.name);
   row.innerHTML = uiIcon(page.icon, 16) + '<span class="shell-page-title"></span>';
-  row.querySelector('.shell-page-title').textContent = page.title;
+  row.querySelector('.shell-page-title').textContent = shellPageTitle(page);
   const count = Shell.badges[page.name] || 0;
   if (count) row.append(shellBadgeNode(count));
   row.onclick = () => { shellOpenPage(page); setSidebarOpen(false); };
@@ -65,7 +88,7 @@ function shellRenderContext() {
   if (!chat || !pages || !title) return;
   chat.hidden = !isChat;
   pages.hidden = isChat;
-  title.textContent = shellGroup(Shell.group).title;
+  title.textContent = shellGroupLabel(shellGroup(Shell.group));
   if (!isChat) pages.replaceChildren(...shellPagesIn(Shell.group).map(shellPageRow));
 }
 
@@ -108,7 +131,8 @@ function shellApplyTheme(theme) {
     const icon = mode === SHELL_THEME_GUNDAM ? 'gundam' : (isLight ? 'moon' : 'sun');
     toggle.innerHTML = uiIcon(icon, 18);
     const nextIndex = (SHELL_EXPLICIT_THEMES.indexOf(resolved) + 1) % SHELL_EXPLICIT_THEMES.length;
-    toggle.title = 'Switch theme (' + SHELL_EXPLICIT_THEMES[nextIndex] + ')';
+    const nextTheme = SHELL_EXPLICIT_THEMES[nextIndex];
+    toggle.title = typeof t === 'function' ? t('nav.switchTheme', { theme: nextTheme }) : ('Switch theme (' + nextTheme + ')');
   }
 }
 
@@ -130,5 +154,6 @@ window.matchMedia(SHELL_LIGHT_QUERY).addEventListener('change', () => {
 
 document.getElementById('shellTheme').onclick = shellToggleTheme;
 document.getElementById('shellBrand').onclick = () => window.plPane(SHELL_AGENT_PANE);
+if (typeof i18nOnChange === 'function') i18nOnChange(() => { shellRender(); shellApplyTheme(shellStoredTheme()); });
 shellApplyTheme(shellStoredTheme());
 shellRender();

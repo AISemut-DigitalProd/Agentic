@@ -6,6 +6,14 @@ pub const FALLBACK_LOCALE: Locale = Locale::English;
 
 const ENGLISH_CODE: &str = "en";
 const INDONESIAN_CODE: &str = "id";
+const SPANISH_CODE: &str = "es";
+const FRENCH_CODE: &str = "fr";
+const GERMAN_CODE: &str = "de";
+const PORTUGUESE_CODE: &str = "pt";
+const CHINESE_CODE: &str = "zh";
+const JAPANESE_CODE: &str = "ja";
+const KOREAN_CODE: &str = "ko";
+const ARABIC_CODE: &str = "ar";
 const LANGUAGE_SEPARATORS: [char; 3] = ['-', '_', '.'];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -13,15 +21,42 @@ const LANGUAGE_SEPARATORS: [char; 3] = ['-', '_', '.'];
 pub enum Locale {
     English,
     Indonesian,
+    Spanish,
+    French,
+    German,
+    Portuguese,
+    Chinese,
+    Japanese,
+    Korean,
+    Arabic,
 }
 
 impl Locale {
-    pub const ALL: [Locale; 2] = [Locale::English, Locale::Indonesian];
+    pub const ALL: [Locale; 10] = [
+        Locale::English,
+        Locale::Indonesian,
+        Locale::Chinese,
+        Locale::Japanese,
+        Locale::Korean,
+        Locale::Spanish,
+        Locale::French,
+        Locale::German,
+        Locale::Portuguese,
+        Locale::Arabic,
+    ];
 
     pub fn code(self) -> &'static str {
         match self {
             Locale::English => ENGLISH_CODE,
             Locale::Indonesian => INDONESIAN_CODE,
+            Locale::Spanish => SPANISH_CODE,
+            Locale::French => FRENCH_CODE,
+            Locale::German => GERMAN_CODE,
+            Locale::Portuguese => PORTUGUESE_CODE,
+            Locale::Chinese => CHINESE_CODE,
+            Locale::Japanese => JAPANESE_CODE,
+            Locale::Korean => KOREAN_CODE,
+            Locale::Arabic => ARABIC_CODE,
         }
     }
 

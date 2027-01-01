@@ -21,6 +21,11 @@ fn save_then_load_round_trips_a_thread() {
     let original = AgentThread {
         logs: vec!["log".to_string()],
         messages: vec![serde_json::json!({"role": "user"})],
+        tokens: agentic_core::threads::ThreadTokens {
+            input: 120,
+            output: 45,
+            cache: 80,
+        },
         ..thread("alpha", 5)
     };
     store.save(&original).unwrap();

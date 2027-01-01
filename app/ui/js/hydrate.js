@@ -60,6 +60,9 @@ function hydrateTranscript(state) {
 window.agentHydrate = function (state) {
   if (!state || typeof state !== 'object') return;
   if (state.theme && typeof shellApplyTheme === 'function') shellApplyTheme(state.theme);
+  if (state.locale && typeof i18nApplyLocale === 'function') i18nApplyLocale(state.locale);
+  if (state.layout && typeof window.syncPanelLayout === 'function') window.syncPanelLayout(state.layout);
+  if (state.sessionTokens && typeof setSessionTokens === 'function') setSessionTokens(state.sessionTokens);
   if (state.status) window.agentStatus(state.status);
   renderAgentQuestion(state.question);
   if (state.pending) window.agentApproval(state.pending, state.pendingArguments, state.canRememberApproval, state.pendingSummary);

@@ -11,12 +11,11 @@ function sidebarThreadButton(thread) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'cx-thread';
-  btn.textContent = String(thread.title || SIDEBAR_UNTITLED);
+  btn.textContent = String(thread.title || (typeof t === 'function' ? t('chat.untitled') : SIDEBAR_UNTITLED));
   btn.title = btn.textContent;
   btn.onclick = function () {
     if (window.agentCloseOutputPane) window.agentCloseOutputPane();
     window.plPane('agent');
-    resetSessionTokens();
     send({ op: 'agentLoadThread', id: String(thread.id) });
   };
   btn.ondblclick = () => beginThreadRename(btn, thread);
@@ -59,9 +58,9 @@ function renderSidebarThreads(threads, activeId) {
   sidebarThreads = threads;
   sidebarActiveId = activeId;
   target.innerHTML = '';
-  if (!threads.length) return target.appendChild(sidebarMessage(SIDEBAR_EMPTY_TEXT));
+  if (!threads.length) return target.appendChild(sidebarMessage(typeof t === 'function' ? t('chat.noHistory') : SIDEBAR_EMPTY_TEXT));
   const shown = filterSidebarThreads(threads, sidebarQuery).slice(0, SIDEBAR_THREAD_LIMIT);
-  if (!shown.length) return target.appendChild(sidebarMessage(SIDEBAR_NO_MATCH_TEXT));
+  if (!shown.length) return target.appendChild(sidebarMessage(typeof t === 'function' ? t('chat.noMatch') : SIDEBAR_NO_MATCH_TEXT));
   groupThreadsByDate(shown).forEach(group => target.append(...sidebarGroupNodes(group, activeId)));
 }
 
@@ -74,4 +73,5 @@ document.getElementById('cxNewThread').onclick = function () {
   window.plPane('agent');
   document.getElementById('agentNew').click();
 };
+if (typeof i18nOnChange === 'function') i18nOnChange(() => renderSidebarThreads(sidebarThreads, sidebarActiveId));
 renderSidebarThreads([], null);

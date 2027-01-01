@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>New Tab</title>
+    <link rel="stylesheet" href="newtab.css" />
+  </head>
+  <body>
+    <main class="ntp">
+      <div class="ntp-hero">
+        <div class="ntp-brand">
+          <img src="img/logo.svg" alt="MochiAgent" width="44" height="44" />
+          <div class="ntp-brand-text">
+            <span class="ntp-eyebrow">Slancar Browser Engine</span>
+            <h1 id="ntp-greeting">MochiAgent</h1>
+          </div>
+          <span class="ntp-clock" id="ntp-clock"></span>
+        </div>
+
+        <form class="ntp-search" id="ntp-form" autocomplete="off">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="ntp-input" type="text" autofocus spellcheck="false" placeholder="Search the web or enter a URL…" />
+          <button type="submit" id="ntp-go">Go</button>
+        </form>
+
+        <div class="ntp-shortcuts" id="ntp-shortcuts"></div>
+      </div>
+
+      <section class="ntp-section">
+        <div class="ntp-sec-head" id="ntp-quick-title">Quick Access</div>
+        <div class="ntp-grid" id="ntp-grid"></div>
+      </section>
+
+      <footer class="ntp-hint" id="ntp-hint">
+        Type a URL in the bar above, click a quick link, or ask MochiAgent on the right to browse or preview web pages here.
+      </footer>
+    </main>
+    <script src="newtab.js"></script>
+  </body>
+</html>

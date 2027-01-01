@@ -41,9 +41,15 @@ fn the_form_saves_a_known_locale_and_ignores_unknown_ones() {
     let mut secrets = Secrets::default();
     apply_form(&form_with_locale("en"), &mut settings, &mut secrets).unwrap();
     assert_eq!(settings.agent_locale, "en");
+    apply_form(&form_with_locale("ja"), &mut settings, &mut secrets).unwrap();
+    assert_eq!(settings.agent_locale, "ja");
+    apply_form(&form_with_locale("ar-SA"), &mut settings, &mut secrets).unwrap();
+    assert_eq!(settings.agent_locale, "ar");
     apply_form(&form_with_locale("zz"), &mut settings, &mut secrets).unwrap();
-    assert_eq!(settings.agent_locale, "en");
+    assert_eq!(settings.agent_locale, "ar");
     apply_form(&form_with_locale(""), &mut settings, &mut secrets).unwrap();
+    assert_eq!(settings.agent_locale, "ar");
+    apply_form(&form_with_locale("en"), &mut settings, &mut secrets).unwrap();
     assert_eq!(settings.agent_locale, "en");
 }
 

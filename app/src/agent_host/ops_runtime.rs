@@ -1,10 +1,12 @@
-use tauri::{AppHandle, Manager};
+use serde_json::json;
+use tauri::{AppHandle, Emitter, Manager};
 
 use super::{AgentHost, HostRuntime};
 use crate::state::AppState;
+#[cfg(not(target_os = "macos"))]
 use crate::tabs::show_only_active;
 use crate::window::layout::PanelMode;
-use crate::window::{MAIN_WINDOW, apply_layout};
+use crate::window::{MAIN_WINDOW, TAB_STRIP_LABEL, apply_layout};
 
 const FULL_MODE: &str = "full";
 const SPLIT_MODE: &str = "split";
@@ -25,14 +27,21 @@ pub(super) fn with_runtime(app: &AppHandle, action: impl FnOnce(&mut HostRuntime
 }
 
 pub(super) fn set_layout(app: &AppHandle, mode: &str) {
-    let mode = match mode {
+    let mode_enum = match mode {
         FULL_MODE => PanelMode::Full,
         SPLIT_MODE => PanelMode::Split,
         _ => PanelMode::Side,
     };
-    app.state::<AppState>().set_panel_mode(mode);
+    let mode_str = match mode_enum {
+        PanelMode::Full => "full",
+        PanelMode::Split => "split",
+        PanelMode::Side => "side",
+    };
+    app.state::<AppState>().set_panel_mode(mode_enum);
     if let Some(window) = app.get_window(MAIN_WINDOW) {
-        let _ = apply_layout(&window, mode);
+        let _ = apply_layout(&window, mode_enum);
     }
+    let _ = app.emit_to(TAB_STRIP_LABEL, "layoutChanged", json!({ "mode": mode_str }));
+    #[cfg(not(target_os = "macos"))]
     let _ = show_only_active(app);
 }

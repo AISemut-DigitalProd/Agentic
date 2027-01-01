@@ -1,69 +1,78 @@
-const SETTINGS_SAVED_PLACEHOLDER = 'saved — type to replace';
-const SETTINGS_EMPTY_KEY_PLACEHOLDER = 'not set';
-const SETTINGS_PLAINTEXT_WARNING = 'System keyring is unavailable, so API keys are stored as plaintext in the app data folder (readable only by your account). Unlock your system keyring and save again to move keys there.';
 const SETTINGS_TABS = [
-  { id: 'models', label: 'Models' },
-  { id: 'appearance', label: 'Appearance' },
-  { id: 'agent', label: 'Agent' },
-  { id: 'safety', label: 'Safety' },
-  { id: 'extra', label: 'Embeddings & Voice' }
+  { id: 'models', labelKey: 'settings.tab.models', label: 'Models' },
+  { id: 'appearance', labelKey: 'settings.tab.appearance', label: 'Appearance' },
+  { id: 'agent', labelKey: 'settings.tab.agent', label: 'Agent' },
+  { id: 'safety', labelKey: 'settings.tab.safety', label: 'Safety' },
+  { id: 'extra', labelKey: 'settings.tab.extra', label: 'Embeddings & Voice' }
 ];
-const SETTINGS_APPEARANCE_CARD = { tab: 'appearance', title: 'Appearance', description: 'Customize how MochiAgent looks.' };
-const SETTINGS_MODEL_CARD = { tab: 'models', title: 'Models & routing', description: 'Load models from your provider, select multiple active models, set thinking effort, and enable round-robin.' };
-const SETTINGS_EMBED_CARD = { tab: 'extra', title: 'Embeddings', description: 'Used for semantic memory search.' };
-const SETTINGS_AGENT_CARD = { tab: 'agent', title: 'Agent & tokens', description: 'Token compression, sandbox isolation, and agent execution.' };
-const SETTINGS_SAFETY_CARD = { tab: 'safety', title: 'Safety', description: 'Protection layers before the agent takes action.' };
-const SETTINGS_VOICE_CARD = { tab: 'extra', title: 'Voice', description: 'Speech-to-text input and spoken action narration.' };
-const SETTINGS_LOCALE_LABELS = { en: 'English', id: 'Bahasa Indonesia' };
+const SETTINGS_APPEARANCE_CARD = { tab: 'appearance', titleKey: 'settings.card.appearance.title', descKey: 'settings.card.appearance.desc' };
+const SETTINGS_LANGUAGE_CARD = { tab: 'appearance', titleKey: 'settings.card.language.title', descKey: 'settings.card.language.desc' };
+const SETTINGS_MODEL_CARD = { tab: 'models', titleKey: 'settings.card.models.title', descKey: 'settings.card.models.desc' };
+const SETTINGS_EMBED_CARD = { tab: 'extra', titleKey: 'settings.card.embed.title', descKey: 'settings.card.embed.desc' };
+const SETTINGS_AGENT_CARD = { tab: 'agent', titleKey: 'settings.card.agent.title', descKey: 'settings.card.agent.desc' };
+const SETTINGS_SAFETY_CARD = { tab: 'safety', titleKey: 'settings.card.safety.title', descKey: 'settings.card.safety.desc' };
+const SETTINGS_VOICE_CARD = { tab: 'extra', titleKey: 'settings.card.voice.title', descKey: 'settings.card.voice.desc' };
 const SETTINGS_TOGGLES = [
-  { key: 'contextCompress', label: 'Compress context tokens', hint: 'Compact bulky tool outputs and summarize long history to save tokens while preserving prompt cache prefixes.', card: SETTINGS_AGENT_CARD },
-  { key: 'mixtureEnabled', label: 'Mixture of Agents', hint: 'Multiple models answer together and merge results. More thorough, higher cost.', card: SETTINGS_AGENT_CARD },
-  { key: 'autoAllow', label: 'Auto-allow without asking', hint: 'Let the agent act without prompting for approval. Use with care.', card: SETTINGS_AGENT_CARD },
-  { key: 'smartApproval', label: 'Smart approval', hint: 'AI helps assess risky actions before asking you.', card: SETTINGS_SAFETY_CARD },
-  { key: 'mcpOsvCheck', label: 'Scan MCP servers for malware', hint: 'Check MCP server packages against vulnerability databases.', card: SETTINGS_SAFETY_CARD },
-  { key: 'memoryWriteApproval', label: 'Approve memory writes', hint: 'New memories wait for your approval.', card: SETTINGS_SAFETY_CARD },
-  { key: 'skillWriteApproval', label: 'Approve skill writes', hint: 'New skills wait for your approval.', card: SETTINGS_SAFETY_CARD },
-  { key: 'voiceNarration', label: 'Voice narration', hint: 'Announce agent actions aloud. Applies immediately without reloading the model.', card: SETTINGS_VOICE_CARD }
+  { key: 'contextCompress', labelKey: 'settings.toggle.contextCompress', hintKey: 'settings.toggle.contextCompress.hint', card: SETTINGS_AGENT_CARD },
+  { key: 'mixtureEnabled', labelKey: 'settings.toggle.mixtureEnabled', hintKey: 'settings.toggle.mixtureEnabled.hint', card: SETTINGS_AGENT_CARD },
+  { key: 'autoAllow', labelKey: 'settings.toggle.autoAllow', hintKey: 'settings.toggle.autoAllow.hint', card: SETTINGS_AGENT_CARD },
+  { key: 'smartApproval', labelKey: 'settings.toggle.smartApproval', hintKey: 'settings.toggle.smartApproval.hint', card: SETTINGS_SAFETY_CARD },
+  { key: 'mcpOsvCheck', labelKey: 'settings.toggle.mcpOsvCheck', hintKey: 'settings.toggle.mcpOsvCheck.hint', card: SETTINGS_SAFETY_CARD },
+  { key: 'memoryWriteApproval', labelKey: 'settings.toggle.memoryWriteApproval', hintKey: 'settings.toggle.memoryWriteApproval.hint', card: SETTINGS_SAFETY_CARD },
+  { key: 'skillWriteApproval', labelKey: 'settings.toggle.skillWriteApproval', hintKey: 'settings.toggle.skillWriteApproval.hint', card: SETTINGS_SAFETY_CARD },
+  { key: 'voiceNarration', labelKey: 'settings.toggle.voiceNarration', hintKey: 'settings.toggle.voiceNarration.hint', card: SETTINGS_VOICE_CARD }
 ];
 const SETTINGS_TEXT_FIELDS = [
-  { key: 'label', label: 'Model name', hint: 'Name shown in the model picker.', card: SETTINGS_MODEL_CARD },
-  { key: 'baseUrl', label: 'Model URL', hint: 'OpenAI-compatible API endpoint.' },
-  { key: 'model', label: 'Model ID', hint: 'Example: gpt-4o or a model ID on your server.' },
-  { key: 'apiKey', label: 'API key', secret: 'apiKeySaved', hint: 'Stored securely and never shown again.' },
-  { key: 'embedBase', label: 'Embeddings URL', card: SETTINGS_EMBED_CARD },
-  { key: 'embedModel', label: 'Embeddings model' },
-  { key: 'embedApiKey', label: 'Embeddings API key', secret: 'embedApiKeySaved' },
-  { key: 'whisperModel', label: 'Whisper model', hint: 'Path to a whisper.cpp ggml model file for speech-to-text. AGENTIC_WHISPER_MODEL overrides this.', card: SETTINGS_VOICE_CARD }
+  { key: 'label', labelKey: 'settings.field.label', hintKey: 'settings.field.label.hint', card: SETTINGS_MODEL_CARD },
+  { key: 'baseUrl', labelKey: 'settings.field.baseUrl', hintKey: 'settings.field.baseUrl.hint' },
+  { key: 'model', labelKey: 'settings.field.model', hintKey: 'settings.field.model.hint' },
+  { key: 'apiKey', labelKey: 'settings.field.apiKey', secret: 'apiKeySaved', hintKey: 'settings.field.apiKey.hint' },
+  { key: 'embedBase', labelKey: 'settings.field.embedBase', card: SETTINGS_EMBED_CARD },
+  { key: 'embedModel', labelKey: 'settings.field.embedModel' },
+  { key: 'embedApiKey', labelKey: 'settings.field.embedApiKey', secret: 'embedApiKeySaved' },
+  { key: 'whisperModel', labelKey: 'settings.field.whisperModel', hintKey: 'settings.field.whisperModel.hint', card: SETTINGS_VOICE_CARD }
 ];
+
+function settingsTr(key, fallback) {
+  return typeof t === 'function' ? t(key) : (fallback || key);
+}
 
 const SETTINGS_PAGE = {
   name: 'settings',
   group: 'system',
   icon: 'cog',
-  description: 'Theme, AI models, token compression, embeddings, and safety.',
+  description: 'Theme, language, AI models, token compression, embeddings, and safety.',
   title: 'Settings',
   inputs: {},
+  fieldNodes: {},
+  toggleNodes: {},
   mixture: null,
   toggles: {},
   cards: new Map(),
   activeTab: 'models',
+  secretSaved: {},
+  themesList: [],
+  localesList: [],
   setup(view) {
     this.form = pgEl('div', 'pg-stack-list');
-    this.vaultWarning = pgEl('div', 'pg-status sys-warn', SETTINGS_PLAINTEXT_WARNING);
+    this.vaultWarning = pgEl('div', 'pg-status sys-warn', settingsTr('settings.warning.plaintext'));
     this.vaultWarning.setAttribute('role', 'status');
     this.vaultWarning.hidden = true;
-    this.tabs = pgTabs(SETTINGS_TABS, tab => this.selectTab(tab));
+    const tabItems = SETTINGS_TABS.map(item => ({ id: item.id, label: settingsTr(item.labelKey, item.label) }));
+    this.tabs = pgTabs(tabItems, tab => this.selectTab(tab));
     const headBar = pgEl('div', 'sm-tabs-bar');
     headBar.append(this.tabs.bar);
     this.form.append(this.vaultWarning, headBar);
     this.addModelFields();
     this.addThemeField();
+    this.addLanguageField();
     this.addExtraFields();
-    this.addSandboxAndLocale();
+    this.addSandboxField();
     this.addToggles();
     this.addActions();
     this.tabs.select(this.activeTab);
     view.body.append(this.form);
+    if (typeof i18nOnChange === 'function') i18nOnChange(() => this.applyLocale());
   },
   selectTab(tab) {
     this.activeTab = tab;
@@ -71,7 +80,7 @@ const SETTINGS_PAGE = {
   },
   cardFor(definition) {
     if (this.cards.has(definition)) return this.cards.get(definition);
-    const card = pgCard(definition.title, definition.description);
+    const card = pgCard(settingsTr(definition.titleKey), settingsTr(definition.descKey));
     this.cards.set(definition, card);
     this.form.append(card);
     return card;
@@ -81,7 +90,9 @@ const SETTINGS_PAGE = {
     input.type = field.secret ? 'password' : 'text';
     input.autocomplete = 'off';
     this.inputs[field.key] = input;
-    return pgField(field.label, input, field.hint);
+    const wrap = pgField(settingsTr(field.labelKey), input, field.hintKey ? settingsTr(field.hintKey) : '');
+    this.fieldNodes[field.key] = { wrap, def: field };
+    return wrap;
   },
   addModelFields() {
     const card = this.cardFor(SETTINGS_MODEL_CARD);
@@ -106,37 +117,125 @@ const SETTINGS_PAGE = {
       send({ op: 'themeSet', theme: this.theme.value });
     });
     this.themeSwatches = pgEl('div', 'theme-swatches');
-    this.cardFor(SETTINGS_APPEARANCE_CARD).append(
-      pgField('Theme', this.theme, 'Choose the UI appearance for MochiAgent.'),
-      this.themeSwatches
-    );
+    this.themeFieldWrap = pgField(settingsTr('settings.theme.label'), this.theme, settingsTr('settings.theme.hint'));
+    this.cardFor(SETTINGS_APPEARANCE_CARD).append(this.themeFieldWrap, this.themeSwatches);
   },
-  addSandboxAndLocale() {
-    this.sandbox = pgEl('select', 'pg-input');
+  addLanguageField() {
     this.locale = pgEl('select', 'pg-input');
-    const grid = pgEl('div', 'pg-grid');
-    grid.append(
-      pgField('Python sandbox mode', this.sandbox, 'How isolated agent-run Python code should be.'),
-      pgField('Agent message language', this.locale, 'Language for backend status messages.')
-    );
-    this.cardFor(SETTINGS_AGENT_CARD).append(grid);
+    this.locale.addEventListener('change', () => this.chooseLocale(this.locale.value));
+    this.localeGrid = pgEl('div', 'locale-grid');
+    this.localeFieldWrap = pgField(settingsTr('settings.lang.label'), this.locale, settingsTr('settings.lang.hint'));
+    this.cardFor(SETTINGS_LANGUAGE_CARD).append(this.localeFieldWrap, this.localeGrid);
+    const fallback = typeof I18N_LOCALES !== 'undefined' ? I18N_LOCALES.map(l => l.code) : ['en', 'id'];
+    this.fillLocales(fallback, typeof i18nGetLocale === 'function' ? i18nGetLocale() : 'en');
+  },
+  chooseLocale(code) {
+    const norm = typeof i18nNormalize === 'function' ? i18nNormalize(code) : code;
+    if (typeof i18nApplyLocale === 'function') i18nApplyLocale(norm);
+    send({ op: 'localeSet', locale: norm });
+    const meta = typeof i18nMeta === 'function' ? i18nMeta(norm) : { label: norm };
+    window.settingsStatus({ ok: true, text: settingsTr('settings.lang.applied').replaceAll('{lang}', meta.label) });
+  },
+  fillLocales(codes, current) {
+    this.localesList = Array.isArray(codes) && codes.length ? codes : (typeof I18N_LOCALES !== 'undefined' ? I18N_LOCALES.map(l => l.code) : ['en', 'id']);
+    const labels = typeof i18nLabelsMap === 'function' ? i18nLabelsMap() : { en: 'English', id: 'Bahasa Indonesia' };
+    settingsSelectFill(this.locale, this.localesList, labels, current);
+    this.renderLocaleCards(this.localesList, this.locale.value);
+  },
+  renderLocaleCards(codes, active) {
+    if (!this.localeGrid) return;
+    this.localeGrid.replaceChildren(...codes.map(code => {
+      const meta = (typeof i18nMeta === 'function' ? i18nMeta(code) : null) || { code, label: code, englishName: code, badge: code.toUpperCase(), dir: 'ltr' };
+      const btn = pgEl('button', 'locale-card' + (code === active ? ' on' : ''));
+      btn.type = 'button';
+      btn.dataset.localeCode = code;
+      const badge = pgEl('span', 'locale-badge', meta.badge);
+      const text = pgEl('span', 'locale-meta');
+      text.append(pgEl('strong', 'locale-name', meta.label), pgEl('small', 'locale-sub', meta.englishName));
+      btn.append(badge, text);
+      if (meta.dir === 'rtl') btn.append(pgEl('span', 'locale-rtl-tag', settingsTr('settings.lang.rtlBadge', 'RTL')));
+      btn.onclick = () => this.chooseLocale(code);
+      return btn;
+    }));
+  },
+  syncLocaleCards(code) {
+    if (this.locale && this.locale.value !== code) this.locale.value = code;
+    if (!this.localeGrid) return;
+    this.localeGrid.querySelectorAll('.locale-card').forEach(btn => {
+      btn.classList.toggle('on', btn.dataset.localeCode === code);
+    });
+  },
+  addSandboxField() {
+    this.sandbox = pgEl('select', 'pg-input');
+    this.sandboxFieldWrap = pgField(settingsTr('settings.sandbox.label'), this.sandbox, settingsTr('settings.sandbox.hint'));
+    this.cardFor(SETTINGS_AGENT_CARD).append(this.sandboxFieldWrap);
   },
   addToggles() {
     SETTINGS_TOGGLES.forEach(definition => {
-      const toggle = pgToggle(definition.label, definition.hint);
+      const toggle = pgToggle(settingsTr(definition.labelKey), settingsTr(definition.hintKey));
       this.toggles[definition.key] = toggle.input;
+      this.toggleNodes[definition.key] = { row: toggle.row, def: definition };
       this.cardFor(definition.card).append(toggle.row);
     });
   },
   addActions() {
     const actions = pgEl('div', 'pg-actions sm-save-bar');
-    actions.append(
-      pgButton('Save', 'primary', () => send({ op: 'settingsSave', form: this.values() }), 'check'),
-      pgButton('Test connection', 'secondary', () => send({ op: 'settingsTest', form: this.values() }), 'zap')
-    );
+    this.saveBtn = pgButton(settingsTr('settings.action.save'), 'primary', () => send({ op: 'settingsSave', form: this.values() }), 'check');
+    this.testBtn = pgButton(settingsTr('settings.action.test'), 'secondary', () => send({ op: 'settingsTest', form: this.values() }), 'zap');
+    actions.append(this.saveBtn, this.testBtn);
     this.status = pgEl('div', 'pg-status');
     this.status.hidden = true;
     this.form.append(actions, this.status);
+  },
+  setFieldText(wrap, labelText, hintText) {
+    if (!wrap) return;
+    const lbl = wrap.querySelector('.pg-label');
+    const hint = wrap.querySelector('.pg-hint');
+    if (lbl) lbl.textContent = labelText;
+    if (hint && hintText !== undefined) hint.textContent = hintText;
+  },
+  applyLocale() {
+    if (this.vaultWarning) this.vaultWarning.textContent = settingsTr('settings.warning.plaintext');
+    if (this.tabs?.bar) {
+      const buttons = this.tabs.bar.querySelectorAll('.pg-tab');
+      SETTINGS_TABS.forEach((def, idx) => {
+        if (buttons[idx]) buttons[idx].textContent = settingsTr(def.labelKey, def.label);
+      });
+    }
+    this.cards.forEach((card, def) => {
+      const title = card.querySelector('.pg-card-title');
+      const desc = card.querySelector('.pg-card-desc');
+      if (title) title.textContent = settingsTr(def.titleKey);
+      if (desc) desc.textContent = settingsTr(def.descKey);
+    });
+    Object.values(this.fieldNodes).forEach(({ wrap, def }) => {
+      this.setFieldText(wrap, settingsTr(def.labelKey), def.hintKey ? settingsTr(def.hintKey) : '');
+      if (def.secret) {
+        const input = this.inputs[def.key];
+        if (input) input.placeholder = settingsTr(this.secretSaved[def.secret] ? 'settings.placeholder.saved' : 'settings.placeholder.notSet');
+      }
+    });
+    Object.values(this.toggleNodes).forEach(({ row, def }) => {
+      this.setFieldText(row, settingsTr(def.labelKey), settingsTr(def.hintKey));
+    });
+    this.setFieldText(this.themeFieldWrap, settingsTr('settings.theme.label'), settingsTr('settings.theme.hint'));
+    this.setFieldText(this.localeFieldWrap, settingsTr('settings.lang.label'), settingsTr('settings.lang.hint'));
+    this.setFieldText(this.sandboxFieldWrap, settingsTr('settings.sandbox.label'), settingsTr('settings.sandbox.hint'));
+    if (this.saveBtn) {
+      const span = this.saveBtn.querySelector('span:last-child') || this.saveBtn;
+      span.textContent = settingsTr('settings.action.save');
+    }
+    if (this.testBtn) {
+      const span = this.testBtn.querySelector('span:last-child') || this.testBtn;
+      span.textContent = settingsTr('settings.action.test');
+    }
+    const themes = this.themesList.length ? this.themesList : Object.keys(SETTINGS_THEME_LABELS);
+    const activeTheme = this.theme?.value || 'system';
+    settingsSelectFill(this.theme, themes, settingsThemeLabels(), activeTheme);
+    renderThemeSwatches(themes, activeTheme);
+    this.syncLocaleCards(typeof i18nGetLocale === 'function' ? i18nGetLocale() : this.locale.value);
+    this.localeGrid?.querySelectorAll('.locale-rtl-tag').forEach(tag => { tag.textContent = settingsTr('settings.lang.rtlBadge', 'RTL'); });
+    if (typeof SETTINGS_PROVIDER.applyLocale === 'function') SETTINGS_PROVIDER.applyLocale();
   },
   values() {
     const form = { sandboxMode: this.sandbox.value, locale: this.locale.value, theme: this.theme.value, ...SETTINGS_MODELS.values() };
@@ -162,17 +261,21 @@ function settingsFill(settings) {
   SETTINGS_TEXT_FIELDS.forEach(field => {
     const input = SETTINGS_PAGE.inputs[field.key];
     if (!field.secret) { input.value = String(settings[field.key] ?? ''); return; }
+    SETTINGS_PAGE.secretSaved[field.secret] = Boolean(settings[field.secret]);
     input.value = '';
-    input.placeholder = settings[field.secret] ? SETTINGS_SAVED_PLACEHOLDER : SETTINGS_EMPTY_KEY_PLACEHOLDER;
+    input.placeholder = settingsTr(settings[field.secret] ? 'settings.placeholder.saved' : 'settings.placeholder.notSet');
   });
   SETTINGS_PROVIDER.fill(settings.providers);
   SETTINGS_MODELS.fill(settings);
   const themes = Array.isArray(settings.themes) ? settings.themes : Object.keys(SETTINGS_THEME_LABELS);
-  settingsSelectFill(SETTINGS_PAGE.theme, themes, SETTINGS_THEME_LABELS, settings.theme ?? 'system');
+  SETTINGS_PAGE.themesList = themes;
+  settingsSelectFill(SETTINGS_PAGE.theme, themes, settingsThemeLabels(), settings.theme ?? 'system');
   renderThemeSwatches(themes, SETTINGS_PAGE.theme.value);
   if (typeof shellApplyTheme === 'function') shellApplyTheme(SETTINGS_PAGE.theme.value);
   settingsSelectFill(SETTINGS_PAGE.sandbox, Array.isArray(settings.sandboxModes) ? settings.sandboxModes : [], null, settings.sandboxMode);
-  settingsSelectFill(SETTINGS_PAGE.locale, Array.isArray(settings.locales) ? settings.locales : [], SETTINGS_LOCALE_LABELS, settings.locale ?? 'en');
+  const localeCode = settings.locale ?? (typeof i18nGetLocale === 'function' ? i18nGetLocale() : 'en');
+  SETTINGS_PAGE.fillLocales(settings.locales, localeCode);
+  if (typeof i18nApplyLocale === 'function' && localeCode !== i18nGetLocale()) i18nApplyLocale(localeCode);
   SETTINGS_PAGE.mixture = settings.mixture || { enabled: false, proposers: [], aggregator: '' };
   SETTINGS_TOGGLES.forEach(toggle => { SETTINGS_PAGE.toggles[toggle.key].checked = Boolean(settings[toggle.key]); });
   SETTINGS_PAGE.toggles.mixtureEnabled.checked = Boolean(SETTINGS_PAGE.mixture.enabled);

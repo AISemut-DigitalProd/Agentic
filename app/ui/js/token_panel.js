@@ -64,6 +64,16 @@ function resetSessionTokens() {
   renderTokenPanel();
 }
 
+function setSessionTokens(totals) {
+  if (!totals || typeof totals !== 'object') return;
+  sessionTokens = {
+    input: tokenCount(totals.input),
+    output: tokenCount(totals.output),
+    cache: tokenCount(totals.cache)
+  };
+  renderTokenPanel();
+}
+
 window.agentUsage = function (sample) {
   addTokenTotals(sessionTokens, sample);
   renderTokenPanel();

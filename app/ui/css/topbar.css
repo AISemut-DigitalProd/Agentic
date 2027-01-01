@@ -21,7 +21,7 @@
 .seg{display:inline-flex;padding:3px;gap:2px;border-radius:var(--pill);background:var(--surface-2)}
 .seg-btn{padding:3px 12px;border-radius:var(--pill);color:var(--dim);font-size:12px;white-space:nowrap;transition:background .12s,color .12s}
 .seg-btn:hover{color:var(--fg)}
-.seg-btn:active{background:var(--active)}
+.seg-btn:active,.seg-btn.on{background:var(--active);color:var(--fg)}
 @media (max-width:640px){
   .topbar{gap:6px 10px;padding:8px 12px;border-bottom:1px solid var(--line)}
   .topbar-group{gap:4px}

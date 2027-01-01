@@ -13,12 +13,20 @@ const SETTINGS_PROVIDER = {
     this.inputs = inputs;
     this.select = pgEl('select', 'pg-input');
     this.select.addEventListener('change', () => this.apply());
-    const field = pgField(SETTINGS_PROVIDER_LABEL, this.select, SETTINGS_PROVIDER_CUSTOM_HINT);
-    this.hint = field.querySelector('.pg-hint');
+    const labelText = typeof t === 'function' ? t('settings.provider.label') : SETTINGS_PROVIDER_LABEL;
+    const hintText = typeof t === 'function' ? t('settings.provider.customHint') : SETTINGS_PROVIDER_CUSTOM_HINT;
+    this.field = pgField(labelText, this.select, hintText);
+    this.hint = this.field.querySelector('.pg-hint');
     const head = card.querySelector('.pg-card-head');
-    if (head) head.after(field);
-    else card.prepend(field);
+    if (head) head.after(this.field);
+    else card.prepend(this.field);
     inputs.baseUrl.addEventListener('input', () => this.sync());
+  },
+  applyLocale() {
+    if (!this.field) return;
+    const labelEl = this.field.querySelector('.pg-label');
+    if (labelEl && typeof t === 'function') labelEl.textContent = t('settings.provider.label');
+    this.sync();
   },
   fill(providers) {
     this.providers = Array.isArray(providers) ? providers : [];
@@ -50,10 +58,13 @@ const SETTINGS_PROVIDER = {
     if (!provider?.baseUrl) this.inputs.baseUrl.focus();
   },
   showHint(provider) {
+    const tr = (k, fb) => typeof t === 'function' ? t(k) : fb;
     if (!provider) {
-      this.hint.textContent = SETTINGS_PROVIDER_CUSTOM_HINT;
+      this.hint.textContent = tr('settings.provider.customHint', SETTINGS_PROVIDER_CUSTOM_HINT);
       return;
     }
-    this.hint.textContent = provider.needsKey ? SETTINGS_PROVIDER_HOSTED_HINT : SETTINGS_PROVIDER_LOCAL_HINT;
+    this.hint.textContent = provider.needsKey
+      ? tr('settings.provider.hostedHint', SETTINGS_PROVIDER_HOSTED_HINT)
+      : tr('settings.provider.localHint', SETTINGS_PROVIDER_LOCAL_HINT);
   }
 };

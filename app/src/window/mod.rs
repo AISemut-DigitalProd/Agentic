@@ -78,23 +78,59 @@ fn macos_content_size(_window: &Window, _scale: f64) -> Option<PhysicalSize<u32>
 }
 
 pub fn apply_layout(window: &Window, mode: PanelMode) -> tauri::Result<()> {
-    let layout = current_layout(window, mode)?;
-    for webview in window.webviews() {
-        let rect = match webview.label() {
-            TAB_STRIP_LABEL => layout.tab_strip,
-            AGENT_LABEL => layout.panel,
-            label if label.starts_with(TAB_LABEL_PREFIX) => layout.page,
-            _ => continue,
-        };
-        place(&webview, rect)?;
+    #[cfg(target_os = "macos")]
+    {
+        let win = window.clone();
+        return window.run_on_main_thread(move || {
+            let Ok(layout) = current_layout(&win, mode) else {
+                return;
+            };
+            let active = win
+                .try_state::<AppState>()
+                .and_then(|state| state.registry().active().map(|tab| tab.id));
+            let full = mode == PanelMode::Full;
+            for webview in win.webviews() {
+                let (rect, visible) = match webview.label() {
+                    TAB_STRIP_LABEL => (layout.tab_strip, true),
+                    AGENT_LABEL => (layout.panel, true),
+                    label if label.starts_with(TAB_LABEL_PREFIX) => {
+                        let tab_id = label
+                            .strip_prefix(TAB_LABEL_PREFIX)
+                            .and_then(|s| s.parse::<u64>().ok());
+                        (layout.page, !full && tab_id.is_some() && tab_id == active)
+                    }
+                    _ => continue,
+                };
+                let _ = place(&webview, rect);
+                if visible {
+                    let _ = webview.show();
+                } else {
+                    let _ = webview.hide();
+                }
+            }
+        });
     }
-    Ok(())
+    #[cfg(not(target_os = "macos"))]
+    {
+        let layout = current_layout(window, mode)?;
+        for webview in window.webviews() {
+            let rect = match webview.label() {
+                TAB_STRIP_LABEL => layout.tab_strip,
+                AGENT_LABEL => layout.panel,
+                label if label.starts_with(TAB_LABEL_PREFIX) => layout.page,
+                _ => continue,
+            };
+            place(&webview, rect)?;
+        }
+        Ok(())
+    }
 }
 
 pub fn place(webview: &Webview, rect: Rect) -> tauri::Result<()> {
     #[cfg(target_os = "macos")]
     {
         return webview.with_webview(move |platform| unsafe {
+            use objc2_app_kit::NSAutoresizingMaskOptions;
             use objc2_foundation::{NSPoint, NSRect, NSSize};
             use objc2_web_kit::WKWebView;
 
@@ -117,13 +153,16 @@ pub fn place(webview: &Webview, rect: Rect) -> tauri::Result<()> {
                     let r = w.contentLayoutRect();
                     (r.origin.y, r.size.height)
                 })
-                .unwrap_or_else(|| (0.0, parent.frame().size.height));
+                .unwrap_or_else(|| (0.0, parent.bounds().size.height));
             let origin_y = if parent.isFlipped() {
                 y
             } else {
                 layout_origin_y + layout_h - y - h
             };
+            view.setAutoresizingMask(NSAutoresizingMaskOptions::empty());
             view.setFrame(NSRect::new(NSPoint::new(x, origin_y), NSSize::new(w, h)));
+            view.setNeedsDisplay(true);
+            parent.setNeedsDisplay(true);
         });
     }
     #[cfg(not(target_os = "macos"))]

@@ -2,6 +2,8 @@
 #liveStrip{display:flex;align-items:center;gap:12px;padding:4px 2px;color:var(--dim);font-size:12px}
 #liveStrip > span:first-child{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 #liveStrip > span:first-child::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);animation:livePulse 1.3s ease-in-out infinite}
+#liveStrip.is-done > span:first-child::before{background:var(--ok);animation:none}
+#liveStrip.is-done .live-seg.active{background:var(--ok);animation:none}
 #liveSegments{flex:1;min-width:0;display:flex;gap:3px;height:2px}
 .live-seg{flex:1;min-width:4px;border-radius:var(--pill);background:var(--line-2)}
 .live-seg.active{background:var(--acc-line);animation:livePulse 1.3s ease-in-out infinite}

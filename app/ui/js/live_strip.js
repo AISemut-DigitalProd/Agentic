@@ -36,12 +36,30 @@ function addLiveSegment() {
 
 function showLiveStrip() {
   const strip = liveStripElement();
-  if (strip) strip.hidden = false;
+  if (strip) {
+    strip.hidden = false;
+    strip.classList.remove('is-done');
+  }
+}
+
+function finishLiveStrip() {
+  const strip = liveStripElement();
+  if (!strip) return;
+  if (runTokens.input > 0 || runTokens.output > 0) {
+    strip.hidden = false;
+    strip.classList.add('is-done');
+  } else {
+    strip.hidden = true;
+    strip.classList.remove('is-done');
+  }
 }
 
 function hideLiveStrip() {
   const strip = liveStripElement();
-  if (strip) strip.hidden = true;
+  if (strip) {
+    strip.hidden = true;
+    strip.classList.remove('is-done');
+  }
 }
 
 function startLiveStrip() {

@@ -3,7 +3,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use agentic_core::output::AgentOutput;
 use agentic_core::replay::resume_instruction;
-use agentic_core::threads::{AgentThread, ThreadStore};
+use agentic_core::threads::{AgentThread, ThreadStore, ThreadTokens};
 use agentic_core::title::{TitleSource, derive_title};
 use agentic_core::todo::TodoSnapshot;
 use serde_json::Value;
@@ -21,6 +21,7 @@ pub struct PanelSession {
     force_reset: bool,
     was_running: bool,
     title_hint: Option<String>,
+    tokens: ThreadTokens,
 }
 
 impl PanelSession {
@@ -29,6 +30,14 @@ impl PanelSession {
             self.logs.pop_front();
         }
         self.logs.push_back(line.to_string());
+    }
+
+    pub fn record_usage(&mut self, input: u64, output: u64, cache: u64) {
+        self.tokens.add(input, output, cache);
+    }
+
+    pub fn tokens(&self) -> ThreadTokens {
+        self.tokens
     }
 
     pub fn logs(&self) -> Vec<String> {
@@ -55,6 +64,7 @@ impl PanelSession {
         self.created_at = 0;
         self.force_reset = true;
         self.title_hint = None;
+        self.tokens = ThreadTokens::default();
     }
 
     pub fn set_title_hint(&mut self, title: Option<String>) {
@@ -67,6 +77,7 @@ impl PanelSession {
         self.created_at = thread.created_at;
         self.force_reset = true;
         self.title_hint = None;
+        self.tokens = thread.tokens;
     }
 
     pub fn snapshot(
@@ -100,6 +111,7 @@ impl PanelSession {
             messages,
             todos: todos.todos,
             todo_revision: todos.revision,
+            tokens: self.tokens,
         })
     }
 }
