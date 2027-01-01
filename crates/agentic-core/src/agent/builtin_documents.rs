@@ -7,7 +7,7 @@ use super::completion::ActionOutcome;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use crate::context::truncate_head_tail;
-use crate::documents::{DocumentService, ImageRequest};
+use crate::documents::{DocumentService, ImageRequest, image_format};
 use crate::files::FileTools;
 use crate::safety::fence_untrusted_content;
 use crate::ui_text;
@@ -17,11 +17,8 @@ const MAX_DOCUMENT_CHARS: usize = 24_000;
 const DOCUMENT_LABEL: &str = "document";
 const ARTIFACT_PREFIX: &str = "artifacts/";
 const IMAGE_DIRECTORY: &str = "images";
-const PNG_EXTENSION: &str = "png";
-const JPEG_EXTENSION: &str = "jpg";
-const JPEG_MAGIC: [u8; 3] = [0xFF, 0xD8, 0xFF];
 const SAVED_HEADER: &str = "Saved images:";
-const IMAGE_SHOWN_NOTE: &str = "The image is now shown to the user as an output card in chat. Look at it with inspect_visual if you need to describe it, then give the full final answer.";
+const IMAGE_SHOWN_NOTE: &str = "The image is now shown to the user as an output card in chat. You have not seen it: inspect_visual captures the browser, not this image. In the final answer say what was requested (subject, action, setting, style and the prompt used) as the request, never as a confirmed description of the picture, say that the image model can miss details such as the action, and offer to generate another version or draw it as SVG if it does not match.";
 
 fn continue_with(observation: String) -> ActionOutcome {
     ActionOutcome::Continue { observation }
@@ -39,14 +36,6 @@ fn image_request(action: &Value) -> ImageRequest {
     request
 }
 
-fn image_extension(bytes: &[u8]) -> &'static str {
-    if bytes.starts_with(&JPEG_MAGIC) {
-        JPEG_EXTENSION
-    } else {
-        PNG_EXTENSION
-    }
-}
-
 fn image_file_name(index: usize, bytes: &[u8]) -> String {
     let stamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -55,7 +44,7 @@ fn image_file_name(index: usize, bytes: &[u8]) -> String {
     format!(
         "{IMAGE_DIRECTORY}/image-{stamp}-{}.{}",
         index + 1,
-        image_extension(bytes)
+        image_format(bytes).extension
     )
 }
 

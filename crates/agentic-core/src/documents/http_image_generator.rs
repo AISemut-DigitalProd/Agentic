@@ -7,6 +7,7 @@ use serde_json::{Value, json};
 use tokio::runtime::Handle;
 
 use super::free_image::request_free_image;
+use super::horde_image::request_horde_image;
 use super::image_generation::{ImageGenerator, ImageRequest, ImageResponse};
 use super::image_provider::ImageProvider;
 
@@ -27,13 +28,24 @@ impl HttpImageGenerator {
         Self { http, handle }
     }
 
+    async fn request_keyless(
+        &self,
+        provider: &ImageProvider,
+        request: &ImageRequest,
+    ) -> Result<ImageResponse, String> {
+        match request_horde_image(&self.http, request).await {
+            Ok(response) => Ok(response),
+            Err(_) => request_free_image(&self.http, provider, request).await,
+        }
+    }
+
     async fn request(
         &self,
         provider: &ImageProvider,
         request: &ImageRequest,
     ) -> Result<ImageResponse, String> {
         if provider.is_free() {
-            return request_free_image(&self.http, provider, request).await;
+            return self.request_keyless(provider, request).await;
         }
         let url = format!(
             "{}{GENERATIONS_PATH}",

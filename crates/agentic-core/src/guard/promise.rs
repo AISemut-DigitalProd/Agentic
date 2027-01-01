@@ -11,10 +11,18 @@ const PROMISE_MAX_CHARS: usize = 400;
 const PROMISE_TAIL_CHARS: usize = 160;
 const QUESTION_MARK: char = '?';
 const TRAILING_PROMISE_PATTERN: &str = r"(?i)(?:\blet me now\b|\bi(?:'|\x{2019})?ll now\b|\bi will now\b|\bnow i(?:(?:'|\x{2019})ll| will)\b|\bnext[,:] i\b|\b(?:sekarang|selanjutnya|berikutnya|kemudian) (?:saya|aku) akan\b|\b(?:saya|aku) akan (?:sekarang|segera|lanjut)\b|\b(?:biar|mari) (?:saya|aku)\b)[^.!?\n]{0,100}[.:\x{2026}]?\s*$";
+const LONE_ANNOUNCEMENT_PATTERN: &str = r"(?i)^(?:i(?:'|\x{2019})?ll|i will|let me|i am going to|(?:saya|aku) (?:akan|mau)|(?:biar|mari) (?:saya|aku|kita))\b[^.!?\n]*[.:\x{2026}]?$";
 
 fn trailing_promise_regex() -> &'static Regex {
     static REGEX: OnceLock<Regex> = OnceLock::new();
     REGEX.get_or_init(|| Regex::new(TRAILING_PROMISE_PATTERN).expect("promise pattern is valid"))
+}
+
+fn lone_announcement_regex() -> &'static Regex {
+    static REGEX: OnceLock<Regex> = OnceLock::new();
+    REGEX.get_or_init(|| {
+        Regex::new(LONE_ANNOUNCEMENT_PATTERN).expect("announcement pattern is valid")
+    })
 }
 
 fn tail(text: &str) -> &str {
@@ -29,7 +37,7 @@ pub fn ends_with_promise(summary: &str) -> bool {
     {
         return false;
     }
-    trailing_promise_regex().is_match(tail(text))
+    lone_announcement_regex().is_match(text) || trailing_promise_regex().is_match(tail(text))
 }
 
 pub fn promise_gate(state: &mut AgentState, summary: &str) -> Option<VerifyNag> {
@@ -61,6 +69,19 @@ mod tests {
             "Halamannya sudah terbuka. Sekarang saya akan mengisi formnya."
         ));
         assert!(ends_with_promise("Oke, biar saya cek dulu harganya:"));
+    }
+
+    #[test]
+    fn lone_announcement_sentence_is_caught() {
+        assert!(ends_with_promise(
+            "Saya akan mengambil data harga Bitcoin 30 hari terakhir dari CoinGecko, lalu membuat chart tren dan menjelaskan polanya."
+        ));
+        assert!(ends_with_promise(
+            "I'll fetch the prices and draw the chart."
+        ));
+        assert!(!ends_with_promise(
+            "Saya akan jelaskan singkat. Harga naik 4% dalam 30 hari."
+        ));
     }
 
     #[test]
