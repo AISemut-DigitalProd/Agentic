@@ -14,7 +14,7 @@ pub(super) fn documents_tools() -> Vec<Value> {
         ),
         tool(
             "generate_image",
-            "Generate a real image (photo, painting, illustration, poster art) from a detailed English prompt (start with the subject and exactly what it is doing, then the setting, lighting, composition and art style) and save it as an artifact shown in chat. Uses the image model tagged \"image\" in Settings, or a free built-in service (one image per call, about one image every 45 seconds) when none is tagged. The app asks the user for approval itself, so call it directly and never ask_user for permission first. If it fails, draw a detailed SVG illustration with render_html instead.",
+            "Generate a real image (photo, painting, illustration, poster art) from a short English prompt of 15 to 30 words (first the subject and exactly what it is doing, then the setting, lighting and art style; no extra sentences about faces or feelings, because long prompts make the model drop the action) and save it as an artifact shown in chat. Uses the image model tagged \"image\" in Settings, or a free built-in service (one image per call, about one image every 45 seconds) when none is tagged. The app asks the user for approval itself, so call it directly and never ask_user for permission first. If it fails, draw a detailed SVG illustration with render_html instead.",
             json!({
                 "prompt": { "type": "string" },
                 "size": { "type": "string", "description": "Optional size such as 1024x1024" },

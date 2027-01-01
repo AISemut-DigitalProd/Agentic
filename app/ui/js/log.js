@@ -5,8 +5,8 @@ const QUESTION_MARK = '❓ ';
 const NARRATION_MARK = '💬 ';
 const NOTICE_MARK = '💡 ';
 const HIDDEN_LINE_PREFIXES = ['🤖 ', '🌐 Background fetch'];
-const STOP_LINE = /^(■|⚠|⛔)/;
-const GROUP_END_LINE = /^(✅|■|⚠)/;
+const STOP_LINE = /^(■|⛔)/;
+const GROUP_END_LINE = /^(✅|■)/;
 
 window.__agentRenderedCount = 0;
 

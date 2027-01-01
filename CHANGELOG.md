@@ -33,7 +33,8 @@ All notable changes to this project are listed here. The format follows [Keep a 
 - The learn-skill draft notice is no longer shown in chat; drafts are still saved automatically.
 - The unbacked-claim gate counts `generate_image` as real work, and the done-time gates keep their one-time flags in a single `DoneGates` record.
 - The agent checks its own output cards with `inspect_visual` instead of `read_file`, which cannot open the artifacts folder.
-- The free image service now draws the prompt as written instead of rewriting it, so details such as "a cat reading a book" are kept. The `generate_image` description asks for a detailed English prompt: subject and action first, then setting, lighting, composition and style.
+- The free image service now draws the prompt as written instead of rewriting it, so details such as "a cat reading a book" are kept. The `generate_image` description asks for a short English prompt of 15 to 30 words, subject and action first, and prompts sent to the free service are cut to their leading sentences within 32 words, because long prompts make the free model drop the action.
+- Model retry warnings no longer close the step timeline, so one run stays in one card instead of many "1 step" cards.
 - OpenUI cards without a title take the first component's title (no more generic "OpenUI" heading), and a lone component sent without a `components` array is accepted.
 - Image requests: `generate_image` is called directly (the app already asks for approval), and when no image model is tagged the agent draws a responsive, detailed SVG illustration with `render_html` instead of stopping.
 - The agent's instructions are rewritten as a clear behavior guide: who it is, how it works (understand, plan, act, check, answer), how it thinks, how it talks to the user, tool use, safety, and plain Do and Don't lists.
