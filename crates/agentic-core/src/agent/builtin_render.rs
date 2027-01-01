@@ -72,8 +72,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             path: &file,
         };
         let revision = self.publish_output(draft);
-        self.state.verified = !verdict.broken;
-        self.note_tool_success(HTML_TOOL);
+        self.note_render_result(HTML_TOOL, verdict.broken);
         self.ui.log(&ui_text::render(
             ui_text::RENDER_HTML_LOG,
             &[("path", &file.display().to_string())],
@@ -134,8 +133,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             path: &file,
         };
         let revision = self.publish_output(draft);
-        self.state.verified = !verdict.broken;
-        self.note_tool_success(OPENUI_TOOL);
+        self.note_render_result(OPENUI_TOOL, verdict.broken);
         self.ui.log(&ui_text::render(
             ui_text::RENDER_OPENUI_LOG,
             &[("title", &title)],

@@ -167,12 +167,14 @@ function renderAgentMarkdown(raw) {
     }
 
     if (/^\d+[.)]\s+/.test(trimmed)) {
+      const start = parseInt(trimmed, 10);
       const items = [];
       while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) {
         items.push('<li>' + renderInlineMd(lines[i].replace(/^\s*\d+[.)]\s+/, '')) + '</li>');
         i++;
       }
-      out.push('<ol class="prose-list">' + items.join('') + '</ol>');
+      const startAttr = start > 1 ? ' start="' + start + '"' : '';
+      out.push('<ol class="prose-list"' + startAttr + '>' + items.join('') + '</ol>');
       continue;
     }
 

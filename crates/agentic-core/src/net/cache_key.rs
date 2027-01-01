@@ -5,6 +5,7 @@ const DIGEST_CHARS: usize = 16;
 const SLUG_CHARS: usize = 60;
 const DEFAULT_SLUG: &str = "page";
 const KEY_SEPARATOR: char = '\n';
+const EXTRACT_FORMAT_VERSION: u32 = 2;
 
 pub fn bucket_limit(limit: usize) -> usize {
     LIMIT_BUCKETS
@@ -31,7 +32,7 @@ pub fn search_key(provider: &str, query: &str, limit: usize) -> String {
 }
 
 pub fn extract_digest(url: &str) -> String {
-    let hash = Sha256::digest(url.as_bytes());
+    let hash = Sha256::digest(format!("{EXTRACT_FORMAT_VERSION}{KEY_SEPARATOR}{url}").as_bytes());
     let hex: String = hash.iter().map(|byte| format!("{byte:02x}")).collect();
     hex.chars().take(DIGEST_CHARS).collect()
 }

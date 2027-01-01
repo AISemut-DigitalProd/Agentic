@@ -10,6 +10,7 @@ use std::time::{Duration, Instant};
 
 use agentic_core::agent::{AgentRuntime, HarnessSetup};
 use agentic_core::files::FileTools;
+use agentic_core::guard::{FAILURE_NAG, unrecovered_failures};
 use agentic_core::harness::{
     OverlayKind, PreflightReport, Reflection, load_library_at, record_lesson_at,
 };
@@ -146,4 +147,32 @@ fn render_self_judge_logs_issues_and_asks_for_an_in_place_repair() {
     let (rt, ui) = run(&dir, "make a page", vec![clean, text_reply("selesai")]);
     assert!(!tool_contents(&rt)[0].contains("SELF-JUDGE"));
     assert!(!ui.lines().iter().any(|line| line.starts_with("⚖️")));
+}
+
+#[test]
+fn broken_card_cannot_be_reported_as_finished() {
+    let dir = TempDir::new().unwrap();
+    let clean = reply_with_call("render_html", json!({"name": "chart", "html": CLEAN_HTML}));
+    let broken = reply_with_call(
+        "render_html",
+        json!({"name": "chart", "html": "<html><body><p>cut"}),
+    );
+    let claim = text_reply("Chart sudah ditampilkan.");
+    let (rt, _ui) = run(
+        &dir,
+        "make a chart",
+        vec![clean, broken, claim, text_reply("Chart sudah ditampilkan.")],
+    );
+    assert_eq!(
+        unrecovered_failures(&rt.state),
+        vec!["render_html".to_string()]
+    );
+    let marker = FAILURE_NAG.split('[').next().unwrap_or_default();
+    assert!(
+        rt.state
+            .messages
+            .iter()
+            .filter_map(|message| message["content"].as_str())
+            .any(|text| text.starts_with(marker))
+    );
 }

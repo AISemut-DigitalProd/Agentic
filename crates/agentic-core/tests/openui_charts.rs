@@ -131,3 +131,14 @@ fn empty_and_non_positive_charts_report_clearly() {
     let donut = render_component(json!({"type": "donut", "labels": ["A"], "values": [0]}));
     assert!(donut.contains("No positive values to chart."));
 }
+
+#[test]
+fn react_style_props_feed_the_component() {
+    let html = render_component(json!({"type": "card",
+        "props": {"title": "Harga Bitcoin", "subtitle": "CoinGecko"},
+        "children": [{"type": "line_chart",
+            "props": {"title": "BTC", "unit": "$", "labels": ["2 Des", "3 Des"], "values": [60139, 59655]}}]}));
+    assert!(!html.contains("No chart data."));
+    assert!(html.contains("Harga Bitcoin"));
+    assert_eq!(chart_option(&html)["series"][0]["data"][1], json!(59655.0));
+}

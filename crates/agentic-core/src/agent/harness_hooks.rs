@@ -10,6 +10,7 @@ use crate::ui_text::{self, HARNESS_REFLECTOR_LOG, HARNESS_SELF_JUDGE_LOG};
 
 pub const FAILURE_TRACE_CHARS: usize = 200;
 const SECTION_GAP: &str = "\n\n";
+const BROKEN_RENDER_TRACE: &str = "the rendered card is broken (the self-judge found a defect)";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HarnessSetup {
@@ -41,6 +42,17 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         if !names.iter().any(|known| known == name) {
             names.push(name.to_string());
         }
+    }
+
+    pub(super) fn note_render_result(&mut self, name: &str, broken: bool) {
+        self.state.verified = !broken;
+        if !broken {
+            return self.note_tool_success(name);
+        }
+        self.state
+            .succeeded_tool_names
+            .retain(|known| known != name);
+        self.note_tool_failure(name, BROKEN_RENDER_TRACE);
     }
 
     pub(super) fn note_tool_failure(&mut self, name: &str, error: &str) {

@@ -104,8 +104,5 @@ fn long_price_series_fit_whole_with_a_sampling_note() {
     let (note, json_text) = out.split_once('\n').unwrap();
     assert!(note.contains("$.prices 721 -> 90 points"));
     let parsed: Value = serde_json::from_str(json_text).unwrap();
-    assert_eq!(
-        parsed["prices"][89][0],
-        json!(1_765_000_000_000_u64 + 720 * 3_600_000)
-    );
+    assert_eq!(parsed["prices"][89][0], json!("2026-01-05 05:46 UTC"));
 }

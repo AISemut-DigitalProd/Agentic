@@ -1,4 +1,4 @@
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 use super::blocks::{render_card, render_hero, render_kpis};
 use super::chart::render_chart;
@@ -9,6 +9,7 @@ use super::text::esc;
 use super::text_blocks::{render_callout, render_code, render_grid, render_list};
 
 const MAX_DEPTH: usize = 8;
+const PROPS_KEY: &str = "props";
 
 pub(super) fn render_components(items: &[Value], depth: usize, counter: &mut usize) -> String {
     if depth > MAX_DEPTH {
@@ -21,10 +22,22 @@ pub(super) fn render_components(items: &[Value], depth: usize, counter: &mut usi
     out
 }
 
+fn with_props_lifted(obj: &Map<String, Value>) -> Map<String, Value> {
+    let mut lifted = obj.clone();
+    if let Some(Value::Object(props)) = obj.get(PROPS_KEY) {
+        for (key, value) in props {
+            lifted.entry(key.clone()).or_insert_with(|| value.clone());
+        }
+    }
+    lifted
+}
+
 pub(super) fn render_component(component: &Value, depth: usize, counter: &mut usize) -> String {
-    let Some(obj) = component.as_object() else {
+    let Some(original) = component.as_object() else {
         return String::new();
     };
+    let lifted = with_props_lifted(original);
+    let obj = &lifted;
     let idx = *counter;
     *counter += 1;
     let kind = obj.get("type").and_then(Value::as_str).unwrap_or("");
