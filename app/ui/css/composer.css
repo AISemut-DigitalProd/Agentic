@@ -4,21 +4,28 @@
 .composer:focus-within{border-color:var(--line-2);box-shadow:var(--shadow-lg)}
 .composer textarea{display:block;width:100%;min-height:28px;max-height:200px;padding:4px 0 2px;border:0;background:transparent;color:var(--fg);font-size:15px;line-height:24px;resize:none;outline:0}
 .composer textarea::placeholder{color:var(--faint)}
-.crow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.crow{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;overflow:hidden}
 .crow-group{display:flex;align-items:center;gap:4px;min-width:0}
-.composer .icon-btn{border-radius:var(--pill)}
+.crow-group:first-child{flex:1 1 auto;overflow:hidden}
+.crow-group:last-child{flex:0 0 auto;flex-shrink:0}
+.composer .icon-btn{border-radius:var(--pill);flex-shrink:0}
 .composer .icon-btn.recording{background:var(--danger-soft);color:var(--danger);animation:voice-pulse 1.1s ease-in-out infinite}
 .composer .icon-btn.busy{background:var(--warn-soft);color:var(--warn)}
 @keyframes voice-pulse{50%{box-shadow:0 0 0 6px var(--danger-soft)}}
-.modelpill{display:inline-flex;align-items:center;gap:6px;max-width:200px;padding:5px 10px;border-radius:var(--pill);color:var(--fg-2);font-size:13px;transition:background .12s,color .12s}
+.modelpill{display:inline-flex;align-items:center;gap:5px;flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;padding:5px 8px;border-radius:var(--pill);color:var(--fg-2);font-size:12.5px;transition:background .12s,color .12s}
 .modelpill:hover{background:var(--hover);color:var(--fg)}
 .modelpill svg{flex-shrink:0;color:var(--dim)}
 .modelNow{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.run-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--pill);font-size:13px;white-space:nowrap;background:var(--surface-2);color:var(--fg-2);transition:background .12s}
+.run-btn{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;padding:5px 10px;border-radius:var(--pill);font-size:12.5px;line-height:1.2;white-space:nowrap;background:var(--surface-2);color:var(--fg-2);transition:background .12s}
+.run-btn svg{flex-shrink:0}
 .run-btn:hover{background:var(--raised)}
 .run-btn.on{background:var(--ok-soft);color:var(--ok)}
 .run-btn.warn{background:var(--warn-soft);color:var(--warn)}
 .run-btn.danger{background:var(--danger-soft);color:var(--danger)}
+body.ide-full .composer{padding:10px 10px 8px 12px}
+body.ide-full .composer .icon-btn{width:30px;height:30px}
+body.ide-full .modelpill{font-size:12px;padding:4px 6px}
+body.ide-full .run-btn{padding:4px 8px;font-size:12px;gap:4px}
 .sendbtn{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--fg);color:var(--bg);flex-shrink:0;transition:opacity var(--t-fast) var(--ease),background var(--t-fast) var(--ease),transform 80ms var(--ease)}
 .sendbtn:hover{background:var(--fg-2)}
 .sendbtn:active{transform:scale(.96)}

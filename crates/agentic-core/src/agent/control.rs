@@ -72,6 +72,10 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         }
         self.state.paused = false;
         self.state.running = true;
+        self.state.model_retries = 0;
+        if self.state.cycle >= self.continuation.cycle_limit() {
+            self.state.cycle = super::state::FIRST_CYCLE;
+        }
         self.state.tool_loop.reset();
         self.state.retry_budget.reset();
         self.state.blocked_sources = 0;

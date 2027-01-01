@@ -6,7 +6,7 @@ mod workspace_ops;
 
 pub use diagnostics::{
     DiagnosticItem, DiagnosticsReport, build_autofix_prompt, build_fim_prompt,
-    build_inline_prompt, run_diagnostics, strip_code_fences,
+    build_inline_prompt, run_diagnostics, run_workspace_syntax_check, strip_code_fences,
 };
 pub use diff::{DiffHunkLine, DiffSummary, compute_line_diff};
 pub use fs_ops::{

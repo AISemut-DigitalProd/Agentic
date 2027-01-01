@@ -33,6 +33,34 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     }
 
     pub(super) fn done(&mut self, action: &Value) -> ActionOutcome {
+        if self.state.state_changed
+            && !self.state.verify_nagged
+            && let Some(files) = &self.files
+        {
+            let report = crate::ide::run_workspace_syntax_check(&files.workspace);
+            if !report.ok {
+                self.state.verify_nagged = true;
+                let details: Vec<String> = report
+                    .items
+                    .iter()
+                    .take(12)
+                    .map(|d| format!("- {}:{} [{}] {}", d.file, d.line, d.severity, d.message))
+                    .collect();
+                let msg = format!(
+                    "AUTO-VALIDATION FAILED ({}):\n{}\nFix all errors and verify again before calling done.",
+                    report.tool,
+                    if details.is_empty() {
+                        report.raw_summary
+                    } else {
+                        details.join("\n")
+                    }
+                );
+                self.ui.log(&format!("⚠ Auto-validation failed ({})", report.tool));
+                return ActionOutcome::Continue { observation: msg };
+            } else if report.tool != "none" {
+                self.ui.log(&format!("✓ Auto-validation passed ({})", report.tool));
+            }
+        }
         if let Some(nag) = verify_gate(&mut self.state) {
             self.ui.log(nag.log);
             return ActionOutcome::Continue {

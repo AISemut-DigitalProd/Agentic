@@ -57,6 +57,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let ok = !out.starts_with(ERROR_PREFIX);
         let out = self.with_subdir_hints(path, out);
         if ok {
+            self.state.state_changed = true;
+            self.state.verified = false;
+            self.state.verify_nagged = false;
             self.ui.file_changed(path, Some(content), "write");
         }
         self.ui
@@ -74,6 +77,9 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let ok = !out.starts_with(ERROR_PREFIX);
         let out = self.with_subdir_hints(path, out);
         if ok {
+            self.state.state_changed = true;
+            self.state.verified = false;
+            self.state.verify_nagged = false;
             self.ui.file_changed(path, None, "patch");
         }
         self.ui

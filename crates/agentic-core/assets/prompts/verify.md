@@ -9,4 +9,5 @@ STRICT RULES:
 - NEVER write "done", "succeeded", "matches", or "fixed" without at least one piece of evidence from the list above.
 - If there is no runnable evidence (e.g. needs Screen Recording permission, credentials, or user files), state explicitly: "Not yet verified: <reason>" and then say how to verify it.
 - Verification must test the final result, not the intent: after writing a file, read that file; after running a script, check its stdout/exit code; after rendering, assert the expected text.
+- GAMES & INTERACTIVE APPS (REQUIRED): Before calling `done`, validate BOTH syntax/build (`node --check`, `npm run build` when deps exist, `cargo check`, or `py_compile`) AND core gameplay/app logic (movement & wall collisions, bounds, scoring, win/lose/restart state, keyboard controls, and zero runtime/console errors). Run a quick headless check script (e.g. `node` / `python3`) when possible, and report clearly what was verified vs not verified.
 - Verification failure = fix it, not report it as success. Maximum 5 attempts, then report the blocker with the actual stderr/output.

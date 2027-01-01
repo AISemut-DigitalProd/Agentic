@@ -34,6 +34,7 @@ function modelRow(menu, list, label, value) {
   d.onclick = () => {
     chosenModel = value;
     setModelLabel(value);
+    send({ op: 'agentSetModel', model: value || '' });
     window.cliBadgeRefresh();
     menu.classList.remove('open');
     renderModels(list);

@@ -47,7 +47,7 @@ impl fmt::Display for LlmError {
 const HTTP_BAD_REQUEST: u16 = 400;
 const HTTP_PAYLOAD_TOO_LARGE: u16 = 413;
 const HTTP_CLIENT_ERRORS: std::ops::Range<u16> = 400..500;
-const PERMANENT_STATUSES: [u16; 3] = [401, 403, 404];
+const PERMANENT_STATUSES: [u16; 4] = [401, 403, 404, 410];
 const TRANSIENT_STATUSES: [u16; 6] = [408, 429, 500, 502, 503, 504];
 
 const CONTEXT_LIMIT_MARKERS: [&str; 7] = [
@@ -67,12 +67,19 @@ const TOOLS_UNSUPPORTED_MARKERS: [&str; 6] = [
     "tool use",
     "not supported",
 ];
-const PERMANENT_MODEL_MARKERS: [&str; 5] = [
+const PERMANENT_MODEL_MARKERS: [&str; 12] = [
     "invalid api key",
     "incorrect api key",
     "unauthorized",
     "model_not_found",
     "does not exist",
+    "deprecated",
+    "modeldeprecated",
+    "model is unavailable",
+    "model unavailable",
+    "no longer available",
+    "retired",
+    "sunset",
 ];
 const TRANSIENT_MARKERS: [&str; 14] = [
     "429",

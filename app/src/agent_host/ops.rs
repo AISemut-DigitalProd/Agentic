@@ -53,7 +53,15 @@ fn handle_op(app: AppHandle, payload: Value) {
         "agentAllow" => with_runtime(&app, |rt| rt.allow_pending(false, Instant::now())),
         "agentAlways" => with_runtime(&app, |rt| rt.allow_pending(true, Instant::now())),
         "agentDeny" => with_runtime(&app, |rt| rt.deny_pending(Instant::now())),
-        "agentPauseToggle" => with_runtime(&app, |rt| rt.toggle_pause(Instant::now())),
+        "agentPauseToggle" => with_runtime(&app, |rt| {
+            if !rt.state.running {
+                apply_selected_model(&app, rt, &payload);
+            }
+            rt.toggle_pause(Instant::now());
+        }),
+        "agentSetModel" => with_runtime(&app, |rt| {
+            apply_selected_model(&app, rt, &payload);
+        }),
         "agentDeleteOutput" => {
             let id = payload["id"].as_str().unwrap_or_default().to_string();
             with_runtime(&app, |rt| rt.delete_output(&id));
@@ -155,18 +163,27 @@ fn hint_single_model(app: &AppHandle, lone_model: bool) {
     }
 }
 
-fn prepare_run(app: &AppHandle, runtime: &mut HostRuntime, payload: &Value) -> bool {
+fn apply_selected_model(app: &AppHandle, runtime: &mut HostRuntime, payload: &Value) -> bool {
     let settings = load_settings(&app.state::<AppState>().paths);
     runtime.apply_settings(&settings);
-    let chosen = payload["model"].as_str().unwrap_or_default();
+    let chosen = payload["model"].as_str().unwrap_or_default().trim();
     let preferred = if chosen.is_empty() {
         preferred_model_labels(&settings)
     } else {
         vec![chosen.to_string()]
     };
     runtime.llm().bridge().set_preferred_models(preferred);
-    runtime.attach_image(payload["image"].as_str().unwrap_or_default());
+    runtime.state.preferred_model = (!chosen.is_empty()).then(|| chosen.to_string());
+    if !chosen.is_empty() {
+        runtime.state.bad_models.retain(|m| m != chosen);
+    }
     settings.models.len() == 1
+}
+
+fn prepare_run(app: &AppHandle, runtime: &mut HostRuntime, payload: &Value) -> bool {
+    let lone_model = apply_selected_model(app, runtime, payload);
+    runtime.attach_image(payload["image"].as_str().unwrap_or_default());
+    lone_model
 }
 
 fn record_prompt(app: &AppHandle, text: &str) {

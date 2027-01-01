@@ -21,6 +21,20 @@ fn classifies_known_errors() {
         classify_error(0, "model_not_found"),
         ErrorKind::PermanentModel
     );
+    assert_eq!(
+        classify_error(
+            410,
+            r#"{"type":"error","error":{"type":"ModelDeprecated","message":"Model seaglass-alpha-free has been deprecated."}}"#
+        ),
+        ErrorKind::PermanentModel
+    );
+    assert_eq!(
+        classify_error(
+            400,
+            r#"{"error":{"type":"server_error","message":"Upstream request failed: Model is unavailable."}}"#
+        ),
+        ErrorKind::PermanentModel
+    );
     assert_eq!(classify_error(503, ""), ErrorKind::Transient);
     assert_eq!(
         classify_error(0, "connection reset by peer"),

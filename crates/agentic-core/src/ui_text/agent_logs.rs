@@ -3,7 +3,7 @@ pub const TOKEN_BUDGET_LOG: &str = "⏸ This run used {used} tokens, over its {l
 pub const AUTO_CONTINUE_OFF_LOG: &str =
     "⏸ Auto-Continuation is disabled in Settings — click Resume to continue.";
 pub const PAUSED_LOG: &str = "⏸ Paused by user — click Resume to continue.";
-pub const RESUMED_LOG: &str = "▶ Melanjutkan eksekusi agent…";
+pub const RESUMED_LOG: &str = "▶ Resuming agent…";
 pub const STOPPED_LOG: &str = "■ Stopped.";
 pub const STOPPING_LOG: &str = "■ Stopping after the current action finishes…";
 pub const CHAT_ECHO_LOG: &str = "▶ {text}";

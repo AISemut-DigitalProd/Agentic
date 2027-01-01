@@ -44,6 +44,56 @@ pub fn run_diagnostics(workspace: &Path, active_file: Option<&str>) -> Diagnosti
     }
 }
 
+pub fn run_workspace_syntax_check(workspace: &Path) -> DiagnosticsReport {
+    if workspace.join("Cargo.toml").exists() {
+        return check_cargo(workspace);
+    }
+    if workspace.join("tsconfig.json").exists() {
+        return check_tsc(workspace);
+    }
+    let mut items = Vec::new();
+    let mut checked = 0usize;
+    for node in super::fs_ops::list_tree(workspace, 120) {
+        if node.is_dir || checked >= 25 {
+            continue;
+        }
+        let rel = &node.path;
+        let rep = if rel.ends_with(".js") || rel.ends_with(".mjs") || rel.ends_with(".cjs") {
+            Some(check_node_file(workspace, rel))
+        } else if rel.ends_with(".py") {
+            Some(check_python_file(workspace, rel))
+        } else {
+            None
+        };
+        if let Some(r) = rep {
+            checked += 1;
+            if !r.ok {
+                items.extend(r.items);
+            }
+        }
+    }
+    if checked == 0 {
+        return DiagnosticsReport {
+            tool: "none".into(),
+            ok: true,
+            items: Vec::new(),
+            raw_summary: "No checkable JS/Python/Rust/TS files detected.".into(),
+        };
+    }
+    let ok = items.is_empty();
+    let summary = if ok {
+        format!("Syntax check passed on {checked} file(s).")
+    } else {
+        format!("Found {} error(s) across {checked} file(s).", items.len())
+    };
+    DiagnosticsReport {
+        tool: "auto-syntax-check".into(),
+        ok,
+        items,
+        raw_summary: summary,
+    }
+}
+
 fn check_cargo(workspace: &Path) -> DiagnosticsReport {
     let output = Command::new("cargo")
         .args(["check", "--message-format=json", "--quiet"])

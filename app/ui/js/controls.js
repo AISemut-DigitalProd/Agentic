@@ -16,7 +16,10 @@ function resumeButtonHtml() {
 }
 
 document.getElementById('agentStop').onclick = () => send({ op: 'agentStop' });
-document.getElementById('agentPause').onclick = () => send({ op: 'agentPauseToggle' });
+document.getElementById('agentPause').onclick = () => send({
+  op: 'agentPauseToggle',
+  model: typeof chosenModel === 'string' ? chosenModel : ''
+});
 
 function renderRunControls(state) {
   const pBtn = document.getElementById('agentPause');

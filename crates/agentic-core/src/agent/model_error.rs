@@ -18,7 +18,14 @@ const BACKOFF_BASE_SECS: u64 = 2;
 const ALL_FAILED_PREFIX: &str = "All models failed — ";
 const FAILURE_SEPARATOR: &str = " | ";
 const LABEL_SEPARATOR: &str = ": ";
-const BAD_MODEL_MARKERS: [&str; 3] = ["401", "404", "invalid"];
+const BAD_MODEL_MARKERS: [&str; 6] = [
+    "401",
+    "404",
+    "410",
+    "invalid",
+    "deprecated",
+    "unavailable",
+];
 const UNKNOWN_INPUT_TOKENS: u64 = 0;
 const SENTENCE_END: &str = ". ";
 const LOG_HINT_START: &str = " (log: ";
