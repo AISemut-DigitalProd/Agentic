@@ -209,7 +209,11 @@ body.ide-full #sideToggle,body.ide-full #sideCollapse{display:grid !important}
 }
 .ide-node:hover{background:var(--ide-hover)}
 .ide-node.active{background:var(--ide-acc-soft);color:var(--ide-acc);font-weight:600}
-.ide-node.dir{color:var(--ide-dim);font-weight:600;cursor:default}
+.ide-node.dir{color:var(--ide-dim);font-weight:600;cursor:pointer;user-select:none}
+.ide-node.dir:hover{color:var(--ide-fg)}
+.ide-chev{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;flex-shrink:0;color:var(--ide-faint)}
+.ide-chev.spacer{visibility:hidden}
+.ide-node.dir:hover .ide-chev{color:var(--ide-fg)}
 .ide-node-name{overflow:hidden;text-overflow:ellipsis}
 .ide-ico{display:inline-flex;align-items:center;justify-content:center;width:14px;flex-shrink:0}
 .ide-ico.rs{color:var(--ide-num)}.ide-ico.js{color:var(--ide-type)}.ide-ico.py{color:var(--ide-fn)}.ide-ico.html{color:var(--ide-kw)}.ide-ico.css{color:var(--ide-prop)}.ide-ico.cfg{color:var(--ide-str)}.ide-ico.dir{color:var(--ide-dim)}.ide-ico.txt{color:var(--ide-dim)}

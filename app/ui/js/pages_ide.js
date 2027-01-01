@@ -1,5 +1,5 @@
 const ideState = {
-  workspace: '', tree: [], filter: '', tabs: [], activePath: '',
+  workspace: '', tree: [], collapsedDirs: new Set(), filter: '', tabs: [], activePath: '',
   checkpoints: [], fastModel: '', fimAuto: true, fimSeq: 0, fimPending: false,
   ghost: null, inlineOpen: false, inlineDraft: '', proposal: null,
   diagnostics: [], diagSummary: '', drawerTab: 'terminal', drawerOpen: true, pendingLine: 0,
@@ -223,13 +223,30 @@ function ideRenderSidePanel() {
     '</aside>';
   }
   const q = ideState.filter.toLowerCase();
-  const nodes = (ideState.tree || []).filter(n => !q || n.path.toLowerCase().includes(q));
+  const collapsed = ideState.collapsedDirs || (ideState.collapsedDirs = new Set());
+  const isHiddenByCollapse = fullPath => {
+    if (q) return false;
+    const parts = String(fullPath || '').split('/');
+    for (let i = 1; i < parts.length; i++) {
+      if (collapsed.has(parts.slice(0, i).join('/'))) return true;
+    }
+    return false;
+  };
+  const nodes = (ideState.tree || []).filter(n => (!q || n.path.toLowerCase().includes(q)) && !isHiddenByCollapse(n.path));
   const treeHtml = nodes.map(n => {
-    const cls = 'ide-node' + (n.is_dir ? ' dir' : '') + (n.path === ideState.activePath ? ' active' : '');
-    const pad = 8 + (n.depth || 0) * 12;
-    return '<div class="' + cls + '" style="padding-left:' + pad + 'px" ' +
-      (n.is_dir ? '' : 'data-ide-open="' + escHtml(n.path) + '"') + '>' +
-      '<span class="ide-ico ' + ideFileIconClass(n.name, n.is_dir) + '">' + ideFileIcon(n.name, n.is_dir) + '</span>' +
+    const isCollapsed = n.is_dir && !q && collapsed.has(n.path);
+    const cls = 'ide-node' + (n.is_dir ? ' dir' + (isCollapsed ? ' collapsed' : ' expanded') : '') + (n.path === ideState.activePath ? ' active' : '');
+    const pad = 6 + (n.depth || 0) * 12;
+    const chev = n.is_dir
+      ? '<span class="ide-chev">' + ideIcon(isCollapsed ? 'chevron-right' : 'chevron-down', 12) + '</span>'
+      : '<span class="ide-chev spacer"></span>';
+    const ico = n.is_dir ? ideIcon(isCollapsed ? 'folder' : 'folder-open', 14) : ideFileIcon(n.name, false);
+    const attr = n.is_dir
+      ? 'data-ide-dir="' + escHtml(n.path) + '" aria-expanded="' + String(!isCollapsed) + '"'
+      : 'data-ide-open="' + escHtml(n.path) + '"';
+    return '<div class="' + cls + '" style="padding-left:' + pad + 'px" ' + attr + '>' +
+      chev +
+      '<span class="ide-ico ' + ideFileIconClass(n.name, n.is_dir) + '">' + ico + '</span>' +
       '<span class="ide-node-name">' + escHtml(n.name) + '</span></div>';
   }).join('');
   return '<aside class="ide-tree">' +
@@ -441,6 +458,13 @@ function ideRenderPage() {
     const inp = document.getElementById('ide-tree-filter');
     if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
   });
+  host.querySelectorAll('[data-ide-dir]').forEach(el => el.addEventListener('click', () => {
+    const dir = el.dataset.ideDir;
+    const set = ideState.collapsedDirs || (ideState.collapsedDirs = new Set());
+    if (set.has(dir)) set.delete(dir);
+    else set.add(dir);
+    ideRenderPage();
+  }));
   host.querySelectorAll('[data-ide-open]').forEach(el => el.addEventListener('click', () => actions.openFile(el.dataset.ideOpen)));
   host.querySelector('#ide-new-file')?.addEventListener('click', () => {
     idePromptModal({
@@ -551,7 +575,7 @@ window.ideRender = p => {
     ideSelectTab(ideState, tabs[0]?.path || '');
     Object.assign(ideState, { tabs, diagnostics: [], diagSummary: '', symbols: [], symOpen: false,
       symQuery: '', termOutput: '', termLastCmd: '', termEntries: [], termRunning: false,
-      filter: '', closing: '', pendingLine: 0, searchHits: [], gitFiles: [], gitDiffText: '' });
+      collapsedDirs: new Set(), filter: '', closing: '', pendingLine: 0, searchHits: [], gitFiles: [], gitDiffText: '' });
   }
   ideState.workspace = p.workspace || ''; ideState.tree = p.tree || []; ideState.checkpoints = p.checkpoints || [];
   ideState.fastModel = p.fastModel || ''; ideState.notice = p.notice || ''; ideState.error = p.error || '';
@@ -614,6 +638,10 @@ window.ideLiveFile = p => {
     ideState.workspace = p.workspace;
   }
   ideEnsureTreeEntry(p.path);
+  if (ideState.collapsedDirs) {
+    const segs = String(p.path || '').replace(/^\/+/, '').split('/');
+    for (let i = 1; i < segs.length; i++) ideState.collapsedDirs.delete(segs.slice(0, i).join('/'));
+  }
   let tab = ideState.tabs.find(t => t.path === p.path);
   const lang = p.language || tab?.language || 'text';
   if (!tab) {
