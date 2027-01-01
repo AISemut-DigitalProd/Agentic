@@ -9,6 +9,7 @@ pub const DEFAULT_SEARCH_LIMIT: u64 = 5;
 pub const EMPTY_SEARCH_QUERY: &str = "web_search needs a non-empty query.";
 pub const INVALID_EXTRACT_URL: &str = "web_extract: url must start with http:// or https://";
 const EXTRACT_CHARS: usize = 8_000;
+const JSON_EXTRACT_CHARS: usize = 16_000;
 const EXTRACT_LINKS: usize = 12;
 const EMPTY_QUERY: &str = "Search query is empty.";
 const GATHER_GATE: &str = "GATHER GATE: no real data was retrieved. Do NOT invent, estimate or guess results. Retry once with a different, shorter query or open a known source with web_extract; if that also fails, tell the user plainly that nothing was found.";
@@ -47,7 +48,7 @@ pub(super) fn search_results_text(query: &str, results: &[String]) -> String {
 pub async fn web_extract(url: &str, policy: &FetchPolicy) -> Result<String, String> {
     let trimmed = url.trim();
     let page = fetch_text(trimmed, policy).await?;
-    if let Some(json) = compact_json_body(&page.body, EXTRACT_CHARS) {
+    if let Some(json) = compact_json_body(&page.body, JSON_EXTRACT_CHARS) {
         return Ok(format!("JSON response from {trimmed}:\n{json}"));
     }
     let extract = extract_title_and_links(&page.body, EXTRACT_CHARS, EXTRACT_LINKS);

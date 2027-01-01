@@ -1,6 +1,7 @@
 use serde_json::Value;
 
 use super::html_text::html_to_text;
+use super::json_series::sample_long_series;
 
 const TITLE_CHARS: usize = 300;
 const LINK_LABEL_CHARS: usize = 120;
@@ -30,8 +31,13 @@ pub fn compact_json_body(body: &str, max_chars: usize) -> Option<String> {
     if !(trimmed.starts_with('{') || trimmed.starts_with('[')) {
         return None;
     }
-    let parsed: Value = serde_json::from_str(trimmed).ok()?;
-    let compact = serde_json::to_string(&parsed).ok()?;
+    let mut parsed: Value = serde_json::from_str(trimmed).ok()?;
+    let note = sample_long_series(&mut parsed);
+    let body = serde_json::to_string(&parsed).ok()?;
+    let compact = match note {
+        Some(note) => format!("{note}\n{body}"),
+        None => body,
+    };
     if compact.chars().count() <= max_chars {
         return Some(compact);
     }

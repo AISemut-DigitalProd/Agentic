@@ -9,6 +9,7 @@ mod flight_locks;
 mod html_tables;
 mod html_text;
 mod ip;
+mod json_series;
 mod local_host;
 mod page_extract;
 mod policy;

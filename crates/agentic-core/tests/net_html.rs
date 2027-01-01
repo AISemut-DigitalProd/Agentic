@@ -91,3 +91,21 @@ fn ddg_results_are_numbered_with_real_targets() {
     );
     assert_eq!(parse_ddg_results(html, 1).len(), 1);
 }
+
+#[test]
+fn long_price_series_fit_whole_with_a_sampling_note() {
+    let prices: Vec<Value> = (0..721_u64)
+        .map(|hour| json!([1_765_000_000_000_u64 + hour * 3_600_000, 87_234.123_456_789]))
+        .collect();
+    let body =
+        json!({ "prices": prices.clone(), "market_caps": prices.clone(), "total_volumes": prices })
+            .to_string();
+    let out = compact_json_body(&body, 16_000).unwrap();
+    let (note, json_text) = out.split_once('\n').unwrap();
+    assert!(note.contains("$.prices 721 -> 90 points"));
+    let parsed: Value = serde_json::from_str(json_text).unwrap();
+    assert_eq!(
+        parsed["prices"][89][0],
+        json!(1_765_000_000_000_u64 + 720 * 3_600_000)
+    );
+}
