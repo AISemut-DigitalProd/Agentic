@@ -82,7 +82,7 @@ fn chart_data_parsing_escapes_untrusted_labels() {
             "data": [{"date": "<script>alert(2)</script>", "price": 5}]}]
     }))
     .unwrap();
-    assert!(html.contains("<polyline"));
+    assert!(html.contains("data-oui-echart"));
     assert!(!html.contains("<script>alert(2)</script>"));
     assert!(!html.contains("<img src=x onerror=alert(1)>"));
     assert!(html.contains("&lt;script&gt;alert(2)&lt;/script&gt;"));

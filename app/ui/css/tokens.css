@@ -15,6 +15,7 @@
   --mono:"JetBrains Mono","Ubuntu Mono","Fira Code",ui-monospace,monospace;
   --col:760px;--page:880px;--rail-w:60px;--ctx-w:256px;
   --ease:cubic-bezier(.2,0,0,1);--t-fast:120ms;--t:180ms;--t-slow:240ms;
+  --code-bg:#0b0c0e;--syn-keyword:#e8a33d;--syn-string:#8fc98f;--syn-number:#e58a6b;--syn-comment:#6b6f77;--syn-function:#7fb2f0;--syn-type:#c79be8;--syn-punct:#9a9da5;
   color-scheme:dark;
 }
 @media (prefers-color-scheme:light){
@@ -29,6 +30,7 @@
     --danger:#d2363b;--danger-soft:rgba(210,54,59,.09);--info:#2f6fd6;--info-soft:rgba(47,111,214,.09);
     --send-bg:#1a1a1a;--send-fg:#ffffff;--scrim:rgba(20,18,12,.3);
     --shadow:0 1px 2px rgba(20,18,12,.05),0 4px 16px rgba(20,18,12,.06);--shadow-lg:0 16px 48px rgba(20,18,12,.14);
+    --code-bg:#f6f6f4;--syn-keyword:#9a5b00;--syn-string:#1f7a4a;--syn-number:#b3491f;--syn-comment:#8e8e89;--syn-function:#2458b8;--syn-type:#7a3fb0;--syn-punct:#6b6b66;
     color-scheme:light;
   }
 }
@@ -43,5 +45,6 @@
   --danger:#d2363b;--danger-soft:rgba(210,54,59,.09);--info:#2f6fd6;--info-soft:rgba(47,111,214,.09);
   --send-bg:#1a1a1a;--send-fg:#ffffff;--scrim:rgba(20,18,12,.3);
   --shadow:0 1px 2px rgba(20,18,12,.05),0 4px 16px rgba(20,18,12,.06);--shadow-lg:0 16px 48px rgba(20,18,12,.14);
+  --code-bg:#f6f6f4;--syn-keyword:#9a5b00;--syn-string:#1f7a4a;--syn-number:#b3491f;--syn-comment:#8e8e89;--syn-function:#2458b8;--syn-type:#7a3fb0;--syn-punct:#6b6b66;
   color-scheme:light;
 }

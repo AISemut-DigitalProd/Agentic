@@ -77,7 +77,6 @@ pub const ENTRIES: &[Entry] = &[
     ("paperbanana_log", PAPERBANANA_LOG),
     ("repetition_trimmed_log", REPETITION_TRIMMED_LOG),
     ("model_tools_log", MODEL_TOOLS_LOG),
-    ("skill_draft_log", SKILL_DRAFT_LOG),
     ("skill_created_log", SKILL_CREATED_LOG),
     ("skill_create_failed_log", SKILL_CREATE_FAILED_LOG),
     ("tool_loop_block_log", TOOL_LOOP_BLOCK_LOG),

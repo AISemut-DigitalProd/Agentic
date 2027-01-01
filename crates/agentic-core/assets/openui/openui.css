@@ -132,6 +132,12 @@ th[data-dir="desc"] .oui-sort::after{content:"\25BC";font-size:9px}
 .oui-svg{width:100%;height:auto;display:block}
 .oui-axis{fill:var(--mut);font-size:11px;font-family:inherit}
 .oui-chart h3{margin:0}
+.oui-echart{width:100%;height:340px;margin-top:6px}
+.oui-echart-donut{height:300px}
+.oui-chart-data{margin-top:10px}
+.oui-chart-data summary{cursor:pointer;color:var(--mut);font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;font-weight:600;padding:4px 0}
+.oui-chart-data .oui-table-wrap{max-height:320px;overflow:auto;margin-top:8px}
+.oui-chart-data td{font-variant-numeric:tabular-nums;padding:7px 12px}
 .oui-donut{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .oui-donut-svg{flex:0 0 200px;max-width:200px}
 .oui-donut-total{fill:var(--fg);font-size:22px;font-weight:700;text-anchor:middle;font-variant-numeric:tabular-nums}

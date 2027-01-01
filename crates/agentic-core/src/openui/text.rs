@@ -24,15 +24,6 @@ pub(super) fn cell_text(value: &Value) -> String {
     }
 }
 
-pub(super) fn short_label(label: &str, max: usize) -> String {
-    if label.chars().count() <= max {
-        return label.to_string();
-    }
-    let mut out: String = label.chars().take(max.saturating_sub(1)).collect();
-    out.push('…');
-    out
-}
-
 pub(super) fn fmt_num(value: f64) -> String {
     if !value.is_finite() {
         return "0".to_string();

@@ -136,6 +136,17 @@ fn judge_flags_broken_artifacts_and_accepts_clean_html() {
         "<html><body><p>Chart padding padding padding padding padding</p><script>draw()</body></html>",
     );
     assert!(scripts.issues.iter().any(|issue| issue.contains("script")));
+    let external = judge_deliverable(
+        "html",
+        "<html><head><script src=\"https://cdn.example.com/lib.js\"></script></head><body><p>padding padding padding</p></body></html>",
+    );
+    assert!(external.broken);
+    assert!(
+        external
+            .issues
+            .iter()
+            .any(|issue| issue.contains("external"))
+    );
     let motion = judge_deliverable(
         "html",
         "<html><head><style>@keyframes spin{}</style></head><body><p>spinning padding text</p></body></html>",

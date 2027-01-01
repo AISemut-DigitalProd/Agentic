@@ -3,7 +3,7 @@ use super::run_steps::is_procedural_run;
 use super::runtime::AgentRuntime;
 use crate::guard::unrecovered_failures;
 use crate::skills::{LearnedSkill, skill_markdown, skill_slug};
-use crate::ui_text::{self, SKILL_CREATE_FAILED_LOG, SKILL_CREATED_LOG, SKILL_DRAFT_LOG};
+use crate::ui_text::{self, SKILL_CREATE_FAILED_LOG, SKILL_CREATED_LOG};
 
 const RECOVERY_NOTE_STEP: u32 = 4;
 const SELF_LEARN_STEP: u32 = 6;
@@ -65,8 +65,6 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             ..LearnedSkill::default()
         };
         let preview = skill_markdown(&slug, &draft);
-        self.ui
-            .log(&ui_text::render(SKILL_DRAFT_LOG, &[("slug", &slug)]));
         match self.save_skill(&slug, &preview) {
             Ok(path) => self
                 .ui

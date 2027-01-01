@@ -1,3 +1,40 @@
+function firstCellBlank(row) {
+  return !(row[0] || '').trim();
+}
+
+function groupSpan(rows, start) {
+  if (firstCellBlank(rows[start])) return 1;
+  let end = start + 1;
+  while (end < rows.length && firstCellBlank(rows[end])) end++;
+  return end - start;
+}
+
+function groupCellHtml(rows, rowIndex) {
+  const span = groupSpan(rows, rowIndex);
+  const content = renderInlineMd(rows[rowIndex][0] || '');
+  if (span === 1) return '<td>' + content + '</td>';
+  const endsTable = rowIndex + span === rows.length ? ' class="ends-table"' : '';
+  return '<td rowspan="' + span + '"' + endsTable + '>' + content + '</td>';
+}
+
+function tableRowHtml(headers, rows, rowIndex, grouped) {
+  const row = rows[rowIndex];
+  const cells = headers.map((_, ci) => '<td>' + renderInlineMd(row[ci] || '') + '</td>');
+  if (!grouped) return '<tr>' + groupCellHtml(rows, rowIndex) + cells.slice(1).join('') + '</tr>';
+  return '<tr class="grouped">' + cells.slice(1).join('') + '</tr>';
+}
+
+function tableHtml(headers, rows) {
+  const head = headers.map(h => '<th>' + renderInlineMd(h) + '</th>').join('');
+  let groupOpen = false;
+  const body = rows.map((row, rowIndex) => {
+    const grouped = groupOpen && firstCellBlank(row);
+    if (!grouped) groupOpen = !firstCellBlank(row);
+    return tableRowHtml(headers, rows, rowIndex, grouped);
+  }).join('');
+  return '<div class="table-wrap"><table class="prose-table"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>';
+}
+
 function renderInlineMd(raw) {
   const codes = [];
   let s = String(raw || '').replace(/`([^`\n]+)`/g, (_, code) => {
@@ -51,7 +88,7 @@ const CODE_LANG_FALLBACK = 'teks';
 function codeBlockHtml(lang, code) {
   return '<div class="code-block"><div class="code-head"><span class="code-lang">' + escHtml(lang || CODE_LANG_FALLBACK) + '</span>' +
     '<button type="button" class="code-copy" title="Salin kode">' + CHAT_ICONS.copy + '<span class="code-copy-label">' + COPY_LABELS.idle + '</span></button></div>' +
-    '<pre class="code-pre"><code>' + escHtml(code) + '</code></pre></div>';
+    '<pre class="code-pre"><code class="hljs">' + highlightCode(code, (lang || '').toLowerCase()) + '</code></pre></div>';
 }
 
 function renderAgentMarkdown(raw) {

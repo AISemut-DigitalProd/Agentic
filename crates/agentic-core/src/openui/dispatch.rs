@@ -2,6 +2,7 @@ use serde_json::Value;
 
 use super::blocks::{render_card, render_hero, render_kpis};
 use super::chart::render_chart;
+use super::chart_data::{AREA, BAR, CANDLESTICK, DONUT, LINE, SCATTER};
 use super::sections::{render_tabs, render_timeline};
 use super::table::render_table;
 use super::text::esc;
@@ -32,10 +33,14 @@ pub(super) fn render_component(component: &Value, depth: usize, counter: &mut us
         "kpi_grid" | "stats" => render_kpis(obj),
         "card" => render_card(obj, depth, counter),
         "table" => render_table(obj, idx),
-        "chart" => render_chart(obj, idx, "bar"),
-        "bar_chart" | "column_chart" => render_chart(obj, idx, "bar"),
-        "line_chart" | "area_chart" => render_chart(obj, idx, "line"),
-        "donut_chart" | "pie_chart" | "doughnut_chart" => render_chart(obj, idx, "donut"),
+        "chart" | "bar_chart" | "column_chart" => render_chart(obj, idx, BAR),
+        "line" | "line_chart" => render_chart(obj, idx, LINE),
+        "area" | "area_chart" => render_chart(obj, idx, AREA),
+        "scatter_chart" => render_chart(obj, idx, SCATTER),
+        "candlestick_chart" | "candlestick" | "ohlc_chart" => render_chart(obj, idx, CANDLESTICK),
+        "donut" | "pie" | "donut_chart" | "pie_chart" | "doughnut_chart" => {
+            render_chart(obj, idx, DONUT)
+        }
         "tabs" => render_tabs(obj, idx, depth, counter),
         "timeline" => render_timeline(obj),
         "callout" => render_callout(obj),

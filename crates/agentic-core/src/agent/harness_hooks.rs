@@ -3,8 +3,8 @@ use std::path::PathBuf;
 use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::runtime::AgentRuntime;
 use crate::harness::{
-    OVERLAY_LIMIT, PreflightReport, format_preflight, format_selected_overlays, judge_deliverable,
-    load_library_at, record_lesson_at, reflect_contrast, select_overlays,
+    JudgeVerdict, OVERLAY_LIMIT, PreflightReport, format_preflight, format_selected_overlays,
+    judge_deliverable, load_library_at, record_lesson_at, reflect_contrast, select_overlays,
 };
 use crate::ui_text::{self, HARNESS_REFLECTOR_LOG, HARNESS_SELF_JUDGE_LOG};
 
@@ -107,7 +107,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         }
     }
 
-    pub(super) fn self_judge(&self, kind: &str, html: &str) -> Option<String> {
+    pub(super) fn self_judge(&self, kind: &str, html: &str) -> JudgeVerdict {
         let verdict = judge_deliverable(kind, html);
         if !verdict.ok {
             let issues = verdict.issues.join("; ");
@@ -116,6 +116,6 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 &[("issues", &issues)],
             ));
         }
-        verdict.repair_hint
+        verdict
     }
 }

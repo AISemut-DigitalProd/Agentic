@@ -1,16 +1,16 @@
 @import "prose.css";
-#chat{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:28px;padding:32px max(20px,calc((100% - var(--col)) / 2)) 28px;scroll-behavior:smooth}
+#chat{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:24px;padding:32px max(20px,calc((100% - var(--col)) / 2)) 28px;scroll-behavior:smooth}
 #chat > *{flex-shrink:0;animation:turn-in var(--t-slow) var(--ease)}
 .turn{display:flex;min-width:0}
 .turn-user{justify-content:flex-end}
-.turn-bubble{max-width:78%;padding:9px 16px;background:var(--raised);border-radius:var(--r-xl) var(--r-xl) var(--r-xs) var(--r-xl);color:var(--fg);font-size:15px;line-height:24px;white-space:pre-wrap;overflow-wrap:anywhere}
+.turn-bubble{max-width:78%;padding:10px 16px;border:1px solid var(--line);background:var(--surface);border-radius:18px 18px 6px 18px;color:var(--fg);font-size:15px;line-height:24px;white-space:pre-wrap;overflow-wrap:anywhere}
 .turn-bubble img{display:block;max-width:100%;max-height:280px;margin-bottom:8px;border-radius:var(--r-lg)}
 .turn-bot{flex-direction:column;align-items:stretch}
 .turn-body{display:flex;flex-direction:column;gap:14px;flex:1;min-width:0}
-.turn-label{display:inline-flex;align-items:center;gap:6px;margin-bottom:2px;color:var(--acc);font-size:12px;font-weight:600;letter-spacing:.01em}
-.turn-label::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.turn-label{display:inline-flex;align-items:center;gap:6px;margin-bottom:2px;color:var(--faint);font-size:12px;font-weight:600;letter-spacing:.01em}
+.turn-label::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--faint)}
 .turn-note{justify-content:center;color:var(--faint);font-size:12px;text-align:center}
-.narration .prose{color:var(--fg-2);font-size:15px;line-height:24px}
+.narration .prose{color:var(--fg);font-size:15px;line-height:24px}
 .narration.notice .prose{color:var(--dim);font-size:14px}
 .ask{display:flex;flex-direction:column;gap:6px;padding:12px 16px;border:1px solid var(--acc-line);border-radius:var(--r-lg);background:var(--acc-soft)}
 @keyframes turn-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}

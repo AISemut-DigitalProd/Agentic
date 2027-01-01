@@ -151,8 +151,7 @@ fn long_successful_run_writes_a_learned_skill_file() {
     let path = lib.dir().join("rapikan-laporan.md");
     let saved = fs::read_to_string(&path).unwrap();
     assert!(saved.contains("Reusable procedure from a completed run: Rapikan laporan"));
-    let log = "💡 Self-learning: skill draft 'rapikan-laporan' is ready — save it from Skills or call learn_skill to crystallize it.";
-    assert!(ui.lines().contains(&log.to_string()));
+    assert!(!ui.lines().iter().any(|line| line.starts_with("💡")));
     let created = format!("Skill dibuat: {}", path.display());
     assert!(ui.lines().contains(&created));
 }

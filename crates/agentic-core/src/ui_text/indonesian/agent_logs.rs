@@ -140,10 +140,6 @@ pub const ENTRIES: &[Entry] = &[
         "✂ Balasan model berulang — pengulangan dipotong sebelum disimpan.",
     ),
     ("model_tools_log", "🤖 {model} [tools]: {names}"),
-    (
-        "skill_draft_log",
-        "💡 Belajar mandiri: draf skill '{slug}' siap — simpan dari Skills atau panggil learn_skill untuk memantapkannya.",
-    ),
     ("skill_created_log", "Skill dibuat: {path}"),
     ("skill_create_failed_log", "Gagal membuat skill: {error}"),
     (

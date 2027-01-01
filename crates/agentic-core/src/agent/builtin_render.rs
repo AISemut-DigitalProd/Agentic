@@ -7,7 +7,7 @@ use super::ports::{ActionExecutor, AgentUi, LlmPort};
 use super::render_outputs::OutputDraft;
 use super::runtime::AgentRuntime;
 use crate::openui::render_openui_html;
-use crate::output::{merge_append_html, normalize_output_slug};
+use crate::output::{inline_chart_libraries, merge_append_html, normalize_output_slug};
 use crate::ui_text;
 
 const RENDER_SETTLE: Duration = Duration::from_millis(1400);
@@ -19,6 +19,7 @@ const OPENUI_PREFIX: &str = "openui-";
 const HTML_TOOL: &str = "render_html";
 const OPENUI_TOOL: &str = "render_openui";
 const SELF_JUDGE_LABEL: &str = "\n\nSELF-JUDGE: ";
+const BROKEN_LABEL: &str = "\n\nTHE CARD IS BROKEN: the user sees a defective result. Fix it and render again under the same name before you answer; do not describe it as finished.";
 
 impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn render_html(&mut self, action: &Value) -> ActionOutcome {
@@ -52,6 +53,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         } else {
             html.to_string()
         };
+        let final_html = inline_chart_libraries(&final_html);
         if let Err(error) = self.write_artifact(&file, &final_html) {
             self.note_tool_failure(HTML_TOOL, &error);
             self.ui.log(&ui_text::render(
@@ -60,7 +62,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             ));
             return continue_with(format!("render_html failed: {error}"));
         }
-        let repair_hint = self.self_judge("html", &final_html);
+        let verdict = self.self_judge("html", &final_html);
         let summary = summary_or(action, HTML_SUMMARY);
         let draft = OutputDraft {
             slug: &slug,
@@ -70,7 +72,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             path: &file,
         };
         let revision = self.publish_output(draft);
-        self.state.verified = true;
+        self.state.verified = !verdict.broken;
         self.note_tool_success(HTML_TOOL);
         self.ui.log(&ui_text::render(
             ui_text::RENDER_HTML_LOG,
@@ -80,10 +82,13 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "render_html OK: card '{name}' is revision v{revision} ({}). The output card is displayed inline in AISemut (no new browser tab was opened); reusing the same name updates this same card in place.",
             file.display()
         );
-        if let Some(hint) = repair_hint {
+        if let Some(hint) = verdict.repair_hint {
             observation.push_str(&format!(
                 "{SELF_JUDGE_LABEL}{hint} Repair in place with render_html (name: \"{name}\", mode: \"replace\")."
             ));
+        }
+        if verdict.broken {
+            observation.push_str(BROKEN_LABEL);
         }
         settle(observation)
     }
@@ -119,7 +124,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                 ));
             }
         };
-        let repair_hint = self.self_judge("openui", &html);
+        let verdict = self.self_judge("openui", &html);
         let summary = summary_or(action, OPENUI_SUMMARY);
         let draft = OutputDraft {
             slug: &slug,
@@ -129,7 +134,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             path: &file,
         };
         let revision = self.publish_output(draft);
-        self.state.verified = true;
+        self.state.verified = !verdict.broken;
         self.note_tool_success(OPENUI_TOOL);
         self.ui.log(&ui_text::render(
             ui_text::RENDER_OPENUI_LOG,
@@ -138,8 +143,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let mut observation = format!(
             "render_openui OK: '{title}' is displayed as an interactive OpenUI card (revision v{revision}) in AISemut main view (no new browser tab was opened). Revising with the same title updates this same card in place."
         );
-        if let Some(hint) = repair_hint {
+        if let Some(hint) = verdict.repair_hint {
             observation.push_str(&format!("{SELF_JUDGE_LABEL}{hint}"));
+        }
+        if verdict.broken {
+            observation.push_str(BROKEN_LABEL);
         }
         settle(observation)
     }

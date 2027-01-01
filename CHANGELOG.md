@@ -6,6 +6,9 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ### Added
 
+- OpenUI charts render with a vendored ECharts 5.6.0 (bar, line, area, scatter, donut, candlestick, multi-series) themed from the page tokens, with tooltips, min/max markers, zoom on long series and a collapsible data table. The specs accept the shapes models usually send: `labels`/`values`, row objects, OHLC objects, `[ts, o, h, l, c]` arrays, `series`/`datasets` lists and a nested Chart.js-style `data` object.
+- `render_html` inlines ECharts and Chart.js when a page uses them, so charts work offline in the app. The judge flags external `<script src>` and tiny pages as a broken card, and the render result says so.
+- Chat UI: syntax highlighting with a bundled highlight.js, a copy button on code blocks and refreshed message, composer, step and result styling.
 - Permission rules: `permissions.json` in the app data folder holds `deny`, `ask` and `allow` lists of `{"tool", "match"}` globs. Deny beats every mode including allow-all, `--yes` and smart approval; ask always prompts; allow skips the prompt except for External actions.
 - Project trust: a folder's `AGENTS.md`, `.agentic/shell-hooks.json` and `.mcp.json` load only after the folder is trusted. `agentic trust [path]` records trust; untrusted folders are skipped with one notice line.
 - Repeated-call guard: a third identical tool call in one run is not executed and the model is told to answer with what it has or change approach; `web_search` is refused after 8 calls in a run.
@@ -22,6 +25,8 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ### Changed
 
+- The system prompt asks for complete answers (reasoning, numbers, caveats, headings) instead of one or two sentences, and asks the model to explain each chart it renders with its data source.
+- The learn-skill draft notice is no longer shown in chat; drafts are still saved automatically.
 - The agent's instructions are rewritten as a clear behavior guide: who it is, how it works (understand, plan, act, check, answer), how it thinks, how it talks to the user, tool use, safety, and plain Do and Don't lists.
 - The agent replies in the language the user writes in and leads with the answer instead of a report about it.
 - Simple requests are answered directly; a plan is made only for multi-step tasks.

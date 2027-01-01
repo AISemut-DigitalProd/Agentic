@@ -6,7 +6,7 @@ pub(super) fn render_tools() -> Vec<Value> {
     vec![
         tool(
             "render_html",
-            "Save standalone HTML and show it as a clickable inline output card in AISemut (previewed in the right-side Output Pane, no new tab). The preview blocks every remote resource and network request, so inline images as data: URIs or SVG and keep scripts and styles inline.",
+            "Save standalone HTML and show it as a clickable inline output card in AISemut (previewed in the right-side Output Pane, no new tab). The preview blocks every remote resource and network request, so inline images as data: URIs or SVG and keep scripts and styles inline. ECharts (echarts.init) and Chart.js (new Chart) are inlined automatically when the page uses them; no other external library loads.",
             json!({
                 "name": { "type": "string" },
                 "html": { "type": "string" },
@@ -20,7 +20,7 @@ pub(super) fn render_tools() -> Vec<Value> {
         ),
         tool(
             "render_openui",
-            "Render a declarative OpenUI spec (hero, kpi_grid/stats, card, table, chart, tabs, timeline, callout, code, list, grid) as a self-contained HTML artifact with zero CDN assets, shown in AISemut's Output Pane.",
+            "Render a declarative OpenUI spec (hero, kpi_grid/stats, card, table, tabs, timeline, callout, code, list, grid, and interactive ECharts charts: line_chart, area_chart, bar_chart, scatter_chart, donut_chart, candlestick_chart) as a self-contained offline HTML artifact shown in AISemut's Output Pane. Chart components take title, unit and either labels+values, series/datasets [{name, data}], or data rows ({date, value} objects, {date, open, high, low, close} OHLC objects, or [timestamp, open, high, low, close] arrays). Use only real data from tool output.",
             json!({
                 "title": { "type": "string" },
                 "subtitle": { "type": "string" },

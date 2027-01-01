@@ -2,7 +2,7 @@
 .reply.streaming .prose > :last-child::after{content:none}
 .stream-caret{display:inline-block;width:8px;height:16px;margin-left:2px;border-radius:2px;background:var(--acc);vertical-align:-3px;animation:caret-blink 1s steps(2,start) infinite}
 .reply-sources{display:flex;flex-wrap:wrap;gap:6px}
-.source-pill{display:inline-flex;align-items:center;gap:7px;max-width:240px;padding:3px 10px 3px 4px;border:1px solid var(--line);border-radius:var(--pill);background:var(--surface);color:var(--fg-2);font-size:12px;line-height:20px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
+.source-pill{display:inline-flex;align-items:center;gap:7px;max-width:240px;padding:3px 10px 3px 4px;border:1px solid var(--line);border-radius:var(--pill);background:transparent;color:var(--fg-2);font-size:12px;line-height:20px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
 .source-pill:hover{border-color:var(--line-2);background:var(--raised);color:var(--fg)}
 .source-mark{display:grid;place-items:center;flex:0 0 18px;height:18px;border-radius:50%;background:var(--raised);color:var(--dim);font-size:10px;font-weight:700}
 .reply-foot{display:flex;align-items:center;gap:4px;margin-left:-8px;color:var(--faint);font-size:12px}

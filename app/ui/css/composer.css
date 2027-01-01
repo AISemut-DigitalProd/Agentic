@@ -1,7 +1,7 @@
 .dock{width:100%;max-width:calc(var(--col) + 32px);margin:0 auto;padding:0 16px 8px;display:flex;flex-direction:column;gap:10px;flex-shrink:0}
 .dock-hint{text-align:center;color:var(--faint);font-size:12px}
-.composer{container-type:inline-size;position:relative;display:flex;flex-direction:column;gap:6px;padding:12px 12px 10px 16px;border:1px solid var(--line-2);border-radius:20px;background:var(--surface);box-shadow:var(--shadow);transition:border-color var(--t) var(--ease),box-shadow var(--t) var(--ease)}
-.composer:focus-within{border-color:var(--line-2);box-shadow:var(--shadow-lg)}
+.composer{container-type:inline-size;position:relative;display:flex;flex-direction:column;gap:6px;padding:12px 12px 10px 16px;border:1px solid var(--line-2);border-radius:22px;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.3);transition:border-color var(--t) var(--ease),box-shadow var(--t) var(--ease)}
+.composer:focus-within{border-color:var(--acc-line);box-shadow:0 0 0 3px var(--acc-soft)}
 .composer textarea{display:block;width:100%;min-height:28px;max-height:200px;padding:4px 0 2px;border:0;background:transparent;color:var(--fg);font-size:15px;line-height:24px;resize:none;outline:0}
 .composer textarea::placeholder{color:var(--faint)}
 .crow{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -20,8 +20,8 @@
 .run-btn.warn{background:var(--warn-soft);color:var(--warn)}
 .run-btn.danger{background:var(--danger-soft);color:var(--danger)}
 @container (max-width:420px){.run-btn{padding:6px 9px}.run-btn span{display:none}}
-.sendbtn{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--fg);color:var(--bg);flex-shrink:0;transition:opacity var(--t-fast) var(--ease),background var(--t-fast) var(--ease),transform 80ms var(--ease)}
-.sendbtn:hover{background:var(--fg-2)}
+.sendbtn{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--acc);color:var(--acc-fg);flex-shrink:0;transition:opacity var(--t-fast) var(--ease),background var(--t-fast) var(--ease),transform 80ms var(--ease)}
+.sendbtn:hover{background:var(--acc-hover)}
 .sendbtn:active{transform:scale(.96)}
 .composer:has(#prompt:placeholder-shown):not(:has(.thumbstrip img)) .sendbtn{opacity:.35;background:var(--raised);color:var(--dim);box-shadow:none;pointer-events:none}
 .mention-menu{max-height:180px;overflow:auto;padding:4px;border-radius:var(--r);background:var(--surface-2);border:1px solid var(--line)}

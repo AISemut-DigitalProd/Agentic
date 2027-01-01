@@ -132,8 +132,9 @@ fn render_self_judge_logs_issues_and_asks_for_an_in_place_repair() {
     );
     assert!(
         observation
-            .ends_with("Repair in place with render_html (name: \"deck\", mode: \"replace\").")
+            .contains("Repair in place with render_html (name: \"deck\", mode: \"replace\").")
     );
+    assert!(observation.contains("THE CARD IS BROKEN"), "{observation}");
     assert!(
         ui.lines()
             .iter()

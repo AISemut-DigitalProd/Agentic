@@ -1,7 +1,12 @@
 mod blocks;
 mod chart;
 mod chart_data;
+mod chart_option;
+mod chart_rows;
+mod chart_spec;
+mod chart_table;
 mod dispatch;
+mod epoch;
 mod sections;
 mod table;
 mod text;
@@ -9,12 +14,16 @@ mod text_blocks;
 
 use serde_json::Value;
 
+use crate::output::ECHARTS_JS;
+
+use chart::CHART_MARKER;
 use dispatch::render_components;
 pub(crate) use text::esc;
 use text::text_field;
 
 const CSS: &str = include_str!("../../assets/openui/openui.css");
 const JS: &str = include_str!("../../assets/openui/openui.js");
+const CHARTS_JS: &str = include_str!("../../assets/openui/openui_charts.js");
 const MAX_COMPONENTS: usize = 240;
 
 pub fn render_openui_html(spec: &Value) -> Result<(String, String), String> {
@@ -60,6 +69,13 @@ pub fn render_openui_html(spec: &Value) -> Result<(String, String), String> {
     Ok((title.clone(), document(&title, &subtitle, theme, &body)))
 }
 
+fn chart_scripts(body: &str) -> String {
+    if !body.contains(CHART_MARKER) {
+        return String::new();
+    }
+    format!("<script>{ECHARTS_JS}</script>\n<script>{CHARTS_JS}</script>")
+}
+
 fn document(title: &str, subtitle: &str, theme: &str, body: &str) -> String {
     let head = if subtitle.is_empty() {
         format!(
@@ -89,12 +105,14 @@ fn document(title: &str, subtitle: &str, theme: &str, body: &str) -> String {
 <main class="oui-main">{body}</main>
 </div>
 <script>{JS}</script>
+{charts}
 </body>
 </html>
 "#,
         theme = theme,
         title_html = esc(title),
         CSS = CSS,
-        JS = JS
+        JS = JS,
+        charts = chart_scripts(body)
     )
 }

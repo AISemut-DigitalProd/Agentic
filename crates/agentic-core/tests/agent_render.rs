@@ -49,7 +49,7 @@ fn render_html_writes_the_artifact_and_revises_the_same_card() {
     let dir = TempDir::new().unwrap();
     let first = render(
         "Sales Deck",
-        "<html><body><h1>One</h1></body></html>",
+        "<html><head><title>Sales deck overview</title></head><body><h1>One</h1></body></html>",
         "replace",
     );
     let second = render(
