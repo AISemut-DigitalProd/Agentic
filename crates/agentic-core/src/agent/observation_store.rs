@@ -24,4 +24,8 @@ impl ObservationStore {
     pub fn get(&self, id: &str) -> Option<&str> {
         self.entries.get(id).map(String::as_str)
     }
+
+    pub fn contents(&self) -> impl Iterator<Item = &str> {
+        self.entries.values().map(String::as_str)
+    }
 }

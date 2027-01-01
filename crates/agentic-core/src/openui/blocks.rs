@@ -24,33 +24,6 @@ pub(super) fn render_hero(obj: &Map<String, Value>) -> String {
     html
 }
 
-pub(super) fn render_kpis(obj: &Map<String, Value>) -> String {
-    let items = array(obj, "items");
-    if items.is_empty() {
-        return r#"<div class="oui-empty">No stats to show.</div>"#.to_string();
-    }
-    let mut html = String::from(r#"<section class="oui-kpis">"#);
-    for item in items {
-        let Some(item) = item.as_object() else {
-            continue;
-        };
-        let trend = match item.get("trend").and_then(Value::as_str).unwrap_or("") {
-            "up" => "up",
-            "down" => "down",
-            _ => "neutral",
-        };
-        html.push_str(&format!(
-            r#"<div class="oui-kpi"><div class="oui-kpi-label">{label}</div><div class="oui-kpi-value">{value}</div><div class="oui-delta {trend}">{delta}</div></div>"#,
-            label = esc(&text_field(item.get("label"))),
-            value = esc(&text_field(item.get("value"))),
-            delta = esc(&text_field(item.get("delta"))),
-            trend = trend,
-        ));
-    }
-    html.push_str("</section>");
-    html
-}
-
 pub(super) fn render_card(obj: &Map<String, Value>, depth: usize, counter: &mut usize) -> String {
     let title = text_field(obj.get("title"));
     let subtitle = text_field(obj.get("subtitle"));

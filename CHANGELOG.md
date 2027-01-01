@@ -25,6 +25,9 @@ All notable changes to this project are listed here. The format follows [Keep a 
 - Free image generation: when no image model is configured, `generate_image` uses the keyless AI Horde queue (AlbedoBase XL SDXL, up to 4 minutes) and falls back to the keyless Pollinations API (one image per 45 seconds). WebP results are saved and shown like JPEG and PNG. Each image is saved under `artifacts/images` and shown in chat as an image card.
 - `agentic run` can generate images and read PDFs, scans and archives; the CLI now wires the same document service as the desktop app.
 - Complete-answer gate: after building a chart, page or image, a final answer shorter than 350 characters is sent back once for a full explanation.
+- Number check: a final answer that quotes prices or amounts no tool printed in that run, including outputs already compacted into the observation store (checked with their written precision and units such as K, million or miliar) is sent back once to compute them in `execute_python` and rewrite the answer with the printed values.
+- Complete-answer check: after any done-time check sends an answer back, a rewrite that is less than half as long as the rejected answer is sent back once to restore every section instead of shortening it.
+- `render_openui` rejects a chart whose `labels` count differs from its values or candles and tells the model how to resend it, instead of drawing the points against the wrong dates.
 - Step timeline: each run's steps are shown as a card with a status dot, icon badges, a connector line and a highlighted running step. Tool lines such as `search_skills`, `tool_search`, `generate_image`, `render_html` and `list_dir` read as a plain verb, a tool tag and a short argument.
 
 ### Changed
@@ -41,6 +44,10 @@ All notable changes to this project are listed here. The format follows [Keep a 
 - OpenUI components accept their fields inside a React-style `props` object, so a `line_chart` sent as `{"type", "props": {"labels", "values"}}` draws its chart instead of "No chart data." and a card keeps its title.
 - A render that the self-judge marks as broken now counts as a failed action, so the failure gate stops a final answer that calls the broken card finished until the card is rendered again cleanly.
 - The chart rule asks the model to chart every point the tool returned with its own date and time, and to name only high, low, start and end prices that are points in the chart, so the answer text and the chart agree.
+- When an answer splits a period into phases, the chart rule asks for each phase's opening, closing, low and high to be computed in `execute_python` from that phase's points only.
+- The follow-through gate answers a second announcement-only reply with a stronger nag that asks for a tool call and no text, instead of accepting it as the final answer.
+- The chart rule asks to assign points to phases by calendar day, to `assert` that the phase lows and highs match the overall low and high, to send one label per value, and to chart daily groups as candlesticks so the intraday low and high stay visible.
+- OpenUI `kpi_grid` accepts `cards`, `stats`, `kpis` or `metrics` lists and `title`/`name` labels, so stat cards no longer render as "No stats to show".
 - Numbered lists in chat answers keep their own numbers when the model splits them with bullet lists, instead of restarting every item at "1.".
 - Model retry warnings no longer close the step timeline, so one run stays in one card instead of many "1 step" cards.
 - OpenUI cards without a title take the first component's title (no more generic "OpenUI" heading), and a lone component sent without a `components` array is accepted.

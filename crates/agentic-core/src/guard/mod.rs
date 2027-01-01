@@ -3,9 +3,12 @@ mod denial;
 mod done_gates;
 mod empty_reply;
 mod failure;
+mod grounded_numbers;
+mod money_amounts;
 mod promise;
 mod repetition;
 mod retry;
+mod shrunk_answer;
 mod stagnation;
 mod tool_loop;
 mod unbacked;
@@ -21,11 +24,13 @@ pub use empty_reply::{
     EMPTY_REPLY_SWITCH_AFTER, EmptyReplyGuard, EmptyVerdict, is_empty_failure, is_empty_reply,
 };
 pub use failure::{FailureKind, classify_failure, summarize_failure_human};
+pub use grounded_numbers::{GROUNDED_NUMBERS_NAG, grounded_numbers_gate, ungrounded_amounts};
 pub use promise::{PROMISE_NAG, ends_with_promise, promise_gate};
 pub use repetition::{
     DOMINANCE_DIVISOR, MIN_REPEAT_COUNT, MIN_REPETITION_CHARS, REPEAT_WINDOW_CHARS, trim_repetition,
 };
 pub use retry::{RetryBudget, RetryDecision, RetryPolicy};
+pub use shrunk_answer::{SHRUNK_ANSWER_NAG, remember_rejected_answer, shrunk_answer_gate};
 pub use stagnation::{
     STAGNATION_NOTICE, STAGNATION_WARN_AFTER, StagnationGuard, is_stagnation_signal,
 };

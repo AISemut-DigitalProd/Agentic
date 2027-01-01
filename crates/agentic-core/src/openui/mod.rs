@@ -1,5 +1,6 @@
 mod blocks;
 mod chart;
+mod chart_check;
 mod chart_data;
 mod chart_option;
 mod chart_rows;
@@ -7,6 +8,7 @@ mod chart_spec;
 mod chart_table;
 mod dispatch;
 mod epoch;
+mod kpis;
 mod sections;
 mod table;
 mod text;
@@ -17,6 +19,7 @@ use serde_json::Value;
 use crate::output::ECHARTS_JS;
 
 use chart::CHART_MARKER;
+use chart_check::chart_label_mismatch;
 use dispatch::render_components;
 pub(crate) use text::esc;
 use text::text_field;
@@ -80,6 +83,9 @@ pub fn render_openui_html(spec: &Value) -> Result<(String, String), String> {
         );
     };
     let components = spec_components(obj)?;
+    if let Some(error) = chart_label_mismatch(&Value::Array(components.clone())) {
+        return Err(error);
+    }
     let title = page_title(obj, &components);
     let subtitle = text_field(obj.get("subtitle"));
     let theme = if obj.get("theme").and_then(Value::as_str) == Some("light") {

@@ -7,6 +7,7 @@ use crate::agent::AgentState;
 use crate::ui_text::PROMISE_GATE_LOG;
 
 pub const PROMISE_NAG: &str = "FOLLOW-THROUGH GATE: your final answer ends by announcing work you have not done yet. Do that work now with the right tool in this turn, then call done with the real result. If you cannot do it, say plainly what is missing instead of promising it.";
+pub const PROMISE_REPEAT_NAG: &str = "FOLLOW-THROUGH GATE, SECOND TIME: you again only announced the work. Do not write any text now. Your next message must be a tool call that does the work (for example `execute_python` on the fetched data, then `render_openui` for the chart). Only after the tools succeed, write the full final answer with the real result.";
 const PROMISE_MAX_CHARS: usize = 400;
 const PROMISE_TAIL_CHARS: usize = 160;
 const QUESTION_MARK: char = '?';
@@ -40,13 +41,24 @@ pub fn ends_with_promise(summary: &str) -> bool {
     lone_announcement_regex().is_match(text) || trailing_promise_regex().is_match(tail(text))
 }
 
+fn next_promise_nag(state: &mut AgentState) -> Option<&'static str> {
+    if !state.gates.promise {
+        state.gates.promise = true;
+        return Some(PROMISE_NAG);
+    }
+    if !state.gates.promise_repeat {
+        state.gates.promise_repeat = true;
+        return Some(PROMISE_REPEAT_NAG);
+    }
+    None
+}
+
 pub fn promise_gate(state: &mut AgentState, summary: &str) -> Option<VerifyNag> {
-    if state.gates.promise || !ends_with_promise(summary) {
+    if !ends_with_promise(summary) {
         return None;
     }
-    state.gates.promise = true;
-    Some(VerifyNag {
-        message: PROMISE_NAG.to_string(),
+    next_promise_nag(state).map(|message| VerifyNag {
+        message: message.to_string(),
         log: PROMISE_GATE_LOG,
     })
 }
@@ -100,6 +112,17 @@ mod tests {
         assert!(!ends_with_promise(
             "Mau saya lanjut? Biar saya tahu dulu formatnya?"
         ));
+    }
+
+    #[test]
+    fn repeated_announcement_gets_a_stronger_second_nag_then_stops() {
+        let mut state = AgentState::default();
+        let answer = "Saya akan memproses data dan membuat chart serta menjelaskan trennya.";
+        let first = promise_gate(&mut state, answer).expect("first nag");
+        assert_eq!(first.message, PROMISE_NAG);
+        let second = promise_gate(&mut state, answer).expect("second nag");
+        assert_eq!(second.message, PROMISE_REPEAT_NAG);
+        assert!(promise_gate(&mut state, answer).is_none());
     }
 
     #[test]

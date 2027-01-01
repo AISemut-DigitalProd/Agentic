@@ -82,6 +82,9 @@ pub const PROMISE_GATE_LOG: &str =
 pub const UNBACKED_CLAIM_GATE_LOG: &str =
     "🔎 Follow-through gate: the answer claims work no tool did, asking to do it now.";
 pub const BRIEF_ANSWER_GATE_LOG: &str = "🔎 Complete-answer gate: a result was shown but the answer is too short, asking for the full answer.";
+pub const SHRUNK_ANSWER_GATE_LOG: &str = "📝 Complete-answer check: the rewrite is much shorter than the answer before the check, asking for the full answer.";
+pub const GROUNDED_NUMBERS_GATE_LOG: &str =
+    "🔎 Number check: the answer quotes amounts that no tool printed, asking to compute them.";
 pub const MILESTONE_GATE_LOG: &str = "🔎 Verify gate: unfinished milestones detected before done.";
 pub const SKILL_INSTALL_LOG: &str = "⬇ Skill '{name}' terpasang ({path})";
 pub const SKILL_INSTALL_FAILED_LOG: &str = "✕ Failed to install skill '{name}': {error}";

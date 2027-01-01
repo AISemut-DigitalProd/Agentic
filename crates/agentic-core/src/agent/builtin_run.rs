@@ -10,8 +10,8 @@ use super::question::Question;
 use super::runtime::AgentRuntime;
 use crate::diagnostics::{log_ai_error, path_error};
 use crate::guard::{
-    brief_answer_gate, denial_gate, failure_gate, honest_summary, promise_gate,
-    unbacked_claim_gate, verify_gate,
+    brief_answer_gate, denial_gate, failure_gate, grounded_numbers_gate, honest_summary,
+    promise_gate, remember_rejected_answer, shrunk_answer_gate, unbacked_claim_gate, verify_gate,
 };
 use crate::ui_text;
 pub use crate::ui_text::{AUTO_CONTINUE_OFF_LOG, AUTO_CONTINUE_OFF_STATUS};
@@ -48,8 +48,11 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             .or_else(|| denial_gate(&mut self.state))
             .or_else(|| failure_gate(&mut self.state))
             .or_else(|| verify_gate(&mut self.state))
-            .or_else(|| brief_answer_gate(&mut self.state, claimed));
+            .or_else(|| brief_answer_gate(&mut self.state, claimed))
+            .or_else(|| shrunk_answer_gate(&mut self.state, claimed))
+            .or_else(|| grounded_numbers_gate(&mut self.state, claimed));
         if let Some(nag) = nag {
+            remember_rejected_answer(&mut self.state, claimed);
             self.ui.log(nag.log);
             return ActionOutcome::Continue {
                 observation: nag.message,
