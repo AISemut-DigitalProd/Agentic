@@ -65,6 +65,19 @@ fn rejects_missing_or_empty_components() {
 }
 
 #[test]
+fn untitled_spec_takes_the_first_component_title_without_a_duplicate_heading() {
+    let chart = json!({"type": "line_chart", "title": "Penjualan 2026",
+        "data": [{"bulan": "Jan", "kopi": 5}]});
+    let (title, html) = render_openui_html(&json!({"components": [chart]})).unwrap();
+    assert_eq!(title, "Penjualan 2026");
+    assert!(html.contains("<title>Penjualan 2026</title>"));
+    assert!(!html.contains("<header"));
+    let (lone_title, lone_html) = render_openui_html(&chart).unwrap();
+    assert_eq!(lone_title, "Penjualan 2026");
+    assert!(lone_html.contains("data-oui-echart"));
+}
+
+#[test]
 fn supports_light_theme_and_default_title() {
     let (title, html) =
         render_openui_html(&json!({"theme": "light", "components": [{"type": "hero"}]})).unwrap();

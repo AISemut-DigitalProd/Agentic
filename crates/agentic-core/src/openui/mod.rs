@@ -25,6 +25,52 @@ const CSS: &str = include_str!("../../assets/openui/openui.css");
 const JS: &str = include_str!("../../assets/openui/openui.js");
 const CHARTS_JS: &str = include_str!("../../assets/openui/openui_charts.js");
 const MAX_COMPONENTS: usize = 240;
+const DEFAULT_TITLE: &str = "OpenUI";
+
+struct PageTitle {
+    text: String,
+    show_header: bool,
+}
+
+fn spec_components(obj: &serde_json::Map<String, Value>) -> Result<Vec<Value>, String> {
+    match obj.get("components") {
+        Some(Value::Array(items)) if items.is_empty() => Err(
+            "OpenUI `components` is empty. Add at least one component, e.g. {\"type\": \"hero\", \"title\": \"Hi\"}."
+                .into(),
+        ),
+        Some(Value::Array(items)) => Ok(items.clone()),
+        Some(_) => Err("OpenUI `components` must be an array of component objects.".into()),
+        None if obj.contains_key("type") => Ok(vec![Value::Object(obj.clone())]),
+        None => Err(
+            "OpenUI spec is missing `components`. Add at least one component, e.g. {\"type\": \"hero\", \"title\": \"Hi\"}."
+                .into(),
+        ),
+    }
+}
+
+fn page_title(obj: &serde_json::Map<String, Value>, components: &[Value]) -> PageTitle {
+    let explicit = text_field(obj.get("title"));
+    if !explicit.is_empty() && !obj.contains_key("type") {
+        return PageTitle {
+            text: explicit,
+            show_header: true,
+        };
+    }
+    let first_component_title = components
+        .iter()
+        .map(|component| text_field(component.get("title")))
+        .find(|title| !title.is_empty());
+    match first_component_title {
+        Some(text) => PageTitle {
+            text,
+            show_header: false,
+        },
+        None => PageTitle {
+            text: DEFAULT_TITLE.to_string(),
+            show_header: true,
+        },
+    }
+}
 
 pub fn render_openui_html(spec: &Value) -> Result<(String, String), String> {
     let Some(obj) = spec.as_object() else {
@@ -33,30 +79,8 @@ pub fn render_openui_html(spec: &Value) -> Result<(String, String), String> {
                 .into(),
         );
     };
-    let components = match obj.get("components") {
-        Some(Value::Array(items)) => items,
-        Some(_) => return Err("OpenUI `components` must be an array of component objects.".into()),
-        None => {
-            return Err(
-                "OpenUI spec is missing `components`. Add at least one component, e.g. {\"type\": \"hero\", \"title\": \"Hi\"}."
-                    .into(),
-            );
-        }
-    };
-    if components.is_empty() {
-        return Err(
-            "OpenUI `components` is empty. Add at least one component, e.g. {\"type\": \"hero\", \"title\": \"Hi\"}."
-                .into(),
-        );
-    }
-    let title = {
-        let raw = text_field(obj.get("title"));
-        if raw.is_empty() {
-            "OpenUI".to_string()
-        } else {
-            raw
-        }
-    };
+    let components = spec_components(obj)?;
+    let title = page_title(obj, &components);
     let subtitle = text_field(obj.get("subtitle"));
     let theme = if obj.get("theme").and_then(Value::as_str) == Some("light") {
         "light"
@@ -66,7 +90,25 @@ pub fn render_openui_html(spec: &Value) -> Result<(String, String), String> {
     let mut counter = 0usize;
     let capped = &components[..components.len().min(MAX_COMPONENTS)];
     let body = render_components(capped, 0, &mut counter);
-    Ok((title.clone(), document(&title, &subtitle, theme, &body)))
+    let html = document(&title, &subtitle, theme, &body);
+    Ok((title.text, html))
+}
+
+fn header(title: &PageTitle, subtitle: &str) -> String {
+    if !title.show_header {
+        return String::new();
+    }
+    if subtitle.is_empty() {
+        return format!(
+            r#"<header class="oui-head"><h1>{}</h1></header>"#,
+            esc(&title.text)
+        );
+    }
+    format!(
+        r#"<header class="oui-head"><h1>{}</h1><p>{}</p></header>"#,
+        esc(&title.text),
+        esc(subtitle)
+    )
 }
 
 fn chart_scripts(body: &str) -> String {
@@ -76,19 +118,8 @@ fn chart_scripts(body: &str) -> String {
     format!("<script>{ECHARTS_JS}</script>\n<script>{CHARTS_JS}</script>")
 }
 
-fn document(title: &str, subtitle: &str, theme: &str, body: &str) -> String {
-    let head = if subtitle.is_empty() {
-        format!(
-            r#"<header class="oui-head"><h1>{}</h1></header>"#,
-            esc(title)
-        )
-    } else {
-        format!(
-            r#"<header class="oui-head"><h1>{}</h1><p>{}</p></header>"#,
-            esc(title),
-            esc(subtitle)
-        )
-    };
+fn document(title: &PageTitle, subtitle: &str, theme: &str, body: &str) -> String {
+    let head = header(title, subtitle);
     format!(
         r#"<!doctype html>
 <html lang="en" data-theme="{theme}">
@@ -110,7 +141,7 @@ fn document(title: &str, subtitle: &str, theme: &str, body: &str) -> String {
 </html>
 "#,
         theme = theme,
-        title_html = esc(title),
+        title_html = esc(&title.text),
         CSS = CSS,
         JS = JS,
         charts = chart_scripts(body)

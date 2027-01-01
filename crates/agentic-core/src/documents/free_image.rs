@@ -41,8 +41,7 @@ pub fn free_image_url(base_url: &str, request: &ImageRequest, seed: u64) -> Resu
         .append_pair("width", &width.to_string())
         .append_pair("height", &height.to_string())
         .append_pair("seed", &seed.to_string())
-        .append_pair("nologo", "true")
-        .append_pair("enhance", "true");
+        .append_pair("nologo", "true");
     Ok(url)
 }
 
@@ -103,6 +102,7 @@ mod tests {
         let url = free_image_url("https://image.example", &request, 7).unwrap();
         assert_eq!(url.path(), "/prompt/kucing%20oranye%20%2F%20lampu");
         assert!(url.query().unwrap().contains("width=800&height=600&seed=7"));
+        assert!(!url.query().unwrap().contains("enhance"));
     }
 
     #[test]
