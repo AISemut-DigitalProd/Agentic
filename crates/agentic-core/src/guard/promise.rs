@@ -33,10 +33,10 @@ pub fn ends_with_promise(summary: &str) -> bool {
 }
 
 pub fn promise_gate(state: &mut AgentState, summary: &str) -> Option<VerifyNag> {
-    if state.promise_nagged || !ends_with_promise(summary) {
+    if state.gates.promise || !ends_with_promise(summary) {
         return None;
     }
-    state.promise_nagged = true;
+    state.gates.promise = true;
     Some(VerifyNag {
         message: PROMISE_NAG.to_string(),
         log: PROMISE_GATE_LOG,

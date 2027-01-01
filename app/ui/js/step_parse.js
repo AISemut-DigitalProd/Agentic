@@ -180,6 +180,7 @@ function parseAgentStepLine(rawLine) {
     out.diffAdd = diff[1];
     out.diffDel = diff[2];
   }
-  if (!parseSpecialLine(out, s, String(rawLine || ''))) parseGenericLine(out, s);
+  if (parseSpecialLine(out, s, String(rawLine || '')) || parseToolCall(out, s)) return out;
+  parseGenericLine(out, s);
   return out;
 }

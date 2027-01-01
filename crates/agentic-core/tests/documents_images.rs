@@ -1,7 +1,8 @@
 use std::sync::Mutex;
 
 use agentic_core::documents::{
-    ImageGenerator, ImageProvider, ImageRequest, ImageResponse, generate_image, pick_image_provider,
+    ImageGenerator, ImageProvider, ImageRequest, ImageResponse, free_image_provider,
+    generate_image, pick_image_provider,
 };
 use agentic_core::llm::ModelSpec;
 use agentic_core::settings::AgentSettings;
@@ -83,7 +84,7 @@ fn unconfigured_or_untagged_models_are_never_picked() {
         spec("blank", "", "img-1", "image"),
         spec("chat", "https://a.example", "chat-1", "imagery"),
     ]);
-    assert!(pick_image_provider(&settings, None).is_err());
+    assert!(pick_image_provider(&settings, None).unwrap().is_free());
 }
 
 #[test]
@@ -122,7 +123,7 @@ fn empty_provider_response_is_an_error() {
 }
 
 #[test]
-fn missing_provider_is_an_error() {
+fn missing_provider_falls_back_to_the_free_service() {
     let generator = RecordingGenerator::returning(vec![vec![1]]);
     let result = generate_image(
         &AgentSettings::default(),
@@ -130,5 +131,9 @@ fn missing_provider_is_an_error() {
         &generator,
         &ImageRequest::new("fox"),
     );
-    assert!(result.is_err());
+    assert!(result.is_ok());
+    assert_eq!(
+        *generator.seen.lock().unwrap(),
+        vec![format!("{}:fox", free_image_provider().model)]
+    );
 }

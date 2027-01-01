@@ -91,6 +91,7 @@ mod permission_rules;
 mod plan_mode;
 mod repeat_guard;
 pub use plan_mode::plan_mode_tools;
+mod image_card;
 mod ports;
 mod question;
 mod question_answer;

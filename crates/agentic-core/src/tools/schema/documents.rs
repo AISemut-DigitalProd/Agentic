@@ -14,11 +14,11 @@ pub(super) fn documents_tools() -> Vec<Value> {
         ),
         tool(
             "generate_image",
-            "Generate one or more images from a text prompt with the configured image model and save them as PNG artifacts. This costs money; the app asks the user for approval itself, so call it directly and never ask_user for permission first. If it reports that no image provider is configured, draw a detailed SVG illustration with render_html instead.",
+            "Generate a real image (photo, painting, illustration, poster art) from a detailed English prompt and save it as an artifact shown in chat. Uses the image model tagged \"image\" in Settings, or a free built-in service (one image per call, about one image every 45 seconds) when none is tagged. The app asks the user for approval itself, so call it directly and never ask_user for permission first. If it fails, draw a detailed SVG illustration with render_html instead.",
             json!({
                 "prompt": { "type": "string" },
                 "size": { "type": "string", "description": "Optional size such as 1024x1024" },
-                "count": { "type": "integer", "description": "Number of images, 1 to 4, default 1" },
+                "count": { "type": "integer", "description": "Number of images, 1 to 4, default 1; the free service makes one" },
                 "provider": { "type": "string", "description": "Optional label of the image model to use" }
             }),
             &["prompt"],

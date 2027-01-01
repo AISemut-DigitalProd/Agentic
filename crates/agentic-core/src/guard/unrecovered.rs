@@ -18,14 +18,14 @@ pub fn unrecovered_failures(state: &AgentState) -> Vec<String> {
 }
 
 pub fn failure_gate(state: &mut AgentState) -> Option<VerifyNag> {
-    if state.failure_nagged {
+    if state.gates.failure {
         return None;
     }
     let names = unrecovered_failures(state);
     if names.is_empty() {
         return None;
     }
-    state.failure_nagged = true;
+    state.gates.failure = true;
     let actions = names.join(FAILURE_ACTION_SEPARATOR);
     Some(VerifyNag {
         message: ui_text::render(FAILURE_NAG, &[("actions", &actions)]),

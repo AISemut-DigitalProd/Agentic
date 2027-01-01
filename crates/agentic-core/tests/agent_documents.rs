@@ -119,10 +119,13 @@ fn generate_image_saves_png_artifacts() {
     let call = reply_with_call("generate_image", json!({"prompt": "kucing", "count": 2}));
     let rt = run(&sandbox, Some(service(true)), vec![call]);
     let observation = tool_contents(&rt)[0].clone();
-    let saved: Vec<&str> = observation.lines().skip(1).collect();
+    let saved: Vec<&str> = observation
+        .lines()
+        .filter(|line| line.starts_with("artifacts/images/"))
+        .collect();
     assert_eq!(saved.len(), 2);
+    assert!(observation.contains("chat"));
     for line in saved {
-        assert!(line.starts_with("artifacts/images/"));
         let name = line.trim_start_matches("artifacts/");
         let path = sandbox.tools.artifacts.join(name);
         assert_eq!(fs::read(path).unwrap(), PNG_BYTES);

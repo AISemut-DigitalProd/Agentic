@@ -22,11 +22,17 @@ All notable changes to this project are listed here. The format follows [Keep a 
 - Sandboxed MCP servers and shell hooks: stdio MCP servers and shell hooks run inside a bubblewrap sandbox. Project entries are sandboxed by default, each entry takes `sandbox` and `sandbox_network` options, the app data folder is hidden, and an entry that needs the sandbox is refused when bwrap is missing.
 - A trusted project's `.mcp.json` is loaded in the desktop app next to the global servers. Its servers run sandboxed and cannot replace a global server of the same name.
 - Compaction is token-aware: history compacts once it passes 60% of the model's context window (the old character and message limits stay as a fallback). `agentic compact <run-id>` and `/compact` in the desktop app compact a run on demand.
+- Free image generation: when no image model is configured, `generate_image` uses the keyless Pollinations API (one image per 45 seconds). Each image is saved under `artifacts/images` and shown in chat as an image card.
+- `agentic run` can generate images and read PDFs, scans and archives; the CLI now wires the same document service as the desktop app.
+- Complete-answer gate: after building a chart, page or image, a final answer shorter than 350 characters is sent back once for a full explanation.
+- Step timeline: each run's steps are shown as a card with a status dot, icon badges, a connector line and a highlighted running step. Tool lines such as `search_skills`, `tool_search`, `generate_image`, `render_html` and `list_dir` read as a plain verb, a tool tag and a short argument.
 
 ### Changed
 
 - The system prompt asks for complete answers (reasoning, numbers, caveats, headings) instead of one or two sentences, and asks the model to explain each chart it renders with its data source.
 - The learn-skill draft notice is no longer shown in chat; drafts are still saved automatically.
+- The unbacked-claim gate counts `generate_image` as real work, and the done-time gates keep their one-time flags in a single `DoneGates` record.
+- The agent checks its own output cards with `inspect_visual` instead of `read_file`, which cannot open the artifacts folder.
 - Image requests: `generate_image` is called directly (the app already asks for approval), and when no image model is tagged the agent draws a responsive, detailed SVG illustration with `render_html` instead of stopping.
 - The agent's instructions are rewritten as a clear behavior guide: who it is, how it works (understand, plan, act, check, answer), how it thinks, how it talks to the user, tool use, safety, and plain Do and Don't lists.
 - The agent replies in the language the user writes in and leads with the answer instead of a report about it.

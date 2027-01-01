@@ -10,7 +10,7 @@ pub struct VerifyNag {
 }
 
 pub fn verify_gate(state: &mut AgentState) -> Option<VerifyNag> {
-    if state.verify_nagged {
+    if state.gates.verify {
         return None;
     }
     let pending: Vec<&str> = state
@@ -35,6 +35,6 @@ pub fn verify_gate(state: &mut AgentState) -> Option<VerifyNag> {
     } else {
         return None;
     };
-    state.verify_nagged = true;
+    state.gates.verify = true;
     Some(nag)
 }

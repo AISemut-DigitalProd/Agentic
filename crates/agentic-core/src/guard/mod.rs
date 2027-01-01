@@ -1,4 +1,6 @@
+mod brief_answer;
 mod denial;
+mod done_gates;
 mod empty_reply;
 mod failure;
 mod promise;
@@ -11,7 +13,9 @@ mod unrecovered;
 mod verify;
 
 pub use crate::ui_text::{EVIDENCE_GATE_LOG, MILESTONE_GATE_LOG};
+pub use brief_answer::brief_answer_gate;
 pub use denial::{DENIAL_NAG, denial_gate, denied_action_names, honest_summary};
+pub use done_gates::DoneGates;
 pub use empty_reply::{
     COSTLY_EMPTY_INPUT_TOKENS, COSTLY_EMPTY_SWITCH_AFTER, EMPTY_REPLY_ACTION, EMPTY_REPLY_DETAIL,
     EMPTY_REPLY_SWITCH_AFTER, EmptyReplyGuard, EmptyVerdict, is_empty_failure, is_empty_reply,

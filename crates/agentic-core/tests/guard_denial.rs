@@ -30,7 +30,7 @@ fn denial_gate_nags_once_and_skips_the_evidence_nag() {
     let mut state = denied_state();
     let nag = denial_gate(&mut state).expect("denial nag");
     assert!(nag.message.contains("navigate, write_file"));
-    assert!(state.verify_nagged);
+    assert!(state.gates.verify);
     assert!(denial_gate(&mut state).is_none());
 }
 

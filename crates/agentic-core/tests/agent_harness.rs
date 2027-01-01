@@ -23,6 +23,7 @@ use tempfile::TempDir;
 
 const TICKS: u32 = 30;
 const STEP: Duration = Duration::from_secs(2);
+const FULL_REPORT_ANSWER: &str = "The HTML report shows sales per month with verified totals. ";
 const CLEAN_HTML: &str = "<html><body><h1>Sales report</h1><p>All figures verified against the ledger.</p></body></html>";
 
 fn setup(dir: &TempDir) -> HarnessSetup {
@@ -95,6 +96,7 @@ fn done_reflects_a_failed_then_recovered_run_into_the_library() {
             "done",
             json!({"summary": "report ready as HTML; the OpenUI chart failed"}),
         ),
+        reply_with_call("done", json!({"summary": FULL_REPORT_ANSWER.repeat(8)})),
     ];
     let (rt, ui) = run(&dir, "render sales chart", replies);
     assert_eq!(rt.state.succeeded_tool_names, ["render_html"]);

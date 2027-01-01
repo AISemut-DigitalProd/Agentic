@@ -24,15 +24,15 @@ pub fn denied_action_names(state: &AgentState) -> Vec<String> {
 }
 
 pub fn denial_gate(state: &mut AgentState) -> Option<VerifyNag> {
-    if state.denial_nagged {
+    if state.gates.denial {
         return None;
     }
     let names = denied_action_names(state);
     if names.is_empty() {
         return None;
     }
-    state.denial_nagged = true;
-    state.verify_nagged = true;
+    state.gates.denial = true;
+    state.gates.verify = true;
     let actions = names.join(ACTION_SEPARATOR);
     Some(VerifyNag {
         message: ui_text::render(DENIAL_NAG, &[("actions", &actions)]),

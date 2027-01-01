@@ -3,6 +3,7 @@ pub mod auth;
 pub mod bind_warning;
 pub mod compact_command;
 pub mod doctor_command;
+mod documents_setup;
 pub mod drive;
 pub mod eval;
 pub mod export_trajectory;

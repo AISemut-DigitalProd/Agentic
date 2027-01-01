@@ -6,6 +6,7 @@ use base64::engine::general_purpose::STANDARD;
 use serde_json::{Value, json};
 use tokio::runtime::Handle;
 
+use super::free_image::request_free_image;
 use super::image_generation::{ImageGenerator, ImageRequest, ImageResponse};
 use super::image_provider::ImageProvider;
 
@@ -31,6 +32,9 @@ impl HttpImageGenerator {
         provider: &ImageProvider,
         request: &ImageRequest,
     ) -> Result<ImageResponse, String> {
+        if provider.is_free() {
+            return request_free_image(&self.http, provider, request).await;
+        }
         let url = format!(
             "{}{GENERATIONS_PATH}",
             provider.base_url.trim_end_matches('/')

@@ -5,7 +5,9 @@ use crate::settings::AgentSettings;
 
 pub const IMAGE_TAG: &str = "image";
 const REDACTED: &str = "[REDACTED]";
-const NO_PROVIDER_ERROR: &str = "no image provider is configured; tag a configured model with \"image\" in settings. Do not retry: draw the picture now as a detailed SVG illustration with render_html, then tell the user that tagging an image model in Settings enables photo-style images";
+pub const FREE_IMAGE_LABEL: &str = "Pollinations (free)";
+const FREE_IMAGE_BASE_URL: &str = "https://image.pollinations.ai";
+const FREE_IMAGE_MODEL: &str = "pollinations-default";
 const PREFERRED_MISSING_ERROR: &str =
     "the preferred image provider is not configured or is not tagged \"image\"";
 
@@ -40,6 +42,21 @@ impl From<&ModelSpec> for ImageProvider {
     }
 }
 
+pub fn free_image_provider() -> ImageProvider {
+    ImageProvider {
+        label: FREE_IMAGE_LABEL.to_string(),
+        base_url: FREE_IMAGE_BASE_URL.to_string(),
+        model: FREE_IMAGE_MODEL.to_string(),
+        api_key: String::new(),
+    }
+}
+
+impl ImageProvider {
+    pub fn is_free(&self) -> bool {
+        self.label == FREE_IMAGE_LABEL && self.api_key.is_empty()
+    }
+}
+
 fn has_image_tag(spec: &ModelSpec) -> bool {
     spec.tags
         .split(|c: char| c == ',' || c.is_whitespace())
@@ -60,9 +77,9 @@ pub fn pick_image_provider(
             .find(|spec| spec.matches_label(label))
             .map(ImageProvider::from)
             .ok_or_else(|| PREFERRED_MISSING_ERROR.to_string()),
-        None => candidates
+        None => Ok(candidates
             .next()
             .map(ImageProvider::from)
-            .ok_or_else(|| NO_PROVIDER_ERROR.to_string()),
+            .unwrap_or_else(free_image_provider)),
     }
 }

@@ -1,5 +1,6 @@
 mod docx;
 mod extractor;
+mod free_image;
 mod http_image_generator;
 mod image_generation;
 mod image_provider;
@@ -15,7 +16,7 @@ mod xml;
 pub use extractor::DocumentExtractor;
 pub use http_image_generator::HttpImageGenerator;
 pub use image_generation::{ImageGenerator, ImageRequest, ImageResponse, generate_image};
-pub use image_provider::{IMAGE_TAG, ImageProvider, pick_image_provider};
+pub use image_provider::{IMAGE_TAG, ImageProvider, free_image_provider, pick_image_provider};
 pub use ports::{ArchiveReader, OcrBox, PageOcr, PdfRasterizer, PdfTextExtractor, ScannedPdfPorts};
 pub use scanned::MIN_PDF_TEXT_CHARS;
 pub use service::{DocumentService, ImageBackend, ScannedAdapters};

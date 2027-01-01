@@ -16,6 +16,7 @@ use agentic_core::skills::SkillLibrary;
 use agentic_linux::script::LinuxProcessLauncher;
 use tokio::runtime::Handle;
 
+use crate::documents_setup::document_service;
 use crate::drive::headless_prompt;
 use crate::headless_executor::HeadlessExecutor;
 use crate::stderr_ui::StderrUi;
@@ -93,6 +94,9 @@ pub(crate) fn build_runtime<L: LlmPort>(
     }
     if let Some(smart) = smart {
         runtime = runtime.with_smart_approval(smart);
+    }
+    if let Ok(handle) = Handle::try_current() {
+        runtime = runtime.with_documents(document_service(handle, settings.models.clone()));
     }
     runtime.state.max_steps = settings.agent_max_steps;
     runtime

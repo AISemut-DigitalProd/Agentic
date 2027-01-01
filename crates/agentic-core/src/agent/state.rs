@@ -20,7 +20,7 @@ use super::script_approval::ScriptApprovalWait;
 use super::script_bridge::ScriptReply;
 use crate::approval::Grants;
 use crate::files::SubdirHints;
-use crate::guard::{EmptyReplyGuard, RetryBudget, ToolLoopGuard};
+use crate::guard::{DoneGates, EmptyReplyGuard, RetryBudget, ToolLoopGuard};
 use crate::handoff::HandoffState;
 use crate::llm::ToolCall;
 use crate::todo::TodoStore;
@@ -63,10 +63,7 @@ pub struct AgentState {
     pub milestones: Vec<Milestone>,
     pub todos: TodoStore,
     pub scratchpad: Vec<String>,
-    pub verify_nagged: bool,
-    pub denial_nagged: bool,
-    pub failure_nagged: bool,
-    pub promise_nagged: bool,
+    pub gates: DoneGates,
     pub async_tool: Option<String>,
     pub steering: Vec<String>,
     pub last_summary: String,
@@ -150,10 +147,7 @@ impl Default for AgentState {
             milestones: Vec::new(),
             todos: TodoStore::new(),
             scratchpad: Vec::new(),
-            verify_nagged: false,
-            denial_nagged: false,
-            failure_nagged: false,
-            promise_nagged: false,
+            gates: DoneGates::default(),
             async_tool: None,
             steering: Vec::new(),
             last_summary: String::new(),

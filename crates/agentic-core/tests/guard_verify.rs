@@ -15,7 +15,7 @@ fn milestone(title: &str, status: MilestoneStatus) -> Milestone {
 fn clean_run_passes_the_gate() {
     let mut state = AgentState::default();
     assert_eq!(verify_gate(&mut state), None);
-    assert!(!state.verify_nagged);
+    assert!(!state.gates.verify);
 }
 
 #[test]
