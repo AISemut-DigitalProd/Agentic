@@ -57,6 +57,7 @@ fn render(app: &AppHandle) {
                 "color": format!("#{:06x}", meta.color_hex),
                 "enabled": config.enabled,
                 "command": config.command,
+                "defaultCommand": meta.default_bin,
                 "extraArgs": config.extra_args,
                 "detected": detect_binary(meta.id, &config.command).is_some(),
             })

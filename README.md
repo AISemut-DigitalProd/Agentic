@@ -67,7 +67,9 @@ Build pertama bisa makan belasan menit. Installer `.deb`, `.rpm`, dan `.AppImage
 3. Pilih layanan di **Penyedia** (OpenRouter, OpenAI, Groq, Ollama, dan lainnya) agar URL model terisi otomatis, atau pilih Custom dan isi sendiri. Isi ID model dan kunci API, klik **Tes koneksi** sampai berhasil, lalu simpan.
 4. Ketik tugas di kotak chat agent.
 
-Untuk memakai agent CLI, pilih **CLI Agents** di sidebar. Centang agent yang terpasang, klik **Test**, lalu pilih modelnya di pemilih model.
+Halaman **CLI Agents** di sidebar menyediakan 21 entri yang sama dengan Browser Slancar. Cari agent, klik **Check command** untuk memeriksa apakah executable tersedia, lalu centang agent dan klik **Save**. Pilih agent tersebut di pemilih model untuk memakainya di chat.
+
+ChatGPT, Inception, DeepSeek, dan OpenRouter memerlukan executable pembungkus yang ditentukan di kolom **Command**. Executable tersebut menerima prompt sebagai argumen terakhir dan mengirim jawaban ke stdout. Ollama memakai model `llama3.2` secara default. Untuk menggantinya atau memilih model LM Studio, masukkan ID model sebagai nilai pertama dalam **Extra arguments**. Gunakan `lms ls` untuk melihat ID model yang tersedia di LM Studio.
 
 ## Tempat data disimpan
 

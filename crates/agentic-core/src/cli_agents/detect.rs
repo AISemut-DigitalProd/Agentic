@@ -38,7 +38,7 @@ pub fn detect_binary(id: &str, custom_command: &str) -> Option<PathBuf> {
     if !custom.is_empty() {
         return detect_custom(custom);
     }
-    let name = meta(id)?.default_bin;
+    let name = meta(id)?.default_bin?;
     search_path(name).or_else(|| search_dirs(name, &extra_search_dirs()))
 }
 

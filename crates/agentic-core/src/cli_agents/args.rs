@@ -1,5 +1,5 @@
 const OUTPUT_FORMAT_FLAGS: [&str; 2] = ["--output-format", "text"];
-const PROMPT_FLAG_AGENTS: [&str; 2] = ["claude", "antigravity"];
+const OLLAMA_DEFAULT_MODEL: &str = "llama3.2";
 
 pub fn split_simple_args(raw: &str) -> Vec<String> {
     let mut parts = Vec::new();
@@ -24,10 +24,11 @@ fn flush(parts: &mut Vec<String>, current: &mut String) {
     }
 }
 
-fn base_args(id: &str, prompt: &str) -> Vec<String> {
+pub fn build_args(id: &str, prompt: &str, extra_args: &str) -> Vec<String> {
+    let extras = split_simple_args(extra_args);
     let fixed: &[&str] = match id {
         "kilo" => &["run"],
-        "hermes" => &["chat", "-q"],
+        "hermes" => &["chat"],
         "codex" => &[
             "exec",
             "--skip-git-repo-check",
@@ -36,25 +37,31 @@ fn base_args(id: &str, prompt: &str) -> Vec<String> {
             "--ephemeral",
         ],
         "opencode" => &["run", "--standalone", "--archived"],
-        _ if PROMPT_FLAG_AGENTS.contains(&id) => &["-p"],
+        "ollama" => &["run"],
+        "cline" => &["--plan", "--auto-approve", "false"],
+        "lmstudio" => &["chat"],
         _ => &[],
     };
     let mut args: Vec<String> = fixed.iter().map(|part| part.to_string()).collect();
-    args.push(prompt.to_string());
-    if PROMPT_FLAG_AGENTS.contains(&id) {
-        args.extend(OUTPUT_FORMAT_FLAGS.iter().map(|part| part.to_string()));
-    }
-    args
-}
-
-pub fn build_args(id: &str, prompt: &str, extra_args: &str) -> Vec<String> {
-    let mut args = base_args(id, prompt);
-    let insert_at = if PROMPT_FLAG_AGENTS.contains(&id) {
-        0
+    if id == "ollama" {
+        let (model, flags) = match extras.split_first() {
+            Some((model, flags)) if !model.starts_with('-') => (model.as_str(), flags),
+            _ => (OLLAMA_DEFAULT_MODEL, extras.as_slice()),
+        };
+        args.push(model.to_string());
+        args.extend_from_slice(flags);
     } else {
-        args.len() - 1
-    };
-    let extras = split_simple_args(extra_args);
-    args.splice(insert_at..insert_at, extras);
+        args.extend(extras);
+    }
+    match id {
+        "claude" | "antigravity" | "grok" | "cursor" | "pi" | "muse" | "kimi" | "devin"
+        | "copilot" | "mistral" | "lmstudio" => args.push("-p".into()),
+        "hermes" => args.push("-q".into()),
+        _ => {}
+    }
+    args.push(prompt.to_string());
+    if matches!(id, "claude" | "antigravity") {
+        args.extend(OUTPUT_FORMAT_FLAGS.map(str::to_string));
+    }
     args
 }

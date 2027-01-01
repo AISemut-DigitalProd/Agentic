@@ -3,7 +3,7 @@ use std::ffi::OsString;
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
-use super::args::build_args;
+use super::args::{build_args, split_simple_args};
 use super::detect::{detect_binary, extra_search_dirs};
 use super::idle::{IdleHooks, collect_child_with_idle_timeout};
 use super::meta::meta;
@@ -33,14 +33,34 @@ pub fn execute_cli(
     };
     let config = cli_config(agent.id);
     let Some(binary) = detect_binary(agent.id, &config.command) else {
-        let message = format!(
-            "{} not found. Install `{}` or set its path in Settings → AI & Models → CLI Agents.",
-            agent.label, agent.default_bin
-        );
+        let message = match (config.command.trim().is_empty(), agent.default_bin) {
+            (true, Some(bin)) => format!(
+                "{} not found. Install `{bin}` or set its path in CLI Agents.",
+                agent.label
+            ),
+            (true, None) => format!(
+                "Set a compatible command for {} in CLI Agents.",
+                agent.label
+            ),
+            (false, _) => format!(
+                "Command for {} not found. Check its path in CLI Agents.",
+                agent.label
+            ),
+        };
         return Err(LlmError::new(message, ErrorKind::PermanentModel));
     };
     if prompt.trim().is_empty() {
         return Err(LlmError::new(EMPTY_PROMPT_ERROR, ErrorKind::BadRequest));
+    }
+    if agent.id == "lmstudio"
+        && !split_simple_args(&config.extra_args)
+            .first()
+            .is_some_and(|model| !model.starts_with('-'))
+    {
+        return Err(LlmError::new(
+            "Enter a model ID from `lms ls` as the first Extra arguments value for LM Studio.",
+            ErrorKind::BadRequest,
+        ));
     }
     let mut command = Command::new(binary);
     command

@@ -1,4 +1,13 @@
-use agentic_core::cli_agents::{CLI_AGENTS, build_args, split_simple_args};
+#[path = "support/fake_cli.rs"]
+mod fake_cli;
+
+use std::time::Duration;
+
+use agentic_core::cli_agents::{
+    CLI_AGENTS, IdleHooks, build_args, default_configs, detect_binary, execute_cli, format_prompt,
+    run_cli_chat, set_cli_configs, split_simple_args, to_model_spec,
+};
+use serde_json::{Value, json};
 
 const PROMPT: &str = "do work";
 
@@ -25,7 +34,7 @@ fn empty_input_yields_no_args() {
 }
 
 #[test]
-fn six_agents_are_defined() {
+fn catalog_matches_slancar() {
     let ids: Vec<&str> = CLI_AGENTS.iter().map(|agent| agent.id).collect();
     assert_eq!(
         ids,
@@ -35,7 +44,22 @@ fn six_agents_are_defined() {
             "kilo",
             "hermes",
             "codex",
-            "opencode"
+            "opencode",
+            "chatgpt",
+            "ollama",
+            "grok",
+            "cursor",
+            "cline",
+            "pi",
+            "muse",
+            "inception",
+            "deepseek",
+            "openrouter",
+            "kimi",
+            "devin",
+            "copilot",
+            "mistral",
+            "lmstudio",
         ]
     );
 }
@@ -91,5 +115,81 @@ fn opencode_runs_standalone() {
     assert_eq!(
         build_args("opencode", PROMPT, ""),
         strings(&["run", "--standalone", "--archived", PROMPT])
+    );
+}
+
+#[test]
+fn all_new_agents_run_through_the_cli_chat_path() {
+    let temp = tempfile::tempdir().unwrap();
+    let binary = fake_cli::script(temp.path(), "arguments", r#"printf '%s\n' "$@""#);
+    let mut configs = default_configs();
+    let cases: &[(&str, &str, &[&str])] = &[
+        ("chatgpt", "", &[]),
+        ("ollama", "qwen2.5:1.5b", &["run", "qwen2.5:1.5b"]),
+        ("grok", "", &["-p"]),
+        ("cursor", "", &["-p"]),
+        ("cline", "", &["--plan", "--auto-approve", "false"]),
+        ("pi", "", &["-p"]),
+        ("muse", "", &["-p"]),
+        ("inception", "--model mercury", &["--model", "mercury"]),
+        ("deepseek", "", &[]),
+        ("openrouter", "", &[]),
+        ("kimi", "", &["-p"]),
+        ("devin", "", &["-p"]),
+        ("copilot", "", &["-p"]),
+        ("mistral", "", &["-p"]),
+        (
+            "lmstudio",
+            "\"example/model id\"",
+            &["chat", "example/model id", "-p"],
+        ),
+    ];
+    assert!(configs.iter().all(|config| !config.enabled));
+    for (id, extras, _) in cases {
+        let config = configs.iter_mut().find(|config| config.id == *id).unwrap();
+        config.enabled = true;
+        config.command = binary.to_string_lossy().into_owned();
+        config.extra_args = (*extras).to_string();
+    }
+    set_cli_configs(configs.clone());
+
+    let messages: [Value; 1] =
+        [json!({ "role": "user", "content": "berikan ringkasan & catatan" })];
+    let prompt = format_prompt(&messages);
+    for (id, _, args) in cases {
+        let agent = CLI_AGENTS.iter().find(|agent| agent.id == *id).unwrap();
+        if agent.default_bin.is_none() {
+            assert!(detect_binary(id, "").is_none(), "{id}");
+        }
+        let mut expected = args.to_vec();
+        expected.push(&prompt);
+        let reply = run_cli_chat(&to_model_spec(agent), &messages, &mut |_| {}).unwrap();
+        assert_eq!(reply.content, expected.join("\n"), "{id}");
+    }
+
+    let lmstudio = configs
+        .iter_mut()
+        .find(|config| config.id == "lmstudio")
+        .unwrap();
+    lmstudio.extra_args.clear();
+    set_cli_configs(configs);
+    let error = execute_cli(
+        "lmstudio",
+        PROMPT,
+        Duration::from_secs(1),
+        &mut IdleHooks {
+            on_chunk: &mut |_| {},
+            on_wait: &mut |_| {},
+        },
+    )
+    .unwrap_err();
+    assert!(error.message.contains("model ID"), "{}", error.message);
+}
+
+#[test]
+fn ollama_can_use_default_model_with_flags() {
+    assert_eq!(
+        build_args("ollama", PROMPT, "--verbose"),
+        strings(&["run", "llama3.2", "--verbose", PROMPT]),
     );
 }
