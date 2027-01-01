@@ -85,6 +85,7 @@ async fn multi_platform_gateway_webhook_and_multi_bot_bus_work() {
                 target_channel: "telegram".into(),
                 enabled: true,
                 last_run_at: 0,
+                ..Default::default()
             }],
         })
         .unwrap();

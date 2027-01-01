@@ -8,7 +8,7 @@ use crate::orchestration::parse_mentions;
 
 const MAX_BUS_MESSAGES: usize = 150;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BotRoutine {
     pub id: String,
@@ -19,6 +19,10 @@ pub struct BotRoutine {
     pub enabled: bool,
     #[serde(default)]
     pub last_run_at: u64,
+    #[serde(default)]
+    pub last_success_at: u64,
+    #[serde(default)]
+    pub last_status: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -94,10 +98,15 @@ impl MultiBotStore {
     }
 
     pub fn load(&self) -> MultiBotState {
-        let mut state: MultiBotState = fs::read_to_string(self.state_file())
-            .ok()
-            .and_then(|s| serde_json::from_str(&s).ok())
-            .unwrap_or_default();
+        self.try_load().unwrap_or_default()
+    }
+
+    fn try_load(&self) -> Result<MultiBotState, String> {
+        let mut state: MultiBotState = match fs::read_to_string(self.state_file()) {
+            Ok(data) => serde_json::from_str(&data).map_err(|e| e.to_string())?,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => MultiBotState::default(),
+            Err(e) => return Err(e.to_string()),
+        };
         if state.profiles.is_empty() {
             state.profiles.push(BotProfile {
                 id: "mochi-main".into(),
@@ -110,13 +119,30 @@ impl MultiBotStore {
                 routines: Vec::new(),
             });
         }
-        state
+        Ok(state)
+    }
+
+    pub fn update<T>(
+        &self,
+        edit: impl FnOnce(&mut MultiBotState) -> Result<T, String>,
+    ) -> Result<T, String> {
+        static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        let _guard = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut state = self.try_load()?;
+        let result = edit(&mut state)?;
+        self.save(&state)?;
+        Ok(result)
     }
 
     pub fn save(&self, state: &MultiBotState) -> Result<(), String> {
         fs::create_dir_all(&self.root).map_err(|e| e.to_string())?;
         let bytes = serde_json::to_vec_pretty(state).map_err(|e| e.to_string())?;
-        fs::write(self.state_file(), bytes).map_err(|e| e.to_string())
+        let tmp = self
+            .root
+            .join(format!("multi_bots.{}.tmp", std::process::id()));
+        fs::write(&tmp, bytes)
+            .and_then(|_| fs::rename(&tmp, self.state_file()))
+            .map_err(|e| e.to_string())
     }
 
     pub fn upsert_profile(&self, mut profile: BotProfile) -> Result<MultiBotState, String> {
@@ -124,47 +150,53 @@ impl MultiBotStore {
         if profile.id.is_empty() {
             return Err("Bot profile ID is required.".into());
         }
-        let mut state = self.load();
-        if let Some(pos) = state.profiles.iter().position(|p| p.id == profile.id) {
-            state.profiles[pos] = profile;
-        } else {
-            state.profiles.push(profile);
-        }
-        self.save(&state)?;
-        Ok(state)
+        self.update(|state| {
+            if let Some(pos) = state.profiles.iter().position(|p| p.id == profile.id) {
+                state.profiles[pos] = profile;
+            } else {
+                state.profiles.push(profile);
+            }
+            Ok(state.clone())
+        })
     }
 
     pub fn remove_profile(&self, id: &str) -> Result<MultiBotState, String> {
-        let mut state = self.load();
-        state.profiles.retain(|p| p.id != id);
-        self.release_lock(id);
-        self.save(&state)?;
-        Ok(state)
+        self.update(|state| {
+            state.profiles.retain(|p| p.id != id);
+            self.release_lock(id);
+            Ok(state.clone())
+        })
     }
 
-    pub fn post_bus(&self, from: &str, to_explicit: &str, channel: &str, body: &str) -> Result<BotBusMessage, String> {
-        let mut state = self.load();
-        state.next_msg_id += 1;
-        let mut targets = parse_mentions(body);
-        let clean_to = sanitize_bot_id(to_explicit);
-        if !clean_to.is_empty() && !targets.contains(&clean_to) {
-            targets.insert(0, clean_to);
-        }
-        let msg = BotBusMessage {
-            id: state.next_msg_id,
-            from_bot: sanitize_bot_id(from),
-            to_bots: targets,
-            channel: channel.trim().to_string(),
-            body: body.trim().to_string(),
-            timestamp: now_epoch(),
-        };
-        state.bus.push(msg.clone());
-        if state.bus.len() > MAX_BUS_MESSAGES {
-            let drop_n = state.bus.len() - MAX_BUS_MESSAGES;
-            state.bus.drain(..drop_n);
-        }
-        self.save(&state)?;
-        Ok(msg)
+    pub fn post_bus(
+        &self,
+        from: &str,
+        to_explicit: &str,
+        channel: &str,
+        body: &str,
+    ) -> Result<BotBusMessage, String> {
+        self.update(|state| {
+            state.next_msg_id += 1;
+            let mut targets = parse_mentions(body);
+            let clean_to = sanitize_bot_id(to_explicit);
+            if !clean_to.is_empty() && !targets.contains(&clean_to) {
+                targets.insert(0, clean_to);
+            }
+            let msg = BotBusMessage {
+                id: state.next_msg_id,
+                from_bot: sanitize_bot_id(from),
+                to_bots: targets,
+                channel: channel.trim().to_string(),
+                body: body.trim().to_string(),
+                timestamp: now_epoch(),
+            };
+            state.bus.push(msg.clone());
+            if state.bus.len() > MAX_BUS_MESSAGES {
+                let drop_n = state.bus.len() - MAX_BUS_MESSAGES;
+                state.bus.drain(..drop_n);
+            }
+            Ok(msg)
+        })
     }
 }
 
@@ -178,7 +210,9 @@ pub fn sanitize_bot_id(raw: &str) -> String {
 }
 
 fn now_epoch() -> u64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs())
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs())
 }
 
 pub fn default_multi_bot_dir(data_dir: &Path) -> PathBuf {

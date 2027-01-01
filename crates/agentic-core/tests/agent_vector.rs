@@ -58,7 +58,8 @@ fn vector_tools_optimizes_with_the_builtin_and_saves_to_the_workspace() {
         "{}",
         contents[0]
     );
-    assert!(contents[0].contains(&format!("Saved {}", saved.display())));
+    let canonical = fs::canonicalize(&saved).unwrap();
+    assert!(contents[0].contains(&format!("Saved {}", canonical.display())), "{}", contents[0]);
     assert_eq!(
         fs::read_to_string(&saved).unwrap(),
         "<svg width=\"4\"><rect width=\"4\"/></svg>"

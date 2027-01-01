@@ -2,7 +2,7 @@ use std::fs;
 use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
 
-use agentic_linux::apps::{find_app, open_app, resolve_app};
+use agentic_linux::apps::{find_app, resolve_app};
 
 const ENTRY_BODY: &str = "[Desktop Entry]\nType=Application\nName=Rogue\nExec=sh -c true\n";
 const REFUSED_PREFIX: &str = "Refused";
@@ -58,8 +58,11 @@ fn desktop_path_outside_application_dirs_is_rejected() {
     let layout = layout();
     let path = write_entry(&layout.outside, "rogue");
     assert_refused(&path, &layout.dirs);
-    let report = open_app(query(&path), &layout.dirs);
-    assert!(report.starts_with(REFUSED_PREFIX), "{report}");
+    #[cfg(target_os = "linux")]
+    {
+        let report = agentic_linux::apps::open_app(query(&path), &layout.dirs);
+        assert!(report.starts_with(REFUSED_PREFIX), "{report}");
+    }
 }
 
 #[test]

@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use agentic_linux::apps::{DesktopEntry, find_app, focus_app};
+use agentic_linux::apps::{DesktopEntry, find_app};
 
 fn write_entry(dir: &Path, id: &str, body: &str) -> PathBuf {
     let path = dir.join(format!("{id}.desktop"));
@@ -72,7 +72,9 @@ fn object_paths_follow_the_application_id() {
 }
 
 #[test]
+#[cfg(target_os = "linux")]
 fn focus_explains_gnome_limits_and_unknown_apps() {
+    use agentic_linux::apps::focus_app;
     let dir = fixture();
     let dirs = vec![dir.path().to_path_buf()];
     let refused = focus_app("firefox", &dirs);

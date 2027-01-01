@@ -1,3 +1,5 @@
+#![cfg(target_os = "linux")]
+
 use agentic_core::settings::AppPaths;
 use agentic_linux::desktop::DesktopControl;
 

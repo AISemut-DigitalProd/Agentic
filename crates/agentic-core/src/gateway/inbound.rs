@@ -15,34 +15,56 @@ pub struct InboundEvent {
     pub cursor: String,
 }
 
-pub fn is_routine_due(cron_expr: &str, last_run_at: u64, now_epoch: u64) -> bool {
-    let expr = cron_expr.trim().to_ascii_lowercase();
-    if let Some(rest) = expr.strip_prefix("every:") {
-        let secs = if let Some(m) = rest.strip_suffix('m') {
-            m.trim().parse::<u64>().ok().map(|v| v.max(1) * 60)
-        } else if let Some(h) = rest.strip_suffix('h') {
-            h.trim().parse::<u64>().ok().map(|v| v.max(1) * 3600)
-        } else if let Some(s) = rest.strip_suffix('s') {
-            s.trim().parse::<u64>().ok().map(|v| v.max(30))
-        } else {
-            None
+/// Evaluate daily times in the supplied local offset. Catch up once within
+/// one hour, including across midnight. Intervals never replay missed ticks.
+pub fn next_routine_at(expr: &str, last: u64, now: u64, offset: i64) -> Option<u64> {
+    let expr = expr.trim().to_ascii_lowercase();
+    if let Some(interval) = expr.strip_prefix("every:") {
+        let factor = match interval.as_bytes().last()? {
+            b's' => 1,
+            b'm' => 60,
+            b'h' => 3600,
+            _ => return None,
         };
-        return secs.is_some_and(|interval| now_epoch.saturating_sub(last_run_at) >= interval);
+        let secs = interval[..interval.len() - 1]
+            .parse::<u64>()
+            .ok()?
+            .checked_mul(factor)?;
+        if secs < 30 {
+            return None;
+        }
+        return Some(last.checked_add(secs)?.max(now));
     }
-    if let Some(rest) = expr.strip_prefix("daily:") {
-        let Some((hh, mm)) = rest.split_once(':') else { return false };
-        let (Ok(h), Ok(m)) = (hh.trim().parse::<u64>(), mm.trim().parse::<u64>()) else { return false };
-        if h >= 24 || m >= 60 { return false; }
-        let sec_of_day = now_epoch % 86400;
-        let target = h * 3600 + m * 60;
-        let window_ok = sec_of_day >= target && sec_of_day < target + 180;
-        let cooldown_ok = last_run_at == 0 || now_epoch.saturating_sub(last_run_at) >= 3600 * 20;
-        return window_ok && cooldown_ok;
+    let (hh, mm) = expr.strip_prefix("daily:")?.split_once(':')?;
+    if hh.len() != 2 || mm.len() != 2 || !hh.bytes().chain(mm.bytes()).all(|c| c.is_ascii_digit()) {
+        return None;
     }
-    false
+    let (h, m) = (hh.parse::<i128>().ok()?, mm.parse::<i128>().ok()?);
+    if h >= 24 || m >= 60 {
+        return None;
+    }
+    let now = i128::from(now);
+    let local = now + i128::from(offset);
+    let elapsed = (local - h * 3600 - m * 60).rem_euclid(86400);
+    let slot = now - elapsed;
+    if elapsed < 3600 && (last == 0 || i128::from(last) < slot) {
+        return u64::try_from(now).ok();
+    }
+    u64::try_from(slot + 86400).ok()
 }
 
-pub fn poll_imessage_chat_db(channel_id: &str, since_rowid: i64) -> Result<(Vec<InboundEvent>, i64), String> {
+pub fn is_routine_due(expr: &str, last: u64, now: u64) -> bool {
+    next_routine_at(expr, last, now, 0) == Some(now)
+}
+
+pub fn poll_imessage_chat_db(
+    channel_id: &str,
+    target: &str,
+    since_rowid: i64,
+) -> Result<(Vec<InboundEvent>, i64), String> {
+    if target.trim().is_empty() {
+        return Err("iMessage requires a direct recipient.".into());
+    }
     let home = std::env::var("HOME").unwrap_or_default();
     let db_path = PathBuf::from(home).join("Library/Messages/chat.db");
     if !db_path.is_file() {
@@ -50,27 +72,49 @@ pub fn poll_imessage_chat_db(channel_id: &str, since_rowid: i64) -> Result<(Vec<
     }
     let conn = Connection::open_with_flags(&db_path, OpenFlags::SQLITE_OPEN_READ_ONLY)
         .map_err(|e| format!("iMessage chat.db access error (grant Full Disk Access): {e}"))?;
+    poll_imessage_conn(&conn, channel_id, target, since_rowid)
+}
+
+fn poll_imessage_conn(
+    conn: &Connection,
+    channel_id: &str,
+    target: &str,
+    since_rowid: i64,
+) -> Result<(Vec<InboundEvent>, i64), String> {
     let mut max_id = since_rowid;
     if max_id == 0 {
         let latest: i64 = conn
-            .query_row("SELECT COALESCE(MAX(ROWID), 0) FROM message", [], |r| r.get(0))
+            .query_row("SELECT COALESCE(MAX(ROWID), 0) FROM message", [], |r| {
+                r.get(0)
+            })
             .unwrap_or(0);
         return Ok((Vec::new(), latest));
     }
     let mut stmt = conn
         .prepare(
             "SELECT m.ROWID, COALESCE(h.id, 'unknown'), COALESCE(m.text, '')
-             FROM message m LEFT JOIN handle h ON m.handle_id = h.ROWID
-             WHERE m.ROWID > ?1 AND m.is_from_me = 0 AND m.text IS NOT NULL AND m.text != ''
+             FROM message m JOIN handle h ON m.handle_id = h.ROWID
+             JOIN chat_message_join j ON j.message_id = m.ROWID
+             JOIN chat c ON c.ROWID = j.chat_id
+             WHERE c.chat_identifier = ?2 AND h.id = ?2 AND c.service_name = 'iMessage'
+             AND m.ROWID > ?1 AND m.is_from_me = 0 AND m.text IS NOT NULL AND m.text != ''
              ORDER BY m.ROWID ASC LIMIT 10",
         )
         .map_err(|e| e.to_string())?;
     let rows = stmt
-        .query_map([since_rowid], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?)))
+        .query_map(rusqlite::params![since_rowid, target.trim()], |r| {
+            Ok((
+                r.get::<_, i64>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+            ))
+        })
         .map_err(|e| e.to_string())?;
     let mut out = Vec::new();
     for (rowid, sender, text) in rows.flatten() {
-        if rowid > max_id { max_id = rowid; }
+        if rowid > max_id {
+            max_id = rowid;
+        }
         out.push(InboundEvent {
             channel_id: channel_id.into(),
             platform: "imessage".into(),
@@ -91,12 +135,18 @@ pub async fn poll_discord_messages(
     if discord_channel.trim().is_empty() || bot_token.trim().is_empty() {
         return Ok((Vec::new(), after_id.into()));
     }
-    let mut url = format!("https://discord.com/api/v10/channels/{}/messages?limit=10", discord_channel.trim());
+    let mut url = format!(
+        "https://discord.com/api/v10/channels/{}/messages?limit=10",
+        discord_channel.trim()
+    );
     if !after_id.trim().is_empty() {
         url.push_str("&after=");
         url.push_str(after_id.trim());
     }
-    let client = reqwest::Client::builder().timeout(Duration::from_secs(10)).build().map_err(|e| e.to_string())?;
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(10))
+        .build()
+        .map_err(|e| e.to_string())?;
     let res = client
         .get(&url)
         .header("Authorization", format!("Bot {}", bot_token.trim()))
@@ -111,13 +161,20 @@ pub async fn poll_discord_messages(
     let mut events = Vec::new();
     for item in arr.iter().rev() {
         let id = item["id"].as_str().unwrap_or_default();
-        if !id.is_empty() { next_cursor = id.to_string(); }
+        if !id.is_empty() {
+            next_cursor = id.to_string();
+        }
         if after_id.is_empty() || item["author"]["bot"].as_bool() == Some(true) {
             continue;
         }
         let text = item["content"].as_str().unwrap_or_default().trim();
-        if text.is_empty() { continue; }
-        let sender = item["author"]["username"].as_str().unwrap_or("discord-user").to_string();
+        if text.is_empty() {
+            continue;
+        }
+        let sender = item["author"]["username"]
+            .as_str()
+            .unwrap_or("discord-user")
+            .to_string();
         events.push(InboundEvent {
             channel_id: channel_id.into(),
             platform: "discord".into(),
@@ -139,13 +196,24 @@ pub async fn poll_matrix_sync(
     if homeserver.trim().is_empty() || access_token.trim().is_empty() {
         return Ok((Vec::new(), since.into()));
     }
-    let mut url = format!("{}/_matrix/client/v3/sync?timeout=0", homeserver.trim_end_matches('/'));
+    let mut url = format!(
+        "{}/_matrix/client/v3/sync?timeout=0",
+        homeserver.trim_end_matches('/')
+    );
     if !since.trim().is_empty() {
         url.push_str("&since=");
         url.push_str(since.trim());
     }
-    let client = reqwest::Client::builder().timeout(Duration::from_secs(10)).build().map_err(|e| e.to_string())?;
-    let res = client.get(&url).bearer_auth(access_token.trim()).send().await.map_err(|e| e.to_string())?;
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(10))
+        .build()
+        .map_err(|e| e.to_string())?;
+    let res = client
+        .get(&url)
+        .bearer_auth(access_token.trim())
+        .send()
+        .await
+        .map_err(|e| e.to_string())?;
     if !res.status().is_success() {
         return Err(format!("Matrix sync HTTP {}", res.status().as_u16()));
     }
@@ -158,9 +226,13 @@ pub async fn poll_matrix_sync(
     let room_events = val["rooms"]["join"][room_id.trim()]["timeline"]["events"].as_array();
     if let Some(arr) = room_events {
         for ev in arr {
-            if ev["type"].as_str() != Some("m.room.message") { continue; }
+            if ev["type"].as_str() != Some("m.room.message") {
+                continue;
+            }
             let body = ev["content"]["body"].as_str().unwrap_or_default().trim();
-            if body.is_empty() { continue; }
+            if body.is_empty() {
+                continue;
+            }
             events.push(InboundEvent {
                 channel_id: channel_id.into(),
                 platform: "matrix".into(),
@@ -171,4 +243,50 @@ pub async fn poll_matrix_sync(
         }
     }
     Ok((events, next_batch))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn local_daily_and_missed_slots() {
+        let now = 86400 + 1800;
+        let daily = |last, t| next_routine_at("daily:07:30", last, t, 7 * 3600);
+        assert_eq!(daily(0, now - 1), Some(now));
+        assert_eq!(daily(0, now), Some(now));
+        assert_eq!(daily(0, now + 600), Some(now + 600));
+        assert_eq!(daily(now, now + 600), Some(now + 86400));
+        assert_eq!(daily(0, now + 3600), Some(now + 86400));
+        assert_eq!(next_routine_at("daily:23:59", 0, 86460, 0), Some(86460));
+        for bad in [
+            "daily:24:10",
+            "daily:02:60",
+            "every:0m",
+            "every:1s",
+            "every:18446744073709551615h",
+        ] {
+            assert_eq!(next_routine_at(bad, 0, now, 0), None);
+        }
+    }
+    #[test]
+    fn only_configured_direct_imessages_are_returned() {
+        let db = Connection::open_in_memory().unwrap();
+        db.execute_batch("
+            CREATE TABLE message(handle_id INTEGER, is_from_me INTEGER, text TEXT);
+            CREATE TABLE handle(id TEXT);
+            CREATE TABLE chat(chat_identifier TEXT, service_name TEXT);
+            CREATE TABLE chat_message_join(chat_id INTEGER, message_id INTEGER);
+            INSERT INTO handle VALUES ('a'),('b');
+            INSERT INTO chat VALUES ('a','iMessage'),('b','iMessage'),('group','iMessage'),('a','SMS');
+            INSERT INTO message VALUES (1,0,'old'),(1,0,'hello'),(2,0,'other'),(1,0,'group'),(1,1,'self'),(1,0,'sms'),(2,0,'wrong sender');
+            INSERT INTO chat_message_join VALUES(1,1),(1,2),(2,3),(3,4),(1,5),(4,6),(1,7);
+        ").unwrap();
+        let read = |id| poll_imessage_conn(&db, "direct", "a", id).unwrap();
+        assert_eq!(read(0).1, 7);
+        let (events, next) = read(1);
+        assert_eq!(events.len(), 1);
+        assert_eq!(events[0].text, "hello");
+        assert_eq!(events[0].sender, "a");
+        assert!(read(next).0.is_empty());
+    }
 }

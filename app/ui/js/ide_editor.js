@@ -44,16 +44,36 @@ function ideRenderEditorArea(state) {
     '</div>'
   ) : '<div class="dl-empty" style="margin:24px"><b>Select a file from the workspace tree</b><span>Supports Tab Supercomplete FIM, ⌘I Inline Command, Visual Diff, Diagnostic Auto-Fix, and Shadow Rollback.</span></div>';
   return '<div class="ide-tabs">' + (tabsHtml || '<span class="pg-meta" style="padding:6px">No open tabs</span>') + '</div>' +
+    (state.closing ? '<div class="ide-inline-bar" role="alert"><span style="flex:1;overflow-wrap:anywhere">Save changes to ' +
+      escHtml(state.closing) + '?</span><button class="btn primary sm" id="ide-close-save">Save</button>' +
+      '<button class="btn sm" id="ide-close-discard">Discard</button><button class="btn sm" id="ide-close-cancel">Cancel</button></div>' : '') +
     inlineHtml + editorBody + ideRenderDiffOverlay(state);
+}
+
+function ideCancelFim(state) {
+  clearTimeout(ideFimTimer);
+  state.fimSeq++;
+  state.fimPending = false;
+  state.ghost = null;
+}
+
+function ideSelectTab(state, path) {
+  ideCancelFim(state);
+  Object.assign(state, { activePath: path, proposal: null, busy: false, inlineOpen: false, inlineDraft: '' });
+}
+
+function ideFimMatches(state, ta, request) {
+  return ta && request && request.workspace === state.workspace && request.path === state.activePath &&
+    request.content === ta.value && request.pos === ta.selectionStart && request.pos === ta.selectionEnd;
 }
 
 function ideTriggerFim(state, ta) {
   const active = state.tabs.find(t => t.path === state.activePath);
-  if (!active || !ta) return;
+  if (!active || !ta || ta.isConnected === false || ta.selectionStart !== ta.selectionEnd) return;
   const pos = ta.selectionStart || 0;
   const reqId = ++state.fimSeq;
-  state.fimPending = true;
-  send({
+  state.fimPending = { workspace: state.workspace, path: active.path, content: active.content, pos };
+  ideSend({
     op: 'ideComplete',
     requestId: reqId,
     path: active.path,
@@ -64,7 +84,7 @@ function ideTriggerFim(state, ta) {
 
 function ideInsertGhost(state, ta, wordOnly) {
   const active = state.tabs.find(t => t.path === state.activePath);
-  if (!active || !ta || !state.ghost) return false;
+  if (!active || !ideFimMatches(state, ta, state.ghost) || active.content !== ta.value) return false;
   const full = state.ghost.suggestion || '';
   if (!full) return false;
   const chunk = wordOnly ? (full.match(/^\s*\S+/)?.[0] || full) : full;
@@ -74,7 +94,7 @@ function ideInsertGhost(state, ta, wordOnly) {
   ta.value = active.content;
   ta.selectionStart = ta.selectionEnd = pos + chunk.length;
   if (wordOnly && chunk.length < full.length) {
-    state.ghost.suggestion = full.slice(chunk.length);
+    Object.assign(state.ghost, { suggestion: full.slice(chunk.length), content: ta.value, pos: ta.selectionStart });
   } else {
     state.ghost = null;
   }
@@ -85,19 +105,14 @@ function ideWireEditor(root, state, actions) {
   root.querySelectorAll('[data-ide-tab]').forEach(el => {
     el.addEventListener('click', ev => {
       if (ev.target.dataset.ideClose) return;
-      state.activePath = el.dataset.ideTab;
-      state.ghost = null;
+      ideSelectTab(state, el.dataset.ideTab);
       actions.render();
     });
   });
   root.querySelectorAll('[data-ide-close]').forEach(btn => {
     btn.addEventListener('click', ev => {
       ev.stopPropagation();
-      const p = btn.dataset.ideClose;
-      state.tabs = state.tabs.filter(t => t.path !== p);
-      if (state.activePath === p) state.activePath = state.tabs[0]?.path || '';
-      state.ghost = null;
-      actions.render();
+      ideCloseTab(btn.dataset.ideClose);
     });
   });
   const ta = root.querySelector('#ide-ta');
@@ -120,7 +135,10 @@ function ideWireEditor(root, state, actions) {
       if (!active) return;
       active.content = ta.value;
       active.dirty = true;
-      state.ghost = null;
+      ideCancelFim(state);
+      root.querySelector('.ide-ghost')?.remove();
+      const label = root.querySelector('.ide-tab.active span');
+      if (label) label.textContent = active.path.split('/').pop() + ' •';
       if (gutter) gutter.textContent = ideLineNumbers(ta.value);
       clearTimeout(ideFimTimer);
       if (state.fimAuto) ideFimTimer = setTimeout(() => ideTriggerFim(state, ta), 700);
@@ -158,7 +176,7 @@ function ideWireEditor(root, state, actions) {
         ev.preventDefault();
         state.symOpen = !state.symOpen;
         actions.render();
-        if (state.symOpen) send({ op: 'ideSymbols', query: state.symQuery || '' });
+        if (state.symOpen) ideSend({ op: 'ideSymbols', query: state.symQuery || '' });
         root.querySelector('#ide-sym-input')?.focus();
         return;
       }
@@ -182,6 +200,6 @@ function ideWireEditor(root, state, actions) {
     state.busy = true;
     const sel = ta && ta.selectionStart !== ta.selectionEnd ? active.content.slice(ta.selectionStart, ta.selectionEnd) : '';
     actions.render();
-    send({ op: 'ideInlineEdit', path: active.path, instruction, content: active.content, selection: sel });
+    ideSend({ op: 'ideInlineEdit', path: active.path, instruction, content: active.content, selection: sel });
   });
 }

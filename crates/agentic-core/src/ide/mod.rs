@@ -9,5 +9,5 @@ pub use diagnostics::{
 pub use diff::{DiffHunkLine, DiffSummary, compute_line_diff};
 pub use fs_ops::{
     IdeFileContent, TreeNode, detect_language, list_tree, read_file_text, safe_resolve,
-    write_file_text,
+    create_file_exclusive, rename_file_exclusive, write_file_text,
 };

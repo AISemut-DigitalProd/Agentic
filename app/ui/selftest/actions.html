@@ -2,35 +2,237 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Actions fixture</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Browser interaction test</title>
     <style>
-      body { margin: 0; font: 13px sans-serif; }
-      .spot { position: absolute; left: 10px; }
-      .box { position: absolute; top: 10px; width: 50px; height: 50px; background: #ccd; }
-      #menu.open { background: #fd0; }
+      :root {
+        color-scheme: dark;
+        --background: #131416;
+        --surface: #1c1e21;
+        --field: #16181a;
+        --line: #373a40;
+        --text: #f1f2f3;
+        --muted: #adb2bc;
+        --accent: #efbd73;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--background);
+        color: var(--text);
+        font: 14px/1.5 Inter, system-ui, sans-serif;
+      }
+
+      .page {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        width: min(100%, 920px);
+        min-height: calc(100vh + 760px);
+        margin: 0 auto;
+        padding: clamp(20px, 4vw, 40px);
+      }
+
+      h1, h2, p { margin: 0; }
+      h1 {
+        font-size: clamp(24px, 4vw, 34px);
+        font-weight: 680;
+        letter-spacing: -.035em;
+        line-height: 1.2;
+      }
+      header p { margin-top: 8px; color: var(--muted); }
+      h2 { font-size: 16px; font-weight: 650; }
+
+      .sections {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .card {
+        display: grid;
+        align-content: start;
+        gap: 16px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--surface);
+      }
+
+      .tiles {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .tile {
+        display: grid;
+        justify-items: center;
+        align-content: end;
+        gap: 8px;
+        min-width: 0;
+        margin: 0;
+        padding: 10px 2px;
+        border-radius: 10px;
+        background: var(--field);
+        color: var(--muted);
+        font-size: 12px;
+        text-align: center;
+      }
+      .box {
+        width: 50px;
+        height: 50px;
+        border: 1px solid #aa8050;
+        border-radius: 12px;
+        background: #4d3928;
+        cursor: grab;
+      }
+      .box:active { cursor: grabbing; }
+      #box-b { border-style: dashed; background: transparent; }
+      canvas {
+        display: block;
+        width: 100px;
+        height: 100px;
+        border-radius: 8px;
+        background: #edeef0;
+        cursor: crosshair;
+      }
+
+      .fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .field {
+        display: grid;
+        align-content: start;
+        gap: 5px;
+        min-width: 0;
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .field > input, .field > select, #editable, button, #menu {
+        min-width: 0;
+        min-height: 36px;
+        padding: 6px 9px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+        color: var(--text);
+        font: inherit;
+      }
+      .field > select {
+        appearance: none;
+        padding-inline-end: 26px;
+        background:
+          linear-gradient(45deg, transparent 50%, var(--muted) 50%) right 15px center / 5px 5px no-repeat,
+          linear-gradient(135deg, var(--muted) 50%, transparent 50%) right 10px center / 5px 5px no-repeat,
+          var(--field);
+      }
+      #editable { overflow-wrap: anywhere; }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+      }
+      button { background: #362a1d; border-color: #805d35; color: var(--accent); cursor: pointer; }
+      button:hover { background: #47341f; }
+      output { color: var(--muted); font-variant-numeric: tabular-nums; }
+      #count { color: var(--text); font-weight: 650; }
+      .check { display: inline-flex; gap: 7px; align-items: center; cursor: pointer; }
+      #agree { margin: 0; accent-color: var(--accent); }
+      #menu { display: grid; place-items: center; }
+      #menu.open { background: #45341f; border-color: #aa8050; color: var(--accent); }
+      a { width: fit-content; color: var(--accent); text-underline-offset: 3px; }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+      footer {
+        margin-top: auto;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+      }
+
+      @media (max-width: 620px) {
+        .sections { grid-template-columns: minmax(0, 1fr); }
+      }
+      @media (max-width: 380px) {
+        .page { padding-inline: 12px; }
+        .card { padding: 12px; }
+      }
     </style>
   </head>
   <body>
-    <button id="counter-btn" class="spot" style="top: 10px" type="button">Add one</button>
-    <span id="count" style="position: absolute; left: 120px; top: 10px">0</span>
-    <input id="text-input" class="spot" style="top: 50px" type="text" />
-    <div id="editable" class="spot" style="top: 90px; width: 150px; height: 24px" contenteditable="true"></div>
-    <select id="color" class="spot" style="top: 130px">
-      <option value="">-</option>
-      <option value="red">red</option>
-      <option value="blue">blue</option>
-    </select>
-    <input id="agree" class="spot" style="top: 170px" type="checkbox" />
-    <div id="menu" class="spot" style="top: 200px; width: 80px; height: 24px">Menu</div>
-    <form id="keys-form" class="spot" style="top: 240px">
-      <input id="key-input" type="text" />
-    </form>
-    <a id="away-link" class="spot" style="top: 280px" href="fixture.html">Go away</a>
-    <div id="box-a" class="box" style="left: 200px"></div>
-    <div id="box-b" class="box" style="left: 300px"></div>
-    <canvas id="pad" width="100" height="100" style="position: absolute; left: 200px; top: 100px; background: #eee"></canvas>
-    <canvas id="target" width="100" height="100" style="position: absolute; left: 360px; top: 100px"></canvas>
-    <div style="height: 3000px; width: 1px"></div>
+    <main class="page">
+      <header>
+        <h1>Browser interaction test</h1>
+        <p>Test pointer, keyboard, form, and navigation actions.</p>
+      </header>
+
+      <div class="sections">
+        <section class="card" aria-labelledby="pointer-heading">
+          <h2 id="pointer-heading">Pointer targets</h2>
+          <div class="tiles">
+            <figure class="tile">
+              <div id="box-a" class="box" aria-labelledby="drag-source"></div>
+              <figcaption id="drag-source">Drag source</figcaption>
+            </figure>
+            <figure class="tile">
+              <div id="box-b" class="box" aria-labelledby="drop-target"></div>
+              <figcaption id="drop-target">Drop target</figcaption>
+            </figure>
+            <figure class="tile">
+              <canvas id="pad" width="100" height="100" aria-labelledby="text-target"></canvas>
+              <figcaption id="text-target">Canvas text</figcaption>
+            </figure>
+            <figure class="tile">
+              <canvas id="target" width="100" height="100" aria-labelledby="shape-target"></canvas>
+              <figcaption id="shape-target">Canvas shape</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="controls-heading">
+          <h2 id="controls-heading">Form and keyboard</h2>
+          <div class="row">
+            <button id="counter-btn" type="button">Add one</button>
+            <output for="counter-btn">Count <span id="count">0</span></output>
+          </div>
+          <div class="fields">
+            <label class="field" for="text-input">
+              Text input
+              <input id="text-input" type="text" />
+            </label>
+            <div class="field">
+              <span id="editable-label">Editable text</span>
+              <div id="editable" contenteditable="true" role="textbox" aria-labelledby="editable-label"></div>
+            </div>
+            <label class="field" for="color">
+              Color
+              <select id="color">
+                <option value="">-</option>
+                <option value="red">Red</option>
+                <option value="blue">Blue</option>
+              </select>
+            </label>
+            <form id="keys-form">
+              <label class="field" for="key-input">
+                Keyboard input
+                <input id="key-input" type="text" />
+              </label>
+            </form>
+          </div>
+          <div class="row">
+            <label class="check" for="agree"><input id="agree" type="checkbox" /> Agree</label>
+            <div id="menu">Menu</div>
+          </div>
+          <a id="away-link" href="fixture.html">Open navigation fixture</a>
+        </section>
+      </div>
+
+      <footer>Scroll target</footer>
+    </main>
     <script src="actions.js"></script>
   </body>
 </html>

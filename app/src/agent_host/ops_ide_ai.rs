@@ -1,6 +1,6 @@
 use agentic_core::ide::{
     DiagnosticItem, build_autofix_prompt, build_fim_prompt, build_inline_prompt, compute_line_diff,
-    run_diagnostics, safe_resolve, strip_code_fences, write_file_text,
+    run_diagnostics, safe_resolve, strip_code_fences, create_file_exclusive, rename_file_exclusive,
 };
 use agentic_core::llm::{
     CONNECT_TIMEOUT, ChatRequest, LlmClient, SwitchMode, configured_models, resolve_models,
@@ -10,7 +10,7 @@ use agentic_core::swe::build_repo_map;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
-use super::ops_ide::resolve_workspace;
+use super::ops_ide::checked_workspace;
 use crate::agent_host::panel_ui::emit;
 use crate::state::AppState;
 
@@ -55,6 +55,7 @@ async fn run_llm(paths: &AppPaths, sys: String, usr: String, prefer_fast: bool) 
 }
 
 fn tab_supercomplete(app: &AppHandle, payload: &Value) {
+    let Some(workspace) = checked_workspace(app, payload) else { return };
     let req_id = payload["requestId"].as_u64().unwrap_or(0);
     let path = payload["path"].as_str().unwrap_or_default().to_string();
     let prefix = payload["prefix"].as_str().unwrap_or_default().to_string();
@@ -63,21 +64,22 @@ fn tab_supercomplete(app: &AppHandle, payload: &Value) {
     tauri::async_runtime::spawn(async move {
         let (sys, usr) = build_fim_prompt(&path, &prefix, &suffix);
         match run_llm(&paths, sys, usr, true).await {
-            Ok((raw, model)) => emit(&app, "ideCompletion", json!({
+            Ok((raw, model)) => emit(&app, "ideCompletion", json!({ "workspace": workspace,
                 "ok": true, "requestId": req_id, "path": path, "suggestion": strip_code_fences(&raw), "model": model,
             })),
-            Err(err) => emit(&app, "ideCompletion", json!({ "ok": false, "requestId": req_id, "path": path, "error": err })),
+            Err(err) => emit(&app, "ideCompletion", json!({ "workspace": workspace, "ok": false, "requestId": req_id, "path": path, "error": err })),
         }
     });
 }
 
 fn inline_command(app: &AppHandle, payload: &Value) {
+    let Some(workspace) = checked_workspace(app, payload) else { return };
     let path = payload["path"].as_str().unwrap_or_default().to_string();
     let instruction = payload["instruction"].as_str().unwrap_or_default().trim().to_string();
     let content = payload["content"].as_str().unwrap_or_default().to_string();
     let selection = payload["selection"].as_str().map(str::to_string);
     if instruction.is_empty() {
-        return emit(app, "ideProposal", json!({ "ok": false, "error": "Enter an inline edit instruction." }));
+        return emit(app, "ideProposal", json!({ "workspace": workspace, "ok": false, "error": "Enter an inline edit instruction." }));
     }
     let (paths, app) = (app.state::<AppState>().paths.clone(), app.clone());
     tauri::async_runtime::spawn(async move {
@@ -86,32 +88,34 @@ fn inline_command(app: &AppHandle, payload: &Value) {
             Ok((raw, model)) => {
                 let proposed = strip_code_fences(&raw);
                 let diff = compute_line_diff(&content, &proposed);
-                emit(&app, "ideProposal", json!({
+                emit(&app, "ideProposal", json!({ "workspace": workspace,
                     "ok": true, "path": path, "title": format!("⌘I: {instruction} ({model})"),
                     "original": content, "proposed": proposed, "diff": diff,
                 }));
             }
-            Err(err) => emit(&app, "ideProposal", json!({ "ok": false, "path": path, "error": err })),
+            Err(err) => emit(&app, "ideProposal", json!({ "workspace": workspace, "ok": false, "path": path, "error": err })),
         }
     });
 }
 
 fn diagnostics(app: &AppHandle, payload: &Value) {
     let active = payload["path"].as_str().map(str::to_string);
-    let ws = resolve_workspace(&app.state::<AppState>().paths);
+    let Some(ws) = checked_workspace(app, payload) else { return };
+    let workspace = ws.clone();
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         let report = tokio::task::spawn_blocking(move || run_diagnostics(&ws, active.as_deref())).await.ok();
-        emit(&app, "ideDiagnosticsResult", json!({ "ok": report.is_some(), "report": report }));
+        emit(&app, "ideDiagnosticsResult", json!({ "workspace": workspace, "ok": report.is_some(), "report": report }));
     });
 }
 
 fn auto_fix(app: &AppHandle, payload: &Value) {
+    let Some(workspace) = checked_workspace(app, payload) else { return };
     let path = payload["path"].as_str().unwrap_or_default().to_string();
     let content = payload["content"].as_str().unwrap_or_default().to_string();
     let items: Vec<DiagnosticItem> = serde_json::from_value(payload["diagnostics"].clone()).unwrap_or_default();
     if items.is_empty() {
-        return emit(app, "ideProposal", json!({ "ok": false, "error": "No diagnostics to auto-fix." }));
+        return emit(app, "ideProposal", json!({ "workspace": workspace, "ok": false, "error": "No diagnostics to auto-fix." }));
     }
     let (paths, app) = (app.state::<AppState>().paths.clone(), app.clone());
     tauri::async_runtime::spawn(async move {
@@ -120,56 +124,53 @@ fn auto_fix(app: &AppHandle, payload: &Value) {
             Ok((raw, model)) => {
                 let proposed = strip_code_fences(&raw);
                 let diff = compute_line_diff(&content, &proposed);
-                emit(&app, "ideProposal", json!({
+                emit(&app, "ideProposal", json!({ "workspace": workspace,
                     "ok": true, "path": path, "title": format!("Diagnostic Auto-Fix ({model})"),
                     "original": content, "proposed": proposed, "diff": diff,
                 }));
             }
-            Err(err) => emit(&app, "ideProposal", json!({ "ok": false, "path": path, "error": err })),
+            Err(err) => emit(&app, "ideProposal", json!({ "workspace": workspace, "ok": false, "path": path, "error": err })),
         }
     });
 }
 
 fn create_file(app: &AppHandle, payload: &Value) {
+    let Some(ws) = checked_workspace(app, payload) else { return };
     let rel = payload["path"].as_str().unwrap_or_default().trim();
-    let ws = resolve_workspace(&app.state::<AppState>().paths);
-    match write_file_text(&ws, rel, "") {
-        Ok(_) => {
+    match create_file_exclusive(&ws, rel) {
+        Ok(()) => {
             super::ops_ide::handle(app, "idePage", &json!({}));
-            super::ops_ide::handle(app, "ideReadFile", &json!({ "path": rel }));
+            super::ops_ide::handle(app, "ideReadFile", payload);
         }
-        Err(err) => emit(app, "ideFileSaved", json!({ "ok": false, "path": rel, "error": err })),
+        Err(err) => emit(app, "ideFileSaved", json!({ "ok": false, "workspace": ws, "path": rel, "error": err })),
     }
 }
 
 fn rename_file(app: &AppHandle, payload: &Value) {
-    let from = payload["from"].as_str().unwrap_or_default().trim();
-    let to = payload["to"].as_str().unwrap_or_default().trim();
-    let ws = resolve_workspace(&app.state::<AppState>().paths);
-    let res = (|| -> Result<(), String> {
-        let (src, dst) = (safe_resolve(&ws, from)?, safe_resolve(&ws, to)?);
-        if let Some(p) = dst.parent() { std::fs::create_dir_all(p).map_err(|e| e.to_string())?; }
-        std::fs::rename(&src, &dst).map_err(|e| e.to_string())
-    })();
-    if let Err(err) = res {
-        emit(app, "ideFileSaved", json!({ "ok": false, "path": from, "error": err }));
-    } else {
-        super::ops_ide::handle(app, "idePage", &json!({}));
-    }
+    change_file(app, payload, Some(payload["to"].as_str().unwrap_or_default().trim()));
 }
 
 fn delete_file(app: &AppHandle, payload: &Value) {
-    let rel = payload["path"].as_str().unwrap_or_default().trim();
-    let ws = resolve_workspace(&app.state::<AppState>().paths);
-    if let Ok(full) = safe_resolve(&ws, rel) && full.is_file() {
-        let _ = std::fs::remove_file(&full);
+    change_file(app, payload, None);
+}
+
+fn change_file(app: &AppHandle, payload: &Value, to: Option<&str>) {
+    let Some(ws) = checked_workspace(app, payload) else { return };
+    let from = payload[if to.is_some() { "from" } else { "path" }].as_str().unwrap_or_default().trim();
+    let result = match to {
+        Some(dest) => rename_file_exclusive(&ws, from, dest),
+        None => safe_resolve(&ws, from).and_then(|src| std::fs::remove_file(src).map_err(|e| e.to_string())),
+    };
+    if let Err(err) = result {
+        return emit(app, "ideFileSaved", json!({ "ok": false, "workspace": ws, "path": from, "error": err }));
     }
+    emit(app, "ideFileChanged", json!({ "workspace": ws, "from": from, "to": to }));
     super::ops_ide::handle(app, "idePage", &json!({}));
 }
 
 fn list_symbols(app: &AppHandle, payload: &Value) {
     let query = payload["query"].as_str().unwrap_or_default().trim().to_string();
-    let ws = resolve_workspace(&app.state::<AppState>().paths);
+    let Some(ws) = checked_workspace(app, payload) else { return };
     let report = build_repo_map(&ws, (!query.is_empty()).then_some(query.as_str()), 60, 12);
     let (mut items, qlow) = (Vec::new(), query.to_ascii_lowercase());
     for f in report.files {
@@ -183,5 +184,5 @@ fn list_symbols(app: &AppHandle, payload: &Value) {
         }
         if items.len() >= 40 { break; }
     }
-    emit(app, "ideSymbolsResult", json!({ "query": query, "items": items }));
+    emit(app, "ideSymbolsResult", json!({ "workspace": ws, "query": query, "items": items }));
 }

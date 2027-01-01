@@ -83,7 +83,7 @@ function ideWireDiffAndDrawer(root, state, actions) {
     });
   });
   root.querySelectorAll('[data-ide-rollback]').forEach(btn => {
-    btn.addEventListener('click', () => send({ op: 'ideRollback', step: Number(btn.dataset.ideRollback) }));
+    btn.addEventListener('click', () => ideSend({ op: 'ideRollback', step: Number(btn.dataset.ideRollback) }));
   });
   root.querySelector('#ide-term-form')?.addEventListener('submit', ev => {
     ev.preventDefault();
@@ -92,7 +92,7 @@ function ideWireDiffAndDrawer(root, state, actions) {
     state.termLastCmd = cmd;
     state.termOutput = '$ ' + cmd + '\nRunning in sandbox...';
     actions.render();
-    send({ op: 'ideTerminal', command: cmd });
+    ideSend({ op: 'ideTerminal', command: cmd });
   });
 }
 

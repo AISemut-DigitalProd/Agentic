@@ -17,8 +17,12 @@ pub async fn run(app: &AppHandle, report: &mut Report) {
     };
     let mut driver = ExecutorDriver::new(app);
     report.record("c03_click_ref", click_ref(&webview, &mut driver).await);
-    for (name, action, effect, expected) in effect_cases() {
-        let result = effect_case(&webview, &mut driver, &action, effect, expected).await;
+    let cases = match effect_cases(&webview).await {
+        Ok(cases) => cases,
+        Err(error) => return report.record("interaction_setup", Err(error)),
+    };
+    for (name, action, effect, expected) in cases {
+        let result = effect_case(&webview, &mut driver, &action, effect, &expected).await;
         report.record(name, result);
     }
     report.record(

@@ -31,6 +31,7 @@ function runDraw(a) {
     for (var i = 0; i < pts.length; i++) {
       var x = rect.left + Number(pts[i].x || 0);
       var y = rect.top + Number(pts[i].y || 0);
+      pointer(x, y, false);
       var type = i === 0 ? 'pointerdown' : (i === pts.length - 1 ? 'pointerup' : 'pointermove');
       var mtype = i === 0 ? 'mousedown' : (i === pts.length - 1 ? 'mouseup' : 'mousemove');
       var opts = { bubbles: true, cancelable: true, clientX: x, clientY: y, buttons: i === pts.length - 1 ? 0 : 1, pointerId: 1, pointerType: 'mouse' };

@@ -49,16 +49,16 @@ fn gateway_with(resolver: Arc<dyn ApprovalResolver>) -> Gateway<FakePlatform> {
 }
 
 #[test]
-fn request_shows_setuju_and_tolak_buttons() {
+fn request_shows_allow_and_deny_buttons() {
     let platform = FakePlatform::default();
     send_approval_request(&platform, ChatId(ALLOWED_CHAT), 7, "Beli barang").unwrap();
     let Sent::Buttons(_, text, buttons) = &platform.sent()[0] else {
         panic!("expected buttons");
     };
     assert_eq!(text, "Beli barang");
-    assert_eq!(buttons[0].label, "Setuju");
+    assert_eq!(buttons[0].label, "Allow");
     assert_eq!(buttons[0].data, "approve:7");
-    assert_eq!(buttons[1].label, "Tolak");
+    assert_eq!(buttons[1].label, "Deny");
     assert_eq!(buttons[1].data, "deny:7");
 }
 

@@ -40,3 +40,26 @@ fn ide_fs_diff_and_diagnostics_work() {
     assert!(af.contains("broken.py"));
     assert_eq!(strip_code_fences("```js\nconst y = 2;\n```"), "const y = 2;");
 }
+
+#[test]
+fn create_and_rename_never_replace_a_file() {
+    use agentic_core::ide::{create_file_exclusive, rename_file_exclusive};
+    let dir = tempdir().unwrap();
+    let ws = dir.path();
+    write_file_text(ws, "a", "original").unwrap();
+    write_file_text(ws, "b", "other").unwrap();
+    assert!(create_file_exclusive(ws, "a").is_err());
+    assert!(rename_file_exclusive(ws, "a", "b").is_err());
+    assert_eq!(read_file_text(ws, "b").unwrap().content, "other");
+    rename_file_exclusive(ws, "a", "nested/c").unwrap();
+    assert!(!ws.join("a").exists());
+    assert_eq!(read_file_text(ws, "nested/c").unwrap().content, "original");
+    create_file_exclusive(ws, "a").unwrap();
+    #[cfg(unix)]
+    {
+        let outside = tempdir().unwrap();
+        std::os::unix::fs::symlink(outside.path(), ws.join("linked")).unwrap();
+        assert!(create_file_exclusive(ws, "linked/sub/new").is_err());
+        assert!(!outside.path().join("sub").exists());
+    }
+}

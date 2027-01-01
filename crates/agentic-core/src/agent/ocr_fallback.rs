@@ -3,7 +3,7 @@ use std::time::Instant;
 use super::observation_event::Observation;
 
 pub const OCR_FALLBACK_HEADER: &str =
-    "OCR (tesseract) of the viewport, {x,y} centers usable with click_xy:";
+    "OCR of the viewport, {x,y} centers usable with click_xy:";
 pub const OCR_EMPTY: &str = "(no readable text)";
 
 pub fn ocr_section(ocr: Result<String, String>) -> String {

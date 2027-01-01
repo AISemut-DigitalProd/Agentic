@@ -6,6 +6,7 @@ const HH_TABS = [
 ];
 
 const hhState = {
+  routineDrafts: new Map(), stopped: false,
   tab: 'gateways', platforms: [], gateway: null, webhookRunningPort: null,
   bots: { profiles: [], bus: [] }, models: [], cliAgents: [],
   activeProfile: 'mochi-main', ftsQuery: '', mem: null, notice: '', error: ''
@@ -110,20 +111,7 @@ function hhWire(host) {
     HERMES_HUB_PAGE.tabs.select('persona');
     send({ op: 'hermesMemoryLoad', profile: hhState.activeProfile, query: '' });
   }));
-  host.querySelectorAll('[data-rt-add]').forEach(b => b.addEventListener('click', () => {
-    const id = b.dataset.rtAdd;
-    send({
-      op: 'hermesRoutineAdd',
-      botId: id,
-      name: host.querySelector('[data-rt-name="' + id + '"]')?.value.trim(),
-      cronExpr: host.querySelector('[data-rt-cron="' + id + '"]')?.value.trim(),
-      prompt: host.querySelector('[data-rt-prompt="' + id + '"]')?.value.trim()
-    });
-  }));
-  host.querySelectorAll('[data-rt-run]').forEach(b => b.addEventListener('click', () => {
-    const [botId, routineId] = (b.dataset.rtRun || '').split(':');
-    send({ op: 'hermesRoutineRunNow', botId, routineId });
-  }));
+  hhWireRoutines(host);
   host.querySelector('#hh-bus-form')?.addEventListener('submit', ev => {
     ev.preventDefault();
     const inp = host.querySelector('#hh-bus-msg');
@@ -177,10 +165,19 @@ function hhWire(host) {
 
 window.hermesHubRender = p => {
   if (!p) return;
+  hhState.stopped = !!p.stopped;
   hhState.platforms = p.platforms || hhState.platforms;
   hhState.gateway = p.gateway || hhState.gateway;
   hhState.webhookRunningPort = p.webhookRunningPort || null;
   hhState.bots = p.bots || hhState.bots;
+  if (p.bots?.profiles) {
+    for (const [botId, draft] of hhState.routineDrafts) {
+      const bot = p.bots.profiles.find(b => b.id === botId);
+      if (!bot || (draft.id && !bot.routines?.some(rt => rt.id === draft.id))) {
+        hhState.routineDrafts.delete(botId);
+      }
+    }
+  }
   hhState.models = p.models || hhState.models;
   hhState.cliAgents = p.cliAgents || hhState.cliAgents;
   hhState.notice = p.notice || '';
@@ -195,5 +192,57 @@ window.hermesMemoryNotice = p => {
   else { hhState.error = p.message || ''; }
   hhRender();
 };
+
+function hhWireRoutines(host) {
+  host.querySelectorAll('[data-rt-bot]').forEach(section => {
+    const botId = section.dataset.rtBot;
+    const form = section.querySelector('form');
+    const draft = () => ({
+      id: hhState.routineDrafts.get(botId)?.id || '',
+      ...Object.fromEntries(new FormData(form))
+    });
+    form.addEventListener('input', () => hhState.routineDrafts.set(botId, draft()));
+    form.addEventListener('submit', ev => {
+      ev.preventDefault();
+      const { id, ...fields } = draft();
+      send({ op: 'hermesRoutineAdd', botId, routineId: id, ...fields });
+    });
+    form.querySelector('[data-rt-cancel]')?.addEventListener('click', () => {
+      hhState.routineDrafts.delete(botId);
+      hhRender();
+    });
+    section.querySelectorAll('[data-rt-action]').forEach(btn => btn.addEventListener('click', () => {
+      const routineId = btn.closest('[data-rt-id]').dataset.rtId;
+      const bot = hhState.bots.profiles.find(b => b.id === botId);
+      const rt = bot?.routines.find(r => r.id === routineId);
+      if (!rt) return;
+      const action = btn.dataset.rtAction;
+      if (action === 'edit') {
+        const edit = () => {
+          hhState.routineDrafts.set(botId, { ...rt });
+          hhRender();
+          const target = [...host.querySelectorAll('[data-rt-bot]')].find(el => el.dataset.rtBot === botId);
+          target?.querySelector('input[name="name"]').focus();
+        };
+        if (hhState.routineDrafts.has(botId)) pgConfirm('Replace draft?', 'Unsaved routine changes will be lost.', 'Replace', edit);
+        else edit();
+      } else if (action === 'delete') {
+        pgConfirm('Delete routine?', rt.name, 'Delete', () => send({ op: 'hermesRoutineDelete', botId, routineId }));
+      } else if (action === 'toggle' || action === 'run') {
+        send({ op: action === 'run' ? 'hermesRoutineRunNow' : 'hermesRoutineToggle', botId, routineId });
+      }
+    }));
+  });
+}
+
+window.hermesRoutineSaved = p => {
+  if (p && (hhState.routineDrafts.get(p.botId)?.id || '') === p.routineId) {
+    hhState.routineDrafts.delete(p.botId);
+  }
+};
+
+pgListen('estopStatus', p => {
+  if (HERMES_HUB_PAGE.host && hhState.stopped !== !!p?.engaged) send({ op: 'hermesHubPage' });
+});
 
 pgRegister(HERMES_HUB_PAGE);

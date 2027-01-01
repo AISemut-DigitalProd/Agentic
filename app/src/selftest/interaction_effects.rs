@@ -2,89 +2,92 @@ use agentic_core::tools::tool_call_to_action;
 use serde_json::{Value, json};
 use tauri::Webview;
 
-use super::action_cases::check;
+use super::action_cases::{CANVAS_CENTER_CLICK_JS, check, fixture_center, fixture_drag};
 use super::executor_driver::ExecutorDriver;
 use crate::bridge::eval;
 
 pub(super) const RESET_JS: &str = "window.resetFixture()";
 
-pub(super) type EffectCase = (&'static str, Value, &'static str, &'static str);
+pub(super) type EffectCase = (&'static str, Value, &'static str, String);
 
-pub(super) fn effect_cases() -> Vec<EffectCase> {
-    vec![
+pub(super) async fn effect_cases(webview: &Webview) -> Result<Vec<EffectCase>, String> {
+    eval(webview, RESET_JS).await?;
+    let (pad_x, pad_y) = fixture_center(webview, "pad").await?;
+    let (drag, dragged) = fixture_drag(webview).await?;
+    Ok(vec![
         (
             "c04_type_input",
             json!({"action": "type", "selector": "#text-input", "text": "halo"}),
             "document.getElementById('text-input').value==='halo'",
-            "typed",
+            "typed".into(),
         ),
         (
             "c04_type_contenteditable",
             json!({"action": "type", "selector": "#editable", "text": "halo"}),
             "document.getElementById('editable').textContent==='halo'",
-            "typed into contenteditable",
+            "typed into contenteditable".into(),
         ),
         (
             "c05_hover",
             json!({"action": "hover", "selector": "#menu"}),
             "document.getElementById('menu').classList.contains('open')",
-            "hovered #menu",
+            "hovered #menu".into(),
         ),
         (
             "c06_drag",
-            json!({"action": "drag", "selector": "#box-a", "to_x": 325, "to_y": 35}),
+            drag,
             "window.dragLog.down==='box-a'&&window.dragLog.up==='box-b'",
-            "dragged (225,35) -> (325,35)",
+            dragged,
         ),
         (
             "c07_scroll",
             json!({"action": "scroll", "dy": 700}),
             "Math.round(window.scrollY)===700",
-            "scrolled 700",
+            "scrolled 700".into(),
         ),
         (
             "c08_select",
             json!({"action": "select", "selector": "#color", "text": "blue"}),
             "document.getElementById('color').value==='blue'",
-            "typed",
+            "typed".into(),
         ),
         (
             "c08_check",
             json!({"action": "check", "selector": "#agree"}),
             "document.getElementById('agree').checked",
-            "checked",
+            "checked".into(),
         ),
         (
             "c09_press_enter",
             json!({"action": "press", "selector": "#key-input", "key": "Enter"}),
             "window.keyLog.indexOf('Enter')>=0",
-            "shortcut Enter",
+            "shortcut Enter".into(),
         ),
         (
             "c09_shortcut_ctrl_a",
             json!({"action": "shortcut", "selector": "#key-input", "keys": "ctrl+a"}),
             "window.keyLog.indexOf('ctrl+a')>=0",
-            "shortcut ctrl+a",
+            "shortcut ctrl+a".into(),
         ),
         (
             "c09_direct_escape",
             tool_call_to_action("escape", &json!({"selector": "#key-input"})),
             "window.keyLog.indexOf('Escape')>=0",
-            "shortcut Escape",
+            "shortcut Escape".into(),
         ),
         (
             "click_xy_canvas",
-            json!({"action": "click_xy", "x": 250, "y": 150}),
-            "JSON.stringify(window.canvasClicks)==='[[50,50]]'",
-            "clicked (250,150) on <canvas>",
+            json!({"action": "click_xy", "x": pad_x, "y": pad_y}),
+            CANVAS_CENTER_CLICK_JS,
+            format!("clicked ({pad_x},{pad_y}) on <canvas>"),
         ),
         (
             "eval_js_returns_value",
             json!({"action": "eval_js", "code": "return 1+1"}),
             "true",
-            "2",
+            "2".into(),
         ),
-    ]
+    ])
 }
 
 pub(super) async fn effect_case(

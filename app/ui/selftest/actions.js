@@ -11,6 +11,7 @@ const byId = (id) => document.getElementById(id);
 window.resetFixture = () => {
   window.dblCount = 0;
   window.canvasClicks = [];
+  window.drawEvents = [];
   window.targetClicks = [];
   window.dragLog = {};
   window.keyLog = [];
@@ -41,6 +42,9 @@ byId('counter-btn').addEventListener('dblclick', () => {
   window.dblCount += 1;
 });
 byId('menu').addEventListener('mouseover', () => byId('menu').classList.add('open'));
+for (const type of ['pointerdown', 'pointermove', 'pointerup']) {
+  byId('pad').addEventListener(type, () => window.drawEvents.push(type));
+}
 const padContext = byId('pad').getContext('2d');
 padContext.fillStyle = '#000';
 padContext.font = 'bold 34px sans-serif';

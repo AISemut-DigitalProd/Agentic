@@ -1,16 +1,13 @@
-#[cfg(not(target_os = "macos"))]
 use std::fs;
 use std::path::PathBuf;
 
 use agentic_core::llm::RamMonitor;
-#[cfg(not(target_os = "macos"))]
 use agentic_core::llm::parse_meminfo_available_mb;
 
 pub const MEMINFO_PATH: &str = "/proc/meminfo";
 
 #[derive(Debug, Clone)]
 pub struct ProcMemInfo {
-    #[cfg_attr(target_os = "macos", allow(dead_code))]
     path: PathBuf,
 }
 
@@ -31,13 +28,11 @@ impl Default for ProcMemInfo {
 }
 
 impl RamMonitor for ProcMemInfo {
-    #[cfg(target_os = "macos")]
     fn free_mb(&self) -> Option<u64> {
-        agentic_core::llm::MeminfoRam.free_mb()
-    }
-
-    #[cfg(not(target_os = "macos"))]
-    fn free_mb(&self) -> Option<u64> {
+        #[cfg(target_os = "macos")]
+        if self.path == std::path::Path::new(MEMINFO_PATH) {
+            return agentic_core::llm::MeminfoRam.free_mb();
+        }
         let text = fs::read_to_string(&self.path).ok()?;
         parse_meminfo_available_mb(&text)
     }

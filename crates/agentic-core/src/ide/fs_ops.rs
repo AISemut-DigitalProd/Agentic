@@ -50,12 +50,45 @@ pub fn safe_resolve(workspace: &Path, rel_path: &str) -> Result<PathBuf, String>
         }
     }
     let joined = workspace.join(rel);
-    if let (Ok(base), Ok(canon)) = (workspace.canonicalize(), joined.canonicalize())
-        && !canon.starts_with(&base)
-    {
-        return Err("Symlink escapes workspace root.".into());
+    let base = workspace.canonicalize().map_err(|e| e.to_string())?;
+    // New files may have missing parents. Check the nearest existing ancestor.
+    for ancestor in joined.ancestors() {
+        match ancestor.symlink_metadata() {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(e) => return Err(e.to_string()),
+            Ok(_) => {
+                if !ancestor.canonicalize().map_err(|e| e.to_string())?.starts_with(&base) {
+                    return Err("Symlink escapes workspace root.".into());
+                }
+                break;
+            }
+        }
     }
     Ok(joined)
+}
+
+fn prepare_destination(workspace: &Path, path: &str) -> Result<PathBuf, String> {
+    let full = safe_resolve(workspace, path)?;
+    if let Some(parent) = full.parent() {
+        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    Ok(full)
+}
+
+pub fn create_file_exclusive(workspace: &Path, path: &str) -> Result<(), String> {
+    let dst = prepare_destination(workspace, path)?;
+    fs::File::create_new(dst).map(drop).map_err(|e| format!("Cannot create {path}: {e}"))
+}
+
+pub fn rename_file_exclusive(workspace: &Path, from: &str, to: &str) -> Result<(), String> {
+    let src = safe_resolve(workspace, from)?;
+    if !src.symlink_metadata().map_err(|e| e.to_string())?.is_file() {
+        return Err("Only regular files can be renamed.".into());
+    }
+    let dst = prepare_destination(workspace, to)?;
+    // Creating the second name is exclusive even if another writer races us.
+    fs::hard_link(&src, dst).map_err(|e| format!("Cannot rename to {to}: {e}"))?;
+    fs::remove_file(src).map_err(|e| format!("Both names exist. Cannot remove {from}: {e}"))
 }
 
 pub fn list_tree(workspace: &Path, max_entries: usize) -> Vec<TreeNode> {

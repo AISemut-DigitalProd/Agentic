@@ -1,10 +1,13 @@
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;flex-shrink:0;min-height:52px}
+.topbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 14px;flex-shrink:0;min-height:52px}
 .topbar-group{display:flex;align-items:center;gap:8px;min-width:0}
+.topbar-model{flex:1 1 auto}
+.topbar-actions,.topbar-view{max-width:100%;flex-wrap:wrap}
 .pill{display:inline-flex;align-items:center;gap:6px;max-width:220px;padding:5px 12px;border-radius:var(--pill);color:var(--fg-2);font-size:13px;transition:background .12s,color .12s}
+.topbar-model .pill{min-width:0}
 .pill:hover{background:var(--hover);color:var(--fg)}
 .pill svg{flex-shrink:0;color:var(--dim)}
 .pill-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#cliBadge{padding:2px 10px;border-radius:var(--pill);background:var(--acc-soft);color:var(--acc);font-size:11px;font-weight:600;white-space:nowrap}
+#cliBadge{min-width:0;overflow:hidden;text-overflow:ellipsis;padding:2px 10px;border-radius:var(--pill);background:var(--acc-soft);color:var(--acc);font-size:11px;font-weight:600;white-space:nowrap}
 .status-pill{display:inline-flex;align-items:center;gap:7px;max-width:150px;padding:4px 10px;border-radius:var(--pill);background:transparent;color:var(--dim);font-size:12px;white-space:nowrap}
 .status-pill #agentState{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .status-dot{width:7px;height:7px;border-radius:50%;background:var(--faint);flex-shrink:0}
@@ -19,7 +22,16 @@
 .seg-btn{padding:3px 12px;border-radius:var(--pill);color:var(--dim);font-size:12px;white-space:nowrap;transition:background .12s,color .12s}
 .seg-btn:hover{color:var(--fg)}
 .seg-btn:active{background:var(--active)}
-@media (max-width:520px){
-  .status-pill{max-width:96px}
+@media (max-width:640px){
+  .topbar{gap:6px 10px;padding:8px 12px;border-bottom:1px solid var(--line)}
+  .topbar-group{gap:4px}
+  .topbar-model{flex-basis:0}
+  .topbar-model .pill{padding-inline:6px}
+  .topbar-view{flex-basis:100%;padding-top:5px;border-top:1px solid var(--line)}
+  .topbar-view .status-pill{margin-inline-end:auto}
   .seg-btn{padding:3px 8px}
+}
+
+@media (min-width:360px) and (max-width:520px){
+  #agentEstop span{display:inline}
 }

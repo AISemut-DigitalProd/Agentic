@@ -1,5 +1,7 @@
 use serde_json::{Value, json};
 
+use super::action_cases::CANVAS_CENTER_CLICK_JS;
+
 pub struct ActionSpec {
     pub name: &'static str,
     pub action: Value,
@@ -14,7 +16,7 @@ fn spec(name: &'static str, action: Value, effect: &'static str) -> ActionSpec {
     }
 }
 
-pub fn action_specs() -> Vec<ActionSpec> {
+pub fn action_specs((pad_x, pad_y): (i64, i64), drag: Value) -> Vec<ActionSpec> {
     let click_counter = json!({"action": "click", "selector": "#counter-btn"});
     vec![
         spec(
@@ -29,8 +31,8 @@ pub fn action_specs() -> Vec<ActionSpec> {
         ),
         spec(
             "click_xy",
-            json!({"action": "click_xy", "x": 250, "y": 150}),
-            "JSON.stringify(window.canvasClicks)==='[[50,50]]'",
+            json!({"action": "click_xy", "x": pad_x, "y": pad_y}),
+            CANVAS_CENTER_CLICK_JS,
         ),
         spec(
             "hover",
@@ -39,7 +41,7 @@ pub fn action_specs() -> Vec<ActionSpec> {
         ),
         spec(
             "drag",
-            json!({"action": "drag", "selector": "#box-a", "to_x": 325, "to_y": 35}),
+            drag,
             "window.dragLog.down==='box-a'&&window.dragLog.up==='box-b'",
         ),
         spec(
@@ -71,6 +73,16 @@ pub fn action_specs() -> Vec<ActionSpec> {
             "check",
             json!({"action": "check", "selector": "#agree"}),
             "document.getElementById('agree').checked===true",
+        ),
+        spec(
+            "fill_form",
+            json!({"action":"fill_form","fields":[{"selector":"#text-input","value":"Mochi"},{"selector":"#key-input","value":"Ready"}]}),
+            "document.getElementById('text-input').value==='Mochi' && document.getElementById('key-input').value==='Ready'",
+        ),
+        spec(
+            "draw",
+            json!({"action":"draw","selector":"#pad","points":[{"x":10,"y":12},{"x":30,"y":35},{"x":50,"y":55}]}),
+            "window.drawEvents.join(',')==='pointerdown,pointermove,pointerup'",
         ),
         spec(
             "batch",

@@ -76,14 +76,17 @@ fn systemd_scope_caps_memory_and_one_cpu() {
 #[test]
 fn auto_mode_prefers_bwrap_then_docker_and_never_runs_unsandboxed() {
     let both = Availability {
+        seatbelt: false,
         bwrap: true,
         docker: true,
     };
     let docker_only = Availability {
+        seatbelt: false,
         bwrap: false,
         docker: true,
     };
     let none = Availability {
+        seatbelt: false,
         bwrap: false,
         docker: false,
     };

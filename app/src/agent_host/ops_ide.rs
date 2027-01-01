@@ -33,7 +33,11 @@ pub fn resolve_workspace(paths: &AppPaths) -> PathBuf {
 }
 
 fn ide_shadow(paths: &AppPaths, workspace: &PathBuf) -> ShadowCheckpoints {
-    ShadowCheckpoints::new(paths.shadow_dir().join("ide"), workspace.clone(), Box::new(CliGit))
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    let mut hash = DefaultHasher::new();
+    workspace.hash(&mut hash);
+    let dir = paths.shadow_dir().join("ide").join(format!("{:016x}", hash.finish()));
+    ShadowCheckpoints::new(dir, workspace.clone(), Box::new(CliGit))
 }
 
 pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
@@ -95,40 +99,58 @@ fn set_workspace(app: &AppHandle, payload: &Value) {
     emit_page(app, Some(format!("Opened workspace: {}", settings.ide_workspace_dir)), None);
 }
 
+pub(super) fn checked_workspace(app: &AppHandle, payload: &Value) -> Option<PathBuf> {
+    let ws = resolve_workspace(&app.state::<AppState>().paths);
+    if payload["workspace"].as_str() == ws.to_str() && ws.to_str().is_some() {
+        return Some(ws);
+    }
+    emit(app, "ideFileSaved", json!({
+        "ok": false, "workspace": payload["workspace"], "path": payload["path"],
+        "requestId": payload["requestId"], "error": "Workspace changed. Reopen the project and retry."
+    }));
+    None
+}
+
 fn read_file(app: &AppHandle, payload: &Value) {
     let rel = payload["path"].as_str().unwrap_or_default();
-    let ws = resolve_workspace(&app.state::<AppState>().paths);
+    let Some(ws) = checked_workspace(app, payload) else { return };
     let body = match read_file_text(&ws, rel) {
-        Ok(file) => json!({ "ok": true, "file": file }),
-        Err(err) => json!({ "ok": false, "path": rel, "error": err }),
+        Ok(file) => json!({ "ok": true, "workspace": ws, "file": file }),
+        Err(err) => json!({ "ok": false, "workspace": ws, "path": rel, "error": err }),
     };
     emit(app, "ideFileLoaded", body);
 }
 
 fn save_file(app: &AppHandle, payload: &Value) {
+    let Some(ws) = checked_workspace(app, payload) else { return };
     let rel = payload["path"].as_str().unwrap_or_default();
-    let content = payload["content"].as_str().unwrap_or_default();
     let paths = app.state::<AppState>().paths.clone();
-    let ws = resolve_workspace(&paths);
-    let Ok(full) = safe_resolve(&ws, rel) else {
-        return emit(app, "ideFileSaved", json!({ "ok": false, "path": rel, "error": "Invalid file path." }));
-    };
-    let shadow = ide_shadow(&paths, &ws);
-    let step = shadow.next_checkpoint_step(IDE_RUN_ID);
-    let _ = shadow.checkpoint_before_step(IDE_RUN_ID, step, &[full]);
-    match write_file_text(&ws, rel, content) {
-        Ok(_) => {
-            emit(app, "ideFileSaved", json!({ "ok": true, "path": rel, "step": step }));
-            emit_page(app, Some(format!("Saved {rel} (Shadow checkpoint #{step})")), None);
+    let result = (|| -> Result<_, String> {
+        let content = payload["content"].as_str().ok_or("Missing file content.")?;
+        let current = read_file_text(&ws, rel)?;
+        if payload["original"].as_str() != Some(&current.content) {
+            return Err("File changed on disk. Copy your draft and reopen the file before saving.".into());
         }
-        Err(err) => emit(app, "ideFileSaved", json!({ "ok": false, "path": rel, "error": err })),
+        let full = safe_resolve(&ws, rel)?;
+        let shadow = ide_shadow(&paths, &ws);
+        let step = shadow.next_checkpoint_step(IDE_RUN_ID);
+        shadow.checkpoint_before_step(IDE_RUN_ID, step, &[full]).map_err(|e| e.to_string())?;
+        write_file_text(&ws, rel, content)?;
+        Ok(step)
+    })();
+    emit(app, "ideFileSaved", json!({
+        "ok": result.is_ok(), "workspace": ws, "requestId": payload["requestId"],
+        "path": rel, "error": result.as_ref().err()
+    }));
+    if let Ok(step) = result {
+        emit_page(app, Some(format!("Saved {rel} (Shadow checkpoint #{step})")), None);
     }
 }
 
 fn rollback(app: &AppHandle, payload: &Value) {
     let step = payload["step"].as_u64().unwrap_or(0) as u32;
     let paths = app.state::<AppState>().paths.clone();
-    let ws = resolve_workspace(&paths);
+    let Some(ws) = checked_workspace(app, payload) else { return };
     let shadow = ide_shadow(&paths, &ws);
     let target = if step > 0 { step } else { shadow.checkpointed_steps(IDE_RUN_ID).last().map_or(0, |c| c.step) };
     if target == 0 {
@@ -137,7 +159,7 @@ fn rollback(app: &AppHandle, payload: &Value) {
     match shadow.rollback_to_step(IDE_RUN_ID, target) {
         Ok(report) => {
             let count = report.restored.len() + report.removed.len();
-            emit(app, "ideRolledBack", json!({ "ok": true, "step": target, "restored": report.restored }));
+            emit(app, "ideRolledBack", json!({ "ok": true, "workspace": ws, "step": target, "restored": report.restored }));
             emit_page(app, Some(format!("Shadow rolled back to step #{target} ({count} file(s)).")), None);
         }
         Err(err) => emit_page(app, None, Some(format!("Rollback failed: {err}"))),
@@ -151,7 +173,7 @@ fn diff_text(app: &AppHandle, payload: &Value) {
     let title = payload["title"].as_str().unwrap_or("Diff Preview");
     let diff = compute_line_diff(original, proposed);
     emit(app, "ideProposal", json!({
-        "ok": true, "path": path, "title": title,
+        "ok": true, "workspace": payload["workspace"], "path": path, "title": title,
         "original": original, "proposed": proposed, "diff": diff,
     }));
 }
@@ -162,7 +184,8 @@ fn run_terminal(app: &AppHandle, payload: &Value) {
         return;
     }
     let paths = app.state::<AppState>().paths.clone();
-    let ws = resolve_workspace(&paths);
+    let Some(ws) = checked_workspace(app, payload) else { return };
+    let workspace = ws.clone();
     let settings = load_settings(&paths);
     let requested = configured_mode(&settings.python_mode);
     let app = app.clone();
@@ -178,10 +201,11 @@ fn run_terminal(app: &AppHandle, payload: &Value) {
         })
         .await
         .unwrap_or_else(|e| Err(e.to_string()));
-        let body = match res {
+        let mut body = match res {
             Ok(val) => val,
             Err(err) => json!({ "ok": false, "stderr": err }),
         };
+        body["workspace"] = json!(workspace);
         emit(&app, "ideTerminalResult", body);
     });
 }

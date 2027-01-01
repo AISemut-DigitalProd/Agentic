@@ -14,3 +14,12 @@
 .orc-msg{padding:9px 11px;border-radius:8px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
 .orc-msg-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
 .orc-pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;line-height:1.5;color:var(--fg)}
+
+.hh-routines, .hh-routine { display: grid; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.hh-routines { padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
+.hh-routine { background: var(--surface-2); border-radius: var(--r-sm); padding: 12px; }
+.hh-schedule { gap: 12px; align-items: flex-end; }
+.hh-schedule label { display: grid; gap: 5px; flex: 1 1 165px; min-width: 0; font-size: 12px; }
+.hh-schedule label.hh-prompt { flex-basis: 100%; }
+.hh-schedule :is(input, select, textarea) { min-width: 0; width: 100%; box-sizing: border-box; }
+.hh-schedule textarea { resize: vertical; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg); color: var(--fg); font: inherit; }

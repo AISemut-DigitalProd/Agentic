@@ -20,19 +20,19 @@ fn form_with_locale(locale: &str) -> SettingsForm {
 }
 
 #[test]
-fn saved_locale_defaults_to_indonesian() {
+fn saved_locale_defaults_to_english() {
     let settings = AgentSettings::default();
     assert_eq!(settings.agent_locale, DEFAULT_LOCALE_CODE);
-    assert_eq!(saved_locale(&settings), Locale::Indonesian);
+    assert_eq!(saved_locale(&settings), Locale::English);
 }
 
 #[test]
-fn unknown_saved_codes_fall_back_to_indonesian() {
+fn unknown_saved_codes_fall_back_to_english() {
     let settings = AgentSettings {
         agent_locale: "zz".into(),
         ..AgentSettings::default()
     };
-    assert_eq!(saved_locale(&settings), Locale::Indonesian);
+    assert_eq!(saved_locale(&settings), Locale::English);
 }
 
 #[test]
@@ -50,7 +50,7 @@ fn the_form_saves_a_known_locale_and_ignores_unknown_ones() {
 #[test]
 fn the_view_lists_locales_and_the_saved_choice() {
     let view = settings_view(&AgentSettings::default(), &Secrets::default());
-    assert_eq!(view.locale, "id");
+    assert_eq!(view.locale, "en");
     assert_eq!(view.locales, locale_codes());
     assert_eq!(normalize_locale_code("EN-us"), Some("en"));
 }
@@ -65,7 +65,10 @@ fn applying_the_saved_locale_translates_catalog_text() {
     assert_eq!(active_locale(), Locale::English);
     assert_eq!(localize(RUNNING_STATUS), RUNNING_STATUS);
 
-    apply_saved_locale(&AgentSettings::default());
+    apply_saved_locale(&AgentSettings {
+        agent_locale: "id".into(),
+        ..AgentSettings::default()
+    });
     assert_eq!(active_locale(), Locale::Indonesian);
     assert_eq!(localize(RUNNING_STATUS), INDONESIAN_RUNNING);
     assert_eq!(localize("not in the catalog"), "not in the catalog");

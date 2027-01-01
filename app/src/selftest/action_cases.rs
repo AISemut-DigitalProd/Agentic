@@ -22,13 +22,22 @@ const RESTORE_MOTION_JS: &str = "window.matchMedia=window.nativeMatchMedia;true"
 const VIEWPORT_JS: &str = "innerWidth+'x'+innerHeight";
 const BATCH_RESULT: &str =
     "1:clicked #counter-btn | 2:clicked #counter-btn | 3:clicked #counter-btn";
+pub(super) const CANVAS_CENTER_CLICK_JS: &str = "window.canvasClicks.length === 1 && window.canvasClicks[0].every(n => Math.abs(n - 50) <= 1)";
 
 pub async fn run(app: &AppHandle, report: &mut Report) {
     let webview = match open_actions_fixture(app).await {
         Ok(webview) => webview,
         Err(error) => return report.record("actions_setup", Err(error)),
     };
-    let specs = action_specs();
+    let pad = match fixture_center(&webview, "pad").await {
+        Ok(point) => point,
+        Err(error) => return report.record("actions_setup", Err(error)),
+    };
+    let (drag, _) = match fixture_drag(&webview).await {
+        Ok(drag) => drag,
+        Err(error) => return report.record("actions_setup", Err(error)),
+    };
+    let specs = action_specs(pad, drag);
     let covered = JS_ACTIONS
         .iter()
         .all(|a| specs.iter().any(|s| s.name == *a));
@@ -52,6 +61,32 @@ pub async fn open_actions_fixture(app: &AppHandle) -> Result<Webview, String> {
     let webview = active_webview(app).ok_or("actions tab missing")?;
     wait_until_loaded(&webview, &url).await?;
     Ok(webview)
+}
+
+pub(super) async fn fixture_center(webview: &Webview, id: &str) -> Result<(i64, i64), String> {
+    let id_arg = json!(id);
+    let js = format!(
+        "(() => {{
+            const rect = document.getElementById({id_arg}).getBoundingClientRect();
+            return [Math.round(rect.left + rect.width / 2), Math.round(rect.top + rect.height / 2)];
+        }})()"
+    );
+    serde_json::from_value(eval(webview, &js).await?)
+        .map_err(|error| format!("invalid center for {id}: {error}"))
+}
+
+pub(super) async fn fixture_drag(webview: &Webview) -> Result<(Value, String), String> {
+    eval(
+        webview,
+        "document.getElementById('box-a').scrollIntoView({block: 'center'}); true",
+    )
+    .await?;
+    let (from_x, from_y) = fixture_center(webview, "box-a").await?;
+    let (to_x, to_y) = fixture_center(webview, "box-b").await?;
+    Ok((
+        json!({"action": "drag", "selector": "#box-a", "to_x": to_x, "to_y": to_y}),
+        format!("dragged ({from_x},{from_y}) -> ({to_x},{to_y})"),
+    ))
 }
 
 pub async fn run_action(webview: &Webview, action: &Value, mode: &str) -> Result<Value, String> {

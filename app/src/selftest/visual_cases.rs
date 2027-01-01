@@ -5,7 +5,7 @@ use serde_json::json;
 use tauri::{AppHandle, Webview};
 
 use super::Report;
-use super::action_cases::{check, open_actions_fixture};
+use super::action_cases::{CANVAS_CENTER_CLICK_JS, check, fixture_center, open_actions_fixture};
 use super::executor_driver::ExecutorDriver;
 use crate::bridge::{eval, snapshot_jpeg};
 
@@ -14,7 +14,6 @@ const JPEG_MAGIC: [u8; 2] = [0xFF, 0xD8];
 const SAVED_PREFIX: &str = "Screenshot saved to ";
 const SAVED_SUFFIX: &str = " (no vision model";
 const JPEG_DATA_URL: &str = "data:image/jpeg;base64,";
-const CANVAS_CENTER: (u32, u32) = (250, 150);
 const CANVAS_LABEL: &str = "TAP";
 const OCR_SLACK: i64 = 30;
 const RED_CIRCLE: &str = "- red circle center (";
@@ -141,13 +140,10 @@ async fn inspect_then_click(app: &AppHandle, webview: &Webview) -> Result<(), St
         .and_then(|u| u.as_str())
         .is_some_and(|u| u.starts_with(JPEG_DATA_URL));
     check(has_jpeg && observation.verified, "no JPEG attachment")?;
-    let (x, y) = CANVAS_CENTER;
+    let (x, y) = fixture_center(webview, "pad").await?;
     driver
         .complete(&json!({"action": "click_xy", "x": x, "y": y}))
         .await?;
-    let clicks = eval(webview, "JSON.stringify(window.canvasClicks)").await?;
-    check(
-        clicks == json!("[[50,50]]"),
-        &format!("canvas clicks {clicks}"),
-    )
+    let hit = eval(webview, CANVAS_CENTER_CLICK_JS).await?;
+    check(hit == json!(true), &format!("missed canvas center ({x},{y})"))
 }

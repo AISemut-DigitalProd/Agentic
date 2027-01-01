@@ -22,8 +22,8 @@ const MOCHI_PILOT = {
   btn: null,
   banner: null,
   mount() {
-    const topRight = document.querySelectorAll('.topbar-group')[1];
-    if (topRight && !document.getElementById('pilotToggleBtn')) {
+    const actions = document.querySelector('.topbar-actions');
+    if (actions && !document.getElementById('pilotToggleBtn')) {
       const btn = document.createElement('button');
       btn.id = 'pilotToggleBtn';
       btn.type = 'button';
@@ -31,7 +31,7 @@ const MOCHI_PILOT = {
       btn.title = 'Toggle MochiPilot full desktop, file, terminal, MCP & editor mode (Shift+Cmd+K)';
       btn.innerHTML = uiIcon('target', 14) + '<span>Pilot</span>';
       btn.onclick = () => send({ op: 'pilotToggle' });
-      topRight.prepend(btn);
+      actions.prepend(btn);
       this.btn = btn;
     }
     const anchor = document.getElementById('handoffBanner');

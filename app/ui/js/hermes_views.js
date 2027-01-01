@@ -63,16 +63,7 @@ function hhRenderBots(state) {
         '</div>' +
       '</div>' +
       '<div class="pg-meta">Model: ' + escHtml(b.model || 'Auto') + ' · Channels: ' + escHtml((b.channels || []).join(', ') || 'none') + '</div>' +
-      ((b.routines || []).length ? '<div class="orc-row">' + b.routines.map(r =>
-        '<span class="pg-badge info">' + escHtml(r.name + ' [' + r.cronExpr + ']') + '</span>' +
-        '<button class="btn sm" data-rt-run="' + escHtml(b.id) + ':' + escHtml(r.id) + '">Run Now</button>'
-      ).join(' ') + '</div>' : '') +
-      '<div class="orc-row">' +
-        '<input data-rt-name="' + escHtml(b.id) + '" placeholder="Routine name" style="width:130px" />' +
-        '<input data-rt-cron="' + escHtml(b.id) + '" placeholder="daily:07:30 / every:30m" style="width:150px" />' +
-        '<input data-rt-prompt="' + escHtml(b.id) + '" placeholder="24/7 routine prompt..." style="flex:1" />' +
-        '<button class="btn sm" data-rt-add="' + escHtml(b.id) + '">+ Routine</button>' +
-      '</div>' +
+      hhRoutines(b, state) +
     '</div>'
   ).join('');
   const feed = (bots.bus || []).slice().reverse().slice(0, 30).map(m =>
@@ -162,4 +153,49 @@ function hhRenderPersona(state) {
     '<div class="pg-section">MEMORY.md (Long-Term Curated Memory)</div><textarea class="orc-ta" id="hh-p-mem">' + escHtml(p.memory) + '</textarea>' +
     '<div class="pg-section">USER.md (User Profile & Preferences)</div><textarea class="orc-ta" id="hh-p-user">' + escHtml(p.user) + '</textarea>' +
   '</div>';
+}
+
+function hhRoutines(bot, state) {
+  const draft = state.routineDrafts.get(bot.id) || {};
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const when = seconds => seconds ? new Date(seconds * 1000).toLocaleString() : '—';
+  const channels = (state.gateway?.channels || []).filter(c => c.enabled);
+  const missing = draft.targetChannel && !channels.some(c => c.id === draft.targetChannel);
+  const rows = (bot.routines || []).map(rt => {
+    const running = rt.lastStatus === 'Running';
+    const status = rt.lastStatus || 'Never run';
+    const color = running ? 'info' : status === 'Completed' ? 'ok' : rt.lastStatus ? 'danger' : '';
+    const next = state.stopped ? 'E-Stop active' : !rt.enabled ? 'Paused' :
+      !bot.botMode247 ? 'On demand' : when(rt.nextRunAt);
+    return `<div class="hh-routine" data-rt-id="${escHtml(rt.id)}">
+      <div class="orc-row"><strong>${escHtml(rt.name)}</strong>
+        <span class="pg-badge ${color}">${escHtml(status)}</span></div>
+      <div class="pg-meta">${escHtml(rt.cronExpr)} · ${escHtml(rt.targetChannel || 'Bot bus only')} · Next ${escHtml(next)}</div>
+      <div class="pg-meta">Last attempt ${when(rt.lastRunAt)} · Last success ${when(rt.lastSuccessAt)}</div>
+      <div class="orc-row">
+        <button class="btn sm" data-rt-action="run" ${state.stopped || running ? 'disabled' : ''}>Run now</button>
+        <button class="btn sm" data-rt-action="toggle">${rt.enabled ? 'Pause' : 'Resume'}</button>
+        <button class="btn sm" data-rt-action="edit">Edit</button>
+        <button class="btn sm" data-rt-action="delete">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+  return `<section class="hh-routines" data-rt-bot="${escHtml(bot.id)}">
+    <div class="orc-row"><strong>Routines</strong><span class="pg-meta">${escHtml(zone)}</span></div>
+    ${rows}
+    <form class="hh-schedule orc-row">
+      <label>Name<input required name="name" value="${escHtml(draft.name)}" placeholder="Morning report"></label>
+      <label>Schedule<input required name="cronExpr" value="${escHtml(draft.cronExpr)}" placeholder="daily:07:30 or every:30m"></label>
+      <label>Send to<select name="targetChannel">
+        <option value="">Bot bus only</option>
+        ${missing ? `<option selected value="${escHtml(draft.targetChannel)}">Unavailable · choose another</option>` : ''}
+        ${channels.map(c => `<option value="${escHtml(c.id)}" ${draft.targetChannel === c.id ? 'selected' : ''}>${escHtml(c.label || c.id)} · ${escHtml(c.id)}</option>`).join('')}
+      </select></label>
+      <label class="hh-prompt">Prompt<textarea name="prompt" rows="2" required placeholder="What should this bot do?">${escHtml(draft.prompt)}</textarea></label>
+      <div class="orc-row"><button class="btn primary sm">${draft.id ? 'Save changes' : 'Add routine'}</button>
+        ${draft.id ? '<button type="button" class="btn sm" data-rt-cancel>Cancel</button>' : ''}
+        <span class="pg-meta">Minimum interval 30 seconds · ${bot.botMode247 ? 'Local time' : 'Enable 24/7 for automatic runs'}</span>
+      </div>
+    </form>
+  </section>`;
 }
