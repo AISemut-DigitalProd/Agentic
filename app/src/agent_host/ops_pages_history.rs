@@ -3,7 +3,7 @@ use serde_json::{Value, json};
 use tauri::AppHandle;
 
 use super::panel_ui::emit;
-use super::thread_ops::{delete_thread, load_thread, prompt_journal, thread_summaries};
+use super::thread_ops::{delete_thread, load_thread, prompt_journal, thread_store, thread_summaries};
 use super::title_flow::rename_thread;
 
 const HISTORY_EVENT: &str = "histRender";
@@ -63,11 +63,15 @@ fn page(app: &AppHandle, payload: &Value) {
 }
 
 fn open(app: &AppHandle, payload: &Value) {
-    if let Some(id) = payload["id"].as_str() {
+    if let Some(id) = payload["id"].as_str().filter(|id| !id.is_empty()) {
         load_thread(app, id);
         return;
     }
-    if let Some(text) = payload["text"].as_str() {
+    if let Some(text) = payload["text"].as_str().filter(|text| !text.trim().is_empty()) {
+        if let Some(id) = thread_store(app).find_id_by_prompt(text) {
+            load_thread(app, &id);
+            return;
+        }
         emit(app, PROMPT_FILL_EVENT, text);
     }
 }

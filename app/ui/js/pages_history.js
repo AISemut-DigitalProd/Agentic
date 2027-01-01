@@ -32,18 +32,32 @@ function historyThreadRow(thread) {
   const row = pgRow(thread.title || 'Untitled conversation', meta, [threadDeleteButton(thread)], 'chat');
   row.classList.add('pg-click');
   row.onclick = () => {
+    if (window.agentCloseOutputPane) window.agentCloseOutputPane();
+    if (typeof setSidebarOpen === 'function') setSidebarOpen(false);
     send({ op: 'histOpen', id: String(thread.id) });
     window.plPane('agent');
   };
   return row;
 }
 
+function historyPromptReuseButton(prompt) {
+  return pgIconButton('send', 'Copy prompt to composer', e => {
+    e.stopPropagation();
+    window.histFillPrompt(prompt);
+  });
+}
+
 function historyPromptRow(prompt) {
   const preview = prompt.length > HISTORY_PROMPT_PREVIEW_LENGTH ? prompt.slice(0, HISTORY_PROMPT_PREVIEW_LENGTH) + '…' : prompt;
-  const row = pgRow(preview, null, [], 'send');
+  const row = pgRow(preview, null, [historyPromptReuseButton(prompt)], 'chat');
   row.classList.add('pg-click');
   row.title = prompt;
-  row.onclick = () => send({ op: 'histOpen', text: prompt });
+  row.onclick = () => {
+    if (window.agentCloseOutputPane) window.agentCloseOutputPane();
+    if (typeof setSidebarOpen === 'function') setSidebarOpen(false);
+    send({ op: 'histOpen', text: prompt });
+    window.plPane('agent');
+  };
   return row;
 }
 

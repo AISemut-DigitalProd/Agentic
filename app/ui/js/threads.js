@@ -18,7 +18,12 @@ function recentPromptButton(text) {
   btn.className = 'recent-prompt';
   btn.textContent = text;
   btn.title = text;
-  btn.onclick = () => fillPromptWith(text);
+  btn.onclick = () => {
+    closeOutputPane();
+    if (typeof setSidebarOpen === 'function') setSidebarOpen(false);
+    send({ op: 'histOpen', text: text });
+    if (window.plPane) window.plPane('agent');
+  };
   return btn;
 }
 
