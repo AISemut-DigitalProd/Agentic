@@ -95,3 +95,16 @@ function ideWireDiffAndDrawer(root, state, actions) {
     send({ op: 'ideTerminal', command: cmd });
   });
 }
+
+function ideRenderSymbolsBar(state) {
+  if (!state.symOpen) return '';
+  const rows = (state.symbols || []).map(s =>
+    '<div class="ide-diag-row" data-sym-jump="' + escHtml(s.path) + '" data-sym-line="' + s.line + '">' +
+      '<b>' + escHtml(s.path + ':' + s.line) + '</b><span class="pg-meta">' + escHtml(s.label) + '</span></div>'
+  ).join('');
+  return '<div class="ide-inline-bar">' +
+    '<input id="ide-sym-input" value="' + escHtml(state.symQuery) + '" placeholder="Jump to symbol or file (⌘P)..." />' +
+    '<button class="btn sm" id="ide-sym-close">Close</button></div>' +
+    '<div style="max-height:140px;overflow:auto;padding:4px 10px;border-bottom:1px solid var(--line)">' +
+    (rows || '<div class="pg-meta">No symbols matched.</div>') + '</div>';
+}

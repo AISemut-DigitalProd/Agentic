@@ -4,6 +4,7 @@ use agentic_core::gateway::channels::{
     GatewayChannel, GatewayHubConfig, PLATFORM_KINDS, load_hub_config, save_hub_config,
     validate_platform,
 };
+use agentic_core::gateway::inbound::is_routine_due;
 use agentic_core::gateway::webhook_server::{WebhookEvent, start_webhook_listener};
 use agentic_core::profiles::multi_bot::{BotProfile, BotRoutine, MultiBotStore};
 use tempfile::tempdir;
@@ -92,4 +93,9 @@ async fn multi_platform_gateway_webhook_and_multi_bot_bus_work() {
     let msg = store.post_bus("pikoo", "coder", "bus", "@coder check build status").unwrap();
     assert!(msg.to_bots.contains(&"coder".to_string()));
     store.release_lock("pikoo");
+
+    assert!(is_routine_due("every:30m", 1000, 1000 + 1800));
+    assert!(!is_routine_due("every:30m", 1000, 1000 + 600));
+    assert!(is_routine_due("daily:07:30", 0, 7 * 3600 + 30 * 60 + 10));
+    assert!(!is_routine_due("daily:07:30", 7 * 3600 + 30 * 60, 7 * 3600 + 30 * 60 + 20));
 }

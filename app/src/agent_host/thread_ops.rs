@@ -1,3 +1,5 @@
+use agentic_core::memory::{StateDb, honcho_store_message, load_honcho_config};
+use agentic_core::profiles::multi_bot::default_multi_bot_dir;
 use agentic_core::threads::{Journal, ThreadStore, ThreadSummary};
 use agentic_core::todo::TodoSnapshot;
 use agentic_core::ui_text::{SWITCH_WHILE_RUNNING, THREAD_NOT_FOUND};
@@ -69,8 +71,33 @@ pub fn persist_when_stopped(app: &AppHandle) -> bool {
     if stopped {
         persist_active_thread(app);
         upgrade_active_title(app);
+        index_latest_chat_turn(app);
     }
     stopped
+}
+
+fn index_latest_chat_turn(app: &AppHandle) {
+    let paths = app.state::<AppState>().paths.clone();
+    let msgs = app
+        .state::<AgentHost>()
+        .runtime()
+        .as_ref()
+        .map(|rt| rt.thread_messages())
+        .unwrap_or_default();
+    let last_user = msgs.iter().rev().find(|m| m["role"].as_str() == Some("user"))
+        .and_then(|m| m["content"].as_str()).unwrap_or_default();
+    let last_asst = msgs.iter().rev().find(|m| m["role"].as_str() == Some("assistant"))
+        .and_then(|m| m["content"].as_str()).unwrap_or_default();
+    if last_user.is_empty() && last_asst.is_empty() { return; }
+    let summary = format!("User: {}\nAssistant: {}", last_user.chars().take(400).collect::<String>(), last_asst.chars().take(800).collect::<String>());
+    let root = default_multi_bot_dir(&paths.data_dir);
+    let title: String = last_user.chars().take(60).collect();
+    let _ = StateDb::open(&root.join("state.db")).and_then(|db| db.insert("session", "mochi-main", &title, &summary, "chat"));
+    let mut honcho = load_honcho_config(&root.join("honcho.json"));
+    honcho.api_key = super::ops_extras::bot_daemon::read_hub_secret(&paths, "honcho:api_key", &honcho.api_key);
+    if honcho.enabled && honcho.backend == "honcho" {
+        tauri::async_runtime::spawn(async move { let _ = honcho_store_message(&honcho, "mochi-main", &summary).await; });
+    }
 }
 
 pub fn start_new_thread(app: &AppHandle) {

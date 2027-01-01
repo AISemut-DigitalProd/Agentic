@@ -103,6 +103,17 @@ function ideWireEditor(root, state, actions) {
   const ta = root.querySelector('#ide-ta');
   const gutter = root.querySelector('#ide-gutter');
   if (ta) {
+    if (state.pendingLine && state.pendingLine > 0) {
+      const target = state.pendingLine;
+      state.pendingLine = 0;
+      const lines = ta.value.split('\n');
+      let offset = 0;
+      for (let i = 0; i < Math.min(target - 1, lines.length); i++) offset += lines[i].length + 1;
+      ta.focus();
+      ta.setSelectionRange(offset, offset + (lines[target - 1]?.length || 0));
+      ta.scrollTop = Math.max(0, (target - 5) * 19.4);
+      if (gutter) gutter.scrollTop = ta.scrollTop;
+    }
     ta.addEventListener('scroll', () => { if (gutter) gutter.scrollTop = ta.scrollTop; });
     ta.addEventListener('input', () => {
       const active = state.tabs.find(t => t.path === state.activePath);
@@ -141,6 +152,14 @@ function ideWireEditor(root, state, actions) {
         state.inlineOpen = !state.inlineOpen;
         actions.render();
         root.querySelector('#ide-inline-input')?.focus();
+        return;
+      }
+      if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'p') {
+        ev.preventDefault();
+        state.symOpen = !state.symOpen;
+        actions.render();
+        if (state.symOpen) send({ op: 'ideSymbols', query: state.symQuery || '' });
+        root.querySelector('#ide-sym-input')?.focus();
         return;
       }
       if (ev.ctrlKey && ev.code === 'Space') {

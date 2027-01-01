@@ -1,3 +1,5 @@
+#[path = "bot_daemon.rs"]
+pub mod bot_daemon;
 #[path = "ops_hermes_hub.rs"]
 pub mod ops_hermes_hub;
 #[path = "ops_hermes_memory.rs"]

@@ -1,8 +1,13 @@
+use std::collections::HashSet;
+use std::fs;
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
+use regex::Regex;
 use serde::{Deserialize, Serialize};
+
+use crate::ide::safe_resolve;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct VerifyProfile {
@@ -152,4 +157,35 @@ pub fn condense_error_digest(output: &str) -> String {
     }
     let joined = picked.join("\n");
     joined.chars().take(2400).collect()
+}
+
+pub fn extract_error_file_snippets(workspace: &Path, digest: &str, max_files: usize) -> String {
+    let mut seen = HashSet::new();
+    let mut blocks = Vec::new();
+    let mut candidates: Vec<(String, usize)> = Vec::new();
+    for pat in [r#"File "([^"]+)", line (\d+)"#, r"([A-Za-z0-9_./-]+\.[A-Za-z0-9]+):(\d+)"] {
+        if let Ok(re) = Regex::new(pat) {
+            for cap in re.captures_iter(digest) {
+                if let (Some(p), Some(l)) = (cap.get(1), cap.get(2)) {
+                    candidates.push((p.as_str().to_string(), l.as_str().parse().unwrap_or(1)));
+                }
+            }
+        }
+    }
+    let prefix = workspace.to_string_lossy().to_string();
+    for (raw_path, line_no) in candidates {
+        let rel = raw_path.strip_prefix(&prefix).unwrap_or(&raw_path).trim_start_matches('/');
+        if !seen.insert((rel.to_string(), line_no / 20)) { continue; }
+        let Ok(full) = safe_resolve(workspace, rel) else { continue };
+        let Ok(text) = fs::read_to_string(&full) else { continue };
+        let lines: Vec<&str> = text.lines().collect();
+        let (start, end) = (line_no.saturating_sub(15).max(1), (line_no + 15).min(lines.len()));
+        let mut snippet = vec![format!("--- {rel} (around L{line_no}) ---")];
+        for idx in start..=end {
+            if let Some(l) = lines.get(idx - 1) { snippet.push(format!("{idx:4} | {l}")); }
+        }
+        blocks.push(snippet.join("\n"));
+        if blocks.len() >= max_files.clamp(1, 4) { break; }
+    }
+    blocks.join("\n\n")
 }

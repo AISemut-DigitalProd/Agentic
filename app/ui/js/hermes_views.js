@@ -63,7 +63,10 @@ function hhRenderBots(state) {
         '</div>' +
       '</div>' +
       '<div class="pg-meta">Model: ' + escHtml(b.model || 'Auto') + ' · Channels: ' + escHtml((b.channels || []).join(', ') || 'none') + '</div>' +
-      ((b.routines || []).length ? '<div class="pg-meta">Routines: ' + b.routines.map(r => escHtml(r.name + ' [' + r.cronExpr + ']')).join(' · ') + '</div>' : '') +
+      ((b.routines || []).length ? '<div class="orc-row">' + b.routines.map(r =>
+        '<span class="pg-badge info">' + escHtml(r.name + ' [' + r.cronExpr + ']') + '</span>' +
+        '<button class="btn sm" data-rt-run="' + escHtml(b.id) + ':' + escHtml(r.id) + '">Run Now</button>'
+      ).join(' ') + '</div>' : '') +
       '<div class="orc-row">' +
         '<input data-rt-name="' + escHtml(b.id) + '" placeholder="Routine name" style="width:130px" />' +
         '<input data-rt-cron="' + escHtml(b.id) + '" placeholder="daily:07:30 / every:30m" style="width:150px" />' +

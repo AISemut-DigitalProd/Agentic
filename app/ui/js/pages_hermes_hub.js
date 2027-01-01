@@ -120,6 +120,10 @@ function hhWire(host) {
       prompt: host.querySelector('[data-rt-prompt="' + id + '"]')?.value.trim()
     });
   }));
+  host.querySelectorAll('[data-rt-run]').forEach(b => b.addEventListener('click', () => {
+    const [botId, routineId] = (b.dataset.rtRun || '').split(':');
+    send({ op: 'hermesRoutineRunNow', botId, routineId });
+  }));
   host.querySelector('#hh-bus-form')?.addEventListener('submit', ev => {
     ev.preventDefault();
     const inp = host.querySelector('#hh-bus-msg');

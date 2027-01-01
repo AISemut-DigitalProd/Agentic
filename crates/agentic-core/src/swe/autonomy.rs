@@ -12,7 +12,8 @@ use serde::Deserialize;
 use super::ledger::{CycleRecord, SweLedgerStore, SweRunLedger, now_secs};
 use super::multi_patch::{FileEditOp, apply_multi_patch};
 use super::repo_map::{build_repo_map, format_repo_map};
-use super::verify_detect::{detect_verify_profile, run_verify_cmd};
+use super::verify_detect::{detect_verify_profile, extract_error_file_snippets, run_verify_cmd};
+use super::worktree_mgr::commit_thread_changes;
 use crate::ide::strip_code_fences;
 
 pub type SweBrainFuture = Pin<Box<dyn Future<Output = Result<String, String>> + Send>>;
@@ -43,48 +44,29 @@ where
 {
     let ws = Path::new(&ledger.workspace).to_path_buf();
     if !ws.is_dir() {
-        ledger.status = "failed".into();
-        ledger.last_error = format!("Workspace does not exist: {}", ws.display());
-        ledger.touch();
-        let _ = store.save(ledger);
-        on_update(ledger);
-        return Err(ledger.last_error.clone());
+        let err = format!("Workspace does not exist: {}", ws.display());
+        let _ = save_state(ledger, store, "failed", &err, &mut on_update);
+        return Err(err);
     }
     if ledger.verify_cmd.trim().is_empty() {
         let prof = detect_verify_profile(&ws);
         ledger.verify_cmd = if !prof.test_cmd.is_empty() { prof.test_cmd } else { prof.check_cmd };
     }
-    ledger.status = "running".into();
-    ledger.last_error.clear();
-    ledger.touch();
-    let _ = store.save(ledger);
-    on_update(ledger);
+    let _ = save_state(ledger, store, "running", "", &mut on_update);
 
     let deadline = Instant::now() + Duration::from_secs(ledger.max_minutes.clamp(1, 480) * 60);
-    let mut prev_err_hash: u64 = 0;
-    let mut repeat_err_count: u32 = 0;
+    let (mut prev_err_hash, mut repeat_err_count) = (0u64, 0u32);
 
     while ledger.current_cycle < ledger.max_cycles {
-        if cancel.load(Ordering::Relaxed) {
-            return save_state(ledger, store, "paused", "", &mut on_update);
-        }
-        if Instant::now() >= deadline {
-            return save_state(ledger, store, "paused", "Time budget reached; resume anytime.", &mut on_update);
-        }
+        if cancel.load(Ordering::Relaxed) { return save_state(ledger, store, "paused", "", &mut on_update); }
+        if Instant::now() >= deadline { return save_state(ledger, store, "paused", "Time budget reached; resume anytime.", &mut on_update); }
 
-        let cycle_no = ledger.current_cycle + 1;
-        let t0 = Instant::now();
-        let prefer_strong = repeat_err_count >= 1;
+        let (cycle_no, t0) = (ledger.current_cycle + 1, Instant::now());
         let prompt = build_cycle_prompt(&ws, ledger, cycle_no, repeat_err_count);
-
-        let raw = match brain.propose_cycle(prompt, prefer_strong).await {
+        let raw = match brain.propose_cycle(prompt, repeat_err_count >= 1).await {
             Ok(text) => text,
             Err(err) => {
-                ledger.status = "failed".into();
-                ledger.last_error = err.clone();
-                ledger.touch();
-                let _ = store.save(ledger);
-                on_update(ledger);
+                let _ = save_state(ledger, store, "failed", &err, &mut on_update);
                 return Err(err);
             }
         };
@@ -124,6 +106,10 @@ where
         });
 
         if verify_ok && (proposal.done || !ledger.verify_cmd.trim().is_empty()) {
+            if !ledger.branch.is_empty() {
+                let msg = format!("feat({}): {}", ledger.id, ledger.cycles.last().map_or("verified", |c| c.summary.as_str()));
+                let _ = commit_thread_changes(&ws, &msg);
+            }
             return save_state(ledger, store, "needs_review", "", &mut on_update);
         }
 
@@ -164,11 +150,18 @@ fn build_cycle_prompt(ws: &Path, ledger: &SweRunLedger, cycle_no: u32, repeats: 
         .map(|c| format!("- Cycle #{}: {} | verify_ok={} | {}", c.cycle, c.summary, c.verify_ok, c.verify_digest))
         .collect::<Vec<_>>()
         .join("\n");
+    let err_snippets = ledger
+        .cycles
+        .last()
+        .filter(|c| !c.verify_ok)
+        .map(|c| extract_error_file_snippets(ws, &c.verify_digest, 3))
+        .unwrap_or_default();
+    let snippet_block = if err_snippets.is_empty() { String::new() } else { format!("\n\nError File Context:\n{err_snippets}") };
     let replan = if repeats >= 1 {
         "\nIMPORTANT: The previous failure repeated. Change strategy and inspect root cause carefully before patching."
     } else { "" };
     format!(
-        "Autonomous SWE Cycle {cycle_no}/{}.\nGoal: {}\nVerify cmd: {}\n\n{}\n\nRecent cycles:\n{}{replan}\n\n\
+        "Autonomous SWE Cycle {cycle_no}/{}.\nGoal: {}\nVerify cmd: {}\n\n{}\n\nRecent cycles:\n{}{snippet_block}{replan}\n\n\
          Respond ONLY with strict JSON: {{\"summary\":\"...\",\"done\":true|false,\"ops\":[{{\"op\":\"replace|create|write|rename|delete\",...}}]}}",
         ledger.max_cycles, ledger.goal, ledger.verify_cmd, map,
         if recent.is_empty() { "(first cycle)" } else { &recent }

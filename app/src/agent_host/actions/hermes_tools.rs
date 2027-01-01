@@ -109,9 +109,13 @@ pub fn bot_message_tool(executor: &PageExecutor, action: &Value) -> ActionOutcom
         return ActionOutcome::Continue { observation: format!("Posted inter-bot message from @{from} to @{to}.") };
     }
     let cfg = load_hub_config(&root.join("channels.json"));
-    let Some(channel) = cfg.channels.into_iter().find(|c| c.id == ch_id || c.platform == ch_id) else {
+    let Some(raw_channel) = cfg.channels.into_iter().find(|c| c.id == ch_id || c.platform == ch_id) else {
         return ActionOutcome::Continue { observation: format!("Posted to bot bus; channel '{ch_id}' not configured yet.") };
     };
+    let channel = crate::agent_host::ops_extras::bot_daemon::hydrate_channel(
+        &executor.app.state::<AppState>().paths,
+        raw_channel,
+    );
     executor.log(&format!("bot_message({} -> {})", channel.platform, channel.target));
     send_when_ready(executor.completions.clone(), async move {
         let res = dispatch_channel_message(&channel, &msg).await;

@@ -3,6 +3,7 @@ mod approval;
 pub mod channels;
 mod error;
 mod gate_adapter;
+pub mod inbound;
 mod parental_adapter;
 mod platform;
 mod router;

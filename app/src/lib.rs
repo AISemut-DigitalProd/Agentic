@@ -61,6 +61,7 @@ pub fn run() {
                 let cfg = load_settings(&app.state::<AppState>().paths);
                 let _ = vpn::apply_settings(app.handle(), &cfg);
                 agent_host::start(app.handle());
+                agent_host::ops_extras::bot_daemon::spawn(app.handle().clone());
             }
             Ok(())
         })

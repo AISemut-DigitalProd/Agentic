@@ -23,7 +23,7 @@ mod ops_cli_agents;
 mod ops_doctor;
 mod ops_egress;
 mod ops_estop;
-mod ops_extras;
+pub mod ops_extras;
 mod ops_gateway;
 mod ops_goals;
 mod ops_llm;

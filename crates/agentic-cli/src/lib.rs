@@ -1,6 +1,7 @@
 pub mod args;
 pub mod auth;
 pub mod bind_warning;
+pub mod cli_entry;
 pub mod doctor_command;
 pub mod drive;
 pub mod exec_cmd;

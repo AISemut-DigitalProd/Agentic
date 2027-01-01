@@ -12,7 +12,8 @@ use agentic_core::files::FileTools;
 use agentic_core::hot_bookmarks::HotBookmarks;
 use agentic_core::llm::{KeyPoolSet, LlmClient, ModelSpec, SavingPolicy};
 use agentic_core::mcp::{LlmSampler, McpConfig};
-use agentic_core::memory::MemoryStore;
+use agentic_core::memory::{MemoryStore, PersonaStore};
+use agentic_core::profiles::multi_bot::default_multi_bot_dir;
 use agentic_core::prompt::base_prompt;
 use agentic_core::settings::{AgentSettings, chat_request_template, home_dir, load_secrets};
 use agentic_core::skills::SkillLibrary;
@@ -121,11 +122,14 @@ pub(super) fn build_runtime(
     .with_vision(has_vision)
     .with_narration(Narration::system(paths.clone()));
     let approvals = Approvals::from_paths(paths, settings.agent_auto_allow);
+    let persona_block = PersonaStore::new(default_multi_bot_dir(&paths.data_dir).join("personas"))
+        .render_prompt_block("mochi-main");
+    let full_prompt = format!("{}\n\n{persona_block}", base_prompt());
     let runtime = AgentRuntime::new(executor, llm, PanelUi::new(app.clone()), receiver)
         .with_approvals(approvals)
         .with_clock(local_clock())
         .with_context_compress(settings.agent_context_compress)
-        .with_base_prompt(base_prompt())
+        .with_base_prompt(full_prompt)
         .with_run_store(RunStore::at(paths.runs_dir()))
         .with_memory(MemoryStore::at(paths.memory_dir()))
         .with_skills(SkillLibrary::new(

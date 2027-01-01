@@ -47,6 +47,7 @@ const AGENT_EVENT_HANDLERS = {
   ideDiagnosticsResult: payload => window.ideDiagnosticsResult && window.ideDiagnosticsResult(payload),
   ideTerminalResult: payload => window.ideTerminalResult && window.ideTerminalResult(payload),
   ideRolledBack: payload => window.ideRolledBack && window.ideRolledBack(payload),
+  ideSymbolsResult: payload => window.ideSymbolsResult && window.ideSymbolsResult(payload),
   orchestrateRender: payload => window.orchestrateRender && window.orchestrateRender(payload),
   sweRender: payload => window.sweRender && window.sweRender(payload),
   sweThreadDetail: payload => window.sweThreadDetail && window.sweThreadDetail(payload),

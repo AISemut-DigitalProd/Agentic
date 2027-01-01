@@ -19,7 +19,8 @@ pub use repo_map::{
     FileSymbols, RefHit, RepoMapReport, build_repo_map, format_repo_map, search_references,
 };
 pub use verify_detect::{
-    VerifyOutcome, VerifyProfile, condense_error_digest, detect_verify_profile, run_verify_cmd,
+    VerifyOutcome, VerifyProfile, condense_error_digest, detect_verify_profile,
+    extract_error_file_snippets, run_verify_cmd,
 };
 pub use worktree_mgr::{
     WorktreeDiffBundle, WorktreeFileStat, commit_thread_changes, create_thread_worktree,
