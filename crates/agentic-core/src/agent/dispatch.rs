@@ -143,6 +143,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
                     push_observation(&mut self.state, format!("ok: done {summary}"));
                 }
                 self.state.final_answer = Some(summary.clone());
+                self.record_done_turn(&summary);
                 self.finish_run(DONE_STATUS);
                 self.ui.log(&ui_text::render(
                     DISPATCH_DONE_LOG,

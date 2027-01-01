@@ -17,6 +17,8 @@ pub use projects::{
     ProjectEntry, ProjectStore, ProjectTemplate, create_project_on_disk,
 };
 pub use workspace_ops::{
-    GitFileStatus, GitStatusSummary, create_folder_exclusive, git_commit_all, git_file_diff,
-    git_status_summary, search_in_workspace,
+    GitCommitNode, GitFileStatus, GitStatusSummary, create_folder_exclusive, git_commit_all,
+    git_diff_summary_for_ai, git_discard_file, git_fetch, git_file_diff, git_file_diff_mode,
+    git_init_repo, git_pull, git_push, git_stage_all, git_stage_file, git_status_summary,
+    git_unstage_all, git_unstage_file, search_in_workspace,
 };

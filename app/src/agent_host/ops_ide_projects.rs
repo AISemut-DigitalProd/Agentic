@@ -1,8 +1,10 @@
 use std::path::PathBuf;
 
 use agentic_core::ide::{
-    ProjectStore, create_folder_exclusive, create_project_on_disk, git_commit_all, git_file_diff,
-    git_status_summary, search_in_workspace,
+    ProjectStore, create_folder_exclusive, create_project_on_disk, git_commit_all,
+    git_diff_summary_for_ai, git_discard_file, git_fetch, git_file_diff_mode, git_init_repo,
+    git_pull, git_push, git_stage_all, git_stage_file, git_status_summary, git_unstage_all,
+    git_unstage_file, search_in_workspace,
 };
 use agentic_core::settings::{AppPaths, load_settings, save_settings};
 use serde_json::{Value, json};
@@ -32,8 +34,18 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
         "ideSearch" => search(app, payload),
         "ideCreateFolder" => create_folder(app, payload),
         "ideGitStatus" => git_status(app, payload),
+        "ideGitInit" => git_init(app, payload),
+        "ideGitStage" => git_stage(app, payload),
+        "ideGitStageAll" => git_stage_all_op(app, payload),
+        "ideGitUnstage" => git_unstage(app, payload),
+        "ideGitUnstageAll" => git_unstage_all_op(app, payload),
+        "ideGitDiscard" => git_discard(app, payload),
         "ideGitDiff" => git_diff(app, payload),
         "ideGitCommit" => git_commit(app, payload),
+        "ideGitFetch" => git_remote_op(app, payload, "fetch"),
+        "ideGitPull" => git_remote_op(app, payload, "pull"),
+        "ideGitPush" => git_remote_op(app, payload, "push"),
+        "ideGitGenMessage" => git_gen_message(app, payload),
         _ => return false,
     }
     true
@@ -214,19 +226,136 @@ fn git_status(app: &AppHandle, payload: &Value) {
     });
 }
 
+fn git_init(app: &AppHandle, payload: &Value) {
+    let Some(ws) = checked_workspace(app, payload) else { return };
+    let workspace = ws.clone();
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let res = tokio::task::spawn_blocking(move || {
+            let msg = git_init_repo(&ws)?;
+            let status = git_status_summary(&ws);
+            Ok::<_, String>((msg, status))
+        })
+        .await
+        .unwrap_or_else(|e| Err(e.to_string()));
+        match res {
+            Ok((msg, status)) => {
+                emit(&app, "ideGitActionResult", json!({ "workspace": workspace, "ok": true, "message": msg }));
+                emit(&app, "ideGitStatusResult", json!({ "workspace": workspace, "status": status }));
+                super::ops_ide::emit_page(&app, Some(msg), None);
+            }
+            Err(err) => emit(&app, "ideGitActionResult", json!({ "workspace": workspace, "ok": false, "error": err })),
+        }
+    });
+}
+
+fn git_stage(app: &AppHandle, payload: &Value) {
+    let Some(ws) = checked_workspace(app, payload) else { return };
+    let rel = payload["path"].as_str().unwrap_or_default().to_string();
+    git_simple_op(app, ws, move |dir| git_stage_file(dir, &rel));
+}
+
+fn git_stage_all_op(app: &AppHandle, payload: &Value) {
+    let Some(ws) = checked_workspace(app, payload) else { return };
+    git_simple_op(app, ws, git_stage_all);
+}
+
+fn git_unstage(app: &AppHandle, payload: &Value) {
+    let Some(ws) = checked_workspace(app, payload) else { return };
+    let rel = payload["path"].as_str().unwrap_or_default().to_string();
+    git_simple_op(app, ws, move |dir| git_unstage_file(dir, &rel));
+}
+
+fn git_unstage_all_op(app: &AppHandle, payload: &Value) {
+    let Some(ws) = checked_workspace(app, payload) else { return };
+    git_simple_op(app, ws, git_unstage_all);
+}
+
+fn git_discard(app: &AppHandle, payload: &Value) {
+    let Some(ws) = checked_workspace(app, payload) else { return };
+    let rel = payload["path"].as_str().unwrap_or_default().to_string();
+    let untracked = payload["untracked"].as_bool().unwrap_or(false);
+    git_simple_op(app, ws, move |dir| git_discard_file(dir, &rel, untracked));
+}
+
+fn git_remote_op(app: &AppHandle, payload: &Value, kind: &'static str) {
+    let Some(ws) = checked_workspace(app, payload) else { return };
+    git_simple_op(app, ws, move |dir| match kind {
+        "fetch" => git_fetch(dir),
+        "pull" => git_pull(dir),
+        _ => git_push(dir),
+    });
+}
+
+fn git_simple_op<F>(app: &AppHandle, ws: PathBuf, f: F)
+where
+    F: FnOnce(&std::path::Path) -> Result<String, String> + Send + 'static,
+{
+    let workspace = ws.clone();
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let res = tokio::task::spawn_blocking(move || {
+            let msg = f(&ws)?;
+            let status = git_status_summary(&ws);
+            Ok::<_, String>((msg, status))
+        })
+        .await
+        .unwrap_or_else(|e| Err(e.to_string()));
+        match res {
+            Ok((msg, status)) => {
+                emit(&app, "ideGitActionResult", json!({ "workspace": workspace, "ok": true, "message": msg }));
+                emit(&app, "ideGitStatusResult", json!({ "workspace": workspace, "status": status }));
+            }
+            Err(err) => emit(&app, "ideGitActionResult", json!({ "workspace": workspace, "ok": false, "error": err })),
+        }
+    });
+}
+
+fn git_gen_message(app: &AppHandle, payload: &Value) {
+    let Some(ws) = checked_workspace(app, payload) else { return };
+    let workspace = ws.clone();
+    let paths = app.state::<AppState>().paths.clone();
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let summary = tokio::task::spawn_blocking(move || git_diff_summary_for_ai(&ws))
+            .await
+            .unwrap_or_default();
+        if summary.trim().is_empty() {
+            return emit(&app, "ideGitMessageGenerated", json!({ "workspace": workspace, "ok": false, "error": "No changes to summarize." }));
+        }
+        let sys = "Generate a concise Conventional Commit message (one line, <= 72 chars, no quotes, no markdown fences, e.g. 'feat(ui): add commit graph panel') describing the git diff.".to_string();
+        match super::ops_ide_ai::run_llm(&paths, sys, summary, true).await {
+            Ok((raw, _)) => {
+                let msg = raw
+                    .trim()
+                    .trim_matches('`')
+                    .trim_matches('"')
+                    .lines()
+                    .next()
+                    .unwrap_or_default()
+                    .trim()
+                    .to_string();
+                emit(&app, "ideGitMessageGenerated", json!({ "workspace": workspace, "ok": true, "message": msg }));
+            }
+            Err(err) => emit(&app, "ideGitMessageGenerated", json!({ "workspace": workspace, "ok": false, "error": err })),
+        }
+    });
+}
+
 fn git_diff(app: &AppHandle, payload: &Value) {
     let Some(ws) = checked_workspace(app, payload) else { return };
     let rel = payload["path"].as_str().unwrap_or_default().to_string();
+    let staged = payload["staged"].as_bool().unwrap_or(false);
     let workspace = ws.clone();
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         let rel_clone = rel.clone();
-        let res = tokio::task::spawn_blocking(move || git_file_diff(&ws, &rel_clone))
+        let res = tokio::task::spawn_blocking(move || git_file_diff_mode(&ws, &rel_clone, staged))
             .await
             .unwrap_or_else(|e| Err(e.to_string()));
         match res {
-            Ok(diff) => emit(&app, "ideGitDiffResult", json!({ "workspace": workspace, "path": rel, "ok": true, "diff": diff })),
-            Err(err) => emit(&app, "ideGitDiffResult", json!({ "workspace": workspace, "path": rel, "ok": false, "error": err })),
+            Ok(diff) => emit(&app, "ideGitDiffResult", json!({ "workspace": workspace, "path": rel, "staged": staged, "ok": true, "diff": diff })),
+            Err(err) => emit(&app, "ideGitDiffResult", json!({ "workspace": workspace, "path": rel, "staged": staged, "ok": false, "error": err })),
         }
     });
 }

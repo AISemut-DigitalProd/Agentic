@@ -2,7 +2,7 @@ function welcomeHtml() {
   return '<div id="agentWelcome" hidden></div>';
 }
 
-const QUESTION_LABEL = 'Agen butuh jawabanmu';
+const QUESTION_LABEL = 'Agent needs your answer';
 
 let attached = null;
 let outgoingImage = null;

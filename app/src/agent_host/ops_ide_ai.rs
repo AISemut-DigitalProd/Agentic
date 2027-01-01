@@ -29,7 +29,7 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
     true
 }
 
-async fn run_llm(paths: &AppPaths, sys: String, usr: String, prefer_fast: bool) -> Result<(String, String), String> {
+pub(super) async fn run_llm(paths: &AppPaths, sys: String, usr: String, prefer_fast: bool) -> Result<(String, String), String> {
     let settings = load_settings(paths);
     let mut configured = configured_models(settings.models.clone()).map_err(str::to_string)?;
     let http = reqwest::Client::builder().connect_timeout(CONNECT_TIMEOUT).build().unwrap_or_default();

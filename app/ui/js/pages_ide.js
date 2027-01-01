@@ -6,7 +6,9 @@ const ideState = {
   symOpen: false, symQuery: '', symbols: [],
   activity: 'explorer', sidebarOpen: true, aiOpen: true,
   projects: [], searchQuery: '', searchHits: [],
-  gitIsRepo: false, gitBranch: '', gitFiles: [], gitChangedCount: 0, gitDiffText: '', gitCommitMsg: '', gitNotice: '',
+  gitIsRepo: false, gitBranch: '', gitFiles: [], gitStaged: [], gitUnstaged: [], gitCommits: [],
+  gitHasRemote: false, gitRemoteUrl: '', gitAhead: 0, gitBehind: 0,
+  gitChangedCount: 0, gitDiffText: '', gitCommitMsg: '', gitNotice: '', gitNoticeErr: false, gitGenBusy: false,
   cursorLine: 1, cursorCol: 1,
   termCwd: '', termRunning: false, termEntries: [], termHistory: [], termHistIdx: -1,
   termLastCmd: '', termOutput: '', busy: false, notice: '', error: ''
@@ -193,22 +195,7 @@ function ideRenderSidePanel() {
     '</aside>';
   }
   if (act === 'git') {
-    const filesHtml = (ideState.gitFiles || []).map(f =>
-      '<button type="button" class="ide-hit-row" data-git-file="' + escHtml(f.path) + '">' +
-        '<span><span class="pg-badge warn">' + escHtml(f.code || 'M') + '</span> <b>' + escHtml(f.path) + '</b></span>' +
-      '</button>'
-    ).join('');
-    return '<aside class="ide-tree">' +
-      '<div class="ide-side-head"><span>Source Control</span><button type="button" class="ide-btn ghost icon sm" id="ide-git-refresh" title="Refresh Git status">' + ideIcon('refresh', 13) + '</button></div>' +
-      (ideState.gitIsRepo ? (
-        '<div class="ide-git-box">' +
-          '<input class="ide-tree-filter" id="ide-git-msg" value="' + escHtml(ideState.gitCommitMsg) + '" placeholder="Commit message…" />' +
-          '<button type="button" class="ide-btn primary sm" id="ide-git-commit">' + ideIcon('check', 13) + '<span>Commit All</span></button>' +
-          (ideState.gitNotice ? '<div class="pg-meta">' + escHtml(ideState.gitNotice) + '</div>' : '') +
-        '</div>' +
-        '<div class="ide-tree-list">' + (filesHtml || '<div class="pg-meta" style="padding:8px">Working tree clean.</div>') + '</div>'
-      ) : '<div class="pg-meta" style="padding:10px">Not a git repository. Run <code>git init</code> in Terminal to enable Source Control.</div>') +
-    '</aside>';
+    return ideRenderGitPanel(ideState);
   }
   if (act === 'symbols') {
     const rows = (ideState.symbols || []).map(s =>
@@ -445,24 +432,9 @@ function ideRenderPage() {
   });
   host.querySelectorAll('[data-ide-hit]').forEach(btn => btn.addEventListener('click', () => actions.openFile(btn.dataset.ideHit, btn.dataset.ideLine)));
 
-  host.querySelector('#ide-git-refresh')?.addEventListener('click', () => ideSend({ op: 'ideGitStatus' }));
-  host.querySelector('#ide-git-msg')?.addEventListener('input', e => { ideState.gitCommitMsg = e.target.value; });
-  host.querySelector('#ide-git-msg')?.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); host.querySelector('#ide-git-commit')?.click(); }
-  });
-  host.querySelector('#ide-git-commit')?.addEventListener('click', () => {
-    const msg = host.querySelector('#ide-git-msg')?.value.trim() || ideState.gitCommitMsg.trim();
-    if (!msg) return;
-    ideState.gitNotice = 'Committing…';
-    ideSend({ op: 'ideGitCommit', message: msg });
-    ideRenderPage();
-  });
-  host.querySelectorAll('[data-git-file]').forEach(btn => btn.addEventListener('click', () => {
-    ideState.drawerOpen = true;
-    ideState.drawerTab = 'gitdiff';
-    ideSend({ op: 'ideGitDiff', path: btn.dataset.gitFile });
-    ideRenderPage();
-  }));
+  if (ideState.sidebarOpen && ideState.activity === 'git') {
+    ideWireGitPanel(host, ideState, actions);
+  }
 
   host.querySelector('#ide-sym-input')?.addEventListener('input', ev => { ideState.symQuery = ev.target.value; ideSend({ op: 'ideSymbols', query: ideState.symQuery }); });
   host.querySelectorAll('[data-sym-jump]').forEach(r => r.addEventListener('click', () => actions.openFile(r.dataset.symJump, r.dataset.symLine)));
@@ -675,17 +647,24 @@ window.ideTermChunk = p => {
 window.ideTermState = p => {
   if (!p || (p.workspace && p.workspace !== ideState.workspace)) return;
   if (p.cwd) ideState.termCwd = p.cwd;
+  const wasRunning = ideState.termRunning;
   ideState.termRunning = Boolean(p.running);
-  if (p.cleared) ideState.termEntries = [];
-  else if (!p.running && p.exitCode != null) {
+  if (ideState.termRunning) {
+    if (!wasRunning || !ideState.termStartedAt) ideState.termStartedAt = Date.now();
+    ideTermStartTimer(ideState);
+  } else {
+    ideTermStopTimer();
+  }
+  if (p.cleared) {
+    ideState.termEntries = [];
+  } else if (!p.running && p.exitCode != null) {
+    const dur = ideState.termStartedAt ? ' · ' + ideTermFormatElapsed(Date.now() - ideState.termStartedAt) : '';
     const tone = p.exitCode === 0 ? 'ok' : 'err';
-    const label = p.killed ? '[stopped · exit 130]' : '[exit ' + p.exitCode + ']';
+    ideTermMarkLastCmd(ideState, p.exitCode === 0 ? 'ok' : 'err');
+    const label = p.killed ? 'Interrupted (exit 130)' + dur : (p.exitCode === 0 ? 'Done' + dur : 'Exited with code ' + p.exitCode + dur);
     ideTermAppend(ideState, { kind: 'meta', tone, text: label });
   }
-  const promptEl = document.getElementById('ide-term-prompt');
-  if (promptEl && ideState.drawerTab === 'terminal') {
-    promptEl.textContent = ideTermShortCwd(ideState) + ' ❯';
-    // Update running controls cleanly without losing terminal output
+  if (ideState.drawerTab === 'terminal' && ideState.drawerOpen) {
     ideRenderPage();
     document.getElementById('ide-term-cmd')?.focus();
   }
@@ -728,24 +707,45 @@ window.ideGitStatusResult = p => {
   ideState.gitIsRepo = Boolean(p.status.is_repo);
   ideState.gitBranch = p.status.branch || '';
   ideState.gitFiles = p.status.files || [];
-  ideState.gitChangedCount = ideState.gitFiles.length;
+  ideState.gitStaged = p.status.staged_files || [];
+  ideState.gitUnstaged = p.status.unstaged_files || [];
+  ideState.gitCommits = p.status.commits || [];
+  ideState.gitHasRemote = Boolean(p.status.has_remote);
+  ideState.gitRemoteUrl = p.status.remote_url || '';
+  ideState.gitAhead = p.status.ahead || 0;
+  ideState.gitBehind = p.status.behind || 0;
+  ideState.gitChangedCount = ideState.gitStaged.length + ideState.gitUnstaged.length;
   ideRenderPage();
   if (wasFocused) {
     const inp = document.getElementById('ide-git-msg');
     if (inp) { inp.focus(); inp.setSelectionRange(selStart ?? inp.value.length, selEnd ?? inp.value.length); }
   }
 };
+window.ideGitActionResult = p => {
+  if (p.workspace !== ideState.workspace) return;
+  if (p.ok) { ideState.gitNotice = p.message || 'Done.'; ideState.gitNoticeErr = false; }
+  else { ideState.gitNotice = p.error || 'Git action failed.'; ideState.gitNoticeErr = true; }
+  ideRenderPage();
+};
+window.ideGitMessageGenerated = p => {
+  if (p.workspace !== ideState.workspace) return;
+  ideState.gitGenBusy = false;
+  if (p.ok && p.message) { ideState.gitCommitMsg = p.message; ideState.gitNotice = ''; ideState.gitNoticeErr = false; }
+  else { ideState.gitNotice = p.error || 'Could not generate commit message.'; ideState.gitNoticeErr = true; }
+  ideRenderPage();
+  document.getElementById('ide-git-msg')?.focus();
+};
 window.ideGitDiffResult = p => {
   if (p.workspace !== ideState.workspace) return;
-  ideState.gitDiffText = p.ok ? (p.diff || 'No unstaged diff for ' + p.path) : ('Error: ' + (p.error || 'diff failed'));
+  ideState.gitDiffText = p.ok ? (p.diff || 'No diff for ' + p.path) : ('Error: ' + (p.error || 'diff failed'));
   ideState.drawerOpen = true;
   ideState.drawerTab = 'gitdiff';
   ideRenderPage();
 };
 window.ideGitCommitResult = p => {
   if (p.workspace !== ideState.workspace) return;
-  if (p.ok) { ideState.gitCommitMsg = ''; ideState.gitNotice = p.message || 'Committed.'; }
-  else ideState.gitNotice = 'Error: ' + (p.error || 'commit failed');
+  if (p.ok) { ideState.gitCommitMsg = ''; ideState.gitNotice = p.message || 'Committed.'; ideState.gitNoticeErr = false; }
+  else { ideState.gitNotice = p.error || 'Commit failed.'; ideState.gitNoticeErr = true; }
   ideRenderPage();
 };
 

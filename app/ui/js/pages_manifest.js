@@ -39,6 +39,7 @@ const PAGES_MANIFEST = [
   'ide_highlight',
   'ide_projects',
   'ide_palette',
+  'ide_git',
   'ide_diff',
   'ide_editor',
   'pages_ide',

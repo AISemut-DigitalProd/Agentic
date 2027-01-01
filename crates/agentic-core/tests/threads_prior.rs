@@ -99,3 +99,19 @@ fn short_prompt_keeps_full_history() {
     ];
     assert_eq!(prior_messages(&history, "resep nasi goreng").len(), 4);
 }
+
+#[test]
+fn handoff_turn_is_dropped_and_short_reply_keeps_trailing_question() {
+    let long_prefix = "Built files successfully. ".repeat(80);
+    let question = "Mau saya lanjutkan npm install && npm run dev sekarang?";
+    let full_done = format!("{long_prefix}{question}");
+    let history = vec![
+        user("=== AUTO-CONTINUATION HANDOFF (Job #2) ===\nOriginal goal: build pacman"),
+        done_call(&full_done),
+    ];
+    let prior = prior_messages(&history, "ya");
+    assert_eq!(prior.len(), 1);
+    assert_eq!(prior[0]["role"], "assistant");
+    let content = prior[0]["content"].as_str().unwrap();
+    assert!(content.ends_with(question), "trailing question missing: {content}");
+}

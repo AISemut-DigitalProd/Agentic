@@ -10,8 +10,13 @@ const DONE_ACTION: &str = "done";
 const ACTION_KEY: &str = "action";
 const SUMMARY_KEY: &str = "summary";
 const ASSISTANT_CLIP_CHARS: usize = 1200;
-const INTERNAL_USER_PREFIXES: &[&str] =
-    &["OBSERVATION:", "SELF-REVIEW GATE:", "CHECKPOINT WARNING"];
+const INTERNAL_USER_PREFIXES: &[&str] = &[
+    "OBSERVATION:",
+    "SELF-REVIEW GATE:",
+    "CHECKPOINT WARNING",
+    "=== AUTO-CONTINUATION HANDOFF",
+];
+const CLIP_SEPARATOR: &str = "\n…\n";
 
 pub fn conversation_turns(history: &[Value]) -> Vec<Value> {
     history.iter().filter_map(conversation_turn).collect()
@@ -55,8 +60,23 @@ fn user_turn(message: &Value) -> Option<Value> {
 
 fn assistant_turn(message: &Value) -> Option<Value> {
     let text = assistant_text(message)?;
-    let clipped: String = text.chars().take(ASSISTANT_CLIP_CHARS).collect();
-    Some(turn(ASSISTANT_ROLE, clipped))
+    Some(turn(ASSISTANT_ROLE, clip_preserving_tail(&text, ASSISTANT_CLIP_CHARS)))
+}
+
+fn clip_preserving_tail(text: &str, max_chars: usize) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    if chars.len() <= max_chars {
+        return text.to_string();
+    }
+    let sep_len = CLIP_SEPARATOR.chars().count();
+    let usable = max_chars.saturating_sub(sep_len);
+    let head = usable / 2;
+    let tail = usable - head;
+    let mut out = String::with_capacity(text.len().min(max_chars * 4));
+    out.extend(chars[..head].iter());
+    out.push_str(CLIP_SEPARATOR);
+    out.extend(chars[chars.len() - tail..].iter());
+    out
 }
 
 fn assistant_text(message: &Value) -> Option<String> {

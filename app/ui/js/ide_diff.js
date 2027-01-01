@@ -1,4 +1,5 @@
 const IDE_TERM_MAX_ENTRIES = 400;
+let ideTermElapsedTimer = null;
 
 function ideTermShortCwd(state) {
   const cwd = String(state.termCwd || state.workspace || '').replace(/[\\/]+$/, '');
@@ -9,16 +10,105 @@ function ideTermShortCwd(state) {
   return cwd.split(/[\\/]/).pop() || cwd;
 }
 
-function ideRenderTermEntries(entries) {
-  if (!entries || !entries.length) {
-    return '<div class="ide-term-line-meta">Interactive shell ready. Supports cd, ls, git, npm, node, python3, cargo, ↑/↓ history, Ctrl+C stop, Ctrl+L clear.</div>';
+function ideTermFormatElapsed(ms) {
+  const s = Math.max(0, ms) / 1000;
+  if (s < 60) return s.toFixed(1) + 's';
+  const m = Math.floor(s / 60);
+  const rest = Math.floor(s % 60);
+  return m + 'm ' + rest + 's';
+}
+
+function ideTermStopTimer() {
+  if (ideTermElapsedTimer) {
+    clearInterval(ideTermElapsedTimer);
+    ideTermElapsedTimer = null;
   }
-  return entries.map(e => {
-    if (e.kind === 'cmd') return '<div class="ide-term-line-cmd">' + escHtml(e.prompt + ' ❯ ' + e.text) + '</div>';
-    if (e.kind === 'stderr') return '<span class="ide-term-line-err">' + escHtml(e.text) + '</span>';
-    if (e.kind === 'meta') return '<div class="ide-term-line-meta ' + (e.tone || '') + '">' + escHtml(e.text) + '</div>';
-    return '<span>' + escHtml(e.text) + '</span>';
+}
+
+function ideTermStartTimer(state) {
+  ideTermStopTimer();
+  if (!state.termStartedAt) state.termStartedAt = Date.now();
+  ideTermElapsedTimer = setInterval(() => {
+    if (!state.termRunning) return ideTermStopTimer();
+    const text = ideTermFormatElapsed(Date.now() - (state.termStartedAt || Date.now()));
+    const statusEl = document.getElementById('ide-term-elapsed');
+    if (statusEl) statusEl.textContent = text;
+    const rowEl = document.getElementById('ide-term-run-elapsed');
+    if (rowEl) rowEl.textContent = text;
+  }, 100);
+}
+
+const IDE_ANSI_RE = /\x1b\[[0-9;]*[A-Za-z]/g;
+const IDE_URL_RE = /https?:\/\/[^\s<>"'`\])},;]+/g;
+
+function ideStripAnsi(text) {
+  return String(text == null ? '' : text).replace(IDE_ANSI_RE, '');
+}
+
+function ideFormatTermText(raw) {
+  const clean = ideStripAnsi(raw);
+  let out = '';
+  let last = 0;
+  for (const m of clean.matchAll(IDE_URL_RE)) {
+    const start = m.index || 0;
+    let url = m[0];
+    // Trim trailing punctuation like ".", ":", "," that isn't part of the URL
+    while (/[.,:!?;]$/.test(url) && !(url.endsWith('/') && url.length < 10)) {
+      url = url.slice(0, -1);
+    }
+    if (!url || !/^https?:\/\//i.test(url)) continue;
+    out += escHtml(clean.slice(last, start));
+    out += '<a href="#" class="ide-term-link" data-term-url="' + escHtml(url) + '" title="Open preview tab in IDE (⌘+click for Browser tab)">' + escHtml(url) + '</a>';
+    last = start + url.length;
+  }
+  out += escHtml(clean.slice(last));
+  return out;
+}
+
+function ideOpenTermUrl(url, openExternal) {
+  if (!url || !/^https?:\/\//i.test(url)) return;
+  const title = url.replace(/^https?:\/\//i, '').replace(/\/+$/, '').slice(0, 28) || 'Preview';
+  if (openExternal) {
+    send({ op: 'agentOpenOutput', id: 'term-' + Date.now(), title, kind: 'web', url });
+    return;
+  }
+  if (typeof window.ideOpenPreviewTab === 'function') {
+    window.ideOpenPreviewTab({ id: 'term-' + url, title, kind: 'web', url });
+  } else {
+    send({ op: 'agentOpenOutput', id: 'term-' + Date.now(), title, kind: 'web', url });
+  }
+}
+
+function ideRenderTermEntries(entries, state) {
+  const items = entries || [];
+  const welcome = !items.length
+    ? '<div class="ide-term-welcome">zsh · VS Code Integrated Terminal ready. Try <kbd>ls</kbd>, <kbd>cd</kbd>, <kbd>npm run dev</kbd>, <kbd>cargo test</kbd>. Use <kbd>↑/↓</kbd> history, <kbd>Ctrl+C</kbd> stop, <kbd>⌘K</kbd>/<kbd>Ctrl+L</kbd> clear.</div>'
+    : '';
+  const body = items.map(e => {
+    if (e.kind === 'cmd') {
+      const dotCls = e.status === 'ok' ? 'ok' : e.status === 'err' ? 'err' : '';
+      const dot = e.status === 'running'
+        ? '<span class="ide-spin" aria-label="Running"></span>'
+        : '<span class="ide-term-dot ' + dotCls + '"></span>';
+      return '<div class="ide-term-row cmd">' +
+        '<span class="ide-term-gutter">' + dot + '</span>' +
+        '<div class="ide-term-body ide-term-line-cmd"><span class="ide-term-line-prompt">' + escHtml(e.prompt) + ' %</span>' + escHtml(e.text) + '</div>' +
+      '</div>';
+    }
+    if (e.kind === 'stderr') {
+      return '<div class="ide-term-row"><span class="ide-term-gutter"></span><div class="ide-term-body ide-term-line-err">' + ideFormatTermText(e.text) + '</div></div>';
+    }
+    if (e.kind === 'meta') {
+      return '<div class="ide-term-meta-line ' + (e.tone || '') + '">' + escHtml(e.text) + '</div>';
+    }
+    return '<div class="ide-term-row"><span class="ide-term-gutter"></span><div class="ide-term-body">' + ideFormatTermText(e.text) + '</div></div>';
   }).join('');
+  const runningRow = state && state.termRunning
+    ? '<div class="ide-term-running-row"><span class="ide-spin"></span><span>Executing…</span><span id="ide-term-run-elapsed">' +
+        ideTermFormatElapsed(Date.now() - (state.termStartedAt || Date.now())) +
+      '</span></div>'
+    : '';
+  return welcome + body + runningRow;
 }
 
 function ideTermAppend(state, entry) {
@@ -35,8 +125,18 @@ function ideTermAppend(state, entry) {
   }
   const scroll = document.getElementById('ide-term-scroll');
   if (scroll) {
-    scroll.innerHTML = ideRenderTermEntries(state.termEntries);
+    scroll.innerHTML = ideRenderTermEntries(state.termEntries, state);
     scroll.scrollTop = scroll.scrollHeight;
+  }
+}
+
+function ideTermMarkLastCmd(state, status) {
+  const entries = state.termEntries || [];
+  for (let i = entries.length - 1; i >= 0; i--) {
+    if (entries[i].kind === 'cmd') {
+      entries[i].status = status;
+      break;
+    }
   }
 }
 
@@ -88,18 +188,29 @@ function ideRenderDrawer(state) {
       ).join('');
     }
   } else if (tab === 'terminal') {
+    const running = Boolean(state.termRunning);
     extraActs =
-      (state.termRunning
-        ? '<button type="button" class="ide-btn danger sm" id="ide-term-kill" title="Stop running command (Ctrl+C)">' + ideIcon('x', 12) + '<span>Stop</span></button>'
+      (running
+        ? '<button type="button" class="ide-btn danger sm" id="ide-term-kill" title="Interrupt command (Ctrl+C)">' + ideIcon('x', 12) + '<span>Stop</span></button>'
         : '') +
-      '<button type="button" class="ide-btn ghost icon sm" id="ide-term-clear" title="Clear terminal (Ctrl+L)">' + ideIcon('trash', 13) + '</button>' +
-      '<button type="button" class="ide-btn ghost icon sm" id="ide-term-reset" title="Reset shell to workspace root">' + ideIcon('refresh', 13) + '</button>';
-    body = '<div class="ide-term-shell">' +
-      '<div class="ide-term-scroll" id="ide-term-scroll">' + ideRenderTermEntries(state.termEntries) + '</div>' +
-      '<form class="ide-term-input-row" id="ide-term-form">' +
-        '<span class="ide-term-prompt" id="ide-term-prompt">' + escHtml(ideTermShortCwd(state)) + ' ❯</span>' +
-        '<input id="ide-term-cmd" placeholder="' + (state.termRunning ? 'Running… press Ctrl+C or Stop to interrupt' : 'Type command (cd, ls, npm, git, cargo, python3)…') + '" autocomplete="off" spellcheck="false" />' +
-        '<button class="ide-btn primary sm" type="submit"' + (state.termRunning ? ' disabled' : '') + '>' + ideIcon('play', 11) + '<span>Run</span></button>' +
+      '<button type="button" class="ide-btn ghost icon sm" id="ide-term-clear" title="Clear terminal (⌘K / Ctrl+L)">' + ideIcon('trash', 13) + '</button>' +
+      '<button type="button" class="ide-btn ghost icon sm" id="ide-term-reset" title="Restart shell at project root">' + ideIcon('refresh', 13) + '</button>';
+    const statusBadge = running
+      ? '<span class="ide-term-status running"><span class="ide-spin"></span><span>Running</span> <span id="ide-term-elapsed">' + ideTermFormatElapsed(Date.now() - (state.termStartedAt || Date.now())) + '</span></span>'
+      : '<span class="ide-term-status ready">● Ready</span>';
+    body = '<div class="ide-term-shell' + (running ? ' is-running' : '') + '">' +
+      '<div class="ide-term-progress" aria-hidden="true"></div>' +
+      '<div class="ide-term-subbar">' +
+        '<span class="ide-term-shell-tag">' + ideIcon('terminal', 12) + '<span>zsh</span></span>' +
+        '<span class="ide-term-cwd" title="' + escHtml(state.termCwd || state.workspace || '') + '">' + escHtml(state.termCwd || state.workspace || '') + '</span>' +
+        statusBadge +
+      '</div>' +
+      '<div class="ide-term-scroll" id="ide-term-scroll">' + ideRenderTermEntries(state.termEntries, state) + '</div>' +
+      '<form class="ide-term-input-row' + (running ? ' is-running' : '') + '" id="ide-term-form">' +
+        '<span class="ide-term-prompt-dot" aria-hidden="true"></span>' +
+        (running ? '<span class="ide-spin ide-term-prompt-spin" aria-hidden="true"></span>' : '') +
+        '<span class="ide-term-prompt" id="ide-term-prompt">' + escHtml(ideTermShortCwd(state)) + ' %</span>' +
+        '<input id="ide-term-cmd" placeholder="' + (running ? 'Running… Ctrl+C or Stop to interrupt' : 'Type command and press Enter…') + '" autocomplete="off" spellcheck="false" />' +
       '</form>' +
     '</div>';
   } else if (tab === 'gitdiff') {
@@ -114,15 +225,17 @@ function ideRenderDrawer(state) {
       '</div>'
     ).join('') : '<div class="pg-meta">No Shadow Rollback checkpoints yet. Save or accept an AI edit to create one.</div>';
   }
-  return '<div class="ide-drawer">' +
+  const termSpin = state.termRunning ? '<span class="ide-spin" aria-hidden="true"></span>' : '';
+  return '<div class="ide-drawer' + (state.drawerMax ? ' is-max' : '') + '">' +
     '<div class="ide-drawer-tabs">' +
-      '<button type="button" class="ide-drawer-tab' + (tab === 'problems' ? ' on' : '') + '" data-ide-drawer="problems">' + ideIcon('alert', 13) + '<span>Problems (' + diagCount + ')</span></button>' +
-      '<button type="button" class="ide-drawer-tab' + (tab === 'terminal' ? ' on' : '') + '" data-ide-drawer="terminal">' + ideIcon('terminal', 13) + '<span>Terminal</span></button>' +
-      '<button type="button" class="ide-drawer-tab' + (tab === 'gitdiff' ? ' on' : '') + '" data-ide-drawer="gitdiff">' + ideIcon('diff', 13) + '<span>Git Diff</span></button>' +
-      '<button type="button" class="ide-drawer-tab' + (tab === 'shadow' ? ' on' : '') + '" data-ide-drawer="shadow">' + ideIcon('history', 13) + '<span>Shadow (' + (state.checkpoints || []).length + ')</span></button>' +
+      '<button type="button" class="ide-drawer-tab' + (tab === 'problems' ? ' on' : '') + '" data-ide-drawer="problems"><span>Problems</span><span class="ide-tab-count">' + diagCount + '</span></button>' +
+      '<button type="button" class="ide-drawer-tab' + (tab === 'terminal' ? ' on' : '') + '" data-ide-drawer="terminal">' + termSpin + '<span>Terminal</span></button>' +
+      '<button type="button" class="ide-drawer-tab' + (tab === 'gitdiff' ? ' on' : '') + '" data-ide-drawer="gitdiff"><span>Git Diff</span></button>' +
+      '<button type="button" class="ide-drawer-tab' + (tab === 'shadow' ? ' on' : '') + '" data-ide-drawer="shadow"><span>Shadow</span><span class="ide-tab-count">' + (state.checkpoints || []).length + '</span></button>' +
       '<div class="ide-drawer-acts">' +
         extraActs +
-        '<button type="button" class="ide-btn ghost icon sm" id="ide-drawer-close" title="Hide panel (⌘J)">' + ideIcon('x', 14) + '</button>' +
+        '<button type="button" class="ide-btn ghost icon sm" id="ide-drawer-max" title="' + (state.drawerMax ? 'Restore panel size' : 'Maximize panel size') + '">' + ideIcon(state.drawerMax ? 'minimize' : 'maximize', 13) + '</button>' +
+        '<button type="button" class="ide-btn ghost icon sm" id="ide-drawer-close" title="Close panel (⌘J)">' + ideIcon('x', 14) + '</button>' +
       '</div>' +
     '</div>' +
     '<div class="ide-drawer-body' + (tab === 'terminal' ? ' is-term' : '') + '">' + body + '</div>' +
@@ -143,7 +256,15 @@ function ideWireDiffAndDrawer(root, state, actions) {
       }
     });
   });
-  root.querySelector('#ide-drawer-close')?.addEventListener('click', () => { state.drawerOpen = false; actions.render(); });
+  root.querySelector('#ide-drawer-max')?.addEventListener('click', () => {
+    state.drawerMax = !state.drawerMax;
+    actions.render();
+    if (state.drawerTab === 'terminal') document.getElementById('ide-term-cmd')?.focus();
+  });
+  root.querySelector('#ide-drawer-close')?.addEventListener('click', () => {
+    state.drawerOpen = false;
+    actions.render();
+  });
   root.querySelector('#ide-autofix-btn')?.addEventListener('click', actions.runAutoFix);
   root.querySelectorAll('[data-diag-idx]').forEach(row => {
     row.addEventListener('click', () => {
@@ -161,12 +282,30 @@ function ideWireDiffAndDrawer(root, state, actions) {
     document.getElementById('ide-term-cmd')?.focus();
   });
   root.querySelector('#ide-term-reset')?.addEventListener('click', () => {
+    ideTermStopTimer();
     state.termEntries = [];
+    state.termRunning = false;
     ideSend({ op: 'ideTermReset' });
   });
 
   const scroll = root.querySelector('#ide-term-scroll');
-  if (scroll) scroll.scrollTop = scroll.scrollHeight;
+  if (scroll) {
+    scroll.scrollTop = scroll.scrollHeight;
+    scroll.addEventListener('click', ev => {
+      const link = ev.target.closest?.('.ide-term-link');
+      if (link && link.dataset.termUrl) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        ideOpenTermUrl(link.dataset.termUrl, ev.metaKey || ev.ctrlKey);
+        return;
+      }
+      const sel = window.getSelection?.()?.toString();
+      if (!sel) document.getElementById('ide-term-cmd')?.focus();
+    });
+  }
+
+  if (state.termRunning) ideTermStartTimer(state);
+  else ideTermStopTimer();
 
   const cmdInput = root.querySelector('#ide-term-cmd');
   if (cmdInput) {
@@ -176,7 +315,7 @@ function ideWireDiffAndDrawer(root, state, actions) {
         ideSend({ op: 'ideTermKill' });
         return;
       }
-      if (ev.ctrlKey && ev.key.toLowerCase() === 'l') {
+      if ((ev.ctrlKey && ev.key.toLowerCase() === 'l') || (ev.metaKey && ev.key.toLowerCase() === 'k')) {
         ev.preventDefault();
         state.termEntries = [];
         actions.render();
@@ -214,8 +353,12 @@ function ideWireDiffAndDrawer(root, state, actions) {
     }
     state.termHistIdx = -1;
     state.termLastCmd = cmd;
-    ideTermAppend(state, { kind: 'cmd', prompt: ideTermShortCwd(state), text: cmd });
+    state.termStartedAt = Date.now();
+    state.termRunning = true;
+    ideTermAppend(state, { kind: 'cmd', prompt: ideTermShortCwd(state), text: cmd, status: 'running' });
     if (cmdInput) cmdInput.value = '';
+    actions.render();
+    document.getElementById('ide-term-cmd')?.focus();
     ideSend({ op: 'ideTermExec', command: cmd });
   });
 }

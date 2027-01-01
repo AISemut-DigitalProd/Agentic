@@ -39,6 +39,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         }
         let handoff = self.build_handoff(action, reason);
         self.seed_milestones(&handoff);
+        self.snapshot_for_handoff();
         self.reset_for_cycle(handoff.cycle_index);
         self.state.messages = vec![json!({"role": "user", "content": handoff.to_prompt()})];
         self.state.active_handoff = Some(handoff);
