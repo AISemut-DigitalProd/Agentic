@@ -1,9 +1,10 @@
+use crate::exec_cmd::{ExecRequest, parse_exec};
 use crate::export_trajectory::{ExportRequest, parse_export};
 
 pub const DEFAULT_PORT: u16 = 8787;
 pub const LOOPBACK: &str = "127.0.0.1";
 pub const TOKEN_ENV: &str = "AGENTIC_API_TOKEN";
-pub const USAGE: &str = "usage: agentic run [--yes] <task> | agentic serve [--port N] [--host ADDR] [--token-file PATH] [--yes] | agentic mcp [--yes] | agentic export-trajectory (--session <id> | --all) --out <path> [--force] | agentic doctor";
+pub const USAGE: &str = "usage: mochi exec [--worktree] [--verify CMD] [--json] <task> | agentic run [--yes] <task> | agentic serve [--port N] [--host ADDR] [--token-file PATH] [--yes] | agentic mcp [--yes] | agentic export-trajectory (--session <id> | --all) --out <path> [--force] | agentic doctor";
 
 pub const VERSION_TEXT: &str = concat!("agentic ", env!("CARGO_PKG_VERSION"));
 const VERSION_NAMES: [&str; 3] = ["--version", "-V", "version"];
@@ -15,6 +16,7 @@ const YES_FLAG: &str = "--yes";
 
 #[derive(Debug, PartialEq)]
 pub enum Command {
+    Exec(ExecRequest),
     Run {
         task: String,
         yes: bool,
@@ -37,6 +39,7 @@ pub enum Command {
 impl Command {
     pub fn yes(&self) -> bool {
         match self {
+            Command::Exec(req) => req.yes,
             Command::Run { yes, .. } | Command::Serve { yes, .. } | Command::Mcp { yes } => *yes,
             Command::ExportTrajectory(_) | Command::Doctor | Command::Version | Command::Help => {
                 false
@@ -56,6 +59,7 @@ impl Command {
 pub fn parse(args: &[String]) -> Result<Command, String> {
     let (name, rest) = args.split_first().ok_or(USAGE)?;
     match name.as_str() {
+        "exec" => parse_exec(rest).map(Command::Exec),
         "run" => parse_run(rest),
         "serve" => parse_serve(rest),
         "mcp" => parse_mcp(rest),

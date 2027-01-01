@@ -43,11 +43,7 @@ fn handle_op(app: AppHandle, payload: Value) {
     match payload["op"].as_str().unwrap_or_default() {
         "agentChat" => chat(&app, &payload),
         "agentSaveSessionSkill" => save_session_skill(&app),
-        "agentStop" => {
-            if !request_stop(&app) {
-                return;
-            }
-        }
+        "agentStop" => { if !request_stop(&app) { return; } }
         "agentAllow" => with_runtime(&app, |rt| rt.allow_pending(false, Instant::now())),
         "agentAlways" => with_runtime(&app, |rt| rt.allow_pending(true, Instant::now())),
         "agentDeny" => with_runtime(&app, |rt| rt.deny_pending(Instant::now())),
@@ -185,11 +181,14 @@ fn start_with_mentions(
     let text = payload["text"].as_str().unwrap_or_default();
     let plan = plan_mentions(app, text);
     let paths = &app.state::<AppState>().paths;
-    let extra = compose_context(
+    let mut extra = compose_context(
         &paths.workspace_dir(),
         &paths.config_dir,
         &join_context(&plan.system_extra, references_context(payload)),
     );
+    if super::ops_extras::ops_pilot::is_pilot_active() {
+        extra.push_str(&super::ops_extras::ops_pilot::pilot_prompt());
+    }
     runtime.chat(&extra, &plan.task, Instant::now());
     let Some(sender) = completions.filter(|_| runtime.state.running) else {
         return;

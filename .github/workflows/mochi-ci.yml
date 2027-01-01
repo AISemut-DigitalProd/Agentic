@@ -1,0 +1,49 @@
+name: MochiAgent Autonomous SWE CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "Engineering task for mochi exec"
+        required: true
+      verify_cmd:
+        description: "Verification command"
+        default: "cargo test"
+      create_draft_pr:
+        description: "Create Draft PR on success"
+        type: boolean
+        default: true
+
+jobs:
+  mochi-swe:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build mochi CLI
+        run: cargo build --release -p agentic-cli --bin mochi
+      - name: Run autonomous SWE loop
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PR_FLAG=""
+          if [ "${{ inputs.create_draft_pr }}" = "true" ]; then PR_FLAG="--pr-draft"; fi
+          ./target/release/mochi exec \
+            --cwd "$PWD" \
+            --worktree \
+            --verify "${{ inputs.verify_cmd }}" \
+            --max-cycles 15 \
+            --jsonl-events \
+            --output-last-message mochi-summary.txt \
+            $PR_FLAG \
+            "${{ inputs.task }}"
+      - name: Upload summary artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mochi-exec-summary
+          path: mochi-summary.txt

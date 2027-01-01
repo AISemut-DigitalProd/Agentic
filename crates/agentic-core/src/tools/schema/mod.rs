@@ -7,11 +7,14 @@ mod documents;
 mod extensions;
 mod files;
 mod goals;
+mod hermes_parity;
 mod integrations;
 mod marks;
 mod mcp;
 mod memory;
+mod multi_agent;
 mod navigation;
+mod obsidian;
 mod orchestration;
 mod page;
 mod planning;
@@ -20,6 +23,8 @@ mod rollback;
 mod run_control;
 mod script;
 mod skills;
+mod slancar_parity;
+mod swe;
 mod tool_search;
 mod visual;
 mod watch;
@@ -36,7 +41,7 @@ pub use tool_search::{
 };
 
 pub const TOOL_COUNT: usize = 91;
-pub const EXTENSION_TOOL_COUNT: usize = 15;
+pub const EXTENSION_TOOL_COUNT: usize = 38;
 pub const PRODUCT_NAME: &str = "AISemut_Agentic";
 
 pub fn openai_tools() -> Vec<Value> {
@@ -78,6 +83,11 @@ pub fn agent_tools() -> Vec<Value> {
         rollback::rollback_tools(),
         cli_agents::cli_agent_tools(),
         desktop::desktop_mark_tools(),
+        slancar_parity::parity_tools(),
+        obsidian::obsidian_tools(),
+        multi_agent::multi_agent_tools(),
+        swe::swe_tools(),
+        hermes_parity::hermes_parity_tools(),
     ]
     .concat()
 }

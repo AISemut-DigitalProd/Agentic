@@ -1,0 +1,42 @@
+use agentic_core::ide::{
+    build_autofix_prompt, build_fim_prompt, build_inline_prompt, compute_line_diff,
+    detect_language, list_tree, read_file_text, run_diagnostics, safe_resolve, strip_code_fences,
+    write_file_text,
+};
+use tempfile::tempdir;
+
+#[test]
+fn ide_fs_diff_and_diagnostics_work() {
+    let dir = tempdir().unwrap();
+    let ws = dir.path();
+    write_file_text(ws, "src/app.js", "const x = 1;\nconsole.log(x);\n").unwrap();
+    write_file_text(ws, "broken.py", "def bad(:\n    pass\n").unwrap();
+    assert!(safe_resolve(ws, "../etc/passwd").is_err());
+
+    let tree = list_tree(ws, 100);
+    assert!(tree.iter().any(|n| n.path == "src/app.js"));
+    assert_eq!(detect_language("src/app.js"), "javascript");
+
+    let file = read_file_text(ws, "src/app.js").unwrap();
+    assert_eq!(file.lines, 2);
+
+    let diff = compute_line_diff("a\nb\nc\n", "a\nb2\nc\nd\n");
+    assert_eq!(diff.removed, 1);
+    assert_eq!(diff.added, 2);
+    assert_eq!(diff.unchanged, 2);
+
+    let js_ok = run_diagnostics(ws, Some("src/app.js"));
+    assert!(js_ok.ok);
+    let py_err = run_diagnostics(ws, Some("broken.py"));
+    assert!(!py_err.ok);
+    assert!(!py_err.items.is_empty());
+
+    let (sys, usr) = build_fim_prompt("src/app.js", "const a = ", ";\n");
+    assert!(sys.contains("FIM"));
+    assert!(usr.contains("<CURSOR>"));
+    let (_, inl) = build_inline_prompt("src/app.js", "rename x to y", &file.content, None);
+    assert!(inl.contains("rename x to y"));
+    let (_, af) = build_autofix_prompt("broken.py", "def bad(:\n", &py_err.items);
+    assert!(af.contains("broken.py"));
+    assert_eq!(strip_code_fences("```js\nconst y = 2;\n```"), "const y = 2;");
+}

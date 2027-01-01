@@ -1,6 +1,12 @@
-const READ_ONLY_TOOLS: [&str; 36] = [
+const READ_ONLY_TOOLS: [&str; 42] = [
     "list_tabs",
     "inspect_visual",
+    "vision_analyze",
+    "editor_context",
+    "repo_map",
+    "memory_fts_search",
+    "obsidian_search",
+    "obsidian_read_note",
     "describe_image",
     "screenshot",
     "browser_screenshot",

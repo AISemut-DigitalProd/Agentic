@@ -41,6 +41,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             "transcribe_tab" => self.transcribe_tab(action),
             "read_document" => self.read_document(action),
             "generate_image" => self.generate_image(action),
+            "self_improve" => self.self_improve(action),
             _ => return None,
         };
         Some(outcome)

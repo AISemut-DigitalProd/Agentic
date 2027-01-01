@@ -39,7 +39,7 @@ function parentalQueueRow(item) {
 function parentalRenderReport(report) {
   const stats = pgEl('div', 'pg-stats');
   stats.append(
-    pgStat('Pemakaian', report.usageMinutes + ' mnt'),
+    pgStat('Usage', report.usageMinutes + ' min'),
     pgStat('Sites', String((report.sites || []).length)),
     pgStat('Blocked', String((report.blocked || []).length), (report.blocked || []).length ? 'danger' : ''),
     pgStat('Approvals requested', String((report.approvalsRequested || []).length))

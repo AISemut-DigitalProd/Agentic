@@ -38,7 +38,8 @@ use super::shadow_setup::shadow_checkpoints;
 use super::smart_setup::smart_approval;
 use super::title_flow::install_title_sampler;
 use super::{AgentHost, HostRuntime, PageExecutor, PanelUi};
-use crate::bridge::{CONTEXT_JS, WebviewBrowser};
+use crate::bridge::CONTEXT_JS;
+use crate::browser_backends::RouterBrowser;
 use crate::state::AppState;
 use crate::tabs::install_topic_labeler;
 
@@ -106,7 +107,7 @@ pub(super) fn build_runtime(
     let bridge = LlmBridge::new(client, handle, template).with_savings_tracker(tracker);
     bridge.set_saving_policy(policy);
     bridge.set_mixture_config(settings.agent_mixture.clone());
-    let browser = Arc::new(WebviewBrowser::new(app.clone()));
+    let browser = Arc::new(RouterBrowser::new(app.clone()));
     let alert_app = app.clone();
     let paths = &app.state::<AppState>().paths;
     let llm = PageAwareLlm::new(bridge, browser, CONTEXT_JS)

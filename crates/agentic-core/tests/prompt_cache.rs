@@ -1,4 +1,7 @@
-use agentic_core::llm::{ModelSpec, build_payload, wants_cache_marks, with_cache_marks};
+use agentic_core::llm::{
+    ModelSpec, UsageCounts, build_payload, wants_cache_marks, with_cache_marks,
+    with_tool_cache_mark,
+};
 use agentic_core::prompt::{PromptContext, build_runtime_note, build_stable_system_prompt};
 use serde_json::{Value, json};
 
@@ -80,4 +83,41 @@ fn runtime_note_carries_the_changing_state() {
     assert!(note.contains("4/∞"));
     assert!(note.contains("https://example.test"));
     assert_ne!(note, build_runtime_note(&note_context(5)));
+}
+
+#[test]
+fn cache_marks_cover_tools_and_tool_loop_before_runtime_tail() {
+    let messages = vec![
+        json!({"role": "system", "content": "STABLE"}),
+        json!({"role": "user", "content": "task"}),
+        json!({"role": "assistant", "content": null, "tool_calls": [{"id": "1"}]}),
+        json!({"role": "tool", "tool_call_id": "1", "content": "tool output"}),
+        json!({"role": "user", "content": "=== RUNTIME NOTE (NOT A USER MESSAGE) ===\nstep 2"}),
+        json!({"role": "user", "content": "<untrusted_page>Page context: {}</untrusted_page>"}),
+    ];
+    let tools = vec![
+        json!({"type": "function", "function": {"name": "click"}}),
+        json!({"type": "function", "function": {"name": "done"}}),
+    ];
+    let payload = build_payload(&spec("claude-sonnet-4"), &messages, &tools, false, None);
+    assert_eq!(payload["messages"][0]["content"][0]["cache_control"]["type"], EPHEMERAL);
+    assert_eq!(payload["messages"][3]["content"][0]["cache_control"]["type"], EPHEMERAL);
+    assert!(payload["messages"][4]["content"].is_string());
+    assert!(payload["messages"][5]["content"].is_string());
+    assert!(payload["tools"][0].get("cache_control").is_none());
+    assert_eq!(payload["tools"][1]["cache_control"]["type"], EPHEMERAL);
+    assert_eq!(with_tool_cache_mark(&tools).len(), 2);
+}
+
+#[test]
+fn usage_counts_capture_deepseek_prompt_cache_hit_tokens() {
+    let usage = json!({
+        "prompt_tokens": 5000,
+        "completion_tokens": 300,
+        "prompt_cache_hit_tokens": 4200
+    });
+    let counts = UsageCounts::from_usage(&usage);
+    assert_eq!(counts.input, 5000);
+    assert_eq!(counts.output, 300);
+    assert_eq!(counts.cached, 4200);
 }

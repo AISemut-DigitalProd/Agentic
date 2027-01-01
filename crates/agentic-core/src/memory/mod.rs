@@ -3,10 +3,13 @@ mod embeddings;
 mod entries;
 mod episodes;
 mod frozen;
+mod honcho;
 mod page_index;
 mod page_search;
+mod persona;
 pub mod profile;
 mod retention;
+mod state_db;
 mod store;
 mod target;
 mod transcript_index;
@@ -16,6 +19,9 @@ pub use dedupe::{DUPLICATE_SIMILARITY, EMBEDDINGS_NOT_CONFIGURED, semantic_dupli
 pub use embeddings::{EMBED_SECRET_KEY, EMBED_TIMEOUT, EmbeddingConfig, cosine, embed};
 pub use episodes::EPISODE_LOG_FILE;
 pub use frozen::FrozenMemory;
+pub use honcho::{HonchoConfig, honcho_query, honcho_store_message, load_honcho_config, save_honcho_config};
+pub use persona::{MEMORY_FILE, PersonaDocs, PersonaStore, SOUL_FILE, USER_FILE};
+pub use state_db::{FtsHit, StateDb, StateDbStats};
 pub use page_index::{
     IndexedPage, MAX_INDEXED_PAGES, MAX_PAGE_TEXT_CHARS, MIN_PAGE_TEXT_CHARS, PageChunk, PageIndex,
     is_indexable_url,

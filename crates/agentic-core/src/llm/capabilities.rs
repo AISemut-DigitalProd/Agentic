@@ -1,8 +1,11 @@
+use std::collections::BTreeMap;
+
+use serde::Serialize;
 use serde_json::Value;
 
 use super::completion_parse::http_error;
 use super::model_spec::ModelSpec;
-use super::transport::REQUEST_TIMEOUT;
+use super::transport::{CONNECT_TIMEOUT, REQUEST_TIMEOUT};
 
 const MODELS_PATH: &str = "/models";
 const PROPS_PATH: &str = "/props";
@@ -16,6 +19,47 @@ pub struct EndpointCapabilities {
     pub context_tokens: Option<u32>,
     pub vision: bool,
     pub total_slots: Option<usize>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProviderModelInfo {
+    pub id: String,
+    pub context_tokens: u32,
+    pub vision: bool,
+}
+
+pub async fn fetch_provider_models(
+    base_url: &str,
+    api_key: &str,
+) -> Result<Vec<ProviderModelInfo>, String> {
+    let base = base_url.trim().trim_end_matches('/');
+    if base.is_empty() {
+        return Err("Model URL is required.".to_string());
+    }
+    let http = reqwest::Client::builder()
+        .connect_timeout(CONNECT_TIMEOUT)
+        .build()
+        .map_err(|error| error.to_string())?;
+    let payload = get_json(&http, &format!("{base}{MODELS_PATH}"), api_key).await?;
+    let rows = payload["data"].as_array().cloned().unwrap_or_default();
+    let mut by_id: BTreeMap<String, ProviderModelInfo> = BTreeMap::new();
+    for row in &rows {
+        let Some(id) = row["id"].as_str().map(str::trim).filter(|s| !s.is_empty()) else {
+            continue;
+        };
+        let probe = ModelSpec {
+            model: id.to_string(),
+            ..ModelSpec::default()
+        };
+        let info = ProviderModelInfo {
+            id: id.to_string(),
+            context_tokens: context_from_model(row).unwrap_or(0),
+            vision: model_accepts_images(row) || probe.effective_vision(),
+        };
+        by_id.entry(id.to_string()).or_insert(info);
+    }
+    Ok(by_id.into_values().collect())
 }
 
 pub async fn probe_capabilities(

@@ -16,7 +16,8 @@ impl UsageCounts {
             input: larger_count(usage, "prompt_tokens", "input_tokens"),
             output: larger_count(usage, "completion_tokens", "output_tokens"),
             cached: count(&usage["prompt_tokens_details"]["cached_tokens"])
-                .max(count(&usage["cache_read_input_tokens"])),
+                .max(count(&usage["cache_read_input_tokens"]))
+                .max(count(&usage["prompt_cache_hit_tokens"])),
         }
     }
 

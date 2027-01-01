@@ -11,15 +11,16 @@ pub const ACTION_TPL: &str = concat!(
     include_str!("../../assets/js/actions/shortcut.js"),
     include_str!("../../assets/js/actions/run_page.js"),
     include_str!("../../assets/js/actions/run_input.js"),
+    include_str!("../../assets/js/actions/run_parity.js"),
     include_str!("../../assets/js/actions/run_element.js"),
     include_str!("../../assets/js/actions/batch.js"),
     include_str!("../../assets/js/actions/main.js"),
     "})(__ACTION__)"
 );
 
-pub const JS_ACTIONS: [&str; 13] = [
+pub const JS_ACTIONS: [&str; 15] = [
     "click", "dblclick", "click_xy", "hover", "drag", "type", "scroll", "press", "shortcut",
-    "select", "check", "batch", "eval_js",
+    "select", "check", "batch", "eval_js", "fill_form", "draw",
 ];
 
 const POINTER_MODE_TOKEN: &str = "__POINTER_MODE__";

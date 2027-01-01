@@ -6,12 +6,14 @@ mod form_toggles;
 mod form_voice;
 mod llm_options;
 mod locale_setting;
+mod models_form;
 mod orchestration;
 mod paths;
 mod paths_llm;
 mod pointer_mode;
 mod private_io;
 mod request;
+mod routing_form;
 mod secrets;
 mod store;
 
@@ -37,12 +39,19 @@ pub use locale_setting::{
     DEFAULT_LOCALE_CODE, apply_saved_locale, effective_locale, locale_codes, normalize_locale_code,
     saved_locale,
 };
+pub use models_form::{
+    ModelEntryForm, ModelEntryView, apply_model_effort, extract_model_effort, normalize_base,
+};
 pub use orchestration::{ORCHESTRATOR_MODE, SINGLE_MODE, normalize_orchestration_mode};
 pub use paths::{APP_DIR_NAME, AppPaths, home_dir};
 pub use pointer_mode::normalize_pointer_mode;
 pub use private_io::{create_private_dir, harden_private_dir, write_private};
 pub use request::{
     chat_request_template, cheap_model_first, preferred_model_labels, priority_first,
+};
+pub use routing_form::{
+    EFFORT_LEVELS, RoutingForm, RoutingView, SWITCH_MODES, normalize_effort_setting,
+    normalize_switch_mode,
 };
 pub use secrets::{Secrets, secret_key_for};
 pub use store::{

@@ -18,6 +18,20 @@ pub fn python_prelude() -> String {
     format!("import sys\nsys.path.extend({roots})\n")
 }
 
+pub fn python_prelude_for(mode: SandboxMode, work_dir: &Path, shared_dir: &Path) -> String {
+    let roots = if mode == SandboxMode::Seatbelt {
+        let helpers = shared_dir.join("pyhelpers");
+        json!([
+            work_dir.to_string_lossy(),
+            shared_dir.to_string_lossy(),
+            helpers.to_string_lossy()
+        ])
+    } else {
+        json!([WORK_MOUNT, SHARED_MOUNT, HELPERS_MOUNT])
+    };
+    format!("import sys\nsys.path.extend({roots})\n")
+}
+
 pub fn execute_python(
     mode: SandboxMode,
     work_dir: &Path,
@@ -34,7 +48,7 @@ pub fn execute_python(
         "-I".into(),
         "-B".into(),
         "-c".into(),
-        format!("{}{code}", python_prelude()),
+        format!("{}{code}", python_prelude_for(mode, work_dir, shared_dir)),
     ];
     let spec = SandboxSpec::new(argv, work_dir.to_path_buf(), timeout_secs)
         .with_mount(shared_dir.to_path_buf(), SHARED_MOUNT)

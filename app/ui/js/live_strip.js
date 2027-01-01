@@ -9,8 +9,11 @@ function liveStripElement() {
 function renderLiveCounts() {
   const counts = document.getElementById('liveCounts');
   if (!counts) return;
+  const cacheText = typeof formatCacheWithRate === 'function'
+    ? formatCacheWithRate(runTokens.cache, runTokens.input)
+    : formatTokenCount(runTokens.cache);
   counts.textContent = 'In ' + formatTokenCount(runTokens.input) + ' · Cache ' +
-    formatTokenCount(runTokens.cache) + ' · Out ' + formatTokenCount(runTokens.output);
+    cacheText + ' · Out ' + formatTokenCount(runTokens.output);
 }
 
 function liveSegments() {

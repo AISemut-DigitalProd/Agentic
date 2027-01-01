@@ -1,5 +1,5 @@
 const LLM_KEY_STATES = {
-  ready: { label: 'Siap', tone: 'ok' },
+  ready: { label: 'Ready', tone: 'ok' },
   cooling_down: { label: 'Cooldown', tone: 'warn' },
   exhausted: { label: 'Exhausted', tone: 'danger' },
   rejected: { label: 'Rejected', tone: 'danger' }

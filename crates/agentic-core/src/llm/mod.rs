@@ -47,8 +47,11 @@ pub use breaker::{
     CircuitBreaker, MAX_RESET_COOLDOWN, PERMANENT_COOLDOWN, TRANSIENT_COOLDOWN,
     TRANSIENT_FAILURE_THRESHOLD,
 };
-pub use cache_marks::{wants_cache_marks, with_cache_marks};
-pub use capabilities::{EndpointCapabilities, apply_capabilities, probe_capabilities};
+pub use cache_marks::{wants_cache_marks, with_cache_marks, with_tool_cache_mark};
+pub use capabilities::{
+    EndpointCapabilities, ProviderModelInfo, apply_capabilities, fetch_provider_models,
+    probe_capabilities,
+};
 pub use chat_reply::{ChatReply, ToolCall};
 pub use chunk::Chunk;
 pub use client::{ChatRequest, LlmClient};
@@ -93,3 +96,4 @@ pub use switch_mode::{RoundRobinCursor, SwitchMode};
 pub use think_scrubber::ThinkScrubber;
 pub use tool_call_parse::{INVALID_ARGUMENTS_KEY, parse_message_tool_calls};
 pub use transport::{CONNECT_TIMEOUT, REQUEST_TIMEOUT};
+pub use usage_counts::UsageCounts;

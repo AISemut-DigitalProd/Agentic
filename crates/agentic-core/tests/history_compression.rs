@@ -1,8 +1,8 @@
 use agentic_core::agent::ObservationStore;
 use agentic_core::context::hygiene::{
-    HISTORY_BUDGET_CHARS, PINNED_HEAD, SUMMARY_HEADER, TOOL_COMPACT_BLOCK, TOOL_RESULT_KEEP_CHARS,
-    collapse_history, compact_tool_results, deterministic_summary, history_split,
-    needs_history_compression, summary_request,
+    HISTORY_BUDGET_CHARS, PINNED_HEAD, SUMMARY_HEADER, TOOL_COMPACT_BLOCK,
+    TOOL_COMPACT_PRESSURE_CHARS, TOOL_RESULT_KEEP_CHARS, collapse_history, compact_tool_results,
+    deterministic_summary, history_split, needs_history_compression, summary_request,
 };
 use serde_json::{Value, json};
 
@@ -117,4 +117,20 @@ fn summary_request_keeps_observation_ids() {
     let request = summary_request(&middle);
     assert_eq!(request[0]["role"], "system");
     assert!(request[1]["content"].as_str().unwrap().contains("[obs#7]"));
+}
+
+#[test]
+fn giant_tool_result_compacts_immediately_under_byte_pressure() {
+    let mut messages = base();
+    messages.push(json!({ "role": "assistant", "content": "read" }));
+    messages.push(json!({
+        "role": "tool",
+        "content": format!("Big dump\n{}", "z".repeat(TOOL_COMPACT_PRESSURE_CHARS))
+    }));
+    for _ in 0..KEEP_TAIL {
+        messages.push(json!({ "role": "assistant", "content": "next" }));
+    }
+    let mut store = ObservationStore::default();
+    assert_eq!(compact_tool_results(&mut messages, &mut store, KEEP_TAIL), 1);
+    assert!(messages[3]["content"].as_str().unwrap().starts_with("[obs#1]"));
 }

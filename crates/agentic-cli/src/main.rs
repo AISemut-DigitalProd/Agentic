@@ -4,6 +4,7 @@ use std::sync::Arc;
 use agentic_cli::args::{Command, TOKEN_ENV, parse};
 use agentic_cli::bind_warning::bind_warning;
 use agentic_cli::doctor_command::run_doctor;
+use agentic_cli::exec_run::run_exec;
 use agentic_cli::export_trajectory::run_export;
 use agentic_cli::headless_runner::HeadlessRunner;
 use agentic_cli::mcp_server::serve_stdio;
@@ -13,23 +14,27 @@ use agentic_cli::token_file::resolve_token;
 use agentic_core::settings::AppPaths;
 use tokio::net::TcpListener;
 
-async fn execute(command: Command, runner: Arc<dyn TaskRunner>) -> Result<(), String> {
+async fn execute(command: Command, runner: Arc<dyn TaskRunner>) -> Result<u8, String> {
     match command {
+        Command::Exec(req) => Ok(run_exec(&req).await.exit_code),
         Command::Run { task, .. } => {
             let answer = runner.run(&task).await?;
             println!("{answer}");
-            Ok(())
+            Ok(0)
         }
-        Command::Mcp { .. } => serve_stdio(runner.as_ref()).await,
+        Command::Mcp { .. } => {
+            serve_stdio(runner.as_ref()).await?;
+            Ok(0)
+        }
         Command::Doctor => {
             println!("{}", run_doctor()?);
-            Ok(())
+            Ok(0)
         }
         Command::ExportTrajectory(request) => {
             println!("{}", run_export(&request, &AppPaths::from_env())?);
-            Ok(())
+            Ok(0)
         }
-        Command::Version | Command::Help => Ok(()),
+        Command::Version | Command::Help => Ok(0),
         Command::Serve {
             host,
             port,
@@ -44,7 +49,7 @@ async fn execute(command: Command, runner: Arc<dyn TaskRunner>) -> Result<(), St
                 .await
                 .map_err(|e| e.to_string())?;
             serve(listener, token, runner).await;
-            Ok(())
+            Ok(0)
         }
     }
 }
@@ -65,7 +70,7 @@ async fn main() -> ExitCode {
     }
     let runner = Arc::new(HeadlessRunner::new(command.yes()));
     match execute(command, runner).await {
-        Ok(()) => ExitCode::SUCCESS,
+        Ok(code) => ExitCode::from(code),
         Err(message) => {
             eprintln!("{message}");
             ExitCode::FAILURE

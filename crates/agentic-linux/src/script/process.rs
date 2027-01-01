@@ -16,7 +16,7 @@ use super::prelude::{
 };
 use crate::sandbox::{
     APP_DIR_EXPOSED, Availability, BWRAP, MODE_HELP, SandboxSpec, bwrap_args, exposes_app_dirs,
-    kill_group, limited_command, limiter, spawn_reader,
+    kill_group, limited_command, limiter, seatbelt_command, spawn_reader,
 };
 
 const POLL_INTERVAL: Duration = Duration::from_millis(20);
@@ -78,9 +78,9 @@ fn argv(language: &str, source: &str) -> Result<Vec<String>, String> {
     }
 }
 
-fn bwrap_available() -> bool {
-    static AVAILABLE: OnceLock<bool> = OnceLock::new();
-    *AVAILABLE.get_or_init(|| Availability::probe().bwrap)
+fn probe_local_sandbox() -> Availability {
+    static AVAILABLE: OnceLock<Availability> = OnceLock::new();
+    *AVAILABLE.get_or_init(Availability::probe)
 }
 
 fn spawn_line_reader(child: &mut Child) -> Option<Receiver<String>> {
@@ -98,7 +98,8 @@ fn spawn_line_reader(child: &mut Child) -> Option<Receiver<String>> {
 
 impl ScriptProcess for LinuxScriptProcess {
     fn spawn(&mut self, language: &str, source: &str) -> Result<(), String> {
-        if !bwrap_available() {
+        let avail = probe_local_sandbox();
+        if !avail.seatbelt && !avail.bwrap {
             return Err(MODE_HELP.to_string());
         }
         let words = argv(language, source)?;
@@ -106,7 +107,12 @@ impl ScriptProcess for LinuxScriptProcess {
         if exposes_app_dirs(&spec, &AppPaths::from_env()) {
             return Err(APP_DIR_EXPOSED.to_string());
         }
-        let mut child = limited_command(limiter(), BWRAP, &bwrap_args(&spec))
+        let mut command = if avail.seatbelt {
+            seatbelt_command(&spec)
+        } else {
+            limited_command(limiter(), BWRAP, &bwrap_args(&spec))
+        };
+        let mut child = command
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())

@@ -28,12 +28,35 @@ function addTokenTotals(totals, sample) {
 
 let sessionTokens = emptyTokenTotals();
 
+function formatCacheWithRate(cache, input) {
+  const base = formatTokenCount(cache);
+  if (!input || !cache) return base;
+  const pct = Math.round(Math.min(cache / input, 1) * 100);
+  return base + ' (' + pct + '%)';
+}
+
 function renderTokenPanel() {
   const values = { ...sessionTokens, total: sessionTokens.input + sessionTokens.output };
   Object.entries(TOKEN_PANEL_FIELDS).forEach(([id, key]) => {
     const cell = document.getElementById(id);
-    if (cell) cell.textContent = formatTokenCount(values[key]);
+    if (!cell) return;
+    cell.textContent = key === 'cache'
+      ? formatCacheWithRate(values.cache, values.input)
+      : formatTokenCount(values[key]);
   });
+}
+
+function mountCompactButton() {
+  const box = document.querySelector('.cx-tokens');
+  if (!box || document.getElementById('agentCompactBtn')) return;
+  const btn = document.createElement('button');
+  btn.id = 'agentCompactBtn';
+  btn.type = 'button';
+  btn.className = 'cx-compact-btn';
+  btn.textContent = 'Compact context';
+  btn.title = 'Compress older tool outputs & conversation history to save tokens';
+  btn.onclick = () => send({ op: 'agentCompact' });
+  box.after(btn);
 }
 
 function resetSessionTokens() {
@@ -48,3 +71,4 @@ window.agentUsage = function (sample) {
 };
 
 renderTokenPanel();
+mountCompactButton();

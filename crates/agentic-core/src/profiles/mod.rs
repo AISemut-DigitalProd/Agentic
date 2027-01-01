@@ -2,6 +2,7 @@ mod error;
 mod manage;
 mod migrate;
 mod migrate_copy;
+pub mod multi_bot;
 mod paths;
 mod profile;
 mod store;

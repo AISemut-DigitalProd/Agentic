@@ -38,7 +38,7 @@ function llmCatalogCopyId(model) {
 }
 
 function llmCatalogRow(model) {
-  const context = model.contextWindow ? Math.round(model.contextWindow / LLM_TOKENS_PER_K) + 'K konteks' : 'konteks ?';
+  const context = model.contextWindow ? Math.round(model.contextWindow / LLM_TOKENS_PER_K) + 'K context' : 'context ?';
   const copy = pgIconButton('note', 'Copy model ID for Settings', () => llmCatalogCopyId(model));
   return pgRow(model.name || model.id, model.provider + ' · ' + context + ' · ' + llmCatalogPrice(model), [copy], 'layers');
 }

@@ -122,6 +122,10 @@ impl LlmPort for PageAwareLlm {
         self.inner.set_loaded_tools(names);
     }
 
+    fn summarize(&self, messages: Vec<Value>, sink: ReplySlot) -> bool {
+        self.inner.summarize(messages, sink)
+    }
+
     fn mixture(&self, stage: MixtureStage, messages: Vec<Value>, sink: ReplySlot) -> bool {
         self.inner.mixture(stage, messages, sink)
     }

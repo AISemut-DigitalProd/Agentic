@@ -4,6 +4,8 @@ function runOne(a) {
     if (pageResult !== undefined) return pageResult;
     var inputResult = runInput(a);
     if (inputResult !== undefined) return inputResult;
+    var parityResult = runParity(a);
+    if (parityResult !== undefined) return parityResult;
     return runElement(a);
   } catch (e) { return 'error: ' + e.message; }
 }

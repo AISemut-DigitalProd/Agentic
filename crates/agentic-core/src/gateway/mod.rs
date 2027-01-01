@@ -1,5 +1,6 @@
 mod allowlist;
 mod approval;
+pub mod channels;
 mod error;
 mod gate_adapter;
 mod parental_adapter;
@@ -8,6 +9,7 @@ mod router;
 pub mod service;
 pub mod telegram;
 mod types;
+pub mod webhook_server;
 
 pub use allowlist::{ALLOWED_CHATS_SETTING, ChatAllowlist};
 pub use approval::{

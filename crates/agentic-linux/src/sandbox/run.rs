@@ -8,6 +8,7 @@ use super::guard::{APP_DIR_EXPOSED, exposes_app_dirs};
 use super::limits::{limited_command, limiter};
 use super::mode::SandboxMode;
 use super::process::run_with_timeout;
+use super::seatbelt::seatbelt_command;
 use super::spec::{SandboxOutput, SandboxSpec};
 
 const DOCKER_GRACE_SECS: u64 = 5;
@@ -25,6 +26,7 @@ pub fn run_sandboxed(mode: SandboxMode, spec: &SandboxSpec) -> SandboxOutput {
         return SandboxOutput::failure(APP_DIR_EXPOSED);
     }
     let result = match mode {
+        SandboxMode::Seatbelt => run_seatbelt(spec),
         SandboxMode::Bwrap => run_bwrap(spec),
         SandboxMode::Docker => run_docker(spec),
     };
@@ -37,6 +39,12 @@ pub fn run_sandboxed(mode: SandboxMode, spec: &SandboxSpec) -> SandboxOutput {
         );
     }
     output
+}
+
+fn run_seatbelt(spec: &SandboxSpec) -> Result<SandboxOutput, String> {
+    let command = seatbelt_command(spec);
+    run_with_timeout(command, spec.stdin.clone(), spec.timeout, &spec.cancel)
+        .map_err(|error| format!("Failed to start Seatbelt sandbox: {error}"))
 }
 
 fn run_bwrap(spec: &SandboxSpec) -> Result<SandboxOutput, String> {

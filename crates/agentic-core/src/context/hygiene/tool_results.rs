@@ -4,6 +4,7 @@ use crate::agent::ObservationStore;
 
 pub const TOOL_RESULT_KEEP_CHARS: usize = 400;
 pub const TOOL_COMPACT_BLOCK: usize = 4;
+pub const TOOL_COMPACT_PRESSURE_CHARS: usize = 8_000;
 const GIST_CHARS: usize = 120;
 const TOOL_ROLE: &str = "tool";
 
@@ -16,7 +17,11 @@ pub fn compact_tool_results(
     let bulky: Vec<usize> = (0..boundary)
         .filter(|&index| is_bulky_tool_result(&messages[index]))
         .collect();
-    if bulky.len() < TOOL_COMPACT_BLOCK {
+    let total_chars: usize = bulky
+        .iter()
+        .map(|&index| messages[index]["content"].as_str().map_or(0, str::len))
+        .sum();
+    if bulky.len() < TOOL_COMPACT_BLOCK && total_chars < TOOL_COMPACT_PRESSURE_CHARS {
         return 0;
     }
     for &index in &bulky {

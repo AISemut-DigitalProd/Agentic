@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
 
-use super::cache_marks::{wants_cache_marks, with_cache_marks};
+use super::cache_marks::{wants_cache_marks, with_cache_marks, with_tool_cache_mark};
 use super::model_spec::ModelSpec;
 use super::reasoning::reasoning_effort;
 
@@ -25,7 +25,8 @@ pub fn build_payload_with_effort(
     stream: bool,
     effort: Option<&str>,
 ) -> Value {
-    let messages = if wants_cache_marks(spec) {
+    let cache_marks = wants_cache_marks(spec);
+    let messages = if cache_marks {
         with_cache_marks(messages)
     } else {
         messages.to_vec()
@@ -37,7 +38,12 @@ pub fn build_payload_with_effort(
         "stream": stream
     });
     if !tools.is_empty() {
-        payload["tools"] = Value::Array(tools.to_vec());
+        let marked_tools = if cache_marks {
+            with_tool_cache_mark(tools)
+        } else {
+            tools.to_vec()
+        };
+        payload["tools"] = Value::Array(marked_tools);
         payload["tool_choice"] = json!(TOOL_CHOICE_AUTO);
     }
     if let Some(effort) = effort {

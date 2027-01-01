@@ -4,6 +4,7 @@ use agentic_core::ui_text::OUTPUT_OPEN_FAILED;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
+use super::AgentHost;
 use super::cli_models::selectable_models;
 use super::panel_ui::{emit, emit_log};
 use super::thread_ops::{load_thread, recent_prompts, start_new_thread};
@@ -22,12 +23,24 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
         "agentTabs" => emit(app, TABS_EVENT, tab_entries(app)),
         "histList" => emit(app, HISTORY_EVENT, recent_prompts(app)),
         "agentNew" => start_new_thread(app),
+        "agentCompact" => compact_session(app),
         "agentLoadThread" => load_thread(app, payload["id"].as_str().unwrap_or_default()),
         "agentOpenOutput" => open_output(app, payload["url"].as_str().unwrap_or_default()),
         "agentReady" => {}
         _ => return false,
     }
     true
+}
+
+fn compact_session(app: &AppHandle) {
+    let host = app.state::<AgentHost>();
+    let mut guard = host.runtime();
+    let Some(runtime) = guard.as_mut() else {
+        return;
+    };
+    if !runtime.compact_now() {
+        emit_log(app, "Context is already compact.");
+    }
 }
 
 fn model_labels(app: &AppHandle) -> Vec<String> {

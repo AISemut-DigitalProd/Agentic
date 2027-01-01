@@ -20,7 +20,9 @@ pub use image_eviction::{
 };
 pub use page::compact_page_observations;
 pub use summary_prompt::summary_request;
-pub use tool_results::{TOOL_COMPACT_BLOCK, TOOL_RESULT_KEEP_CHARS, compact_tool_results};
+pub use tool_results::{
+    TOOL_COMPACT_BLOCK, TOOL_COMPACT_PRESSURE_CHARS, TOOL_RESULT_KEEP_CHARS, compact_tool_results,
+};
 pub use visual::prune_visual_context;
 
 pub const KEEP_PAGE_CONTEXTS: usize = 1;

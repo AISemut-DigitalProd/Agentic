@@ -1,10 +1,12 @@
 pub mod agent_host;
 pub mod artifacts;
 pub mod bridge;
+pub mod browser_backends;
 pub mod selftest;
 pub mod startup_failure;
 pub mod state;
 pub mod tabs;
+pub mod vpn;
 pub mod window;
 
 use agentic_core::diagnostics::{install_crash_hook, set_log_dir};
@@ -56,6 +58,8 @@ pub fn run() {
             if self_test {
                 selftest::spawn(app.handle().clone());
             } else {
+                let cfg = load_settings(&app.state::<AppState>().paths);
+                let _ = vpn::apply_settings(app.handle(), &cfg);
                 agent_host::start(app.handle());
             }
             Ok(())

@@ -32,9 +32,31 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             self.apply_pending_summary();
             return;
         }
-        if needs_history_compression(&self.state.messages) {
+        if self.context_compress && needs_history_compression(&self.state.messages) {
             self.request_summary();
         }
+    }
+
+    pub fn compact_now(&mut self) -> bool {
+        let before = self.state.messages.len();
+        let compacted_tools = crate::context::hygiene::compact_tool_results(
+            &mut self.state.messages,
+            &mut self.state.obs_store,
+            2,
+        );
+        let compressed_history = crate::context::hygiene::compress_history(
+            &mut self.state.messages,
+            4,
+            None,
+        );
+        if compressed_history {
+            reinject_todos(&mut self.state.messages, &self.state.todos);
+        }
+        let changed = compacted_tools > 0 || compressed_history || self.state.messages.len() < before;
+        if changed {
+            self.ui.log(SUMMARY_APPLIED_LOG);
+        }
+        changed
     }
 
     fn apply_pending_summary(&mut self) {

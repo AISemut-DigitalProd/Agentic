@@ -25,6 +25,7 @@ mod builtin_rollback;
 mod builtin_run;
 mod builtin_schedule;
 mod builtin_script;
+mod builtin_self_improve;
 mod builtin_session_search;
 mod builtin_skill_files;
 mod builtin_skill_learning;

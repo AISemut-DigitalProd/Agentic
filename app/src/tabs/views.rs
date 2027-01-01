@@ -9,7 +9,9 @@ use crate::bridge::recorder::RECORDER_JS;
 use crate::bridge::{
     DIAGNOSTICS_JS, WEBMCP_JS, dialog, follow_navigation, resume_after_load, upload, webmcp_consent,
 };
+use agentic_core::settings::load_settings;
 use crate::state::AppState;
+use crate::vpn::privacy_js::PRIVACY_SHIELD_JS;
 use crate::window::layout::PanelMode;
 use crate::window::{MAIN_WINDOW, TAB_LABEL_PREFIX, current_layout};
 
@@ -27,7 +29,8 @@ pub fn create_tab_webview(app: &AppHandle, id: u64, url: &str) -> tauri::Result<
         .ok_or(tauri::Error::WindowNotFound)?;
     let parsed = Url::parse(url).map_err(tauri::Error::InvalidUrl)?;
     let navigation_app = app.clone();
-    let builder = WebviewBuilder::new(tab_label(id), WebviewUrl::External(parsed))
+    let ad_shield = load_settings(&app.state::<AppState>().paths).privacy_ad_shield;
+    let mut builder = WebviewBuilder::new(tab_label(id), WebviewUrl::External(parsed))
         .on_navigation(move |url| {
             let allowed = navigation_allowed(&navigation_app, id, url);
             if allowed {
@@ -46,6 +49,9 @@ pub fn create_tab_webview(app: &AppHandle, id: u64, url: &str) -> tauri::Result<
             }
         })
         .on_document_title_changed(|webview, title| record_page(&webview, None, Some(&title)));
+    if ad_shield {
+        builder = builder.initialization_script(PRIVACY_SHIELD_JS);
+    }
     let mode = app.state::<AppState>().panel_mode();
     let page = current_layout(&window, mode)?.page;
     let webview = window.add_child(

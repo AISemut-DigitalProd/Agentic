@@ -1,8 +1,10 @@
-use agentic_core::llm::{CONNECTION_TEST_TIMEOUT, connection_failure_hint, test_connection};
+use agentic_core::llm::{
+    CONNECTION_TEST_TIMEOUT, connection_failure_hint, fetch_provider_models, test_connection,
+};
 use agentic_core::settings::{
-    SettingsForm, apply_form, apply_saved_locale, form_model, load_secrets, load_settings,
-    normalize_theme, save_secrets, save_settings, secrets_in_plaintext, settings_view,
-    validate_form,
+    AgentSettings, SettingsForm, apply_form, apply_saved_locale, form_model, load_secrets,
+    load_settings, normalize_base, normalize_theme, save_secrets, save_settings,
+    secrets_in_plaintext, settings_view, validate_form,
 };
 use agentic_core::ui_text::{
     SETTINGS_BUSY_MESSAGE, SETTINGS_CONNECTED_MESSAGE, SETTINGS_INVALID_FORM_MESSAGE,
@@ -21,6 +23,7 @@ use crate::window::TAB_STRIP_LABEL;
 
 const RENDER_EVENT: &str = "settingsRender";
 const STATUS_EVENT: &str = "settingsStatus";
+const MODELS_LOADED_EVENT: &str = "settingsModelsLoaded";
 const THEME_EVENT: &str = "themeChanged";
 const FORM_FIELD: &str = "form";
 const PLAINTEXT_FIELD: &str = "plaintextSecrets";
@@ -30,6 +33,7 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
         "settingsPage" => render(app, ""),
         "settingsSave" => save(app, payload),
         "settingsTest" => test(app, payload),
+        "settingsFetchModels" => fetch_models(app, payload),
         "themeSet" => set_theme(app, payload),
         _ => return false,
     }
@@ -134,28 +138,58 @@ fn test(app: &AppHandle, payload: &Value) {
         return emit_status(app, false, localize(error));
     }
     let settings = load_settings(&app.state::<AppState>().paths);
-    let stored = settings.models.into_iter().next().unwrap_or_default();
-    let model = form_model(&form, &stored);
+    let mut stored = settings.models.first().cloned().unwrap_or_default();
+    if stored.api_key.is_empty() {
+        stored.api_key = saved_key_for_url(&settings, &form.base_url);
+    }
+    let mut model = form_model(&form, &stored);
+    if model.base_url.is_empty()
+        && let Some(first) = form.routing.active_models().and_then(|list| list.first())
+    {
+        model.base_url = first.base_url.clone();
+        model.model = first.model.clone();
+        if model.api_key.is_empty() {
+            model.api_key = saved_key_for_url(&settings, &first.base_url);
+        }
+    }
     emit_status(app, true, localize(SETTINGS_TESTING_MESSAGE));
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         match test_connection(model, CONNECTION_TEST_TIMEOUT).await {
-            Ok(name) => emit_status(
-                &app,
-                true,
-                &render_text(SETTINGS_CONNECTED_MESSAGE, &[("name", &name)]),
-            ),
+            Ok(name) => emit_status(&app, true, &render_text(SETTINGS_CONNECTED_MESSAGE, &[("name", &name)])),
             Err(error) => emit_status(&app, false, &failure_text(&error)),
         }
     });
 }
 
+fn fetch_models(app: &AppHandle, payload: &Value) {
+    let base_url = payload["baseUrl"].as_str().unwrap_or("").trim().to_string();
+    let typed_key = payload["apiKey"].as_str().unwrap_or("").trim().to_string();
+    let settings = load_settings(&app.state::<AppState>().paths);
+    let api_key = if typed_key.is_empty() { saved_key_for_url(&settings, &base_url) } else { typed_key };
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let body = match fetch_provider_models(&base_url, &api_key).await {
+            Ok(models) => json!({ "ok": true, "baseUrl": base_url, "models": models }),
+            Err(error) => json!({ "ok": false, "baseUrl": base_url, "error": error }),
+        };
+        emit(&app, MODELS_LOADED_EVENT, body);
+    });
+}
+
+fn saved_key_for_url(settings: &AgentSettings, base_url: &str) -> String {
+    let wanted = normalize_base(base_url);
+    settings
+        .models
+        .iter()
+        .find(|m| !m.api_key.is_empty() && normalize_base(&m.base_url) == wanted)
+        .map(|m| m.api_key.clone())
+        .unwrap_or_default()
+}
+
 fn failure_text(error: &str) -> String {
     match connection_failure_hint(error) {
-        Some(hint) => render_text(
-            SETTINGS_TEST_HINTED_MESSAGE,
-            &[("hint", localize(hint)), ("error", error)],
-        ),
+        Some(hint) => render_text(SETTINGS_TEST_HINTED_MESSAGE, &[("hint", localize(hint)), ("error", error)]),
         None => render_text(SETTINGS_TEST_FAILED_MESSAGE, &[("error", error)]),
     }
 }

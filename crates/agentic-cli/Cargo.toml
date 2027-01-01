@@ -12,6 +12,10 @@ path = "src/lib.rs"
 name = "agentic"
 path = "src/main.rs"
 
+[[bin]]
+name = "mochi"
+path = "src/main.rs"
+
 [dependencies]
 agentic-core = { version = "0.1.1", path = "../agentic-core" }
 agentic-linux = { version = "0.1.1", path = "../agentic-linux" }

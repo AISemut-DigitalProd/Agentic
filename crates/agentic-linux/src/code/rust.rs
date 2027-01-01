@@ -45,14 +45,14 @@ fn compile_and_run(
     cancel: &CancelFlag,
 ) -> Result<Value, String> {
     let toolchain = match mode {
-        SandboxMode::Bwrap => Some(find_toolchain()?),
+        SandboxMode::Bwrap | SandboxMode::Seatbelt => Some(find_toolchain()?),
         SandboxMode::Docker => None,
     };
     let scratch = Scratch::new()?;
     write_project(&scratch.0, code)?;
     let deadline = Instant::now() + Duration::from_secs(timeout_secs.clamp(1, RUST_MAX_TIMEOUT));
-    let build =
-        stage_spec(&scratch.0, build_argv(toolchain.as_ref()), deadline)?.with_cancel(cancel);
+    let build = stage_spec(mode, &scratch.0, build_argv(toolchain.as_ref()), deadline)?
+        .with_cancel(cancel);
     let compiled = stage_result(
         "compile",
         &run_sandboxed(mode, &with_toolchain(build, toolchain.as_ref())),
@@ -60,11 +60,19 @@ fn compile_and_run(
     if compiled["status"] != "success" || cancel.is_cancelled() {
         return Ok(compiled);
     }
-    let binary = format!("{WORK_MOUNT}/target/debug/helper");
-    let run = stage_spec(&scratch.0, vec![binary], deadline)?
+    let binary = format!("{}/target/debug/helper", work_root(mode, &scratch.0));
+    let run = stage_spec(mode, &scratch.0, vec![binary], deadline)?
         .with_stdin(input)
         .with_cancel(cancel);
     Ok(stage_result("run", &run_sandboxed(mode, &run)))
+}
+
+fn work_root(mode: SandboxMode, root: &Path) -> String {
+    if mode == SandboxMode::Seatbelt {
+        root.to_string_lossy().into_owned()
+    } else {
+        WORK_MOUNT.to_string()
+    }
 }
 
 fn write_project(root: &Path, code: &str) -> Result<(), String> {
@@ -80,14 +88,20 @@ fn build_argv(toolchain: Option<&Toolchain>) -> Vec<String> {
     vec![cargo, "build".into(), "--offline".into(), "--quiet".into()]
 }
 
-fn stage_spec(root: &Path, argv: Vec<String>, deadline: Instant) -> Result<SandboxSpec, String> {
+fn stage_spec(
+    mode: SandboxMode,
+    root: &Path,
+    argv: Vec<String>,
+    deadline: Instant,
+) -> Result<SandboxSpec, String> {
     let remaining = deadline.saturating_duration_since(Instant::now());
     if remaining.is_zero() {
         return Err(TIMED_OUT.into());
     }
+    let base = work_root(mode, root);
     let spec = SandboxSpec::new(argv, root.to_path_buf(), remaining.as_secs().max(1))
-        .with_env("CARGO_HOME", &format!("{WORK_MOUNT}/.cargo-home"))
-        .with_env("CARGO_TARGET_DIR", &format!("{WORK_MOUNT}/target"))
+        .with_env("CARGO_HOME", &format!("{base}/.cargo-home"))
+        .with_env("CARGO_TARGET_DIR", &format!("{base}/target"))
         .with_docker_image(RUST_DOCKER_IMAGE);
     Ok(spec)
 }

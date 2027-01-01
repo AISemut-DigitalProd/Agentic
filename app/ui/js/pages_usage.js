@@ -22,7 +22,7 @@ function usageNumber(value) {
 
 function usageBar(day, peak) {
   const column = pgEl('div', 'pg-col');
-  column.title = day.date + ': ' + usageNumber(usageTotal(day)) + ' token, ' + usageNumber(day.calls) + ' panggilan';
+  column.title = day.date + ': ' + usageNumber(usageTotal(day)) + ' tokens, ' + usageNumber(day.calls) + ' calls';
   const stack = pgEl('div', 'pg-stack');
   USAGE_SERIES.forEach((key) => {
     const part = pgEl('div', 'pg-seg pg-s-' + key);
@@ -64,17 +64,17 @@ function usageRow(cells, tag) {
 function usageStats(total) {
   const grid = pgEl('div', 'pg-stats');
   grid.append(
-    pgStat('Total token', usageNumber(usageTotal(total)), 'acc'),
+    pgStat('Total tokens', usageNumber(usageTotal(total)), 'acc'),
     pgStat('Input', usageNumber(total?.input)),
     pgStat('Output', usageNumber(total?.output)),
-    pgStat('Panggilan', usageNumber(total?.calls))
+    pgStat('Calls', usageNumber(total?.calls))
   );
   return grid;
 }
 
 function usageTable(models, total) {
   const table = pgEl('table', 'pg-table');
-  table.append(usageRow(['Model', 'Input', 'Output', 'Cache', 'Cache hit', 'Panggilan'], 'th'));
+  table.append(usageRow(['Model', 'Input', 'Output', 'Cache', 'Cache hit', 'Calls'], 'th'));
   models.forEach((m) => table.append(usageRow(usageCells(m.model, m), 'td')));
   table.append(usageRow(usageCells('Total', total), 'th'));
   const card = pgCard('Per model');

@@ -28,6 +28,7 @@ const fn local(id: &'static str, label: &'static str, base_url: &'static str) ->
 }
 
 pub const PROVIDERS: &[Provider] = &[
+    hosted("9router", "9Router (yanto.top)", "https://9router.yanto.top/v1"),
     hosted("openai", "OpenAI", "https://api.openai.com/v1"),
     hosted("openrouter", "OpenRouter", "https://openrouter.ai/api/v1"),
     hosted("groq", "Groq", "https://api.groq.com/openai/v1"),

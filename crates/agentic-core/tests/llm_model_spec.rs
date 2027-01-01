@@ -17,6 +17,7 @@ fn providers_match_spec() {
     assert_eq!(
         ids,
         [
+            "9router",
             "openai",
             "openrouter",
             "groq",
@@ -31,6 +32,7 @@ fn providers_match_spec() {
             "custom"
         ]
     );
+    assert_eq!(provider("9router").base_url, "https://9router.yanto.top/v1");
     assert_eq!(provider("ollama").base_url, "http://127.0.0.1:11434/v1");
     assert_eq!(provider("lmstudio").base_url, "http://127.0.0.1:1234/v1");
     assert!(!provider("ollama").needs_key);

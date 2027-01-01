@@ -71,6 +71,11 @@ fn fixed_spec(name: &str, action: &Value) -> Option<ConsentSpec> {
             (External, "desktop.keyboard", Fixed("system"))
         }
         "desktop_focus" => (External, "desktop.focus", Fixed("system")),
+        "applescript" => (External, "macos.applescript", Fixed("system")),
+        "computer_use" if action["action"].as_str() != Some("snapshot") => {
+            (External, "desktop.computer_use", Fixed("system"))
+        }
+        "bot_message" => (External, "gateway.bot_message", Fixed("gateway")),
         "transcribe_tab" => (Write, "agent.transcribe", Fixed("local")),
         "fibo" => (Write, "agent.fibo", Fixed("fibo")),
         "generate_image" => (External, "agent.generate_image", Fixed("images")),
@@ -81,12 +86,24 @@ fn fixed_spec(name: &str, action: &Value) -> Option<ConsentSpec> {
         "organize_files" => (Write, "files.organize", Fixed("filesystem")),
         "open_app" => (External, "app.open", Fixed("local")),
         "open_path" => (External, "path.open", Fixed("local")),
+        "editor_open" => (External, "editor.open", Fixed("local")),
+        "editor_patch" => (Write, "editor.patch", Fixed("workspace")),
+        "apply_multi_patch" => (Write, "swe.apply_multi_patch", Fixed("workspace")),
+        "swe_autonomous_run" => (Write, "swe.autonomous_run", Fixed("workspace")),
+        "obsidian_remember" => (Write, "obsidian.remember", Fixed("obsidian")),
+        "obsidian_sync" if action["op"].as_str() == Some("sync") => {
+            (Write, "obsidian.sync", Fixed("obsidian"))
+        }
         "write_file" => (Write, "file.write", Fixed("workspace")),
         "patch_file" => (Write, "file.patch", Fixed("workspace")),
         "execute_rust" => (Write, "rust.execute", Fixed("local")),
         "run_script" => (Write, "script.run", Fixed("local")),
         "execute_python" => (Write, "python.execute", Fixed("session")),
         "run_code" => (Write, "code.run", Fixed("local")),
+        "terminal" => (Write, "terminal.run", Fixed("local")),
+        "process_manage" if matches!(action["op"].as_str(), Some("start" | "stop")) => {
+            (Write, "process.manage", Fixed("local"))
+        }
         "create_skill" => (Write, "agent.create_skill", Page),
         "install_skill" => (External, "agent.install_skill", Page),
         "delete_skill" => (Write, "agent.delete_skill", Page),
@@ -96,6 +113,11 @@ fn fixed_spec(name: &str, action: &Value) -> Option<ConsentSpec> {
         "evolve_skill" => (Write, "agent.evolve_skill", Page),
         "patch_skill" => (Write, "agent.patch_skill", Page),
         "delegate_task" => (External, "agent.delegate_task", Fixed("agents")),
+        "parallel_subagents" => (External, "agent.parallel_subagents", Fixed("agents")),
+        "run_workflow" => (External, "agent.run_workflow", Fixed("agents")),
+        "swarm" if action["action"].as_str() != Some("status") => {
+            (External, "agent.swarm", Fixed("agents"))
+        }
         "schedule" if schedules_change(action) => (Write, "agent.schedule", Fixed("scheduler")),
         "watch_page" if watch_changes(action) => (Write, "agent.watch", Fixed("watch")),
         "rollback" if rollback_changes(action) => (Write, "agent.rollback", Fixed("workspace")),

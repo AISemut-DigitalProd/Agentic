@@ -13,6 +13,14 @@ pub const DEFAULT_SWITCH_MODE: &str = "priority_round_robin";
 pub const DEFAULT_POINTER_MODE: &str = "on_action";
 pub const DEFAULT_PANEL_MODE: &str = "side";
 pub const DEFAULT_THEME: &str = "system";
+pub const DEFAULT_VPN_MODE: &str = "off";
+pub const DEFAULT_VPN_DOH: &str = "cloudflare";
+pub const DEFAULT_VPN_SCHEME: &str = "socks5";
+pub const DEFAULT_VPN_BYPASS: &str = "localhost, 127.0.0.1, ::1, *.local";
+pub const DEFAULT_BROWSER_BACKEND: &str = "integrated";
+pub const DEFAULT_CHROME_CDP_URL: &str = "http://127.0.0.1:9222";
+pub const DEFAULT_EDITOR_COMMAND: &str = "code";
+pub const DEFAULT_OBSIDIAN_VAULT: &str = "";
 pub const DEFAULT_MAX_CYCLES: u32 = 5;
 pub const DEFAULT_PYTHON_MODE: &str = "auto";
 
@@ -54,6 +62,19 @@ pub struct AgentSettings {
     pub agent_key_pool: KeyPoolConfig,
     pub agent_locale: String,
     pub agent_theme: String,
+    pub vpn_mode: String,
+    pub vpn_doh_provider: String,
+    pub vpn_proxy_scheme: String,
+    pub vpn_proxy_host: String,
+    pub vpn_proxy_port: u16,
+    pub vpn_bypass_domains: String,
+    pub privacy_ad_shield: bool,
+    pub browser_backend: String,
+    pub chrome_cdp_url: String,
+    pub editor_command: String,
+    pub obsidian_vault_path: String,
+    pub obsidian_auto_sync: bool,
+    pub ide_workspace_dir: String,
 }
 
 impl Default for AgentSettings {
@@ -94,6 +115,19 @@ impl Default for AgentSettings {
             agent_key_pool: KeyPoolConfig::default(),
             agent_locale: DEFAULT_LOCALE_CODE.into(),
             agent_theme: DEFAULT_THEME.into(),
+            vpn_mode: DEFAULT_VPN_MODE.into(),
+            vpn_doh_provider: DEFAULT_VPN_DOH.into(),
+            vpn_proxy_scheme: DEFAULT_VPN_SCHEME.into(),
+            vpn_proxy_host: String::new(),
+            vpn_proxy_port: 1080,
+            vpn_bypass_domains: DEFAULT_VPN_BYPASS.into(),
+            privacy_ad_shield: true,
+            browser_backend: DEFAULT_BROWSER_BACKEND.into(),
+            chrome_cdp_url: DEFAULT_CHROME_CDP_URL.into(),
+            editor_command: DEFAULT_EDITOR_COMMAND.into(),
+            obsidian_vault_path: DEFAULT_OBSIDIAN_VAULT.into(),
+            obsidian_auto_sync: true,
+            ide_workspace_dir: String::new(),
         }
     }
 }
