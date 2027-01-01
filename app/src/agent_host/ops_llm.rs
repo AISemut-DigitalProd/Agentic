@@ -17,11 +17,11 @@ use super::{AgentHost, ops_llm_catalog, ops_llm_saving};
 use crate::state::AppState;
 
 const KEYS_EVENT: &str = "llmKeys";
-const BUSY_MESSAGE: &str = "Agen sedang berjalan. Hentikan dulu sebelum mengubah kunci API.";
-const UNKNOWN_MODEL_MESSAGE: &str = "Model tidak ditemukan.";
-const UNKNOWN_KEY_MESSAGE: &str = "Kunci tidak ditemukan.";
-const SAVE_FAILED_PREFIX: &str = "Gagal menyimpan: ";
-const RELOAD_FAILED_PREFIX: &str = "Tersimpan, tetapi model gagal dimuat: ";
+const BUSY_MESSAGE: &str = "Agent is running. Stop it before changing API keys.";
+const UNKNOWN_MODEL_MESSAGE: &str = "Model not found.";
+const UNKNOWN_KEY_MESSAGE: &str = "Key not found.";
+const SAVE_FAILED_PREFIX: &str = "Failed to save: ";
+const RELOAD_FAILED_PREFIX: &str = "Saved, but failed to reload model: ";
 
 pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
     match op {

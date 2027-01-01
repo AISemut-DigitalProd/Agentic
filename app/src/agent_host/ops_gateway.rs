@@ -16,7 +16,7 @@ const TEST_OP: &str = "gatewayTest";
 const RESULT_EVENT: &str = "gatewayResult";
 const SAVE_RESULT: &str = "save";
 const TEST_RESULT: &str = "test";
-const NO_TOKEN_ERROR: &str = "Isi token bot Telegram terlebih dahulu.";
+const NO_TOKEN_ERROR: &str = "Enter a Telegram bot token first.";
 const TEST_THREAD: &str = "gateway-test";
 
 pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {

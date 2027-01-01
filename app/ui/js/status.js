@@ -1,5 +1,5 @@
-const RUNNING_STATUS_HINTS = ['berjalan', 'langkah', 'job #'];
-const PAUSED_STATUS_HINTS = ['jeda', 'wait'];
+const RUNNING_STATUS_HINTS = ['running', 'step', 'berjalan', 'langkah', 'job #'];
+const PAUSED_STATUS_HINTS = ['paused', 'jeda', 'wait'];
 const DONE_STATUS_HINT = 'selesai';
 const DONE_STATUS_WORDS = ['done', 'selesai'];
 const STOPPED_STATUS_WORDS = ['stopped', 'dihentikan'];
@@ -19,7 +19,7 @@ function badgeClassFor(lower, finished) {
 window.agentStatus = function (text) {
   const el = document.getElementById('agentState');
   const badge = document.getElementById('agentBadge');
-  const t = String(text || 'Siap');
+  const t = String(text || 'Ready');
   const l = t.trim().toLowerCase();
   const finished = DONE_STATUS_WORDS.includes(l) || STOPPED_STATUS_WORDS.includes(l);
   if (finished) hideLiveStrip();

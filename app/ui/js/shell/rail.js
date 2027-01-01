@@ -1,6 +1,14 @@
-const SHELL_THEME_KEY = 'aisemut.theme';
+const SHELL_THEME_KEY = 'mochiagent.theme';
+const SHELL_THEME_SYSTEM = 'system';
 const SHELL_THEME_LIGHT = 'light';
 const SHELL_THEME_DARK = 'dark';
+const SHELL_THEME_GUNDAM = 'gundam';
+const SHELL_EXPLICIT_THEMES = [
+  SHELL_THEME_DARK, SHELL_THEME_LIGHT, SHELL_THEME_GUNDAM,
+  'midnight', 'nord', 'sakura', 'emerald'
+];
+const SHELL_LOGO_DEFAULT = 'img/logo.svg';
+const SHELL_LOGO_GUNDAM = 'img/logo-gundam.svg';
 const SHELL_LIGHT_QUERY = '(prefers-color-scheme: light)';
 
 function shellGroupBadge(groupId) {
@@ -66,29 +74,61 @@ function shellRender() {
   shellRenderContext();
 }
 
-function shellStoredTheme() {
-  try { return localStorage.getItem(SHELL_THEME_KEY); } catch { return null; }
+function shellNormalizeTheme(theme) {
+  return SHELL_EXPLICIT_THEMES.includes(theme) ? theme : SHELL_THEME_SYSTEM;
 }
 
-function shellEffectiveTheme() {
-  const stored = shellStoredTheme();
-  if (stored) return stored;
+function shellStoredTheme() {
+  try { return shellNormalizeTheme(localStorage.getItem(SHELL_THEME_KEY)); } catch { return SHELL_THEME_SYSTEM; }
+}
+
+function shellResolvedTheme(mode) {
+  if (SHELL_EXPLICIT_THEMES.includes(mode)) return mode;
   return window.matchMedia(SHELL_LIGHT_QUERY).matches ? SHELL_THEME_LIGHT : SHELL_THEME_DARK;
 }
 
+function shellApplyLogos(mode) {
+  const src = mode === SHELL_THEME_GUNDAM ? SHELL_LOGO_GUNDAM : SHELL_LOGO_DEFAULT;
+  document.querySelectorAll('#shellBrand img, .empty-logo').forEach(img => {
+    if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+  });
+}
+
 function shellApplyTheme(theme) {
-  document.documentElement.dataset.theme = theme;
+  const mode = shellNormalizeTheme(theme);
+  if (mode === SHELL_THEME_SYSTEM) delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = mode;
+  try { localStorage.setItem(SHELL_THEME_KEY, mode); } catch { void 0; }
+  shellApplyLogos(mode);
+  if (typeof settingsSyncThemeSwatches === 'function') settingsSyncThemeSwatches(mode);
+  const resolved = shellResolvedTheme(mode);
   const toggle = document.getElementById('shellTheme');
-  if (toggle) toggle.innerHTML = uiIcon(theme === SHELL_THEME_LIGHT ? 'moon' : 'sun', 18);
+  if (toggle) {
+    const isLight = resolved === SHELL_THEME_LIGHT || resolved === 'sakura';
+    const icon = mode === SHELL_THEME_GUNDAM ? 'gundam' : (isLight ? 'moon' : 'sun');
+    toggle.innerHTML = uiIcon(icon, 18);
+    const nextIndex = (SHELL_EXPLICIT_THEMES.indexOf(resolved) + 1) % SHELL_EXPLICIT_THEMES.length;
+    toggle.title = 'Switch theme (' + SHELL_EXPLICIT_THEMES[nextIndex] + ')';
+  }
 }
 
 function shellToggleTheme() {
-  const next = shellEffectiveTheme() === SHELL_THEME_LIGHT ? SHELL_THEME_DARK : SHELL_THEME_LIGHT;
+  const current = shellResolvedTheme(shellStoredTheme());
+  const nextIndex = (SHELL_EXPLICIT_THEMES.indexOf(current) + 1) % SHELL_EXPLICIT_THEMES.length;
+  const next = SHELL_EXPLICIT_THEMES[nextIndex];
   shellApplyTheme(next);
-  try { localStorage.setItem(SHELL_THEME_KEY, next); } catch { return; }
+  send({ op: 'themeSet', theme: next });
 }
+
+window.themeChanged = function (payload) {
+  if (payload?.theme) shellApplyTheme(payload.theme);
+};
+
+window.matchMedia(SHELL_LIGHT_QUERY).addEventListener('change', () => {
+  if (shellStoredTheme() === SHELL_THEME_SYSTEM) shellApplyTheme(SHELL_THEME_SYSTEM);
+});
 
 document.getElementById('shellTheme').onclick = shellToggleTheme;
 document.getElementById('shellBrand').onclick = () => window.plPane(SHELL_AGENT_PANE);
-shellApplyTheme(shellEffectiveTheme());
+shellApplyTheme(shellStoredTheme());
 shellRender();

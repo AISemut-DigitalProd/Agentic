@@ -5,12 +5,12 @@ const VOICE_ICON_SIZE = 18;
 const VOICE_CANCEL_KEY = 'Escape';
 const VOICE_STATE = { idle: 'idle', recording: 'recording', transcribing: 'transcribing' };
 const VOICE_TITLES = {
-  idle: 'Tahan untuk bicara',
-  recording: 'Merekam, lepas untuk selesai (Esc membatalkan)',
-  transcribing: 'Menyalin suara, klik untuk membatalkan'
+  idle: 'Hold to speak',
+  recording: 'Recording, release to finish (Esc to cancel)',
+  transcribing: 'Transcribing, click to cancel'
 };
-const VOICE_ERROR_PREFIX = 'Suara: ';
-const VOICE_EMPTY_ERROR = 'Tidak ada suara yang dikenali.';
+const VOICE_ERROR_PREFIX = 'Voice: ';
+const VOICE_EMPTY_ERROR = 'No speech recognized.';
 
 let voiceState = VOICE_STATE.idle;
 let voiceTimer = null;

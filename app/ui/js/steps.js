@@ -1,8 +1,8 @@
 const STEP_TITLE_RUNNING = 'Bekerja…';
-const STEP_TITLE_PAUSED = 'Dijeda';
-const STEP_TITLE_WAITING = 'Menunggu izin';
-const STEP_TITLE_STOPPED = 'Dihentikan';
-const STEP_TITLE_WORKED = 'Bekerja selama ';
+const STEP_TITLE_PAUSED = 'Paused';
+const STEP_TITLE_WAITING = 'Waiting for approval';
+const STEP_TITLE_STOPPED = 'Stopped';
+const STEP_TITLE_WORKED = 'Worked for ';
 const MIN_SHOWN_GROUP_SECONDS = 1;
 const STOPPED_LABEL = 'Stopped';
 const USER_TOGGLED_FLAG = '1';
@@ -29,10 +29,10 @@ function runningStepTitle(wrap) {
 }
 
 function finishedStepTitle(wrap, state) {
-  const count = stepCount(wrap) + ' langkah';
+  const count = stepCount(wrap) + ' steps';
   if (state === 'stopped') return STEP_TITLE_STOPPED + ' · ' + count;
   const seconds = Number(wrap.dataset.seconds || 0);
-  if (seconds < MIN_SHOWN_GROUP_SECONDS) return count + ' selesai';
+  if (seconds < MIN_SHOWN_GROUP_SECONDS) return count + ' done';
   return STEP_TITLE_WORKED + formatDuration(seconds) + ' · ' + count;
 }
 

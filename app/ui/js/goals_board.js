@@ -1,26 +1,26 @@
 const GOALS_COLUMNS = [
   { id: 'todo', label: 'Rencana' },
-  { id: 'doing', label: 'Dikerjakan' },
-  { id: 'done', label: 'Selesai' },
+  { id: 'doing', label: 'In progress' },
+  { id: 'done', label: 'Done' },
   { id: 'blocked', label: 'Terhambat' }
 ];
 const GOALS_DRAG_TYPE = 'text/plain';
-const GOALS_STATUS_LABELS = { completed: 'Selesai', archived: 'Diarsipkan' };
-const GOALS_TITLE_REQUIRED = 'Isi judul goal dulu.';
-const GOALS_CARD_TITLE_REQUIRED = 'Isi judul kartu dulu.';
-const GOALS_REMOVE_BODY = 'Goal ini beserta semua kartunya akan dihapus dan tidak bisa dikembalikan.';
+const GOALS_STATUS_LABELS = { completed: 'Completed', archived: 'Archived' };
+const GOALS_TITLE_REQUIRED = 'Enter a goal title first.';
+const GOALS_CARD_TITLE_REQUIRED = 'Enter a card title first.';
+const GOALS_REMOVE_BODY = 'This goal and all its cards will be permanently deleted.';
 
 const GOALS_PAGE = {
   name: 'goals',
   group: 'automation',
   icon: 'kanban',
   title: 'Goals',
-  description: 'Papan tugas per tujuan. Seret kartu atau pakai tombol untuk memindahkannya.',
+  description: 'Task board grouped by goal. Drag cards or use buttons to move them.',
   goals: [],
   formOpen: false,
   setup(view) {
     this.view = view;
-    view.actions.append(pgButton('Goal baru', 'primary small', () => {
+    view.actions.append(pgButton('New goal', 'primary small', () => {
       this.formOpen = !this.formOpen;
       this.render();
     }, 'plus'));
@@ -30,16 +30,16 @@ const GOALS_PAGE = {
     const blocks = [];
     if (this.formOpen) blocks.push(goalsCreateForm());
     if (this.goals.length) blocks.push(...this.goals.map(goalsBoard));
-    else if (!this.formOpen) blocks.push(pgEmpty('Belum ada goal', 'Buat goal pertama, lalu pecah jadi kartu tugas.', 'kanban'));
+    else if (!this.formOpen) blocks.push(pgEmpty('No goals yet', 'Create your first goal, then break it into task cards.', 'kanban'));
     this.view.body.replaceChildren(...blocks);
   }
 };
 
 function goalsCreateForm() {
-  const title = pgInput('text', 'Contoh: Rilis fitur baru');
-  const description = autoTextarea('Jelaskan tujuannya (opsional)');
-  const card = pgCard('Goal baru', 'Tulis tujuan besar, lalu tambahkan kartu tugasnya.');
-  card.append(autoForm([pgField('Judul', title), pgField('Deskripsi', description)], 'Buat goal', () => {
+  const title = pgInput('text', 'Example: Launch new feature');
+  const description = autoTextarea('Describe the goal (optional)');
+  const card = pgCard('New goal', 'Write down the objective, then add task cards.');
+  card.append(autoForm([pgField('Title', title), pgField('Description', description)], 'Create goal', () => {
     if (!title.value.trim()) return pgToast(GOALS_TITLE_REQUIRED, 'danger');
     send({ op: 'createGoal', title: title.value.trim(), description: description.value.trim() });
     GOALS_PAGE.formOpen = false;
@@ -98,9 +98,9 @@ function goalsColumnNode(goal, column) {
 }
 
 function goalsAddCardForm(goal) {
-  const title = pgInput('text', 'Judul kartu baru…');
+  const title = pgInput('text', 'New card title…');
   const form = pgEl('form', 'hb-add');
-  const button = pgEl('button', 'pg-btn secondary', 'Tambah kartu');
+  const button = pgEl('button', 'pg-btn secondary', 'Add card');
   button.type = 'submit';
   form.append(title, button);
   form.onsubmit = event => {
@@ -112,10 +112,10 @@ function goalsAddCardForm(goal) {
 }
 
 function goalsRemoveButton(goal) {
-  return pgIconButton('trash', 'Hapus goal', () => pgConfirm(
-    'Hapus goal ' + goal.title + '?',
+  return pgIconButton('trash', 'Delete goal', () => pgConfirm(
+    'Delete goal ' + goal.title + '?',
     GOALS_REMOVE_BODY,
-    'Hapus',
+    'Delete',
     () => send({ op: 'removeGoal', goal_id: goal.id })
   ), 'danger');
 }
@@ -125,7 +125,7 @@ function goalsBoard(goal) {
   const finished = goalsCardsIn(goal, 'done').length;
   const head = pgEl('div', 'goals-meta');
   const complete = finished > 0 && finished === goal.cards.length;
-  head.append(pgBadge(finished + '/' + goal.cards.length + ' selesai', complete ? 'ok' : 'info'));
+  head.append(pgBadge(finished + '/' + goal.cards.length + ' done', complete ? 'ok' : 'info'));
   if (GOALS_STATUS_LABELS[goal.status]) head.append(pgBadge(GOALS_STATUS_LABELS[goal.status], 'acc'));
   head.append(goalsRemoveButton(goal));
   const columns = pgEl('div', 'goals-cols');

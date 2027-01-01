@@ -2,16 +2,16 @@ const MEMORY_LIST_PAGE = {
   name: 'memory',
   group: 'knowledge',
   icon: 'brain',
-  title: 'Memori',
-  description: 'Fakta dan preferensi yang diingat agent di semua chat.',
+  title: 'Memory',
+  description: 'Facts and preferences the agent remembers across chats.',
   items: [],
   query: '',
   setup(view) {
     this.view = view;
-    const search = pgSearchBar('Cari memori tersimpan…', query => { this.query = query.toLowerCase(); this.render(); });
+    const search = pgSearchBar('Search saved memory…', query => { this.query = query.toLowerCase(); this.render(); });
     view.head.after(search.bar);
-    this.clearButton = pgButton('Hapus semua', 'danger small', () => {
-      pgConfirm('Hapus semua memori?', 'Semua memori tersimpan akan dihapus permanen.', 'Hapus', () => send({ op: 'memClear' }));
+    this.clearButton = pgButton('Delete all', 'danger small', () => {
+      pgConfirm('Delete all memories?', 'All saved memories will be permanently deleted.', 'Delete', () => send({ op: 'memClear' }));
     }, 'trash');
     view.actions.append(this.clearButton);
   },
@@ -24,18 +24,18 @@ const MEMORY_LIST_PAGE = {
     if (!shown.length) {
       const filtered = this.items.length > 0;
       this.view.body.replaceChildren(pgEmpty(
-        filtered ? 'Tidak ada memori yang cocok' : 'Belum ada memori',
-        filtered ? 'Coba kata kunci lain.' : 'Minta agent mengingat preferensi, catatan, atau fakta.',
+        filtered ? 'No matching memories' : 'No memories yet',
+        filtered ? 'Try another keyword.' : 'Ask the agent to remember preferences, notes, or facts.',
         'brain'
       ));
       return;
     }
-    this.view.body.replaceChildren(pgSection('Tersimpan', this.items.length), ...shown.map(memoryRow));
+    this.view.body.replaceChildren(pgSection('Saved', this.items.length), ...shown.map(memoryRow));
   }
 };
 
 function memoryRow(item) {
-  const remove = pgIconButton('x', 'Hapus memori', () => send({ op: 'memDel', i: item.index }), 'danger');
+  const remove = pgIconButton('x', 'Delete memory', () => send({ op: 'memDel', i: item.index }), 'danger');
   const row = pgRow(item.text, null, [remove], 'bookmark');
   row.classList.add('mem-card');
   return row;

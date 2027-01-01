@@ -15,6 +15,9 @@ use crate::memory::EMBED_SECRET_KEY;
 use crate::ui_text::{BASE_URL_REQUIRED_ERROR, BASE_URL_SCHEME_ERROR, SANDBOX_MODE_ERROR};
 
 pub const SANDBOX_MODES: [&str; 3] = ["auto", "bwrap", "docker"];
+pub const THEMES: [&str; 8] = [
+    "system", "dark", "light", "gundam", "midnight", "nord", "sakura", "emerald",
+];
 const REDACTED: &str = "[REDACTED]";
 
 #[derive(Clone, Default, PartialEq, Eq, Deserialize)]
@@ -30,6 +33,7 @@ pub struct SettingsForm {
     pub embed_model: String,
     pub embed_api_key: String,
     pub locale: String,
+    pub theme: String,
     #[serde(flatten)]
     pub toggles: SafetyToggles,
     #[serde(flatten)]
@@ -74,6 +78,8 @@ pub struct SettingsView {
     pub embed_api_key_saved: bool,
     pub locale: String,
     pub locales: Vec<&'static str>,
+    pub theme: String,
+    pub themes: Vec<&'static str>,
     pub providers: &'static [Provider],
     #[serde(flatten)]
     pub toggles: SafetyToggles,
@@ -98,6 +104,8 @@ pub fn settings_view(settings: &AgentSettings, secrets: &Secrets) -> SettingsVie
         embed_api_key_saved: secrets.get(EMBED_SECRET_KEY).is_some(),
         locale: saved_locale(settings).code().to_string(),
         locales: locale_codes(),
+        theme: normalize_theme(&settings.agent_theme).to_string(),
+        themes: THEMES.to_vec(),
         providers: PROVIDERS,
         toggles: SafetyToggles::from_settings(settings),
         llm: LlmOptionsView::from_settings(settings),
@@ -141,6 +149,9 @@ pub fn apply_form(
     if let Some(code) = normalize_locale_code(&form.locale) {
         settings.agent_locale = code.to_string();
     }
+    if !form.theme.trim().is_empty() {
+        settings.agent_theme = normalize_theme(&form.theme).to_string();
+    }
     form.toggles.apply(settings);
     form.llm.apply(settings);
     form.voice.apply(settings);
@@ -151,6 +162,14 @@ pub fn apply_form(
         secrets.set(EMBED_SECRET_KEY.to_string(), embed_key.to_string());
     }
     Ok(())
+}
+
+pub fn normalize_theme(raw: &str) -> &'static str {
+    let trimmed = raw.trim().to_ascii_lowercase();
+    THEMES
+        .into_iter()
+        .find(|known| *known == trimmed)
+        .unwrap_or("system")
 }
 
 pub fn form_model(form: &SettingsForm, stored: &ModelSpec) -> ModelSpec {

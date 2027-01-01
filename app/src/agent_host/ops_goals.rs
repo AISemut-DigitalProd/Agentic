@@ -12,7 +12,7 @@ const ADD_CARD_OP: &str = "addGoalCard";
 const MOVE_CARD_OP: &str = "moveGoalCard";
 const REMOVE_OP: &str = "removeGoal";
 const GOAL_ID_KEY: &str = "goal_id";
-const GOAL_MISSING_MESSAGE: &str = "Goal tidak ditemukan.";
+const GOAL_MISSING_MESSAGE: &str = "Goal not found.";
 const GOALS_EVENT: &str = "goals";
 const OP_KEY: &str = "op";
 

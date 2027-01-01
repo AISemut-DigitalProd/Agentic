@@ -9,8 +9,8 @@ function liveStripElement() {
 function renderLiveCounts() {
   const counts = document.getElementById('liveCounts');
   if (!counts) return;
-  counts.textContent = 'Masuk ' + formatTokenCount(runTokens.input) + ' · Cache ' +
-    formatTokenCount(runTokens.cache) + ' · Keluar ' + formatTokenCount(runTokens.output);
+  counts.textContent = 'In ' + formatTokenCount(runTokens.input) + ' · Cache ' +
+    formatTokenCount(runTokens.cache) + ' · Out ' + formatTokenCount(runTokens.output);
 }
 
 function liveSegments() {

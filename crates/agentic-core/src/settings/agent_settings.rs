@@ -12,6 +12,7 @@ pub const DEFAULT_BASE_URL: &str = "";
 pub const DEFAULT_SWITCH_MODE: &str = "priority_round_robin";
 pub const DEFAULT_POINTER_MODE: &str = "on_action";
 pub const DEFAULT_PANEL_MODE: &str = "side";
+pub const DEFAULT_THEME: &str = "system";
 pub const DEFAULT_MAX_CYCLES: u32 = 5;
 pub const DEFAULT_PYTHON_MODE: &str = "auto";
 
@@ -52,6 +53,7 @@ pub struct AgentSettings {
     pub agent_saving_cheap_model: String,
     pub agent_key_pool: KeyPoolConfig,
     pub agent_locale: String,
+    pub agent_theme: String,
 }
 
 impl Default for AgentSettings {
@@ -91,6 +93,7 @@ impl Default for AgentSettings {
             agent_saving_cheap_model: String::new(),
             agent_key_pool: KeyPoolConfig::default(),
             agent_locale: DEFAULT_LOCALE_CODE.into(),
+            agent_theme: DEFAULT_THEME.into(),
         }
     }
 }

@@ -1,12 +1,12 @@
-const EXPORT_DEFAULT_PATH = 'aisemut-sesi.jsonl';
-const EXPORT_PRIVACY_NOTE = 'Berkas ekspor berisi percakapan dan langkah agent. Periksa isinya sebelum dibagikan ke orang lain. Gambar tidak disertakan kecuali Anda mengaktifkannya.';
+const EXPORT_DEFAULT_PATH = 'mochiagent-sessions.jsonl';
+const EXPORT_PRIVACY_NOTE = 'Export files contain conversations and agent steps. Review before sharing. Images are excluded unless enabled below.';
 
 const EXPORT_PAGE = {
   name: 'export',
   group: 'system',
   icon: 'download',
-  title: 'Ekspor sesi',
-  description: 'Simpan riwayat sesi agent ke satu berkas.',
+  title: 'Export sessions',
+  description: 'Save agent session history to a single file.',
   setup(view) {
     this.view = view;
     this.result = pgEl('div', 'pg-stack-list');
@@ -18,23 +18,23 @@ const EXPORT_PAGE = {
     return card;
   },
   buildForm() {
-    const card = pgCard('Pengaturan ekspor', 'Pilih tujuan berkas dan isi yang disertakan.');
+    const card = pgCard('Export options', 'Choose destination file and what to include.');
     this.out = pgInput('text', EXPORT_DEFAULT_PATH, EXPORT_DEFAULT_PATH);
-    this.session = pgInput('text', 'kosong = semua sesi');
-    this.screenshots = pgToggle('Sertakan tangkapan layar', 'Gambar halaman yang dilihat agent.');
-    this.images = pgToggle('Sertakan gambar pesan', 'Gambar yang Anda lampirkan di chat.');
-    this.force = pgToggle('Timpa berkas yang sudah ada', 'Matikan agar berkas lama aman.');
+    this.session = pgInput('text', 'blank = all sessions');
+    this.screenshots = pgToggle('Include screenshots', 'Page snapshots seen by the agent.');
+    this.images = pgToggle('Include message images', 'Images you attached in chat.');
+    this.force = pgToggle('Overwrite existing file', 'Keep off to protect existing files.');
     card.append(
-      pgField('Lokasi berkas', this.out, 'Nama saja disimpan di folder rumah. Contoh: /home/nama/ekspor.jsonl'),
-      pgField('ID sesi', this.session, 'Opsional, isi untuk mengekspor satu sesi.'),
+      pgField('Output path', this.out, 'Filename only saves to your home directory. Example: ~/export.jsonl'),
+      pgField('Session ID', this.session, 'Optional: enter one session ID to export.'),
       this.screenshots.row, this.images.row, this.force.row,
-      pgButton('Ekspor', 'primary', () => this.run(), 'download')
+      pgButton('Export', 'primary', () => this.run(), 'download')
     );
     return card;
   },
   run() {
     const out = this.out.value.trim();
-    if (!out) return pgToast('Isi lokasi berkas dulu.', 'danger');
+    if (!out) return pgToast('Enter an output path first.', 'danger');
     send({
       op: 'exportTrajectory',
       out,
@@ -49,13 +49,13 @@ const EXPORT_PAGE = {
 
 function exportRender(result) {
   if (!result || result.ok === false) {
-    EXPORT_PAGE.result.replaceChildren(pgEl('div', 'pg-status pg-error', String(result?.error || 'Ekspor gagal.')));
+    EXPORT_PAGE.result.replaceChildren(pgEl('div', 'pg-status pg-error', String(result?.error || 'Export failed.')));
     return;
   }
   const report = result.report;
   const stats = pgEl('div', 'pg-stats');
-  stats.append(pgStat('Diekspor', report.exported, 'ok'), pgStat('Dilewati', report.skipped));
-  EXPORT_PAGE.result.replaceChildren(stats, pgRow('Tersimpan di', report.output, [], 'download'));
+  stats.append(pgStat('Exported', report.exported, 'ok'), pgStat('Skipped', report.skipped));
+  EXPORT_PAGE.result.replaceChildren(stats, pgRow('Saved to', report.output, [], 'download'));
 }
 
 pgRegister(EXPORT_PAGE);

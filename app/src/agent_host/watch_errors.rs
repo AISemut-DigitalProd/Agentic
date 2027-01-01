@@ -4,24 +4,24 @@ use agentic_core::watch::{
 };
 
 const LOCALIZED_ERRORS: [(&str, &str); 7] = [
-    (EMPTY_WATCH_URL, "Isi alamat halaman dulu."),
-    (MISSING_TARGET, "Isi bagian halaman (selector CSS) dulu."),
-    (UNKNOWN_CONDITION, "Kondisi pantauan tidak dikenali."),
+    (EMPTY_WATCH_URL, "Enter a page URL first."),
+    (MISSING_TARGET, "Enter a CSS selector first."),
+    (UNKNOWN_CONDITION, "Unrecognized watch condition."),
     (
         INTERVAL_TOO_SHORT,
-        "Jeda pantauan terlalu singkat, minimal 60 detik.",
+        "Watch interval is too short; minimum is 60 seconds.",
     ),
     (
         TOO_MANY_WATCHES,
-        "Pantauan aktif sudah penuh. Hapus satu dulu sebelum menambah.",
+        "Active watches limit reached. Remove one before adding another.",
     ),
     (
         NO_BROWSER_FALLBACK,
-        "Bagian halaman itu tidak ditemukan. Periksa selector CSS-nya, atau halaman ini perlu browser untuk dibaca.",
+        "Element not found. Check the CSS selector, or the page may require a browser to load.",
     ),
     (
         EMPTY_TARGET,
-        "Bagian halaman itu kosong atau tidak ditemukan.",
+        "Element is empty or not found.",
     ),
 ];
 

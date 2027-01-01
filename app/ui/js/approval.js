@@ -1,9 +1,9 @@
 const APPROVAL_ARGS_INDENT = 2;
-const APPROVAL_RISK_TEXT = { write: 'Mengubah data', external: 'Risiko tinggi', read: 'Baca saja' };
-const APPROVAL_ALWAYS_TEXT = { external: 'Izinkan tool ini selama run', standard: 'Selalu izinkan' };
+const APPROVAL_RISK_TEXT = { write: 'Modifies data', external: 'High risk', read: 'Read only' };
+const APPROVAL_ALWAYS_TEXT = { external: 'Allow this tool for this run', standard: 'Always allow' };
 const APPROVAL_SCOPE_TEXT = {
-  external: 'Hanya tool ini yang diizinkan otomatis sampai run berhenti; aksi berisiko tinggi lain tetap ditanyakan.',
-  standard: 'Aksi browser diingat per situs; file, aplikasi, Python, dan MCP berlaku sampai run ini berhenti. Izin otomatis permanen ada di Pengaturan → AI.'
+  external: 'Only this tool is auto-allowed until this run stops; other high-risk actions will still prompt.',
+  standard: 'Browser actions are remembered per site; files, apps, Python, and MCP apply until this run stops. Permanent auto-allow is in Settings → Agent.'
 };
 
 const approvalCard = document.getElementById('approval');
@@ -23,13 +23,13 @@ function approvalSetText(id, text) {
 
 function approvalRenderSummary(summary, detail) {
   const risk = summary && summary.risk;
-  approvalSetText('apprTitle', 'Izinkan ' + ((summary && summary.tool) || 'aksi ini') + '?');
+  approvalSetText('apprTitle', 'Allow ' + ((summary && summary.tool) || 'this action') + '?');
   const badge = document.getElementById('apprRisk');
   badge.textContent = APPROVAL_RISK_TEXT[risk] || '';
   badge.hidden = !badge.textContent;
   badge.dataset.risk = risk || '';
   approvalSetText('apprText', detail);
-  approvalSetText('apprReason', summary && summary.reason ? 'Alasan agent: ' + summary.reason : '');
+  approvalSetText('apprReason', summary && summary.reason ? 'Agent reason: ' + summary.reason : '');
 }
 
 function approvalRenderRemember(remember, risk) {

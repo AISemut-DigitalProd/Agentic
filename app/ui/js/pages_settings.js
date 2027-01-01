@@ -1,38 +1,39 @@
-const SETTINGS_SAVED_PLACEHOLDER = 'tersimpan — ketik untuk mengganti';
-const SETTINGS_EMPTY_KEY_PLACEHOLDER = 'belum ada';
-const SETTINGS_PLAINTEXT_WARNING = 'Keyring sistem tidak tersedia, jadi API key tersimpan sebagai teks biasa di folder data aplikasi (hanya bisa dibaca akun Anda). Pasang dan buka keyring, misalnya GNOME Keyring atau KWallet, lalu simpan ulang agar key dipindah ke sana.';
-const SETTINGS_MODEL_CARD = { title: 'Model utama', description: 'Model AI yang menjalankan agent.' };
-const SETTINGS_EMBED_CARD = { title: 'Embeddings', description: 'Dipakai untuk pencarian memori yang cerdas.' };
-const SETTINGS_AGENT_CARD = { title: 'Agen', description: 'Cara agent bekerja di komputer Anda.' };
-const SETTINGS_SAFETY_CARD = { title: 'Keamanan', description: 'Lapisan pengaman sebelum agent bertindak.' };
-const SETTINGS_VOICE_CARD = { title: 'Suara', description: 'Menyalin suara menjadi teks dan narasi aksi agent.' };
-const SETTINGS_LOCALE_LABELS = { id: 'Bahasa Indonesia', en: 'English' };
+const SETTINGS_SAVED_PLACEHOLDER = 'saved — type to replace';
+const SETTINGS_EMPTY_KEY_PLACEHOLDER = 'not set';
+const SETTINGS_PLAINTEXT_WARNING = 'System keyring is unavailable, so API keys are stored as plaintext in the app data folder (readable only by your account). Unlock your system keyring and save again to move keys there.';
+const SETTINGS_APPEARANCE_CARD = { title: 'Appearance', description: 'Customize how MochiAgent looks.' };
+const SETTINGS_MODEL_CARD = { title: 'Primary model', description: 'The AI model that powers the agent.' };
+const SETTINGS_EMBED_CARD = { title: 'Embeddings', description: 'Used for semantic memory search.' };
+const SETTINGS_AGENT_CARD = { title: 'Agent', description: 'How the agent works on your computer.' };
+const SETTINGS_SAFETY_CARD = { title: 'Safety', description: 'Protection layers before the agent takes action.' };
+const SETTINGS_VOICE_CARD = { title: 'Voice', description: 'Speech-to-text input and spoken action narration.' };
+const SETTINGS_LOCALE_LABELS = { en: 'English', id: 'Bahasa Indonesia' };
 const SETTINGS_TOGGLES = [
-  { key: 'mixtureEnabled', label: 'Mixture of Agents', hint: 'Beberapa model menjawab bersamaan lalu digabung. Lebih teliti, lebih mahal.', card: SETTINGS_AGENT_CARD },
-  { key: 'autoAllow', label: 'Izinkan otomatis tanpa bertanya', hint: 'Agent langsung bertindak tanpa meminta persetujuan. Pakai dengan hati-hati.', card: SETTINGS_AGENT_CARD },
-  { key: 'smartApproval', label: 'Persetujuan pintar', hint: 'AI membantu menilai aksi berisiko sebelum menanyakan Anda.', card: SETTINGS_SAFETY_CARD },
-  { key: 'mcpOsvCheck', label: 'Cek malware server MCP', hint: 'Periksa paket server MCP terhadap database kerentanan.', card: SETTINGS_SAFETY_CARD },
-  { key: 'memoryWriteApproval', label: 'Setujui tulisan memori', hint: 'Memori baru menunggu persetujuan Anda.', card: SETTINGS_SAFETY_CARD },
-  { key: 'skillWriteApproval', label: 'Setujui tulisan skill', hint: 'Skill baru menunggu persetujuan Anda.', card: SETTINGS_SAFETY_CARD },
-  { key: 'voiceNarration', label: 'Narasi suara', hint: 'Agent menyebutkan aksinya dengan suara. Langsung berlaku, tanpa memuat ulang model.', card: SETTINGS_VOICE_CARD }
+  { key: 'mixtureEnabled', label: 'Mixture of Agents', hint: 'Multiple models answer together and merge results. More thorough, higher cost.', card: SETTINGS_AGENT_CARD },
+  { key: 'autoAllow', label: 'Auto-allow without asking', hint: 'Let the agent act without prompting for approval. Use with care.', card: SETTINGS_AGENT_CARD },
+  { key: 'smartApproval', label: 'Smart approval', hint: 'AI helps assess risky actions before asking you.', card: SETTINGS_SAFETY_CARD },
+  { key: 'mcpOsvCheck', label: 'Scan MCP servers for malware', hint: 'Check MCP server packages against vulnerability databases.', card: SETTINGS_SAFETY_CARD },
+  { key: 'memoryWriteApproval', label: 'Approve memory writes', hint: 'New memories wait for your approval.', card: SETTINGS_SAFETY_CARD },
+  { key: 'skillWriteApproval', label: 'Approve skill writes', hint: 'New skills wait for your approval.', card: SETTINGS_SAFETY_CARD },
+  { key: 'voiceNarration', label: 'Voice narration', hint: 'Announce agent actions aloud. Applies immediately without reloading the model.', card: SETTINGS_VOICE_CARD }
 ];
 const SETTINGS_TEXT_FIELDS = [
-  { key: 'label', label: 'Nama model', hint: 'Nama yang tampil di pemilih model.', card: SETTINGS_MODEL_CARD },
-  { key: 'baseUrl', label: 'URL model', hint: 'Alamat API yang kompatibel dengan OpenAI.' },
-  { key: 'model', label: 'ID model', hint: 'Contoh: gpt-4o atau nama model di server Anda.' },
-  { key: 'apiKey', label: 'API key', secret: 'apiKeySaved', hint: 'Disimpan aman, tidak ditampilkan lagi.' },
-  { key: 'embedBase', label: 'URL embeddings', card: SETTINGS_EMBED_CARD },
-  { key: 'embedModel', label: 'Model embeddings' },
-  { key: 'embedApiKey', label: 'API key embeddings', secret: 'embedApiKeySaved' },
-  { key: 'whisperModel', label: 'Model Whisper', hint: 'Lokasi berkas model ggml whisper.cpp untuk menyalin suara. Variabel AGENTIC_WHISPER_MODEL tetap menimpa isian ini.', card: SETTINGS_VOICE_CARD }
+  { key: 'label', label: 'Model name', hint: 'Name shown in the model picker.', card: SETTINGS_MODEL_CARD },
+  { key: 'baseUrl', label: 'Model URL', hint: 'OpenAI-compatible API endpoint.' },
+  { key: 'model', label: 'Model ID', hint: 'Example: gpt-4o or a model name on your server.' },
+  { key: 'apiKey', label: 'API key', secret: 'apiKeySaved', hint: 'Stored securely and never shown again.' },
+  { key: 'embedBase', label: 'Embeddings URL', card: SETTINGS_EMBED_CARD },
+  { key: 'embedModel', label: 'Embeddings model' },
+  { key: 'embedApiKey', label: 'Embeddings API key', secret: 'embedApiKeySaved' },
+  { key: 'whisperModel', label: 'Whisper model', hint: 'Path to a whisper.cpp ggml model file for speech-to-text. AGENTIC_WHISPER_MODEL overrides this.', card: SETTINGS_VOICE_CARD }
 ];
 
 const SETTINGS_PAGE = {
   name: 'settings',
   group: 'system',
   icon: 'cog',
-  description: 'Model AI, embeddings, sandbox, dan keamanan.',
-  title: 'Pengaturan',
+  description: 'Theme, AI model, embeddings, sandbox, and safety.',
+  title: 'Settings',
   inputs: {},
   mixture: null,
   toggles: {},
@@ -43,6 +44,7 @@ const SETTINGS_PAGE = {
     this.vaultWarning.setAttribute('role', 'status');
     this.vaultWarning.hidden = true;
     this.form.append(this.vaultWarning);
+    this.addThemeField();
     let card = null;
     SETTINGS_TEXT_FIELDS.forEach(field => {
       if (field.card) card = this.cardFor(field.card);
@@ -62,13 +64,25 @@ const SETTINGS_PAGE = {
     this.form.append(card);
     return card;
   },
+  addThemeField() {
+    this.theme = pgEl('select', 'pg-input');
+    this.theme.addEventListener('change', () => {
+      if (typeof shellApplyTheme === 'function') shellApplyTheme(this.theme.value);
+      send({ op: 'themeSet', theme: this.theme.value });
+    });
+    this.themeSwatches = pgEl('div', 'theme-swatches');
+    this.cardFor(SETTINGS_APPEARANCE_CARD).append(
+      pgField('Theme', this.theme, 'Choose the UI appearance for MochiAgent.'),
+      this.themeSwatches
+    );
+  },
   addSandboxField() {
     this.sandbox = pgEl('select', 'pg-input');
-    this.cardFor(SETTINGS_AGENT_CARD).append(pgField('Mode sandbox Python', this.sandbox, 'Seberapa terisolasi kode Python yang dijalankan agent.'));
+    this.cardFor(SETTINGS_AGENT_CARD).append(pgField('Python sandbox mode', this.sandbox, 'How isolated agent-run Python code should be.'));
   },
   addLocaleField() {
     this.locale = pgEl('select', 'pg-input');
-    this.cardFor(SETTINGS_AGENT_CARD).append(pgField('Bahasa', this.locale, 'Bahasa antarmuka dan pesan status agent. Variabel AGENTIC_LOCALE tetap menimpa pilihan ini.'));
+    this.cardFor(SETTINGS_AGENT_CARD).append(pgField('Agent message language', this.locale, 'Language for backend status messages. AGENTIC_LOCALE overrides this.'));
   },
   addToggles() {
     SETTINGS_TOGGLES.forEach(definition => {
@@ -80,8 +94,8 @@ const SETTINGS_PAGE = {
   addActions() {
     const actions = pgEl('div', 'pg-actions');
     actions.append(
-      pgButton('Simpan', 'primary', () => send({ op: 'settingsSave', form: this.values() }), 'check'),
-      pgButton('Tes koneksi', 'secondary', () => send({ op: 'settingsTest', form: this.values() }), 'zap')
+      pgButton('Save', 'primary', () => send({ op: 'settingsSave', form: this.values() }), 'check'),
+      pgButton('Test connection', 'secondary', () => send({ op: 'settingsTest', form: this.values() }), 'zap')
     );
     this.status = pgEl('div', 'pg-status');
     this.status.hidden = true;
@@ -95,7 +109,7 @@ const SETTINGS_PAGE = {
     card.append(pgField(field.label, input, field.hint));
   },
   values() {
-    const form = { sandboxMode: this.sandbox.value, locale: this.locale.value };
+    const form = { sandboxMode: this.sandbox.value, locale: this.locale.value, theme: this.theme.value };
     SETTINGS_TOGGLES.forEach(toggle => { form[toggle.key] = this.toggles[toggle.key].checked; });
     form.mixture = { ...this.mixture, enabled: form.mixtureEnabled };
     delete form.mixtureEnabled;
@@ -116,6 +130,15 @@ function settingsFill(settings) {
     input.placeholder = settings[field.secret] ? SETTINGS_SAVED_PLACEHOLDER : SETTINGS_EMPTY_KEY_PLACEHOLDER;
   });
   SETTINGS_PROVIDER.fill(settings.providers);
+  const themes = Array.isArray(settings.themes) ? settings.themes : Object.keys(SETTINGS_THEME_LABELS);
+  SETTINGS_PAGE.theme.replaceChildren(...themes.map(mode => {
+    const option = pgEl('option', '', SETTINGS_THEME_LABELS[mode] || mode);
+    option.value = mode;
+    return option;
+  }));
+  SETTINGS_PAGE.theme.value = String(settings.theme ?? 'system');
+  renderThemeSwatches(themes, SETTINGS_PAGE.theme.value);
+  if (typeof shellApplyTheme === 'function') shellApplyTheme(SETTINGS_PAGE.theme.value);
   const modes = Array.isArray(settings.sandboxModes) ? settings.sandboxModes : [];
   SETTINGS_PAGE.sandbox.replaceChildren(...modes.map(mode => {
     const option = pgEl('option', '', mode);
@@ -129,7 +152,7 @@ function settingsFill(settings) {
     option.value = code;
     return option;
   }));
-  SETTINGS_PAGE.locale.value = String(settings.locale ?? '');
+  SETTINGS_PAGE.locale.value = String(settings.locale ?? 'en');
   SETTINGS_PAGE.mixture = settings.mixture || { enabled: false, proposers: [], aggregator: '' };
   SETTINGS_TOGGLES.forEach(toggle => { SETTINGS_PAGE.toggles[toggle.key].checked = Boolean(settings[toggle.key]); });
   SETTINGS_PAGE.toggles.mixtureEnabled.checked = Boolean(SETTINGS_PAGE.mixture.enabled);

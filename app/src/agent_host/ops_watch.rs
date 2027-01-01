@@ -14,7 +14,7 @@ const REMOVE_OP: &str = "watchRemove";
 const CHECK_OP: &str = "watchCheck";
 const WATCHES_EVENT: &str = "watches";
 const CHECKED_EVENT: &str = "watchChecked";
-const UNKNOWN_WATCH: &str = "Pantauan tidak ditemukan.";
+const UNKNOWN_WATCH: &str = "Watch not found.";
 
 pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
     match op {

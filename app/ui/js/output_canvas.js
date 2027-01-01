@@ -1,7 +1,7 @@
 const IMAGE_OUTPUT_KIND = 'image';
 const IMAGE_FILE_URL = /\.(png|jpe?g|webp|gif|svg)(\?|$)/i;
 const MINI_IMAGE_CLASS = 'is-img';
-const MINI_PREVIEW_HINT = 'Klik untuk membuka tampilan penuh di panel samping';
+const MINI_PREVIEW_HINT = 'Click to open full preview in the side pane';
 
 function isImageOutput(info) {
   return info.kind === IMAGE_OUTPUT_KIND || IMAGE_FILE_URL.test(info.freshUrl);
@@ -17,7 +17,7 @@ function buildMiniImage(item, freshUrl, open) {
   const img = document.createElement('img');
   img.className = 'ag-out-img';
   img.loading = 'lazy';
-  img.alt = String(item.title || 'Gambar output');
+  img.alt = String(item.title || 'Output image');
   assignSource(img, freshUrl);
   img.onclick = function (e) { e.stopPropagation(); open(); };
   return img;

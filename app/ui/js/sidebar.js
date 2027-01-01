@@ -1,7 +1,7 @@
 const SIDEBAR_THREAD_LIMIT = 200;
-const SIDEBAR_EMPTY_TEXT = 'Belum ada riwayat';
-const SIDEBAR_NO_MATCH_TEXT = 'Tidak ada chat yang cocok';
-const SIDEBAR_UNTITLED = 'Tanpa judul';
+const SIDEBAR_EMPTY_TEXT = 'No history yet';
+const SIDEBAR_NO_MATCH_TEXT = 'No matching chats';
+const SIDEBAR_UNTITLED = 'Untitled';
 
 let sidebarThreads = [];
 let sidebarActiveId = null;

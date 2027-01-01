@@ -2,8 +2,8 @@ const SETUP_CARD_ID = 'setupCard';
 
 function setupCardHtml() {
   return '<div class="cx-setup" id="' + SETUP_CARD_ID + '" hidden>' +
-    '<b>Atur model dulu</b>' +
-    '<span>Isi provider, model, dan kunci API di Pengaturan.</span>' +
+    '<b>Set up a model first</b>' +
+    '<span>Enter your provider, model, and API key in Settings.</span>' +
     setupOpenButton().outerHTML +
   '</div>';
 }
@@ -18,7 +18,7 @@ function setupOpenButton() {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'hbtn setup-open';
-  button.textContent = 'Buka Pengaturan';
+  button.textContent = 'Open Settings';
   return button;
 }
 

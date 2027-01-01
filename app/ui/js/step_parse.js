@@ -11,30 +11,30 @@ const PERMISSION_LABEL_END = ': ';
 const ACTION_VERBS = {
   click: ['Mengeklik', 'click'],
   type: ['Mengetik', 'edit'],
-  press: ['Menekan tombol', 'term'],
+  press: ['Pressing key', 'term'],
   scroll: ['Menggulir', 'browser'],
-  wait: ['Menunggu', 'think'],
-  extract: ['Mengambil data', 'search'],
-  read_page: ['Membaca halaman', 'think'],
-  inspect_visual: ['Memeriksa tampilan', 'think'],
-  batch: ['Menjalankan batch', 'term'],
-  open_tab: ['Membuka tab', 'browser'],
+  wait: ['Waiting', 'think'],
+  extract: ['Fetching data', 'search'],
+  read_page: ['Reading page', 'think'],
+  inspect_visual: ['Inspecting view', 'think'],
+  batch: ['Running batch', 'term'],
+  open_tab: ['Opening tab', 'browser'],
   switch_tab: ['Berpindah tab', 'browser'],
   close_tab: ['Menutup tab', 'browser'],
   assert: ['Memverifikasi', 'ok'],
-  eval: ['Menjalankan skrip', 'term'],
-  run_js: ['Menjalankan skrip', 'term'],
-  web_search: ['Mencari di web', 'search'],
-  web_extract: ['Membaca', 'browser']
+  eval: ['Running script', 'term'],
+  run_js: ['Running script', 'term'],
+  web_search: ['Searching web', 'search'],
+  web_extract: ['Reading', 'browser']
 };
 
 const GLYPH_RULES = [
   { prefixes: ['💭 '], kind: 'think', verb: 'Menganalisis' },
-  { prefixes: ['🔎 '], kind: 'search', verb: 'Memeriksa' },
+  { prefixes: ['🔎 '], kind: 'search', verb: 'Inspecting' },
   { prefixes: ['📑 ', '🪟 '], kind: 'browser', verb: BROWSER_TAG, badge: BROWSER_TAG },
   { prefixes: ['🤝 '], kind: 'plug', verb: 'Sub-agen' },
-  { prefixes: ['✔ '], kind: 'ok', verb: 'Selesai' },
-  { prefixes: ['⛔ '], kind: 'warn', verb: 'Dijeda' }
+  { prefixes: ['✔ '], kind: 'ok', verb: 'Done' },
+  { prefixes: ['⛔ '], kind: 'warn', verb: 'Paused' }
 ];
 
 const TRAILING_GLYPH_RULES = [
@@ -43,7 +43,7 @@ const TRAILING_GLYPH_RULES = [
   { prefixes: ['🤖 '], kind: 'think', verb: 'Model' }
 ];
 
-const WARN_VERBS = { '⏸ ': 'Dijeda', '↻ ': 'Mencoba ulang', '⏱ ': 'Batas', '⚠ ': 'Peringatan' };
+const WARN_VERBS = { '⏸ ': 'Paused', '↻ ': 'Retrying', '⏱ ': 'Limit', '⚠ ': 'Warning' };
 const WARN_PREFIXES = Object.keys(WARN_VERBS);
 
 function emptyStep() {
@@ -65,7 +65,7 @@ function startsWithAny(text, prefixes) {
 
 function parseMemorySearch(out, s) {
   out.kind = 'search';
-  out.verb = 'Mencari memori';
+  out.verb = 'Searching memory';
   const parts = s.replace(/^🔎\s*memory_search\s*/, '').split('→');
   out.pill = (parts[0] || '').replace(/[“”"]/g, '').trim();
   if (parts[1]) out.desc = parts[1].trim();
@@ -77,7 +77,7 @@ function parseAction(out, s) {
   const action = split > 0 ? rest.slice(0, split) : rest;
   const arg = split > 0 ? rest.slice(split + 1).trim() : '';
   const known = ACTION_VERBS[action.toLowerCase()];
-  out.verb = known ? known[0] : 'Menjalankan ' + action;
+  out.verb = known ? known[0] : 'Running ' + action;
   out.kind = known ? known[1] : 'term';
   if (arg) setStepPill(out, arg);
 }
@@ -86,23 +86,23 @@ function parseNavigation(out, s) {
   out.kind = 'browser';
   out.badge = BROWSER_TAG;
   if (s === '→ back') {
-    out.verb = 'Kembali';
+    out.verb = 'Back';
     return;
   }
-  out.verb = 'Membuka';
+  out.verb = 'Opening';
   out.pill = s.slice(NAVIGATE_PREFIX.length).trim();
 }
 
 function parsePermission(out, s) {
   out.kind = 'warn';
-  out.verb = 'Minta izin';
+  out.verb = 'Asking approval';
   const labelEnd = s.indexOf(PERMISSION_LABEL_END);
   setStepPill(out, labelEnd < 0 ? s.slice(PERMISSION_MARK.length) : s.slice(labelEnd + PERMISSION_LABEL_END.length));
 }
 
 function parseFailure(out, s) {
   out.kind = 'err';
-  out.verb = s.startsWith('■ ') ? 'Dihentikan' : 'Gagal';
+  out.verb = s.startsWith('■ ') ? 'Stopped' : 'Failed';
   out.desc = s.replace(/^[✕■]\s*/, '').replace(LEADING_FAILURE_WORD, '');
 }
 
@@ -121,8 +121,8 @@ function parseGlyphRule(out, s, rule) {
 }
 
 const BACKGROUND_FETCH_RULES = [
-  { prefix: '🌐 web_search', kind: 'search', verb: 'Mencari di web' },
-  { prefix: '📄 web_extract', kind: 'browser', verb: 'Membaca' }
+  { prefix: '🌐 web_search', kind: 'search', verb: 'Searching web' },
+  { prefix: '📄 web_extract', kind: 'browser', verb: 'Reading' }
 ];
 
 function parseBackgroundFetch(out, s) {
@@ -136,7 +136,7 @@ function parseBackgroundFetch(out, s) {
 function parseSpecialLine(out, s, rawLine) {
   if (parseBackgroundFetch(out, s)) return true;
   if (s.startsWith('📝 Note:')) {
-    Object.assign(out, { kind: 'note', verb: 'Catatan disimpan', desc: s.slice(8).trim() });
+    Object.assign(out, { kind: 'note', verb: 'Note saved', desc: s.slice(8).trim() });
   } else if (s.startsWith('🔎 memory_search')) {
     parseMemorySearch(out, s);
   } else if (s.startsWith(NAVIGATE_PREFIX) || s === '→ back') {
@@ -144,12 +144,12 @@ function parseSpecialLine(out, s, rawLine) {
   } else if (s.startsWith('→ ')) {
     parseAction(out, s);
   } else if (s.startsWith('↳ ') || rawLine.startsWith('  ↳ ')) {
-    out.verb = 'Keluaran';
+    out.verb = 'Output';
     setStepPill(out, s.replace(/^↳\s*/, ''));
   } else if (s.startsWith(PERMISSION_MARK)) {
     parsePermission(out, s);
   } else if (s.startsWith('🔌 mcp ')) {
-    Object.assign(out, { kind: 'plug', verb: 'Memanggil MCP', pill: s.slice(7).trim() });
+    Object.assign(out, { kind: 'plug', verb: 'Calling MCP', pill: s.slice(7).trim() });
   } else if (s.startsWith('Rust helper:')) {
     Object.assign(out, { verb: 'Rust helper', pill: s.slice(12).trim() });
   } else {

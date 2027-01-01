@@ -1,4 +1,4 @@
-const REPLY_COPY_LABELS = { idle: 'Salin', done: 'Disalin', failed: 'Gagal menyalin' };
+const REPLY_COPY_LABELS = { idle: 'Copy', done: 'Copied', failed: 'Copy failed' };
 const REPLY_COPY_RESET_MS = 1600;
 const MIN_SHOWN_RUN_SECONDS = 1;
 const SOURCE_LABEL = /^\s*(?:#{1,6}\s*)?(?:\*\*)?(?:sumber|sources?|referensi|references)(?:\*\*)?\s*:?\s*(?:\*\*)?/i;
@@ -70,8 +70,8 @@ function replySources(urls) {
 
 function replyMeta(stats) {
   if (!stats.steps) return '';
-  const parts = [stats.steps + ' langkah'];
-  if (stats.actions) parts.push(stats.actions + ' aksi');
+  const parts = [stats.steps + ' steps'];
+  if (stats.actions) parts.push(stats.actions + ' actions');
   if (stats.outputs) parts.push(stats.outputs + ' output');
   const seconds = elapsedSecondsSince(stats.startedAt);
   if (seconds >= MIN_SHOWN_RUN_SECONDS) parts.push(formatDuration(seconds));

@@ -9,7 +9,7 @@ function renderAgentQuestion(question) {
   if (id === null) return;
   const options = Array.isArray(question.choices) ? question.choices : [];
   document.getElementById('agentReplyHint').textContent = options.length
-    ? 'Pilih jawaban atau ketik sendiri.' : 'Ketik balasanmu untuk agen.';
+    ? 'Pick an answer or type your own.' : 'Type your reply to the agent.';
   for (const choice of options) {
     const button = document.createElement('button');
     button.type = 'button';

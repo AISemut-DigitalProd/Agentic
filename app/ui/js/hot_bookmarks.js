@@ -1,19 +1,19 @@
-const HB_EMPTY_TEXT = 'Klik kanan tab lalu pilih Hot Bookmarks, atau buat kategori di atas lalu tambahkan URL.';
-const HB_INPUT_REQUIRED = 'Isi kolomnya dulu.';
+const HB_EMPTY_TEXT = 'Right-click a tab and pick Hot Bookmarks, or create a category above and add URLs.';
+const HB_INPUT_REQUIRED = 'Fill in the field first.';
 const HB_NEW_CATEGORY_KEY = 'new-category';
 
 const HOT_BOOKMARKS_PAGE = {
   name: 'hotbm',
   group: 'knowledge',
   icon: 'flame',
-  title: 'Bookmark',
-  description: 'Situs favorit yang bisa langsung dibuka agent, dikelompokkan per kategori.',
+  title: 'Bookmarks',
+  description: 'Favorite sites the agent can open directly, grouped by category.',
   data: { categories: [] },
   draft: null,
   submittedDraft: null,
   setup(view) {
     this.view = view;
-    const add = hbInputRow(HB_NEW_CATEGORY_KEY, 'Nama kategori baru…', 'Tambah kategori', name => send({ op: 'hbAddCategory', name }));
+    const add = hbInputRow(HB_NEW_CATEGORY_KEY, 'New category name…', 'Add category', name => send({ op: 'hbAddCategory', name }));
     add.classList.add('subp-searchbar');
     view.head.after(add);
   },
@@ -22,7 +22,7 @@ const HOT_BOOKMARKS_PAGE = {
     const categories = this.data.categories || [];
     const total = categories.reduce((sum, category) => sum + category.items.length, 0);
     const blocks = categories.map(hbCategoryBlock);
-    if (!total) blocks.push(pgEmpty('Belum ada bookmark', HB_EMPTY_TEXT, 'flame'));
+    if (!total) blocks.push(pgEmpty('No bookmarks yet', HB_EMPTY_TEXT, 'flame'));
     this.view.body.replaceChildren(...blocks);
   }
 };
@@ -46,7 +46,7 @@ function hbInputRow(key, placeholder, buttonLabel, onSubmit) {
 }
 
 function hbItemRow(category, item) {
-  const remove = pgIconButton('x', 'Hapus bookmark', () => send({ op: 'hbDelItem', category: category.id, url: item.url }), 'danger');
+  const remove = pgIconButton('x', 'Delete bookmark', () => send({ op: 'hbDelItem', category: category.id, url: item.url }), 'danger');
   const row = pgRow(item.title || item.url, item.url, [remove], 'link');
   row.classList.add('pg-click');
   row.title = item.url;
@@ -58,11 +58,11 @@ function hbCategoryBlock(category) {
   const card = pgCard();
   const head = pgEl('div', 'hb-cat-head');
   head.append(pgSection(category.name, category.items.length));
-  head.append(pgButton('Hapus', 'ghost small', () => {
-    pgConfirm('Hapus kategori ' + category.name + '?', 'Semua bookmark di kategori ini ikut terhapus.', 'Hapus', () => send({ op: 'hbDelCategory', id: category.id }));
+  head.append(pgButton('Delete', 'ghost small', () => {
+    pgConfirm('Delete category ' + category.name + '?', 'All bookmarks in this category will also be deleted.', 'Delete', () => send({ op: 'hbDelCategory', id: category.id }));
   }, 'trash'));
   card.append(head, ...category.items.map(item => hbItemRow(category, item)));
-  card.append(hbInputRow(category.id, 'Tambah URL…', 'Tambah', url => send({ op: 'hbAddItem', category: category.id, url })));
+  card.append(hbInputRow(category.id, 'Add URL…', 'Add', url => send({ op: 'hbAddItem', category: category.id, url })));
   return card;
 }
 

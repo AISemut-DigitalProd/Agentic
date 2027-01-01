@@ -10,7 +10,7 @@ use crate::state::AppState;
 const CATALOG_EVENT: &str = "llmCatalog";
 const DEFAULT_LIMIT: u64 = 50;
 const MAX_LIMIT: u64 = 200;
-const UNAVAILABLE_MESSAGE: &str = "Katalog model belum tersedia. Periksa koneksi internet.";
+const UNAVAILABLE_MESSAGE: &str = "Model catalog is unavailable. Check your internet connection.";
 
 pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
     if op != "llmModelCatalog" {

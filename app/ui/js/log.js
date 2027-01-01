@@ -7,7 +7,7 @@ const NOTICE_MARK = '💡 ';
 const HIDDEN_LINE_PREFIXES = ['🤖 ', '🌐 Background fetch'];
 const HIDDEN_LINES = [
   'Model replied in plain text — treating it as the final answer.',
-  'Model membalas dengan teks biasa — dipakai sebagai jawaban akhir.'
+  'Model replied in plain text — using it as the final answer.'
 ];
 const STOP_LINE = /^(■|⚠|⛔)/;
 const GROUP_END_LINE = /^(✅|■|⚠)/;

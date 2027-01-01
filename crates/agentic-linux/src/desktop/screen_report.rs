@@ -4,7 +4,7 @@ use super::session::ScreenArea;
 
 pub const SCREEN_TEXT_CHARS: usize = 6000;
 pub const EMPTY_SCREEN_TEXT: &str =
-    "(kosong — pastikan izin Screenshot untuk AISemut_Agentic di GNOME)";
+    "(empty — check Screen Recording permission for MochiAgent)";
 const FRONTMOST_HIDDEN: &str = "unknown (GNOME hides the window list)";
 
 #[derive(Debug, Clone, PartialEq)]

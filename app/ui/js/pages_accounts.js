@@ -2,25 +2,25 @@ const ACCOUNTS_PAGE = {
   name: 'accounts',
   group: 'safety',
   icon: 'key',
-  title: 'Akun login',
-  description: 'Situs tempat Anda sudah login. Aksi berisiko di situs ini selalu minta izin.',
+  title: 'Signed-in accounts',
+  description: 'Sites where you are signed in. Risky actions on these sites always ask permission.',
   setup(view) {
     this.view = view;
     this.list = pgEl('div', 'pg-stack-list');
     view.body.append(this.buildAddCard(), this.list);
   },
   buildAddCard() {
-    const card = pgCard('Tambah situs', 'Cukup nama situs, mis. mail.google.com, atau alamat lengkapnya.');
-    this.site = pgInput('text', 'contoh.com');
+    const card = pgCard('Add site', 'Enter a hostname like mail.google.com or its full URL.');
+    this.site = pgInput('text', 'example.com');
     card.append(
-      pgField('Situs', this.site),
-      pgButton('Tambah situs', 'primary', () => this.add(), 'plus')
+      pgField('Site', this.site),
+      pgButton('Add site', 'primary', () => this.add(), 'plus')
     );
     return card;
   },
   add() {
     const site = this.site.value.trim();
-    if (!site) return pgToast('Isi nama situs dulu.', 'danger');
+    if (!site) return pgToast('Enter a site name first.', 'danger');
     this.pendingSite = site;
     send({ op: 'accountsAdd', site });
   },
@@ -28,13 +28,13 @@ const ACCOUNTS_PAGE = {
 };
 
 function accountsRow(site) {
-  const remove = pgIconButton('trash', 'Hapus situs', () => pgConfirm(
-    'Hapus ' + site + '?',
-    'Situs ini tidak lagi dianggap akun yang sudah login.',
-    'Hapus',
+  const remove = pgIconButton('trash', 'Remove site', () => pgConfirm(
+    'Remove ' + site + '?',
+    'This site will no longer be treated as a signed-in account.',
+    'Remove',
     () => send({ op: 'accountsRemove', site })
   ), 'danger');
-  return pgRow(site, 'Aksi berisiko selalu minta izin', [remove], 'globe');
+  return pgRow(site, 'Risky actions always ask permission', [remove], 'globe');
 }
 
 function accountsSettleDraft(failed) {
@@ -44,14 +44,14 @@ function accountsSettleDraft(failed) {
 
 function accountsRender(result) {
   const failed = result?.ok === false;
-  if (failed) pgToast(String(result.error || 'Gagal memproses akun.'), 'danger');
+  if (failed) pgToast(String(result.error || 'Failed to update account.'), 'danger');
   accountsSettleDraft(failed);
   const sites = result?.sites || [];
   if (!sites.length) {
-    ACCOUNTS_PAGE.list.replaceChildren(pgEmpty('Belum ada situs', 'Tambahkan situs tempat Anda sudah login.', 'key'));
+    ACCOUNTS_PAGE.list.replaceChildren(pgEmpty('No sites yet', 'Add sites where you are signed in.', 'key'));
     return;
   }
-  const card = pgCard('Situs login');
+  const card = pgCard('Signed-in sites');
   card.append(...sites.map(accountsRow));
   ACCOUNTS_PAGE.list.replaceChildren(card);
 }

@@ -12,7 +12,7 @@ use super::models::{BuildInputs, build_runtime};
 use super::{AgentHost, InstallOutcome, PreparedRuntime};
 use crate::state::AppState;
 
-pub const SETUP_SUPERSEDED: &str = "Pengaturan yang lebih baru sedang dimuat.";
+pub const SETUP_SUPERSEDED: &str = "Newer settings are loading.";
 
 pub fn spawn_setup(app: AppHandle) -> JoinHandle<Result<(), String>> {
     restart_gateway(&app);

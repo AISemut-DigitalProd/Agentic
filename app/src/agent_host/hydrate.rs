@@ -7,7 +7,7 @@ use super::panel_ui::emit_hydrate;
 use super::thread_ops::{recent_prompts, thread_summaries};
 use crate::state::AppState;
 
-const IDLE_STATUS: &str = "Siap";
+const IDLE_STATUS: &str = "Ready";
 const FIRST_CYCLE: u32 = 1;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -44,6 +44,9 @@ fn merge_session_fields(app: &AppHandle, payload: &mut Value, lists: Lists) {
         "parental".into(),
         app.state::<AppState>().parental.summary_json(),
     );
+    let paths = &app.state::<AppState>().paths;
+    let theme = agentic_core::settings::load_settings(paths).agent_theme;
+    fields.insert("theme".into(), json!(theme));
     if lists == Lists::Include {
         fields.insert("recentPrompts".into(), json!(recent_prompts(app)));
         fields.insert("threads".into(), json!(thread_summaries(app)));
@@ -54,6 +57,14 @@ pub fn send_hydrate(app: &AppHandle) {
     let payload = current_payload(app, Lists::Include);
     remember(app, &payload);
     emit_hydrate(app, &payload);
+    if let Some(theme) = payload["theme"].as_str() {
+        use tauri::Emitter;
+        let _ = app.emit_to(
+            crate::window::TAB_STRIP_LABEL,
+            "themeChanged",
+            json!({ "theme": theme }),
+        );
+    }
 }
 
 pub fn send_hydrate_if_changed(app: &AppHandle) {

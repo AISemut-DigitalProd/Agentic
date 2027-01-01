@@ -1,4 +1,4 @@
-const PROFILES_KIND_LABELS = { personal: 'Pribadi', work: 'Kerja', child: 'Anak', parent: 'Orang tua' };
+const PROFILES_KIND_LABELS = { personal: 'Personal', work: 'Work', child: 'Child', parent: 'Parent' };
 const PROFILES_KIND_ICONS = { personal: 'user', work: 'cpu', child: 'child', parent: 'users' };
 const PROFILES_DEFAULT_KIND = 'personal';
 
@@ -6,8 +6,8 @@ const PROFILES_PAGE = {
   name: 'profiles',
   group: 'system',
   icon: 'users',
-  title: 'Profil',
-  description: 'Pisahkan memori, skill, dan pengaturan untuk pribadi, kerja, atau anak.',
+  title: 'Profiles',
+  description: 'Separate memories, skills, and settings for personal, work, or child use.',
   editing: null,
   creating: false,
   switching: null,
@@ -17,21 +17,21 @@ const PROFILES_PAGE = {
     view.body.append(this.list, this.buildForm());
   },
   buildForm() {
-    this.formCard = pgCard('Profil baru', 'Setiap profil punya data sendiri.');
-    this.idInput = pgInput('text', 'mis. kerja-kantor');
-    this.nameInput = pgInput('text', 'Nama tampilan');
+    this.formCard = pgCard('New profile', 'Each profile keeps its own data.');
+    this.idInput = pgInput('text', 'e.g. work-office');
+    this.nameInput = pgInput('text', 'Display name');
     this.kindSelect = pgEl('select', 'pg-input');
     Object.entries(PROFILES_KIND_LABELS).forEach(([value, label]) => {
       const option = pgEl('option', '', label);
       option.value = value;
       this.kindSelect.append(option);
     });
-    this.idField = pgField('ID', this.idInput, 'Huruf kecil, angka, - atau _.');
-    this.submit = pgButton('Buat profil', 'primary', () => this.save(), 'plus');
-    this.cancel = pgButton('Batal', 'ghost', () => this.startCreate());
+    this.idField = pgField('ID', this.idInput, 'Lowercase letters, numbers, - or _.');
+    this.submit = pgButton('Create profile', 'primary', () => this.save(), 'plus');
+    this.cancel = pgButton('Cancel', 'ghost', () => this.startCreate());
     const actions = pgEl('div', 'pg-actions');
     actions.append(this.submit, this.cancel);
-    this.formCard.append(this.idField, pgField('Nama', this.nameInput), pgField('Jenis', this.kindSelect), actions);
+    this.formCard.append(this.idField, pgField('Name', this.nameInput), pgField('Type', this.kindSelect), actions);
     this.startCreate();
     return this.formCard;
   },
@@ -42,8 +42,8 @@ const PROFILES_PAGE = {
     this.kindSelect.value = PROFILES_DEFAULT_KIND;
     this.idField.hidden = false;
     this.cancel.hidden = true;
-    this.formCard.querySelector('.pg-card-title').textContent = 'Profil baru';
-    pgButtonContent(this.submit, 'Buat profil', 'plus');
+    this.formCard.querySelector('.pg-card-title').textContent = 'New profile';
+    pgButtonContent(this.submit, 'Create profile', 'plus');
   },
   startEdit(profile) {
     this.editing = profile;
@@ -51,16 +51,16 @@ const PROFILES_PAGE = {
     this.kindSelect.value = profile.kind;
     this.idField.hidden = true;
     this.cancel.hidden = false;
-    this.formCard.querySelector('.pg-card-title').textContent = 'Ubah ' + profile.display_name;
-    pgButtonContent(this.submit, 'Simpan perubahan', 'check');
+    this.formCard.querySelector('.pg-card-title').textContent = 'Edit ' + profile.display_name;
+    pgButtonContent(this.submit, 'Save changes', 'check');
     this.nameInput.focus();
   },
   save() {
     const name = this.nameInput.value.trim();
-    if (!name) return pgToast('Isi nama profil dulu.', 'danger');
+    if (!name) return pgToast('Enter a profile name first.', 'danger');
     if (this.editing) return this.saveEdit(name);
     const id = this.idInput.value.trim();
-    if (!id) return pgToast('Isi ID profil dulu.', 'danger');
+    if (!id) return pgToast('Enter a profile ID first.', 'danger');
     this.creating = true;
     send({ op: 'createProfile', id, name, kind: this.kindSelect.value });
   },
@@ -76,14 +76,14 @@ const PROFILES_PAGE = {
 function profilesRow(profile, active) {
   const isActive = profile.id === active;
   const actions = [];
-  if (isActive) actions.push(pgBadge('Aktif', 'ok'));
-  else actions.push(pgButton('Aktifkan', 'secondary small', () => profilesSwitch(profile)));
-  actions.push(pgIconButton('edit', 'Ubah profil', () => PROFILES_PAGE.startEdit(profile)));
+  if (isActive) actions.push(pgBadge('Active', 'ok'));
+  else actions.push(pgButton('Activate', 'secondary small', () => profilesSwitch(profile)));
+  actions.push(pgIconButton('edit', 'Edit profile', () => PROFILES_PAGE.startEdit(profile)));
   if (!isActive) {
-    actions.push(pgIconButton('trash', 'Hapus profil', () => pgConfirm(
-      'Hapus profil ' + profile.display_name + '?',
-      'Semua data profil ini ikut terhapus dan tidak bisa dikembalikan.',
-      'Hapus',
+    actions.push(pgIconButton('trash', 'Delete profile', () => pgConfirm(
+      'Delete profile ' + profile.display_name + '?',
+      'All data in this profile will be permanently deleted.',
+      'Delete',
       () => send({ op: 'deleteProfile', id: profile.id })
     ), 'danger'));
   }
@@ -99,7 +99,7 @@ function profilesSwitch(profile) {
 function profilesAnnounceSwitch(active) {
   const switched = PROFILES_PAGE.switching;
   PROFILES_PAGE.switching = null;
-  if (switched?.id === active) pgToast('Profil aktif: ' + switched.display_name, 'ok');
+  if (switched?.id === active) pgToast('Active profile: ' + switched.display_name, 'ok');
 }
 
 function profilesRender(result) {
@@ -107,16 +107,16 @@ function profilesRender(result) {
   PROFILES_PAGE.creating = false;
   if (!result || result.ok === false) {
     PROFILES_PAGE.switching = null;
-    pgToast(String(result?.error || 'Gagal memproses profil.'), 'danger');
+    pgToast(String(result?.error || 'Failed to update profile.'), 'danger');
     return;
   }
   if (wasCreating) PROFILES_PAGE.startCreate();
   profilesAnnounceSwitch(result.active);
   if (!result.profiles.length) {
-    PROFILES_PAGE.list.replaceChildren(pgEmpty('Belum ada profil', 'Buat profil pertama di bawah.', 'users'));
+    PROFILES_PAGE.list.replaceChildren(pgEmpty('No profiles yet', 'Create your first profile below.', 'users'));
     return;
   }
-  const card = pgCard('Profil Anda');
+  const card = pgCard('Your profiles');
   card.append(...result.profiles.map(profile => profilesRow(profile, result.active)));
   PROFILES_PAGE.list.replaceChildren(card);
 }

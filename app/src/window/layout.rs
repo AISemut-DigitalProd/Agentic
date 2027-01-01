@@ -1,5 +1,6 @@
 pub const TAB_STRIP_HEIGHT: f64 = 40.0;
 pub const AGENT_PANEL_WIDTH: f64 = 420.0;
+pub const RAIL_WIDTH: f64 = 76.0;
 const SPLIT_DIVISOR: u32 = 2;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -37,7 +38,7 @@ pub fn compute_layout(width: u32, height: u32, scale: f64, mode: PanelMode) -> S
             let panel_width = width - width / SPLIT_DIVISOR;
             docked_layout(width, height, panel_width, strip_height, below_strip)
         }
-        PanelMode::Full => full_layout(width, strip_height, below_strip),
+        PanelMode::Full => full_layout(width, height, scale, strip_height, below_strip),
     }
 }
 
@@ -72,25 +73,32 @@ fn docked_layout(
     }
 }
 
-fn full_layout(width: u32, strip_height: u32, below_strip: u32) -> ShellLayout {
+fn full_layout(
+    width: u32,
+    height: u32,
+    scale: f64,
+    strip_height: u32,
+    below_strip: u32,
+) -> ShellLayout {
+    let rail = to_physical(RAIL_WIDTH, scale).min(width);
     ShellLayout {
         tab_strip: Rect {
-            x: 0,
+            x: rail,
             y: 0,
-            w: width,
+            w: width.saturating_sub(rail),
             h: strip_height,
         },
         page: Rect {
-            x: 0,
+            x: rail,
             y: strip_height,
             w: 0,
             h: below_strip,
         },
         panel: Rect {
             x: 0,
-            y: strip_height,
+            y: 0,
             w: width,
-            h: below_strip,
+            h: height,
         },
     }
 }

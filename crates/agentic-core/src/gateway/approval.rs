@@ -2,8 +2,8 @@ use super::error::GatewayError;
 use super::platform::MessagePlatform;
 use super::types::{Button, ChatId};
 
-pub const APPROVE_BUTTON_LABEL: &str = "Setuju";
-pub const DENY_BUTTON_LABEL: &str = "Tolak";
+pub const APPROVE_BUTTON_LABEL: &str = "Allow";
+pub const DENY_BUTTON_LABEL: &str = "Deny";
 const APPROVE_PREFIX: &str = "approve:";
 const DENY_PREFIX: &str = "deny:";
 

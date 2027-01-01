@@ -2,9 +2,19 @@ const { invoke } = window.__TAURI__.core;
 const { listen } = window.__TAURI__.event;
 
 const tabsEl = document.getElementById('tabs');
-const UNTITLED = 'Tab baru';
-const CLOSE_LABEL = 'Tutup tab';
+const THEME_KEY = 'mochiagent.theme';
+const UNTITLED = 'New tab';
+const CLOSE_LABEL = 'Close tab';
 const CLOSE_ICON = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+
+const KNOWN_THEMES = ['light', 'dark', 'gundam', 'midnight', 'nord', 'sakura', 'emerald'];
+
+function applyTabTheme(theme) {
+  const mode = KNOWN_THEMES.includes(theme) ? theme : 'system';
+  if (mode === 'system') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = mode;
+  try { localStorage.setItem(THEME_KEY, mode); } catch { return; }
+}
 
 function tabButton(tab, activeId) {
   const el = document.createElement('div');
@@ -41,6 +51,8 @@ function render(session) {
   tabsEl.replaceChildren(...tabs.map((tab) => tabButton(tab, session.active)));
 }
 
+try { applyTabTheme(localStorage.getItem(THEME_KEY) || 'system'); } catch { applyTabTheme('system'); }
 document.getElementById('new-tab').addEventListener('click', () => invoke('tab_new', {}));
 listen('tabsChanged', (event) => render(event.payload));
+listen('themeChanged', (event) => applyTabTheme(event.payload?.theme));
 invoke('tab_list').then(render);

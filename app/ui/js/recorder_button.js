@@ -2,11 +2,11 @@ const RECORDER_PHASE_IDLE = 'idle';
 const RECORDER_PHASE_RECORDING = 'recording';
 const RECORDER_PHASE_LEARNING = 'learning';
 const RECORDER_LABELS = {
-  [RECORDER_PHASE_IDLE]: 'Rekam contoh',
-  [RECORDER_PHASE_RECORDING]: 'Berhenti merekam',
+  [RECORDER_PHASE_IDLE]: 'Record demo',
+  [RECORDER_PHASE_RECORDING]: 'Stop recording',
   [RECORDER_PHASE_LEARNING]: 'Mempelajari…'
 };
-const RECORDER_HINT = 'Contohkan langkah di tab agent, lalu berhenti. Agent menyimpannya sebagai skill.';
+const RECORDER_HINT = 'Demonstrate steps in the agent tab, then stop to save them as a skill.';
 
 let recorderPhase = RECORDER_PHASE_IDLE;
 
@@ -43,8 +43,8 @@ pgListen('recorderStatus', payload => {
 });
 pgListen('recorderResult', payload => {
   if (!payload) return;
-  if (payload.ok === false) return pgToast('Gagal belajar: ' + payload.error, 'danger');
-  pgToast('Skill baru tersimpan: ' + payload.name, 'ok');
+  if (payload.ok === false) return pgToast('Learning failed: ' + payload.error, 'danger');
+  pgToast('New skill saved: ' + payload.name, 'ok');
 });
 recorderRender();
 send({ op: 'recorderStatus' });

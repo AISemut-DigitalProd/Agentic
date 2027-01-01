@@ -1,7 +1,7 @@
-const THREAD_DELETE_TITLE = 'Hapus percakapan ini?';
-const THREAD_DELETE_BODY = ' akan dihapus permanen dan tidak bisa dikembalikan.';
-const THREAD_DELETE_CONFIRM = 'Hapus';
-const THREAD_DELETE_LABEL = 'Hapus percakapan';
+const THREAD_DELETE_TITLE = 'Delete this conversation?';
+const THREAD_DELETE_BODY = ' will be permanently deleted and cannot be undone.';
+const THREAD_DELETE_CONFIRM = 'Delete';
+const THREAD_DELETE_LABEL = 'Delete conversation';
 
 function confirmThreadDelete(thread) {
   const title = String(thread.title || SIDEBAR_UNTITLED);

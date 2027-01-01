@@ -61,7 +61,11 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
-            if matches!(event, WindowEvent::Resized(_)) && window.label() == MAIN_WINDOW {
+            if matches!(
+                event,
+                WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. }
+            ) && window.label() == MAIN_WINDOW
+            {
                 let mode = window.state::<AppState>().panel_mode();
                 let _ = apply_layout(window, mode);
             }

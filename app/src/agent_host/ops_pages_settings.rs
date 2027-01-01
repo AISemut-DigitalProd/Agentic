@@ -1,7 +1,8 @@
 use agentic_core::llm::{CONNECTION_TEST_TIMEOUT, connection_failure_hint, test_connection};
 use agentic_core::settings::{
     SettingsForm, apply_form, apply_saved_locale, form_model, load_secrets, load_settings,
-    save_secrets, save_settings, secrets_in_plaintext, settings_view, validate_form,
+    normalize_theme, save_secrets, save_settings, secrets_in_plaintext, settings_view,
+    validate_form,
 };
 use agentic_core::ui_text::{
     SETTINGS_BUSY_MESSAGE, SETTINGS_CONNECTED_MESSAGE, SETTINGS_INVALID_FORM_MESSAGE,
@@ -10,15 +11,17 @@ use agentic_core::ui_text::{
     SETTINGS_TESTING_MESSAGE, localize, render as render_text,
 };
 use serde_json::{Value, json};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 
 use super::AgentHost;
 use super::panel_ui::emit;
 use super::setup::spawn_setup;
 use crate::state::AppState;
+use crate::window::TAB_STRIP_LABEL;
 
 const RENDER_EVENT: &str = "settingsRender";
 const STATUS_EVENT: &str = "settingsStatus";
+const THEME_EVENT: &str = "themeChanged";
 const FORM_FIELD: &str = "form";
 const PLAINTEXT_FIELD: &str = "plaintextSecrets";
 
@@ -27,9 +30,27 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
         "settingsPage" => render(app, ""),
         "settingsSave" => save(app, payload),
         "settingsTest" => test(app, payload),
+        "themeSet" => set_theme(app, payload),
         _ => return false,
     }
     true
+}
+
+fn emit_theme(app: &AppHandle, theme: &str) {
+    let normalized = normalize_theme(theme);
+    emit(app, THEME_EVENT, json!({ "theme": normalized }));
+    let _ = app.emit_to(TAB_STRIP_LABEL, THEME_EVENT, json!({ "theme": normalized }));
+}
+
+fn set_theme(app: &AppHandle, payload: &Value) {
+    let raw = payload["theme"].as_str().unwrap_or("system");
+    let theme = normalize_theme(raw).to_string();
+    let paths = &app.state::<AppState>().paths;
+    let mut settings = load_settings(paths);
+    settings.agent_theme = theme.clone();
+    if save_settings(paths, &settings).is_ok() {
+        emit_theme(app, &theme);
+    }
 }
 
 fn render(app: &AppHandle, status: &str) {
@@ -83,10 +104,11 @@ fn store_form(app: &AppHandle, form: &SettingsForm) -> Result<(), String> {
     let paths = &app.state::<AppState>().paths;
     let mut settings = load_settings(paths);
     let mut secrets = load_secrets(paths);
-    apply_form(form, &mut settings, &mut secrets)?;
+    apply_form(form, &mut settings, &mut secrets).map_err(|error| localize(error).to_string())?;
     save_secrets(paths, &secrets).map_err(|error| error.to_string())?;
     save_settings(paths, &settings).map_err(|error| error.to_string())?;
     apply_saved_locale(&settings);
+    emit_theme(app, &settings.agent_theme);
     Ok(())
 }
 
@@ -109,7 +131,7 @@ fn test(app: &AppHandle, payload: &Value) {
         return emit_status(app, false, localize(SETTINGS_INVALID_FORM_MESSAGE));
     };
     if let Err(error) = validate_form(&form) {
-        return emit_status(app, false, error);
+        return emit_status(app, false, localize(error));
     }
     let settings = load_settings(&app.state::<AppState>().paths);
     let stored = settings.models.into_iter().next().unwrap_or_default();

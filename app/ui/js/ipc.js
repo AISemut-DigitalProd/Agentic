@@ -30,7 +30,8 @@ const AGENT_EVENT_HANDLERS = {
   settingsRender: payload => window.settingsRender(payload),
   settingsStatus: payload => window.settingsStatus(payload),
   cliAgentsRender: payload => window.cliAgentsRender(payload),
-  cliAgentsStatus: payload => window.cliAgentsStatus(payload)
+  cliAgentsStatus: payload => window.cliAgentsStatus(payload),
+  themeChanged: payload => window.themeChanged(payload)
 };
 
 function listenToAgentEvents() {

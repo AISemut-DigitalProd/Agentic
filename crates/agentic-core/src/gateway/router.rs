@@ -7,8 +7,8 @@ use super::platform::MessagePlatform;
 use super::types::{ButtonCallback, IncomingMessage, Update, UpdateKind, VoiceMemo};
 use crate::external::AudioTranscriber;
 
-pub const APPROVED_REPLY: &str = "Disetujui.";
-pub const DENIED_REPLY: &str = "Ditolak.";
+pub const APPROVED_REPLY: &str = "Approved.";
+pub const DENIED_REPLY: &str = "Denied.";
 pub const STALE_REPLY: &str = "Permintaan ini sudah tidak berlaku.";
 pub const VOICE_FAILED_REPLY: &str = "Pesan suara tidak bisa ditranskripsi.";
 

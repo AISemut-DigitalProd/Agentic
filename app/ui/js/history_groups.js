@@ -1,10 +1,10 @@
 const HISTORY_SECONDS_PER_DAY = 86400;
 const HISTORY_RECENT_DAYS = 7;
 const HISTORY_GROUPS = [
-  { label: 'Hari ini', maxDaysAgo: 0 },
-  { label: 'Kemarin', maxDaysAgo: 1 },
-  { label: '7 hari terakhir', maxDaysAgo: HISTORY_RECENT_DAYS },
-  { label: 'Lebih lama', maxDaysAgo: Infinity }
+  { label: 'Today', maxDaysAgo: 0 },
+  { label: 'Yesterday', maxDaysAgo: 1 },
+  { label: 'Last 7 days', maxDaysAgo: HISTORY_RECENT_DAYS },
+  { label: 'Older', maxDaysAgo: Infinity }
 ];
 
 function startOfDaySeconds(date) {

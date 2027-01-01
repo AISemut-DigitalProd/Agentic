@@ -11,6 +11,8 @@ mod recorder_follow;
 mod snapshot_image;
 mod snapshot_text;
 pub mod upload;
+#[cfg(target_os = "macos")]
+mod ui_delegate_macos;
 pub mod webmcp_consent;
 
 pub use action_js::{ACTION_TPL, JS_ACTIONS, action_js};

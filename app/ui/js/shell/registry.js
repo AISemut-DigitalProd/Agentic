@@ -4,10 +4,10 @@ const SHELL_AGENT_PANE = 'agent';
 const SHELL_PANE_PREFIX = 'pane-';
 const SHELL_GROUPS = [
   { id: SHELL_CHAT_GROUP, title: 'Chat', icon: 'chat' },
-  { id: 'automation', title: 'Otomasi', icon: 'zap' },
-  { id: 'knowledge', title: 'Pustaka', icon: 'brain' },
-  { id: 'safety', title: 'Keamanan', icon: 'shield' },
-  { id: SHELL_DEFAULT_GROUP, title: 'Sistem', icon: 'sliders' }
+  { id: 'automation', title: 'Automation', icon: 'zap' },
+  { id: 'knowledge', title: 'Library', icon: 'brain' },
+  { id: 'safety', title: 'Safety', icon: 'shield' },
+  { id: SHELL_DEFAULT_GROUP, title: 'System', icon: 'sliders' }
 ];
 
 const Shell = { pages: [], group: SHELL_CHAT_GROUP, active: SHELL_AGENT_PANE, lastInGroup: {}, badges: {} };

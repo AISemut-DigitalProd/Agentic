@@ -48,27 +48,27 @@ function parentalPolicyCard(policy) {
   const filter = policy.filter || {};
   const limits = policy.limits || {};
   const bedtime = limits.bedtime || {};
-  const card = pgCard('Kebijakan', 'Berlaku saat mode anak aktif.');
-  const name = pgInput('text', 'Nama anak', policy.child_name || '');
-  const age = pgInput('number', 'Usia', policy.child_age ?? '');
-  const study = pgToggle('Mode belajar', 'Agent membimbing anak belajar, bukan memberi jawaban jadi.');
+  const card = pgCard('Policy', 'Applies when child mode is active.');
+  const name = pgInput('text', 'Child name', policy.child_name || '');
+  const age = pgInput('number', 'Age', policy.child_age ?? '');
+  const study = pgToggle('Study mode', 'Guide the child through learning instead of giving direct answers.');
   study.input.checked = Boolean(policy.study_mode);
-  const strict = pgToggle('Hanya situs yang diizinkan', 'Situs lain perlu izin orang tua dulu.');
+  const strict = pgToggle('Allowed sites only', 'Other sites require parent approval first.');
   strict.input.checked = Boolean(filter.strict_allow_only);
   const cats = parentalCategoryChecks(filter.blocked_categories);
-  const allow = parentalTextarea(filter.allow_hosts, 'satu domain per baris, misalnya wikipedia.org');
-  const block = parentalTextarea(filter.block_hosts, 'domain yang selalu diblokir');
-  const keywords = parentalTextarea(filter.block_keywords, 'kata yang diblokir');
-  const daily = pgInput('number', 'Tanpa batas', limits.daily_minutes ?? '');
+  const allow = parentalTextarea(filter.allow_hosts, 'one domain per line, e.g. wikipedia.org');
+  const block = parentalTextarea(filter.block_hosts, 'always-blocked domains');
+  const keywords = parentalTextarea(filter.block_keywords, 'blocked keywords');
+  const daily = pgInput('number', 'Unlimited', limits.daily_minutes ?? '');
   const bedStart = pgInput('time', '', parentalTime(bedtime.start_minute));
   const bedEnd = pgInput('time', '', parentalTime(bedtime.end_minute));
   const identity = pgEl('div', 'pg-grid');
-  identity.append(pgField('Nama anak', name), pgField('Usia', age));
+  identity.append(pgField('Child name', name), pgField('Age', age));
   const time = pgEl('div', 'pg-grid');
-  time.append(pgField('Batas harian (menit)', daily), pgField('Jam tidur mulai', bedStart), pgField('Jam tidur selesai', bedEnd));
+  time.append(pgField('Daily limit (minutes)', daily), pgField('Bedtime start', bedStart), pgField('Bedtime end', bedEnd));
   const hosts = pgEl('div', 'pg-grid');
-  hosts.append(pgField('Situs diizinkan', allow), pgField('Situs diblokir', block), pgField('Kata diblokir', keywords));
-  const save = pgButton('Simpan kebijakan', 'primary', () => send({
+  hosts.append(pgField('Allowed sites', allow), pgField('Blocked sites', block), pgField('Blocked keywords', keywords));
+  const save = pgButton('Save policy', 'primary', () => send({
     op: 'parentalPolicySave',
     policy: {
       child_name: name.value.trim(),
@@ -90,6 +90,6 @@ function parentalPolicyCard(policy) {
   }), 'check');
   const actions = pgEl('div', 'pg-actions');
   actions.append(save);
-  card.append(identity, study.row, pgField('Kategori diblokir', cats.box), strict.row, hosts, time, actions);
+  card.append(identity, study.row, pgField('Blocked categories', cats.box), strict.row, hosts, time, actions);
   return card;
 }

@@ -1,7 +1,11 @@
 mod accessibility;
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 mod clipboard;
 mod control;
+#[cfg(target_os = "linux")]
 mod input;
+#[cfg(not(target_os = "linux"))]
+mod input_fallback;
 mod keys;
 mod screen_report;
 mod screenshot;

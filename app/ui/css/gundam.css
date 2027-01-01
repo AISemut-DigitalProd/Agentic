@@ -1,0 +1,111 @@
+:root[data-theme="gundam"]{
+  --bg:#f2f5fa;--side:#e7edf6;--rail:#0f1f40;--surface:#ffffff;--surface-2:#f7f9fd;--raised:#dfe7f3;
+  --hover:rgba(30,86,181,.09);--active:rgba(30,86,181,.15);
+  --line:#c2cfe3;--line-2:#9ab0d1;
+  --fg:#0f1f40;--fg-2:#1d335c;--dim:#425982;--faint:#6b80a6;
+  --acc:#1e56b5;--acc-hover:#164493;--acc-fg:#ffffff;--acc-soft:rgba(30,86,181,.12);--acc-line:#1e56b5;
+  --brand:#f2b705;--brand-fg:#0f1f40;
+  --ok:#169c6d;--ok-soft:rgba(22,156,109,.12);--warn:#f2b705;--warn-soft:rgba(242,183,5,.18);
+  --danger:#d62828;--danger-soft:rgba(214,40,40,.12);--info:#1e56b5;--info-soft:rgba(30,86,181,.11);
+  --send-bg:#d62828;--send-fg:#ffffff;--scrim:rgba(15,31,64,.42);
+  --r-xs:2px;--r-sm:2px;--r:3px;--r-lg:4px;--r-xl:4px;--pill:2px;
+  --shadow:0 2px 0 rgba(15,31,64,.14),0 6px 18px rgba(15,31,64,.1);
+  --shadow-lg:0 4px 0 rgba(15,31,64,.18),0 20px 48px rgba(15,31,64,.22);
+  color-scheme:light;
+}
+:root[data-theme="gundam"] body{
+  background-image:linear-gradient(rgba(30,86,181,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(30,86,181,.045) 1px,transparent 1px);
+  background-size:28px 28px;
+}
+:root[data-theme="gundam"] .shell-rail{
+  background:linear-gradient(180deg,#0f1f40 0%,#162b56 100%);
+  border-right:3px solid #f2b705;
+  box-shadow:inset -1px 0 0 #d62828;
+}
+:root[data-theme="gundam"] .shell-rail-btn{color:#cdd9f0;border-radius:2px}
+:root[data-theme="gundam"] .shell-rail-btn:hover{background:rgba(242,183,5,.14);color:#ffffff}
+:root[data-theme="gundam"] .shell-rail-btn.on{
+  background:#1e56b5;color:#ffffff;
+  box-shadow:inset 3px 0 0 #f2b705,0 0 0 1px rgba(242,183,5,.5);
+}
+:root[data-theme="gundam"] .shell-rail-btn.on svg{color:#f2b705}
+:root[data-theme="gundam"] .shell-rail-btn.on .shell-badge{background:#f2b705;color:#0f1f40}
+:root[data-theme="gundam"] .shell-rail-btn.on::before{display:none}
+:root[data-theme="gundam"] .shell-brand{
+  border-radius:4px;background:#ffffff;border:2px solid #f2b705;
+  box-shadow:0 0 0 2px #d62828;padding:2px;
+}
+:root[data-theme="gundam"] .shell-theme{color:#f2b705}
+:root[data-theme="gundam"] .topbar{
+  background:linear-gradient(90deg,#ffffff 0%,#edf2fa 100%);
+  border-bottom:2px solid #0f1f40;
+  box-shadow:0 2px 0 #d62828,0 4px 0 #f2b705;
+}
+:root[data-theme="gundam"] .estop-btn{
+  background:#d62828;color:#ffffff;border:1px solid #8f1818;
+  clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);
+}
+:root[data-theme="gundam"] .pg-card,
+:root[data-theme="gundam"] .appr-card{
+  margin-right:4px;
+}
+:root[data-theme="gundam"] .composer,
+:root[data-theme="gundam"] .pg-card,
+:root[data-theme="gundam"] .appr-card{
+  border:1.5px solid #0f1f40;
+  border-top:3px solid #1e56b5;
+  box-shadow:3px 3px 0 rgba(15,31,64,.14);
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+}
+:root[data-theme="gundam"] .pg-btn.primary,
+:root[data-theme="gundam"] .cx-new,
+:root[data-theme="gundam"] .sendbtn{
+  clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);
+  border:1px solid #0f1f40;
+}
+:root[data-theme="gundam"] .cx-new{background:#1e56b5;color:#ffffff;border-left:4px solid #f2b705}
+:root[data-theme="gundam"] .cx-new svg{color:#f2b705}
+:root[data-theme="gundam"] .cx-new:hover{background:#164493}
+:root[data-theme="gundam"] .pg-card-title{
+  text-transform:uppercase;letter-spacing:.04em;color:#0f1f40;
+}
+:root[data-theme="gundam"] .empty-title{
+  text-transform:uppercase;letter-spacing:.05em;color:#0f1f40;
+}
+:root[data-theme="gundam"] .empty-logo{
+  width:96px;height:96px;filter:drop-shadow(0 6px 14px rgba(15,31,64,.22));
+}
+:root[data-theme="gundam"] .status-pill{
+  border:1.5px solid #0f1f40;background:#ffffff;color:#0f1f40;
+}
+:root[data-theme="gundam"] .status-dot{
+  border-radius:1px;transform:rotate(45deg);background:#169c6d;
+}
+:root[data-theme="gundam"] svg{
+  stroke-linejoin:miter !important;
+  stroke-linecap:square !important;
+}
+:root[data-theme="gundam"] .shell-rail svg,
+:root[data-theme="gundam"] .topbar svg,
+:root[data-theme="gundam"] .pg-btn svg,
+:root[data-theme="gundam"] .crow svg{
+  stroke-width:2.15;
+}
+:root[data-theme="gundam"] .shell-page-row.on{
+  background:#1e56b5;color:#ffffff;border-left:3px solid #f2b705;
+}
+:root[data-theme="gundam"] .shell-page-row.on svg{color:#f2b705}
+:root[data-theme="gundam"] .pg-badge{
+  text-transform:uppercase;letter-spacing:.04em;border:1px solid #0f1f40;
+}
+:root[data-theme="gundam"] .pg-input,
+:root[data-theme="gundam"] select.pg-input{
+  border:1.5px solid #7d96be;background:#ffffff;color:#0f1f40;
+}
+:root[data-theme="gundam"] .pg-input:focus,
+:root[data-theme="gundam"] select.pg-input:focus{
+  border-color:#1e56b5;box-shadow:0 0 0 2px rgba(242,183,5,.45);
+}
+:root[data-theme="gundam"] .seg-btn.on{
+  background:#1e56b5;color:#ffffff;
+}

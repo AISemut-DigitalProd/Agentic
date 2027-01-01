@@ -14,8 +14,8 @@ function mcpImportReview(servers) {
     nodes.push(pgSection(source, names.length));
     nodes.push(...names.map(name => pgRow(name, null, [], 'plug')));
   });
-  nodes.push(pgButton('Impor ' + servers.length + ' server', 'primary', () => {
-    pgConfirm('Impor server MCP?', 'Server di atas ditambahkan ke konfigurasi AISemut. Yang sudah ada dilewati.', 'Impor', () => send({ op: 'mcpImport' }), 'primary');
+  nodes.push(pgButton('Import ' + servers.length + ' server(s)', 'primary', () => {
+    pgConfirm('Import MCP servers?', 'Servers above will be added to MochiAgent. Existing ones are skipped.', 'Import', () => send({ op: 'mcpImport' }), 'primary');
   }, 'download'));
   return nodes;
 }
@@ -23,7 +23,7 @@ function mcpImportReview(servers) {
 function mcpImportRenderDiscovered(payload) {
   const servers = Array.isArray(payload?.servers) ? payload.servers : [];
   if (!servers.length) {
-    MCP_PAGE.importBox.replaceChildren(pgEmpty('Tidak ada server ditemukan', 'Belum ada konfigurasi MCP di agen lain.', 'search'));
+    MCP_PAGE.importBox.replaceChildren(pgEmpty('No servers found', 'No MCP configs found in other agents.', 'search'));
     return;
   }
   MCP_PAGE.importBox.replaceChildren(...mcpImportReview(servers));
@@ -35,13 +35,13 @@ function mcpImportResultRow(title, names, tone) {
 
 function mcpImportRenderResult(result) {
   if (!result || result.ok === false) {
-    MCP_PAGE.importBox.replaceChildren(pgEl('div', 'pg-status pg-error', 'Impor gagal.'));
+    MCP_PAGE.importBox.replaceChildren(pgEl('div', 'pg-status pg-error', 'Import failed.'));
     return;
   }
   MCP_PAGE.importBox.replaceChildren(
-    mcpImportResultRow('Berhasil diimpor', result.imported, 'ok'),
-    mcpImportResultRow('Dilewati (sudah ada)', result.skipped, 'info'),
-    mcpImportResultRow('Gagal', result.failed, 'danger')
+    mcpImportResultRow('Imported', result.imported, 'ok'),
+    mcpImportResultRow('Skipped (existing)', result.skipped, 'info'),
+    mcpImportResultRow('Failed', result.failed, 'danger')
   );
   MCP_PAGE.checkAll();
 }

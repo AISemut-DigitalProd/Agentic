@@ -12,7 +12,7 @@ const ADD_OP: &str = "schedAdd";
 const REMOVE_OP: &str = "schedRemove";
 const TOGGLE_OP: &str = "schedToggle";
 const SCHEDULES_EVENT: &str = "schedules";
-const UNKNOWN_JOB: &str = "Jadwal tidak ditemukan.";
+const UNKNOWN_JOB: &str = "Schedule not found.";
 
 pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
     if !matches!(op, LIST_OP | ADD_OP | REMOVE_OP | TOGGLE_OP) {

@@ -9,7 +9,7 @@ use super::title_flow::rename_thread;
 const HISTORY_EVENT: &str = "histRender";
 const PROMPT_FILL_EVENT: &str = "histFillPrompt";
 const DELETED_EVENT: &str = "histDeleted";
-const DELETED: &str = "Percakapan dihapus.";
+const DELETED: &str = "Conversation deleted.";
 const PROMPT_SCAN_LIMIT: usize = 500;
 const PROMPT_SHOW_LIMIT: usize = 100;
 const SECONDS_PER_DAY: u64 = 86_400;

@@ -5,17 +5,26 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::process::Command;
 use tokio::time::timeout;
 
+#[cfg(target_os = "linux")]
 const WAYLAND_DISPLAY: &str = "WAYLAND_DISPLAY";
+#[cfg(target_os = "linux")]
 const X11_SELECTION: [&str; 2] = ["-selection", "clipboard"];
+#[cfg(target_os = "linux")]
 const CLIPBOARD_UNAVAILABLE: &str = "clipboard tool unavailable (install wl-clipboard or xclip)";
+#[cfg(target_os = "macos")]
+const CLIPBOARD_UNAVAILABLE: &str = "clipboard tool unavailable (pbcopy/pbpaste)";
+#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+const CLIPBOARD_UNAVAILABLE: &str = "clipboard tool unavailable";
 const CLIPBOARD_REJECTED: &str = "clipboard rejected the text";
 const CLIPBOARD_TIMED_OUT: &str = "clipboard command timed out";
 const CLIPBOARD_TIMEOUT: Duration = Duration::from_secs(2);
 
+#[cfg(target_os = "linux")]
 fn on_wayland() -> bool {
     std::env::var_os(WAYLAND_DISPLAY).is_some()
 }
 
+#[cfg(target_os = "linux")]
 fn copy_command() -> Command {
     if on_wayland() {
         return Command::new("wl-copy");
@@ -25,6 +34,7 @@ fn copy_command() -> Command {
     command
 }
 
+#[cfg(target_os = "linux")]
 fn paste_command() -> Command {
     if on_wayland() {
         let mut command = Command::new("wl-paste");
@@ -34,6 +44,26 @@ fn paste_command() -> Command {
     let mut command = Command::new("xclip");
     command.args(X11_SELECTION).arg("-o");
     command
+}
+
+#[cfg(target_os = "macos")]
+fn copy_command() -> Command {
+    Command::new("pbcopy")
+}
+
+#[cfg(target_os = "macos")]
+fn paste_command() -> Command {
+    Command::new("pbpaste")
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+fn copy_command() -> Command {
+    Command::new("pbcopy")
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+fn paste_command() -> Command {
+    Command::new("pbpaste")
 }
 
 fn unavailable(error: std::io::Error) -> String {

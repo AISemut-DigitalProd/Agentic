@@ -3,21 +3,21 @@ const ROLLBACK_PAGE = {
   group: 'safety',
   icon: 'undo',
   title: 'Rollback',
-  description: 'Kembalikan file ke kondisi sebelum agent mengubahnya, per langkah.',
+  description: 'Restore files to their state before the agent modified them, step by step.',
   runs: [],
   expanded: null,
   checkpoints: {},
   lastReport: null,
   setup(view) {
     this.view = view;
-    view.actions.append(pgButton('Muat ulang', 'ghost small', () => this.open(), 'refresh'));
+    view.actions.append(pgButton('Reload', 'ghost small', () => this.open(), 'refresh'));
   },
   open() { send({ op: 'rollbackRuns' }); },
   render() {
     const blocks = [];
     if (this.lastReport) blocks.push(rollbackReportCard(this.lastReport));
-    if (this.runs.length) blocks.push(pgSection('Run dengan titik pulih', this.runs.length), ...this.runs.map(rollbackRunCard));
-    else blocks.push(pgEmpty('Belum ada titik pulih', 'Titik pulih dibuat otomatis sebelum agent mengubah file.', 'undo'));
+    if (this.runs.length) blocks.push(pgSection('Runs with checkpoints', this.runs.length), ...this.runs.map(rollbackRunCard));
+    else blocks.push(pgEmpty('No checkpoints yet', 'Checkpoints are created automatically before the agent edits files.', 'undo'));
     this.view.body.replaceChildren(...blocks);
   }
 };
@@ -32,39 +32,39 @@ function rollbackToggleRun(run) {
 function rollbackRunCard(run) {
   const open = ROLLBACK_PAGE.expanded === run.session;
   const meta = [pgTime(run.at), run.checkpoints + ' titik pulih'].filter(Boolean).join(' · ');
-  const toggle = pgButton(open ? 'Tutup' : 'Lihat titik', 'ghost small', () => rollbackToggleRun(run));
+  const toggle = pgButton(open ? 'Close' : 'View points', 'ghost small', () => rollbackToggleRun(run));
   const card = pgCard();
-  card.append(pgRow(run.task || 'Run tanpa judul', meta, [toggle], 'undo'));
+  card.append(pgRow(run.task || 'Untitled run', meta, [toggle], 'undo'));
   if (open) card.append(...rollbackStepRows(run));
   return card;
 }
 
 function rollbackStepRows(run) {
   const entries = ROLLBACK_PAGE.checkpoints[run.session];
-  if (!entries) return [pgEl('span', 'pg-meta', 'Memuat…')];
+  if (!entries) return [pgEl('span', 'pg-meta', 'Loading…')];
   return entries.map(entry => rollbackStepRow(run, entry));
 }
 
 function rollbackStepRow(run, entry) {
-  const restore = pgButton('Pulihkan', 'danger small', () => {
+  const restore = pgButton('Restore', 'danger small', () => {
     pgConfirm(
-      'Pulihkan ke sebelum langkah ' + entry.step + '?',
-      'File yang diubah sejak langkah itu akan dikembalikan. Perubahan setelahnya hilang.',
-      'Pulihkan',
+      'Restore to before step ' + entry.step + '?',
+      'Files modified since that step will be restored. Later changes will be lost.',
+      'Restore',
       () => send({ op: 'rollbackToStep', session: run.session, step: entry.step })
     );
   });
-  return pgRow('Sebelum langkah ' + entry.step, entry.files.length + ' file dilindungi', [restore], 'clock');
+  return pgRow('Before step ' + entry.step, entry.files.length + ' file(s) protected', [restore], 'clock');
 }
 
 function rollbackReportCard(report) {
-  const card = pgCard('Hasil pemulihan', 'Langkah ' + report.step);
+  const card = pgCard('Restore result', 'Step ' + report.step);
   const stats = pgEl('div', 'pg-stats');
   stats.append(
-    pgStat('Dipulihkan', report.report.restored.length, 'ok'),
-    pgStat('Dihapus', report.report.removed.length),
-    pgStat('Gagal', report.report.failed.length, report.report.failed.length ? 'danger' : ''),
-    pgStat('Tidak bisa dibatalkan', report.report.cannot_undo.length, report.report.cannot_undo.length ? 'warn' : '')
+    pgStat('Restored', report.report.restored.length, 'ok'),
+    pgStat('Removed', report.report.removed.length),
+    pgStat('Failed', report.report.failed.length, report.report.failed.length ? 'danger' : ''),
+    pgStat('Irreversible', report.report.cannot_undo.length, report.report.cannot_undo.length ? 'warn' : '')
   );
   card.append(stats);
   return card;
@@ -81,7 +81,7 @@ pgListen('checkpointList', payload => {
   ROLLBACK_PAGE.render();
 });
 pgListen('rollbackResult', payload => {
-  autoReport(payload, 'File berhasil dipulihkan.');
+  autoReport(payload, 'Files restored.');
   if (payload && payload.ok) ROLLBACK_PAGE.lastReport = payload;
   ROLLBACK_PAGE.render();
 });

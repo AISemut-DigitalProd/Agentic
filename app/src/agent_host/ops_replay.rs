@@ -22,13 +22,13 @@ const STEP_KEY: &str = "step";
 const INSTRUCTION_KEY: &str = "instruction";
 const RUN_FILE_EXTENSION: &str = "json";
 const JPEG_DATA_URL_PREFIX: &str = "data:image/jpeg;base64,";
-const MISSING_RUN: &str = "Pilih run yang ingin dibuka dulu.";
-const MISSING_STEP: &str = "Pilih langkah dulu.";
-const UNKNOWN_STEP: &str = "Langkah itu tidak terekam.";
-const AGENT_BUSY: &str = "Agen sedang berjalan. Hentikan dulu.";
-const NO_RUNTIME: &str = "Agen belum siap. Coba lagi sebentar.";
-const RESUME_REFUSED: &str = "Run ini tidak bisa dilanjutkan.";
-const RESUME_SAVE_FAILED: &str = "Titik lanjut gagal disimpan. Coba lagi.";
+const MISSING_RUN: &str = "Select a run to open first.";
+const MISSING_STEP: &str = "Select a step first.";
+const UNKNOWN_STEP: &str = "That step was not recorded.";
+const AGENT_BUSY: &str = "Agent is running. Stop it first.";
+const NO_RUNTIME: &str = "Agent is not ready yet. Try again shortly.";
+const RESUME_REFUSED: &str = "This run cannot be resumed.";
+const RESUME_SAVE_FAILED: &str = "Failed to save resume point. Try again.";
 
 pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
     let (event, result) = match op {

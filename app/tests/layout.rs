@@ -36,12 +36,21 @@ fn side_layout_splits_page_and_panel() {
 fn full_layout_gives_panel_the_page_area() {
     let l = compute_layout(1280, 820, 2.0, PanelMode::Full);
     assert_eq!(
+        l.tab_strip,
+        Rect {
+            x: 152,
+            y: 0,
+            w: 1128,
+            h: 80
+        }
+    );
+    assert_eq!(
         l.panel,
         Rect {
             x: 0,
-            y: 80,
+            y: 0,
             w: 1280,
-            h: 740
+            h: 820
         }
     );
     assert_eq!(l.page.w, 0);

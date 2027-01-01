@@ -1,7 +1,7 @@
 const KIT_TOAST_MS = 3200;
 const KIT_TOAST_HOST_ID = 'pgToasts';
-const KIT_CONFIRM_LABEL = 'Lanjutkan';
-const KIT_CANCEL_LABEL = 'Batal';
+const KIT_CONFIRM_LABEL = 'Continue';
+const KIT_CANCEL_LABEL = 'Cancel';
 const KIT_DIALOG_TITLE_ID = 'pgDialogTitle';
 
 function pgToggle(label, description, onChange) {

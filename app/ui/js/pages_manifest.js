@@ -31,6 +31,7 @@ const PAGES_MANIFEST = [
   'pages_usage',
   'pages_approvals',
   'settings_provider',
+  'settings_theme',
   'pages_settings',
   'pages_cli_agents'
 ];

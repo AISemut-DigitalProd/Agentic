@@ -1,3 +1,5 @@
+#![cfg(target_os = "linux")]
+
 use agentic_core::replay::{MAX_THUMBNAIL_WIDTH, Thumbnailer};
 use app::agent_host::replay_setup::PixbufThumbnailer;
 use gtk::gdk_pixbuf::prelude::PixbufLoaderExt;

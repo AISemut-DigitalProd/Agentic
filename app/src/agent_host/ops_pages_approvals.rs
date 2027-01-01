@@ -11,13 +11,13 @@ use crate::state::AppState;
 
 const APPROVALS_EVENT: &str = "apprRender";
 const AUDIT_LIMIT: usize = 40;
-const RULE_REMOVED: &str = "Izin dilupakan. Agen akan bertanya lagi untuk aksi ini.";
-const RULES_RESET: &str = "Semua izin tersimpan sudah dilupakan.";
-const RESET_FAILED: &str = "Izin tersimpan gagal dilupakan. Coba lagi.";
-const REMOVE_FAILED: &str = "Izin ini gagal dihapus. Coba lagi.";
-const WRITE_APPROVED: &str = "Tulisan disetujui dan disimpan.";
+const RULE_REMOVED: &str = "Permission forgotten. The agent will ask again for this action.";
+const RULES_RESET: &str = "All saved permissions have been forgotten.";
+const RESET_FAILED: &str = "Failed to forget saved permissions. Try again.";
+const REMOVE_FAILED: &str = "Failed to remove this permission. Try again.";
+const WRITE_APPROVED: &str = "Write approved and saved.";
 const WRITE_DISCARDED: &str = "Tulisan dibuang.";
-const WRITE_FAILED: &str = "Tulisan tertunda tidak ditemukan atau agent belum siap.";
+const WRITE_FAILED: &str = "Pending write not found or agent is not ready.";
 const NO_STATUS: &str = "";
 
 pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {

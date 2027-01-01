@@ -6,8 +6,8 @@ const USAGE_PAGE = {
   name: 'usage',
   group: 'system',
   icon: 'chart',
-  description: 'Pemakaian token per hari dan per model.',
-  title: 'Pemakaian token',
+  description: 'Token usage by day and model.',
+  title: 'Token usage',
   setup(view) { this.view = view; },
   open() { send({ op: 'usagePage' }); }
 };
@@ -39,7 +39,7 @@ function usageChart(days) {
   chart.append(...days.map((day) => usageBar(day, peak)));
   const legend = pgEl('div', 'pg-legend');
   USAGE_SERIES.forEach((key) => legend.append(pgEl('span', 'pg-key pg-s-' + key, USAGE_SERIES_LABELS[key])));
-  const card = pgCard('Pemakaian ' + days.length + ' hari terakhir', 'Arahkan kursor ke batang untuk melihat rincian harian.');
+  const card = pgCard('Last ' + days.length + ' days', 'Hover a bar to see the daily breakdown.');
   card.append(chart, legend);
   return card;
 }
@@ -89,7 +89,7 @@ window.usageRender = function (report) {
   const models = Array.isArray(report?.models) ? report.models : [];
   const body = USAGE_PAGE.view.body;
   if (!models.length) {
-    body.replaceChildren(pgEmpty('Belum ada pemakaian token', 'Pemakaian muncul setelah agent memanggil model.', 'chart'));
+    body.replaceChildren(pgEmpty('No token usage yet', 'Usage appears after the agent calls a model.', 'chart'));
     return;
   }
   body.replaceChildren(usageStats(report.total), usageChart(days), usageTable(models, report.total));

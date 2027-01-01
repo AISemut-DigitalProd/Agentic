@@ -51,8 +51,11 @@ impl DesktopControl {
 
     pub async fn reset(&self) {
         let closed = self.live.lock().await.take();
+        #[cfg(target_os = "linux")]
         if let Some(remote) = closed {
             let _ = remote.session().close().await;
         }
+        #[cfg(not(target_os = "linux"))]
+        let _ = closed;
     }
 }

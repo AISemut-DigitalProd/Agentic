@@ -32,7 +32,7 @@ function stepDetailNodes(parsed, elapsedSec) {
 function stepExpandNodes(row, rawText) {
   const button = stepEl('button', 'step-expand');
   button.type = 'button';
-  button.title = 'Tampilkan detail lengkap';
+  button.title = 'Show full details';
   button.innerHTML = CHAT_ICONS.chevron;
   button.onclick = () => row.classList.toggle('expanded');
   return [button, stepEl('pre', 'step-raw', rawText)];

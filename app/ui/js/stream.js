@@ -1,7 +1,7 @@
 const STREAM_TAIL_CHARS = 260;
 const INLINE_PREVIEW_MAX_CHARS = 90;
-const STREAM_VERBS = { thinking: 'Berpikir', planning: 'Merencanakan' };
-const STREAM_PLANNING_TEXT = 'menyusun langkah berikutnya…';
+const STREAM_VERBS = { thinking: 'Thinking', planning: 'Planning' };
+const STREAM_PLANNING_TEXT = 'planning the next step…';
 const STRUCTURED_CONTENT = /^(\{|\[|```)/;
 const NARRATION_PREVIEW_MAX_CHARS = 160;
 

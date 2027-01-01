@@ -2,3 +2,8 @@ body.agent-full .app{flex-direction:row}
 body.agent-full #pane-agent{flex:1 1 0}
 body.agent-full .topbar{padding:12px 20px}
 body.agent-full .ag-out-mini:not(.is-img){height:420px}
+@media (min-width:761px){
+  body.agent-full .shell-ctx{padding-top:52px}
+  body.agent-full .pane{margin-top:40px;height:calc(100% - 40px)}
+  body.agent-full #cxOutputPane,body.agent-full #cxOutputResizer{margin-top:40px;height:calc(100% - 40px)}
+}

@@ -50,7 +50,7 @@ const CODE_LANG_FALLBACK = 'teks';
 
 function codeBlockHtml(lang, code) {
   return '<div class="code-block"><div class="code-head"><span class="code-lang">' + escHtml(lang || CODE_LANG_FALLBACK) + '</span>' +
-    '<button type="button" class="code-copy" title="Salin kode">' + CHAT_ICONS.copy + '<span class="code-copy-label">' + COPY_LABELS.idle + '</span></button></div>' +
+    '<button type="button" class="code-copy" title="Copy code">' + CHAT_ICONS.copy + '<span class="code-copy-label">' + COPY_LABELS.idle + '</span></button></div>' +
     '<pre class="code-pre"><code>' + escHtml(code) + '</code></pre></div>';
 }
 

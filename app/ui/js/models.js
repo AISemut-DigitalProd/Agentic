@@ -44,13 +44,13 @@ function modelRow(menu, list, label, value) {
 function rebuildModelRows(menu, rows, list) {
   rows.innerHTML = '';
   const q = modelFilter.trim().toLowerCase();
-  rows.appendChild(modelRow(menu, list, 'Otomatis (bergiliran)', ''));
+  rows.appendChild(modelRow(menu, list, 'Auto (rotating)', ''));
   const shown = (list || []).filter(m => !q || String(m).toLowerCase().includes(q));
   shown.forEach(m => rows.appendChild(modelRow(menu, list, m, m)));
   if (!shown.length && q) {
     const empty = document.createElement('div');
     empty.className = 'mempty';
-    empty.textContent = 'Tidak ada model yang cocok dengan “' + modelFilter + '”.';
+    empty.textContent = 'No models match “' + modelFilter + '”.';
     rows.appendChild(empty);
   }
 }
@@ -62,7 +62,7 @@ function renderModels(list) {
   const search = document.createElement('input');
   search.className = 'msearch';
   search.type = 'search';
-  search.placeholder = 'Cari ' + ((list || []).length) + ' model…';
+  search.placeholder = 'Search ' + ((list || []).length) + ' models…';
   search.value = modelFilter;
   const rows = document.createElement('div');
   menu.appendChild(search);

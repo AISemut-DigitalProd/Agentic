@@ -1,4 +1,4 @@
-const COPY_LABELS = { idle: 'Salin', done: 'Disalin', failed: 'Gagal' };
+const COPY_LABELS = { idle: 'Copy', done: 'Copied', failed: 'Failed' };
 const COPY_RESET_MS = 1600;
 
 function setCopyLabel(button, state) {

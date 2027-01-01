@@ -9,7 +9,7 @@ use super::format::format_line;
 use super::parse::parse_whisper_output;
 
 pub const MODEL_ENV: &str = "AGENTIC_WHISPER_MODEL";
-const MODEL_MISSING: &str = "Set the Whisper model under Settings, Suara, or set AGENTIC_WHISPER_MODEL, to a local whisper.cpp ggml model file.";
+const MODEL_MISSING: &str = "Set the Whisper model under Settings, Voice, or set AGENTIC_WHISPER_MODEL, to a local whisper.cpp ggml model file.";
 const NO_AUDIO: &str = "ffmpeg produced no audio segments. The source may have no audio track.";
 const NO_SPEECH: &str = "No speech was recognised in the audio.";
 

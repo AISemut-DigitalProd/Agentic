@@ -2,13 +2,13 @@ const ESTOP_BUTTON_ID = 'agentEstop';
 const ESTOP_BANNER_ID = 'estopBanner';
 const ESTOP_RELEASE_ID = 'estopRelease';
 const ESTOP_ENGAGED_CLASS = 'on';
-const ESTOP_LABEL_IDLE = 'Darurat';
-const ESTOP_LABEL_ENGAGED = 'Darurat aktif';
-const ESTOP_TITLE_IDLE = 'Hentikan semua aktivitas agent sekarang';
-const ESTOP_TITLE_ENGAGED = 'Darurat aktif, klik untuk mematikan';
-const ESTOP_RELEASE_TITLE = 'Matikan mode darurat?';
-const ESTOP_RELEASE_BODY = 'Agen dan otomasi terjadwal boleh berjalan lagi setelah ini.';
-const ESTOP_RELEASE_LABEL = 'Matikan darurat';
+const ESTOP_LABEL_IDLE = 'E-Stop';
+const ESTOP_LABEL_ENGAGED = 'E-Stop active';
+const ESTOP_TITLE_IDLE = 'Stop all agent activity now';
+const ESTOP_TITLE_ENGAGED = 'E-Stop active, click to release';
+const ESTOP_RELEASE_TITLE = 'Release emergency stop?';
+const ESTOP_RELEASE_BODY = 'Agents and scheduled automations will be allowed to run again.';
+const ESTOP_RELEASE_LABEL = 'Release E-Stop';
 
 const ESTOP_STATE = { engaged: false };
 

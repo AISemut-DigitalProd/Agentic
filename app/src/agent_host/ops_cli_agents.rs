@@ -13,12 +13,12 @@ const RENDER_EVENT: &str = "cliAgentsRender";
 const STATUS_EVENT: &str = "cliAgentsStatus";
 const CONFIGS_FIELD: &str = "configs";
 const AGENT_FIELD: &str = "agent";
-const INVALID_CONFIGS_MESSAGE: &str = "Konfigurasi CLI agent tidak dapat dibaca.";
-const SAVE_FAILED_PREFIX: &str = "Gagal menyimpan: ";
-const SAVED_MESSAGE: &str = "Tersimpan.";
-const FOUND_PREFIX: &str = "Ditemukan: ";
-const NOT_FOUND_MESSAGE: &str = "Tidak ditemukan di komputer ini.";
-const UNKNOWN_AGENT_MESSAGE: &str = "CLI agent tidak dikenal.";
+const INVALID_CONFIGS_MESSAGE: &str = "Could not read CLI agent config.";
+const SAVE_FAILED_PREFIX: &str = "Failed to save: ";
+const SAVED_MESSAGE: &str = "Saved.";
+const FOUND_PREFIX: &str = "Found: ";
+const NOT_FOUND_MESSAGE: &str = "Not found on this computer.";
+const UNKNOWN_AGENT_MESSAGE: &str = "Unknown CLI agent.";
 
 pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
     match op {

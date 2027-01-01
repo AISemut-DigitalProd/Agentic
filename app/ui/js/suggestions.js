@@ -1,8 +1,8 @@
 const SUGGESTION_PROMPTS = [
-  'Ringkas halaman ini',
-  'Cari info di web',
-  'Isi form di tab ini',
-  'Rapikan file di folder'
+  'Summarize this page',
+  'Search info on the web',
+  'Fill the form in this tab',
+  'Organize files in a folder'
 ];
 const CHIP_SELECTOR = '.cx-chip';
 

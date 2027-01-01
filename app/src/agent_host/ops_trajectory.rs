@@ -16,12 +16,12 @@ const SESSION_KEY: &str = "session";
 const FORCE_KEY: &str = "force";
 const SCREENSHOTS_KEY: &str = "screenshots";
 const MESSAGE_IMAGES_KEY: &str = "messageImages";
-const MISSING_OUT: &str = "Isi lokasi berkas dulu.";
+const MISSING_OUT: &str = "Enter an output path first.";
 const ALREADY_EXISTS: &str =
-    "Berkas sudah ada. Pilih nama lain atau aktifkan \"Timpa berkas yang sudah ada\".";
-const NOT_FOUND: &str = "Folder tujuan tidak ditemukan.";
-const PERMISSION_DENIED: &str = "Tidak punya izin menulis ke lokasi itu.";
-const EXPORT_FAILED_PREFIX: &str = "Ekspor gagal: ";
+    "File already exists. Choose another name or enable \"Overwrite existing file\".";
+const NOT_FOUND: &str = "Destination folder not found.";
+const PERMISSION_DENIED: &str = "No write permission for that location.";
+const EXPORT_FAILED_PREFIX: &str = "Export failed: ";
 
 pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
     if op != EXPORT_OP {

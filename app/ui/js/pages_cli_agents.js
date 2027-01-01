@@ -1,19 +1,19 @@
-const CLI_DETECTED_LABEL = 'Ditemukan';
-const CLI_MISSING_LABEL = 'Tidak ditemukan';
-const CLI_COMMAND_PLACEHOLDER = 'kosong = perintah bawaan';
+const CLI_DETECTED_LABEL = 'Found';
+const CLI_MISSING_LABEL = 'Not found';
+const CLI_COMMAND_PLACEHOLDER = 'blank = default command';
 const CLI_ARGS_PLACEHOLDER = 'mis. --model terbaik';
 
 const CLI_AGENTS_PAGE = {
   name: 'cliAgents',
   group: 'system',
   icon: 'terminal',
-  description: 'Agen CLI lain yang bisa dipanggil AISemut.',
+  description: 'External CLI agents MochiAgent can use as models.',
   title: 'CLI Agents',
   rows: [],
   setup(view) {
     this.list = pgEl('div', 'pg-stack-list');
     const actions = pgEl('div', 'pg-actions');
-    actions.append(pgButton('Simpan', 'primary', () => send({ op: 'cliAgentsSave', configs: this.configs() }), 'check'));
+    actions.append(pgButton('Save', 'primary', () => send({ op: 'cliAgentsSave', configs: this.configs() }), 'check'));
     view.body.append(this.list, actions);
   },
   configs() {
@@ -34,7 +34,7 @@ function cliAgentHead(agent, row) {
   row.enabled = pgEl('input', 'pg-switch');
   row.enabled.type = 'checkbox';
   row.enabled.checked = Boolean(agent.enabled);
-  row.enabled.title = 'Aktifkan ' + agent.label;
+  row.enabled.title = 'Enable ' + agent.label;
   const detected = pgBadge(agent.detected ? CLI_DETECTED_LABEL : CLI_MISSING_LABEL, agent.detected ? 'ok' : 'danger');
   head.append(dot, pgEl('b', 'pg-title', agent.label), detected, row.enabled);
   return head;
@@ -49,8 +49,8 @@ function cliAgentRow(agent) {
   const actions = pgEl('div', 'pg-actions');
   actions.append(test);
   box.append(cliAgentHead(agent, row), pgEl('div', 'pg-meta', agent.hint),
-    pgField('Perintah', row.command, 'Biarkan kosong untuk memakai perintah bawaan.'),
-    pgField('Argumen tambahan', row.extraArgs), actions);
+    pgField('Command', row.command, 'Leave blank to use the default command.'),
+    pgField('Extra arguments', row.extraArgs), actions);
   return { row, box };
 }
 
@@ -60,7 +60,7 @@ window.cliAgentsRender = function (payload) {
   const built = agents.map(cliAgentRow);
   CLI_AGENTS_PAGE.rows = built.map(entry => entry.row);
   if (!built.length) {
-    CLI_AGENTS_PAGE.list.replaceChildren(pgEmpty('Belum ada agen CLI', 'Agen CLI yang didukung akan muncul di sini.', 'terminal'));
+    CLI_AGENTS_PAGE.list.replaceChildren(pgEmpty('No CLI agents yet', 'Supported CLI agents will appear here.', 'terminal'));
   } else {
     CLI_AGENTS_PAGE.list.replaceChildren(...built.map(entry => entry.box));
   }

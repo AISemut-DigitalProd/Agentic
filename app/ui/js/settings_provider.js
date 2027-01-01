@@ -1,8 +1,8 @@
 const SETTINGS_PROVIDER_CUSTOM_ID = 'custom';
-const SETTINGS_PROVIDER_LABEL = 'Penyedia';
-const SETTINGS_PROVIDER_HOSTED_HINT = 'Pilih layanan untuk mengisi URL model otomatis, lalu isi ID model dan API key.';
-const SETTINGS_PROVIDER_LOCAL_HINT = 'Server lokal di komputer Anda. API key biasanya tidak diperlukan.';
-const SETTINGS_PROVIDER_CUSTOM_HINT = 'Isi sendiri URL API yang kompatibel dengan OpenAI.';
+const SETTINGS_PROVIDER_LABEL = 'Provider';
+const SETTINGS_PROVIDER_HOSTED_HINT = 'Pick a provider to auto-fill the model URL, then enter the model ID and API key.';
+const SETTINGS_PROVIDER_LOCAL_HINT = 'Local server on your computer. An API key is usually not required.';
+const SETTINGS_PROVIDER_CUSTOM_HINT = 'Enter your own OpenAI-compatible API URL.';
 
 const SETTINGS_PROVIDER = {
   providers: [],

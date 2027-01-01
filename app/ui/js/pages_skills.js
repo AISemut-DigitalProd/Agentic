@@ -1,8 +1,8 @@
 const SKILL_MARKDOWN_MARKS = /[`*]+/g;
 const SKILLS_PROVENANCE_LABELS = {
-  'agent-made': { text: 'Buatan agen', tone: 'acc' },
-  'user-requested': { text: 'Permintaan pengguna', tone: 'ok' },
-  imported: { text: 'Diimpor', tone: 'info' },
+  'agent-made': { text: 'Agent-made', tone: 'acc' },
+  'user-requested': { text: 'User-requested', tone: 'ok' },
+  imported: { text: 'Imported', tone: 'info' },
   dicontohkan: { text: 'Dicontohkan', tone: 'warn' },
   manual: { text: 'Manual', tone: '' }
 };
@@ -12,15 +12,15 @@ const SKILLS_PAGE = {
   name: 'skills',
   group: 'knowledge',
   icon: 'star',
-  title: 'Skill',
-  description: 'Prosedur yang dipelajari agent: lihat, impor dari agen lain, ekspor, atau hapus.',
+  title: 'Skills',
+  description: 'Learned agent procedures: view, import, export, or delete.',
   skills: [],
   exportDir: '',
   setup(view) {
     this.view = view;
     this.list = pgEl('div', 'pg-stack-list');
     this.detail = pgEl('div', 'pg-stack-list');
-    view.actions.append(pgButton('Muat ulang', 'secondary small', () => this.open(), 'refresh'));
+    view.actions.append(pgButton('Reload', 'secondary small', () => this.open(), 'refresh'));
     view.body.append(this.list, this.detail, skillsTransferImportCard(), skillsTransferExportCard());
   },
   open() {
@@ -29,10 +29,10 @@ const SKILLS_PAGE = {
   },
   render() {
     if (!this.skills.length) {
-      this.list.replaceChildren(pgEmpty('Belum ada skill', 'Skill muncul setelah agent mempelajarinya atau Anda mengimpornya.', 'star'));
+      this.list.replaceChildren(pgEmpty('No skills yet', 'Skills appear after the agent learns them or you import them.', 'star'));
       return;
     }
-    this.list.replaceChildren(pgSection('Skill tersimpan', this.skills.length), ...this.skills.map(skillsRow));
+    this.list.replaceChildren(pgSection('Saved skills', this.skills.length), ...this.skills.map(skillsRow));
   }
 };
 
@@ -45,15 +45,15 @@ function skillsProvenanceBadge(skill) {
 function skillsRow(skill) {
   const actions = [
     skillsProvenanceBadge(skill),
-    pgIconButton('eye', 'Lihat SKILL.md', () => send({ op: 'skillsView', name: skill.name })),
-    pgIconButton('upload', 'Ekspor skill', () => skillsTransferExport(skill.name)),
-    pgIconButton('trash', 'Hapus skill', () => skillsConfirmDelete(skill.name), 'danger')
+    pgIconButton('eye', 'View SKILL.md', () => send({ op: 'skillsView', name: skill.name })),
+    pgIconButton('upload', 'Export skill', () => skillsTransferExport(skill.name)),
+    pgIconButton('trash', 'Delete skill', () => skillsConfirmDelete(skill.name), 'danger')
   ];
   return pgRow(skill.name, String(skill.description || '').replace(SKILL_MARKDOWN_MARKS, ''), actions, 'star');
 }
 
 function skillsConfirmDelete(name) {
-  pgConfirm('Hapus skill?', 'Skill "' + name + '" dihapus permanen dari pustaka.', 'Hapus', () => send({ op: 'skillsDelete', name }));
+  pgConfirm('Delete skill?', 'Skill "' + name + '" will be permanently deleted.', 'Delete', () => send({ op: 'skillsDelete', name }));
 }
 
 function skillsRenderListed(payload) {
@@ -65,11 +65,11 @@ function skillsRenderListed(payload) {
 
 function skillsRenderViewed(payload) {
   if (!payload || payload.ok === false) {
-    pgToast(String(payload?.error ?? 'Gagal membaca skill.'), 'danger');
+    pgToast(String(payload?.error ?? 'Failed to read skill.'), 'danger');
     return;
   }
-  const card = pgCard(payload.name, 'Isi SKILL.md');
-  const close = pgButton('Tutup', 'ghost small', () => SKILLS_PAGE.detail.replaceChildren(), 'x');
+  const card = pgCard(payload.name, 'SKILL.md contents');
+  const close = pgButton('Close', 'ghost small', () => SKILLS_PAGE.detail.replaceChildren(), 'x');
   card.append(pgEl('pre', 'pg-detail', payload.markdown), close);
   SKILLS_PAGE.detail.replaceChildren(card);
   card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -77,10 +77,10 @@ function skillsRenderViewed(payload) {
 
 function skillsRenderDeleted(payload) {
   if (payload?.ok === false) {
-    pgToast(String(payload.error ?? 'Gagal menghapus skill.'), 'danger');
+    pgToast(String(payload.error ?? 'Failed to delete skill.'), 'danger');
     return;
   }
-  pgToast('Skill dihapus.', 'ok');
+  pgToast('Skill deleted.', 'ok');
   SKILLS_PAGE.open();
 }
 

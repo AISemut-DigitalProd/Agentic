@@ -25,13 +25,13 @@ const START_RECORDING_JS: &str = "window.__agenticRecorder.start()";
 const STOP_RECORDING_JS: &str = "window.__agenticRecorder ? window.__agenticRecorder.stop() : ''";
 const STATUS_RECORDING_JS: &str =
     "window.__agenticRecorder ? window.__agenticRecorder.status() : null";
-const NO_PAGE: &str = "Tidak ada halaman aktif untuk direkam";
-const MODEL_NOT_READY: &str = "Model AI belum siap, coba lagi sebentar lagi";
-const LEARN_TASK_FAILED: &str = "Proses belajar terhenti tiba-tiba";
-const RECORDING_STARTED: &str = "Merekam contoh dimulai. Lakukan tugasnya lalu tekan berhenti.";
-const LEARNING_STARTED: &str = "Rekaman selesai, sedang dipelajari...";
-const SKILL_SAVED_PREFIX: &str = "Skill dari contoh tersimpan: ";
-const LEARN_FAILED_PREFIX: &str = "Gagal mempelajari contoh: ";
+const NO_PAGE: &str = "No active page to record";
+const MODEL_NOT_READY: &str = "AI model is not ready yet; try again shortly";
+const LEARN_TASK_FAILED: &str = "Learning stopped unexpectedly";
+const RECORDING_STARTED: &str = "Recording started. Perform the task, then press Stop.";
+const LEARNING_STARTED: &str = "Recording finished, learning skill...";
+const SKILL_SAVED_PREFIX: &str = "Learned skill saved: ";
+const LEARN_FAILED_PREFIX: &str = "Failed to learn from recording: ";
 
 #[tauri::command]
 pub async fn recorder_start(app: AppHandle, webview: Webview) -> Result<(), String> {

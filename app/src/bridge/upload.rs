@@ -1,15 +1,24 @@
+#[cfg(target_os = "linux")]
 use std::time::Instant;
 
-use tauri::{AppHandle, Manager, Webview};
+#[cfg(target_os = "linux")]
+use tauri::Manager;
+use tauri::{AppHandle, Webview};
+#[cfg(target_os = "linux")]
 use webkit2gtk::{FileChooserRequest, FileChooserRequestExt, WebView, WebViewExt};
 
+#[cfg(target_os = "linux")]
 use super::agent_page::{is_agent_page, record_event};
+#[cfg(target_os = "linux")]
 use crate::state::AppState;
 
+#[cfg(target_os = "linux")]
 const SELECTED: &str = "One approved file was selected.";
+#[cfg(target_os = "linux")]
 const CANCELLED: &str =
     "File picker cancelled. Stage a single user-approved file before opening the picker.";
 
+#[cfg(target_os = "linux")]
 pub fn attach(webview: &Webview, app: AppHandle, tab_id: u64) {
     let _ = webview.with_webview(move |platform| {
         platform
@@ -18,6 +27,10 @@ pub fn attach(webview: &Webview, app: AppHandle, tab_id: u64) {
     });
 }
 
+#[cfg(not(target_os = "linux"))]
+pub fn attach(_webview: &Webview, _app: AppHandle, _tab_id: u64) {}
+
+#[cfg(target_os = "linux")]
 fn choose(app: &AppHandle, tab_id: u64, view: &WebView, request: &FileChooserRequest) -> bool {
     if !is_agent_page(app, tab_id) {
         return false;

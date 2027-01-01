@@ -3,6 +3,7 @@ use std::time::Duration;
 use agentic_core::agent::{ActionOutcome, NO_ACTIVE_TAB};
 use serde_json::Value;
 use tauri::{AppHandle, Url};
+#[cfg(target_os = "linux")]
 use webkit2gtk::WebViewExt;
 
 use super::{active_page, ok_summary};
@@ -40,7 +41,15 @@ pub fn back(executor: &PageExecutor, action: &Value) -> ActionOutcome {
             reason: NO_ACTIVE_TAB.into(),
         };
     };
+    #[cfg(target_os = "linux")]
     let _ = webview.with_webview(|platform| platform.inner().go_back());
+    #[cfg(target_os = "macos")]
+    let _ = webview.with_webview(|platform| unsafe {
+        let view = &*(platform.inner() as *const objc2_web_kit::WKWebView);
+        let _ = view.goBack();
+    });
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    let _ = webview;
     ActionOutcome::Wait {
         observation: ok_summary(action),
         delay: BACK_SETTLE,

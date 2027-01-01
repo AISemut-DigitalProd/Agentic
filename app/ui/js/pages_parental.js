@@ -1,15 +1,15 @@
-const PARENTAL_ACCESS_LABELS = { open: 'Bebas', study: 'Jam belajar', locked: 'Terkunci' };
+const PARENTAL_ACCESS_LABELS = { open: 'Open', study: 'Study hours', locked: 'Locked' };
 const PARENTAL_ACCESS_TONES = { open: 'ok', study: 'info', locked: 'danger' };
 const PARENTAL_MIN_PIN = 4;
 const PARENTAL_PIN_PATTERN = /^\d+$/;
-const PARENTAL_PIN_INVALID = 'PIN harus berupa angka, minimal ' + PARENTAL_MIN_PIN + ' digit.';
+const PARENTAL_PIN_INVALID = 'PIN must be numeric, at least ' + PARENTAL_MIN_PIN + ' digits.';
 
 const PARENTAL_PAGE = {
   name: 'parental',
   group: 'safety',
   icon: 'child',
-  title: 'Mode orang tua',
-  description: 'Profil anak dengan penyaring situs, batas waktu, jam belajar, dan izin dari orang tua.',
+  title: 'Parental mode',
+  description: 'Child profile with site filtering, time limits, study hours, and parental approvals.',
   status: null,
   setup(view) {
     this.view = view;
@@ -28,7 +28,7 @@ const PARENTAL_PAGE = {
     this.gate.replaceChildren(parentalGateCard(status));
     const unlocked = status.configured && !status.locked;
     this.view.actions.replaceChildren();
-    if (unlocked) this.view.actions.append(pgButton('Kunci ke mode anak', 'danger small', () => send({ op: 'parentalLock' }), 'lock'));
+    if (unlocked) this.view.actions.append(pgButton('Lock to child mode', 'danger small', () => send({ op: 'parentalLock' }), 'lock'));
     this.parent.hidden = !unlocked;
     if (unlocked && status.policy) {
       this.parent.replaceChildren(parentalPolicyCard(status.policy), parentalQueueCard(), parentalReportCard());
@@ -42,11 +42,11 @@ const PARENTAL_PAGE = {
     }
     const access = (status.access && status.access.state) || 'open';
     this.summary.replaceChildren(
-      pgStat('Anak', status.childName || '—'),
-      pgStat('Mode', status.active ? 'Anak' : 'Orang tua', status.active ? 'acc' : ''),
+      pgStat('Child', status.childName || '—'),
+      pgStat('Mode', status.active ? 'Child' : 'Parent', status.active ? 'acc' : ''),
       pgStat('Akses', PARENTAL_ACCESS_LABELS[access], PARENTAL_ACCESS_TONES[access]),
-      pgStat('Dipakai hari ini', (status.usedMinutes || 0) + ' mnt'),
-      pgStat('Menunggu izin', String(status.pending || 0), status.pending ? 'warn' : '')
+      pgStat('Used today', (status.usedMinutes || 0) + ' min'),
+      pgStat('Pending approvals', String(status.pending || 0), status.pending ? 'warn' : '')
     );
   }
 };
@@ -58,7 +58,7 @@ function parentalPinAccepted(op, pin) {
 
 function parentalPinForm(label, op, hint) {
   const card = pgCard(label, hint);
-  const input = pgInput('password', 'PIN minimal ' + PARENTAL_MIN_PIN + ' angka');
+  const input = pgInput('password', 'PIN, at least ' + PARENTAL_MIN_PIN + ' digits');
   input.inputMode = 'numeric';
   input.autocomplete = 'off';
   const form = pgEl('form', 'hb-add');
@@ -78,14 +78,14 @@ function parentalPinForm(label, op, hint) {
 
 function parentalGateCard(status) {
   if (!status.configured) {
-    return parentalPinForm('Buat PIN orang tua', 'parentalSetup', 'PIN dipakai untuk membuka pengaturan dan memberi izin. Mode anak aktif setelah Anda mengunci.');
+    return parentalPinForm('Create parent PIN', 'parentalSetup', 'Used to unlock settings and grant approvals. Child mode activates when locked.');
   }
   if (status.locked) {
     const message = status.access && status.access.message;
-    return parentalPinForm('Buka dengan PIN', 'parentalUnlock', message || 'Mode anak sedang aktif. Masukkan PIN untuk mengatur.');
+    return parentalPinForm('Unlock with PIN', 'parentalUnlock', message || 'Child mode is active. Enter PIN to manage settings.');
   }
-  const expires = status.sessionExpiresAt ? 'Sesi orang tua berakhir ' + pgTime(status.sessionExpiresAt) + '.' : 'Sesi orang tua aktif.';
-  const card = pgCard('Sesi orang tua', expires + ' Setelah itu kembali ke mode anak otomatis.');
+  const expires = status.sessionExpiresAt ? 'Parent session ends at ' + pgTime(status.sessionExpiresAt) + '.' : 'Parent session active.';
+  const card = pgCard('Parent session', expires + ' Returns to child mode automatically afterwards.');
   return card;
 }
 
@@ -93,7 +93,7 @@ pgRegister(PARENTAL_PAGE);
 pgListen('parentalStatus', payload => { if (payload) PARENTAL_PAGE.render(payload); });
 pgListen('parentalResult', payload => {
   if (!payload) return;
-  if (!payload.ok) return pgToast(payload.error || 'Gagal', 'danger');
-  pgToast('Tersimpan', 'ok');
+  if (!payload.ok) return pgToast(payload.error || 'Failed', 'danger');
+  pgToast('Saved', 'ok');
 });
 pgListen('parentalBlocked', payload => { if (payload && payload.message) pgToast(payload.message, 'danger'); });

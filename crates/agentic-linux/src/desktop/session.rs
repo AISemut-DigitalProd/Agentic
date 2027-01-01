@@ -1,12 +1,19 @@
+#[cfg(target_os = "linux")]
 use ashpd::desktop::remote_desktop::{DeviceType, RemoteDesktop, SelectDevicesOptions};
+#[cfg(target_os = "linux")]
 use ashpd::desktop::screencast::{Screencast, SelectSourcesOptions, SourceType};
+#[cfg(target_os = "linux")]
 use ashpd::desktop::{PersistMode, ResponseError, Session};
 
 use super::token::RestoreTokenStore;
 
 pub const PERMISSION_DECLINED: &str = "GNOME remote desktop permission was declined. Ask the user to allow AISemut_Agentic to control the desktop, then retry.";
 pub const NO_SCREEN_STREAM: &str = "GNOME did not share a screen for the remote desktop session.";
+#[cfg(target_os = "linux")]
 const PORTAL_FAILED: &str = "GNOME remote desktop portal failed";
+#[cfg(not(target_os = "linux"))]
+const UNSUPPORTED_OS: &str =
+    "Desktop remote control is not yet available on this operating system.";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ScreenArea {
@@ -16,6 +23,7 @@ pub struct ScreenArea {
     pub height: i32,
 }
 
+#[cfg(target_os = "linux")]
 pub struct RemoteSession {
     proxy: RemoteDesktop,
     session: Session<RemoteDesktop>,
@@ -25,6 +33,7 @@ pub struct RemoteSession {
     pub cursor: Option<(f64, f64)>,
 }
 
+#[cfg(target_os = "linux")]
 impl RemoteSession {
     pub fn proxy(&self) -> &RemoteDesktop {
         &self.proxy
@@ -39,6 +48,14 @@ impl RemoteSession {
     }
 }
 
+#[cfg(not(target_os = "linux"))]
+pub struct RemoteSession {
+    pub area: ScreenArea,
+    pub restored: bool,
+    pub cursor: Option<(f64, f64)>,
+}
+
+#[cfg(target_os = "linux")]
 pub async fn open_session(tokens: &RestoreTokenStore) -> Result<RemoteSession, String> {
     let previous = tokens.load();
     let attempt = start_session(previous.as_deref()).await;
@@ -55,6 +72,12 @@ pub async fn open_session(tokens: &RestoreTokenStore) -> Result<RemoteSession, S
     Ok(session)
 }
 
+#[cfg(not(target_os = "linux"))]
+pub async fn open_session(_tokens: &RestoreTokenStore) -> Result<RemoteSession, String> {
+    Err(UNSUPPORTED_OS.to_string())
+}
+
+#[cfg(target_os = "linux")]
 async fn start_session(token: Option<&str>) -> Result<(RemoteSession, Option<String>), String> {
     let proxy = RemoteDesktop::new().await.map_err(portal_error)?;
     let screencast = Screencast::new().await.map_err(portal_error)?;
@@ -102,6 +125,7 @@ async fn start_session(token: Option<&str>) -> Result<(RemoteSession, Option<Str
     Ok((remote, selected.restore_token().map(str::to_string)))
 }
 
+#[cfg(target_os = "linux")]
 pub(super) fn portal_error(error: ashpd::Error) -> String {
     match error {
         ashpd::Error::Response(ResponseError::Cancelled) => PERMISSION_DECLINED.to_string(),

@@ -6,27 +6,27 @@ const EGRESS_PAGE = {
   group: 'safety',
   icon: 'globe',
   title: 'Egress',
-  description: 'Batasi situs mana yang boleh menerima setiap rahasia (API key).',
+  description: 'Restrict which sites are allowed to receive each secret (API key).',
   setup(view) {
     this.view = view;
     this.list = pgEl('div', 'pg-stack-list');
     view.body.append(this.buildAddCard(), this.list);
   },
   buildAddCard() {
-    const card = pgCard('Tambah atau ubah aturan', 'Rahasia hanya dikirim ke situs yang tercantum.');
+    const card = pgCard('Add or edit rule', 'Secrets are only sent to listed hosts.');
     this.secret = pgInput('text', 'mis. OPENAI_API_KEY');
     this.hosts = pgInput('text', 'api.openai.com, example.com');
     card.append(
-      pgField('Nama rahasia', this.secret),
-      pgField('Situs yang diizinkan', this.hosts, 'Pisahkan dengan koma.'),
-      pgButton('Simpan aturan', 'primary', () => this.save(), 'check')
+      pgField('Secret name', this.secret),
+      pgField('Allowed hosts', this.hosts, 'Separate with commas.'),
+      pgButton('Save rule', 'primary', () => this.save(), 'check')
     );
     return card;
   },
   save() {
     const secret = this.secret.value.trim();
     const hosts = egressParseHosts(this.hosts.value);
-    if (!secret || !hosts.length) return pgToast('Isi nama rahasia dan minimal satu situs.', 'danger');
+    if (!secret || !hosts.length) return pgToast('Enter a secret name and at least one host.', 'danger');
     send({ op: 'egressSet', secret, hosts });
     this.secret.value = '';
     this.hosts.value = '';
@@ -45,11 +45,11 @@ function egressParseHosts(text) {
 
 function egressRuleRow(secret, hosts) {
   const actions = [
-    pgIconButton('edit', 'Ubah aturan', () => EGRESS_PAGE.edit(secret, hosts)),
-    pgIconButton('trash', 'Cabut aturan', () => pgConfirm(
-      'Cabut aturan ' + secret + '?',
-      'Rahasia ini tidak lagi dibatasi ke situs tertentu.',
-      'Cabut',
+    pgIconButton('edit', 'Edit rule', () => EGRESS_PAGE.edit(secret, hosts)),
+    pgIconButton('trash', 'Revoke rule', () => pgConfirm(
+      'Revoke rule ' + secret + '?',
+      'This secret will no longer be restricted to specific hosts.',
+      'Revoke',
       () => send({ op: 'egressRevoke', secret })
     ), 'danger')
   ];
@@ -59,10 +59,10 @@ function egressRuleRow(secret, hosts) {
 function egressRender(policy) {
   const entries = Object.entries(policy?.rules || {});
   if (!entries.length) {
-    EGRESS_PAGE.list.replaceChildren(pgEmpty('Belum ada aturan', 'Tambahkan aturan agar rahasia hanya dikirim ke situs tepercaya.', 'globe'));
+    EGRESS_PAGE.list.replaceChildren(pgEmpty('No rules yet', 'Add rules so secrets are only sent to trusted sites.', 'globe'));
     return;
   }
-  const card = pgCard('Aturan aktif');
+  const card = pgCard('Active rules');
   card.append(...entries.map(([secret, hosts]) => egressRuleRow(secret, hosts)));
   EGRESS_PAGE.list.replaceChildren(card);
 }

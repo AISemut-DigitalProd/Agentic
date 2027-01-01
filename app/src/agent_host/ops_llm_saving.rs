@@ -7,8 +7,8 @@ use super::panel_ui::emit;
 use crate::state::AppState;
 
 const SAVING_EVENT: &str = "llmSaving";
-const SAVE_FAILED_PREFIX: &str = "Gagal menyimpan: ";
-const INVALID_PAYLOAD_MESSAGE: &str = "Isi permintaan tidak dapat dibaca.";
+const SAVE_FAILED_PREFIX: &str = "Failed to save: ";
+const INVALID_PAYLOAD_MESSAGE: &str = "Could not read request payload.";
 
 pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
     match op {

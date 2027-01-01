@@ -4,8 +4,8 @@ use tauri::{AppHandle, Manager};
 use super::panel_ui::emit_log;
 use crate::state::AppState;
 
-const TIDIED_LOG: &str = "Profil pengguna dirapikan otomatis.";
-const LEARNED_LOG_PREFIX: &str = "Profil pengguna belajar entri baru: ";
+const TIDIED_LOG: &str = "User profile was tidied automatically.";
+const LEARNED_LOG_PREFIX: &str = "User profile learned a new entry: ";
 
 pub fn lifecycle(app: &AppHandle) -> ProfileLifecycle {
     ProfileLifecycle::in_dir(&app.state::<AppState>().paths.memory_dir())

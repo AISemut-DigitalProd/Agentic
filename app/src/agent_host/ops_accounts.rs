@@ -13,8 +13,8 @@ const REMOVE_OP: &str = "accountsRemove";
 const ACCOUNTS_EVENT: &str = "accounts";
 const SITE_KEY: &str = "site";
 const INVALID_SITE: &str =
-    "Nama situs tidak valid. Contoh: mail.google.com atau https://mail.google.com.";
-const SAVE_FAILED: &str = "Daftar situs gagal disimpan.";
+    "Invalid site name. Example: mail.google.com or https://mail.google.com.";
+const SAVE_FAILED: &str = "Failed to save site list.";
 
 pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
     let sites = AccountSites::at(app.state::<AppState>().paths.accounts_file());

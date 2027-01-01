@@ -1,10 +1,10 @@
-const OUTPUT_KIND_LABELS = { html: 'HTML', openui: 'OpenUI', '3d': '3D', diagram: 'Diagram', image: 'Gambar' };
+const OUTPUT_KIND_LABELS = { html: 'HTML', openui: 'OpenUI', '3d': '3D', diagram: 'Diagram', image: 'Image' };
 const OUTPUT_DEFAULT_LABEL = 'File';
 const OUTPUT_ICON_ATTRIBUTES = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
 const OUTPUT_ICON_EXPAND = '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>';
 const OUTPUT_ICON_TRASH = '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>';
 const OUTPUT_ICON_SIZE = 14;
-const OUTPUT_DELETE_LABEL = 'Hapus output';
+const OUTPUT_DELETE_LABEL = 'Delete output';
 const FIRST_REVISION = 1;
 const LOOPBACK_URL = /^agentic-artifact:\/\/localhost(\/|$)/;
 
@@ -30,7 +30,7 @@ function outputIcon(paths) {
 }
 
 function fullButtonLabel() {
-  return window.openAgentOutput ? 'Buka di panel' : 'Buka di tab penuh';
+  return window.openAgentOutput ? 'Open in pane' : 'Open in full tab';
 }
 
 function outputOpener(card, item, info) {

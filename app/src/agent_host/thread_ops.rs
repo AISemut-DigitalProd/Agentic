@@ -12,8 +12,8 @@ use crate::state::AppState;
 
 pub const RECENT_PROMPT_LIMIT: usize = 5;
 pub const DELETE_WHILE_RUNNING: &str =
-    "Hentikan agen dulu sebelum menghapus percakapan yang sedang berjalan.";
-pub const DELETE_FAILED: &str = "Percakapan gagal dihapus. Mungkin sudah terhapus.";
+    "Stop the agent before deleting the active conversation.";
+pub const DELETE_FAILED: &str = "Failed to delete conversation. It may already be deleted.";
 
 pub fn thread_store(app: &AppHandle) -> ThreadStore {
     ThreadStore::at(app.state::<AppState>().paths.threads_dir())

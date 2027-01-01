@@ -2,29 +2,29 @@ const SITE_NOTES_PAGE = {
   name: 'sitenotes',
   group: 'knowledge',
   icon: 'note',
-  title: 'Catatan situs',
-  description: 'Catatan per situs yang dibaca agen saat membuka halaman situs itu.',
+  title: 'Site notes',
+  description: 'Per-site notes read by the agent whenever it opens that site.',
   setup(view) {
     this.view = view;
     this.list = pgEl('div', 'pg-stack-list');
     view.body.append(this.buildForm(), this.list);
   },
   buildForm() {
-    const card = pgCard('Tulis catatan', 'Berlaku juga untuk subdomain, mis. catatan example.com dipakai di app.example.com.');
-    this.host = pgInput('text', 'contoh.com');
+    const card = pgCard('Write note', 'Applies to subdomains too, e.g. example.com also covers app.example.com.');
+    this.host = pgInput('text', 'example.com');
     this.text = pgEl('textarea', 'pg-input');
-    this.text.placeholder = 'Mis. tombol Kirim ada di pojok kanan bawah.';
+    this.text.placeholder = 'Example: The Submit button is in the bottom-right corner.';
     card.append(
-      pgField('Situs', this.host),
-      pgField('Catatan', this.text),
-      pgButton('Simpan catatan', 'primary', () => this.save(), 'check')
+      pgField('Site', this.host),
+      pgField('Note', this.text),
+      pgButton('Save note', 'primary', () => this.save(), 'check')
     );
     return card;
   },
   save() {
     const host = this.host.value.trim();
     const text = this.text.value.trim();
-    if (!host || !text) return pgToast('Isi situs dan catatannya dulu.', 'danger');
+    if (!host || !text) return pgToast('Enter both a site and note first.', 'danger');
     this.saving = true;
     send({ op: 'siteNotesSave', host, text });
   },
@@ -38,11 +38,11 @@ const SITE_NOTES_PAGE = {
 
 function siteNotesRow(note) {
   const actions = [
-    pgIconButton('edit', 'Ubah catatan', () => SITE_NOTES_PAGE.edit(note)),
-    pgIconButton('trash', 'Hapus catatan', () => pgConfirm(
-      'Hapus catatan ' + note.host + '?',
-      'Agen tidak lagi membaca catatan ini.',
-      'Hapus',
+    pgIconButton('edit', 'Edit note', () => SITE_NOTES_PAGE.edit(note)),
+    pgIconButton('trash', 'Delete note', () => pgConfirm(
+      'Delete note for ' + note.host + '?',
+      'The agent will no longer read this note.',
+      'Delete',
       () => send({ op: 'siteNotesDelete', host: note.host })
     ), 'danger')
   ];
@@ -54,21 +54,21 @@ function siteNotesSettleSave() {
   SITE_NOTES_PAGE.saving = false;
   SITE_NOTES_PAGE.host.value = '';
   SITE_NOTES_PAGE.text.value = '';
-  pgToast('Catatan disimpan.', 'ok');
+  pgToast('Note saved.', 'ok');
 }
 
 function siteNotesRender(result) {
   if (result?.ok === false) {
     SITE_NOTES_PAGE.saving = false;
-    pgToast(String(result.error || 'Gagal memproses catatan.'), 'danger');
+    pgToast(String(result.error || 'Failed to update note.'), 'danger');
   }
   siteNotesSettleSave();
   const notes = result?.notes || [];
   if (!notes.length) {
-    SITE_NOTES_PAGE.list.replaceChildren(pgEmpty('Belum ada catatan', 'Catatan membantu agen memahami situs yang sering Anda pakai.', 'note'));
+    SITE_NOTES_PAGE.list.replaceChildren(pgEmpty('No notes yet', 'Notes help the agent understand sites you visit often.', 'note'));
     return;
   }
-  const card = pgCard('Catatan tersimpan');
+  const card = pgCard('Saved notes');
   card.append(...notes.map(siteNotesRow));
   SITE_NOTES_PAGE.list.replaceChildren(card);
 }

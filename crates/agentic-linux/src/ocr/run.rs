@@ -4,6 +4,10 @@ use std::process::{Command, Stdio};
 use super::tsv::{OcrLine, parse_tsv};
 
 pub const TESSERACT: &str = "tesseract";
+#[cfg(target_os = "macos")]
+pub const TESSERACT_MISSING: &str =
+    "OCR needs tesseract. Ask the user to install it: brew install tesseract";
+#[cfg(not(target_os = "macos"))]
 pub const TESSERACT_MISSING: &str =
     "OCR needs tesseract. Ask the user to install it: sudo apt install tesseract-ocr";
 const LANGUAGE: &str = "eng";
