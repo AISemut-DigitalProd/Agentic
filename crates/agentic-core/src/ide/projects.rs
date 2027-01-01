@@ -213,6 +213,10 @@ impl ProjectStore {
         Ok(entry)
     }
 
+    pub fn get(&self, id: &str) -> Option<ProjectEntry> {
+        self.list().into_iter().find(|p| p.id == id)
+    }
+
     pub fn remove(&self, id: &str) -> Result<bool, String> {
         let mut items = self.list();
         let before = items.len();
@@ -222,5 +226,70 @@ impl ProjectStore {
         }
         self.save_all(&items)?;
         Ok(true)
+    }
+}
+
+pub fn safe_delete_project_dir(
+    path: &Path,
+    home_dir: Option<&Path>,
+    data_dir: Option<&Path>,
+) -> Result<(), String> {
+    if path.as_os_str().is_empty() {
+        return Err("Empty project path.".into());
+    }
+    let meta = fs::symlink_metadata(path).map_err(|e| format!("Cannot inspect folder: {e}"))?;
+    if meta.file_type().is_symlink() {
+        return Err("Refusing to delete a symlinked project folder.".into());
+    }
+    if !meta.is_dir() {
+        return Err("Project path is not a directory.".into());
+    }
+    let canonical = fs::canonicalize(path).map_err(|e| format!("Cannot resolve folder: {e}"))?;
+    let comp_count = canonical.components().count();
+    let in_temp = fs::canonicalize(std::env::temp_dir())
+        .ok()
+        .is_some_and(|tmp| canonical.starts_with(&tmp) && canonical != tmp);
+    if !in_temp && comp_count < 4 {
+        return Err(format!("Refusing to delete protected path: {}", canonical.display()));
+    }
+    const FORBIDDEN: [&str; 8] = [
+        "/", "/Users", "/System", "/Applications", "/Library", "/bin", "/usr", "/var",
+    ];
+    if FORBIDDEN.iter().any(|f| canonical == Path::new(f)) {
+        return Err(format!("Refusing to delete system path: {}", canonical.display()));
+    }
+    if let Some(home) = home_dir.and_then(|h| fs::canonicalize(h).ok())
+        && (canonical == home || home.starts_with(&canonical))
+    {
+        return Err("Refusing to delete home directory or its parent.".into());
+    }
+    if let Some(data) = data_dir.and_then(|d| fs::canonicalize(d).ok())
+        && (canonical == data || data.starts_with(&canonical))
+    {
+        return Err("Refusing to delete MochiAgent data directory.".into());
+    }
+    fs::remove_dir_all(&canonical).map_err(|e| format!("Failed to delete folder: {e}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn safe_delete_blocks_protected_and_deletes_real_project() {
+        let home = std::env::temp_dir().join(format!("mochi_del_home_{}", std::process::id()));
+        let data = home.join("data");
+        let proj = data.join("projects").join("demo-app");
+        let _ = fs::remove_dir_all(&home);
+        fs::create_dir_all(&proj).unwrap();
+        fs::write(proj.join("README.md"), "hi").unwrap();
+
+        assert!(safe_delete_project_dir(Path::new("/"), Some(&home), Some(&data)).is_err());
+        assert!(safe_delete_project_dir(&home, Some(&home), Some(&data)).is_err());
+        assert!(safe_delete_project_dir(&data, Some(&home), Some(&data)).is_err());
+
+        safe_delete_project_dir(&proj, Some(&home), Some(&data)).unwrap();
+        assert!(!proj.exists());
+        let _ = fs::remove_dir_all(&home);
     }
 }

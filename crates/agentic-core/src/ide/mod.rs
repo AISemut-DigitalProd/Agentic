@@ -14,7 +14,7 @@ pub use fs_ops::{
     rename_file_exclusive, safe_resolve, write_file_text,
 };
 pub use projects::{
-    ProjectEntry, ProjectStore, ProjectTemplate, create_project_on_disk,
+    ProjectEntry, ProjectStore, ProjectTemplate, create_project_on_disk, safe_delete_project_dir,
 };
 pub use workspace_ops::{
     GitCommitNode, GitFileStatus, GitStatusSummary, create_folder_exclusive, git_commit_all,

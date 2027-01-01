@@ -287,9 +287,12 @@ function ideRenderPage() {
   host.innerHTML = '<div class="ide-shell' + (isFull ? ' is-full' : '') + '" data-ide-theme="' + escHtml(curTheme) + '">' +
     '<div class="ide-bar">' +
       '<button type="button" class="ide-btn ghost icon" id="ide-menu-btn" title="Open navigation menu" aria-label="Menu">' + ideIcon('menu', 16) + '</button>' +
+      '<button type="button" class="ide-btn ghost" id="ide-home-btn" title="Back to Home">' + ideIcon('home', 14) + '<span>Home</span></button>' +
+      '<span class="ide-bar-sep"></span>' +
       '<select class="ide-proj-select" id="ide-proj-select" title="Switch project">' + curOpt + projOpts + '</select>' +
       '<button type="button" class="ide-btn icon" id="ide-new-proj-btn" title="New Code Project">' + ideIcon('plus', 15) + '</button>' +
       '<button type="button" class="ide-btn icon" id="ide-pick-folder-btn" title="Pick project folder…">' + ideIcon('folder-open', 14) + '</button>' +
+      '<button type="button" class="ide-btn icon" id="ide-del-proj-btn" title="Delete or remove project">' + ideIcon('trash', 13) + '</button>' +
       '<span class="ide-bar-sep"></span>' +
       '<input class="ide-ws" id="ide-ws-input" value="' + escHtml(ideState.workspace) + '" placeholder="/path/to/workspace" />' +
       '<button type="button" class="ide-btn sm" id="ide-ws-open" title="Open workspace path">Open</button>' +
@@ -339,7 +342,11 @@ function ideRenderPage() {
       ideSend({ op: 'ideReadFile', path });
     },
     saveActive() {
-      const t = ideState.tabs.find(x => x.path === ideState.activePath);
+      const t = ideState.tabs.find(x => x.path === ideState.activePath && x.kind !== 'preview');
+      if (!t) {
+        ideState.error = 'Open a file first to save.';
+        return ideRenderPage();
+      }
       ideSaveTab(t);
     },
     acceptProposal() {
@@ -369,6 +376,7 @@ function ideRenderPage() {
   };
 
   host.querySelector('#ide-menu-btn')?.addEventListener('click', () => { if (typeof toggleSidebar === 'function') toggleSidebar(); });
+  host.querySelector('#ide-home-btn')?.addEventListener('click', () => ideGoHome());
   host.querySelector('#ide-proj-select')?.addEventListener('change', e => {
     const path = e.target.value;
     const found = (ideState.projects || []).find(p => p.path === path);
@@ -378,6 +386,14 @@ function ideRenderPage() {
   host.querySelector('#ide-pick-folder-btn')?.addEventListener('click', () => {
     send({ op: 'idePickFolder', target: 'workspace', prompt: 'Choose project folder', openAfter: true, openFullIde: isFull });
   });
+  host.querySelector('#ide-del-proj-btn')?.addEventListener('click', () => {
+    const cur = (ideState.projects || []).find(p => p.path === ideState.workspace);
+    if (!cur) {
+      ideState.error = 'Current folder is not in the saved project list.';
+      return ideRenderPage();
+    }
+    ideOpenDeleteProjectModal(cur);
+  });
   host.querySelector('#ide-ws-open')?.addEventListener('click', () => ideSend({ op: 'ideSetWorkspace', path: host.querySelector('#ide-ws-input')?.value.trim() }));
   host.querySelector('#ide-ws-input')?.addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); ideSend({ op: 'ideSetWorkspace', path: e.target.value.trim() }); }
@@ -385,11 +401,17 @@ function ideRenderPage() {
   host.querySelector('#ide-theme-select')?.addEventListener('change', e => ideSetTheme(e.target.value));
   host.querySelector('#ide-st-theme')?.addEventListener('click', () => ideCycleTheme());
   host.querySelector('#ide-preview-btn')?.addEventListener('click', () => {
-    const raw = window.prompt('Open URL in IDE Browser Preview tab:', 'http://localhost:5173');
-    if (raw && raw.trim()) {
-      const url = /^https?:\/\/|^agentic-artifact:\/\//i.test(raw.trim()) ? raw.trim() : 'http://' + raw.trim();
-      window.ideOpenPreviewTab({ id: 'url-' + Date.now(), title: url.replace(/^https?:\/\//, '').slice(0, 26), kind: 'web', url });
-    }
+    idePromptModal({
+      title: 'Open Browser Preview Tab',
+      desc: 'Enter a localhost dev server or web URL to preview inside the IDE.',
+      value: 'http://localhost:5173',
+      placeholder: 'http://localhost:5173',
+      okLabel: 'Open Preview',
+      onSubmit(raw) {
+        const url = /^https?:\/\/|^agentic-artifact:\/\//i.test(raw) ? raw : 'http://' + raw;
+        window.ideOpenPreviewTab({ id: 'url-' + Date.now(), title: url.replace(/^https?:\/\//, '').slice(0, 26), kind: 'web', url });
+      }
+    });
   });
   host.querySelector('#ide-palette-btn')?.addEventListener('click', () => ideOpenCommandPalette(actions));
   host.querySelector('#ide-check-btn')?.addEventListener('click', () => {
@@ -420,10 +442,41 @@ function ideRenderPage() {
     if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
   });
   host.querySelectorAll('[data-ide-open]').forEach(el => el.addEventListener('click', () => actions.openFile(el.dataset.ideOpen)));
-  host.querySelector('#ide-new-file')?.addEventListener('click', () => { const p = window.prompt('New file relative path:'); if (p) ideSend({ op: 'ideCreateFile', path: p.trim() }); });
-  host.querySelector('#ide-new-folder')?.addEventListener('click', () => { const p = window.prompt('New folder relative path:'); if (p) ideSend({ op: 'ideCreateFolder', path: p.trim() }); });
-  host.querySelector('#ide-ren-file')?.addEventListener('click', () => { if (!ideCanChangeFile()) return; const to = window.prompt('Rename to:', ideState.activePath); if (to && to !== ideState.activePath) ideSend({ op: 'ideRenameFile', from: ideState.activePath, to: to.trim() }); });
-  host.querySelector('#ide-del-file')?.addEventListener('click', () => { if (ideCanChangeFile() && window.confirm('Delete ' + ideState.activePath + '?')) ideSend({ op: 'ideDeleteFile', path: ideState.activePath }); });
+  host.querySelector('#ide-new-file')?.addEventListener('click', () => {
+    idePromptModal({
+      title: 'New File',
+      placeholder: 'src/app.js',
+      okLabel: 'Create',
+      onSubmit: p => ideSend({ op: 'ideCreateFile', path: p })
+    });
+  });
+  host.querySelector('#ide-new-folder')?.addEventListener('click', () => {
+    idePromptModal({
+      title: 'New Folder',
+      placeholder: 'src/components',
+      okLabel: 'Create',
+      onSubmit: p => ideSend({ op: 'ideCreateFolder', path: p })
+    });
+  });
+  host.querySelector('#ide-ren-file')?.addEventListener('click', () => {
+    if (!ideCanChangeFile()) return;
+    idePromptModal({
+      title: 'Rename File',
+      value: ideState.activePath,
+      okLabel: 'Rename',
+      onSubmit: to => { if (to !== ideState.activePath) ideSend({ op: 'ideRenameFile', from: ideState.activePath, to }); }
+    });
+  });
+  host.querySelector('#ide-del-file')?.addEventListener('click', () => {
+    if (!ideCanChangeFile()) return;
+    ideConfirmModal({
+      title: 'Delete File',
+      desc: 'Permanently delete "' + ideState.activePath + '"?',
+      okLabel: 'Delete',
+      danger: true,
+      onConfirm: () => ideSend({ op: 'ideDeleteFile', path: ideState.activePath })
+    });
+  });
 
   host.querySelector('#ide-search-form')?.addEventListener('submit', e => {
     e.preventDefault();

@@ -4,7 +4,7 @@ use agentic_core::ide::{
     ProjectStore, create_folder_exclusive, create_project_on_disk, git_commit_all,
     git_diff_summary_for_ai, git_discard_file, git_fetch, git_file_diff_mode, git_init_repo,
     git_pull, git_push, git_stage_all, git_stage_file, git_status_summary, git_unstage_all,
-    git_unstage_file, search_in_workspace,
+    git_unstage_file, safe_delete_project_dir, search_in_workspace,
 };
 use agentic_core::settings::{AppPaths, load_settings, save_settings};
 use serde_json::{Value, json};
@@ -31,6 +31,7 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
         "ideCreateProject" => create_project(app, payload),
         "ideOpenProject" => open_project(app, payload),
         "ideRemoveProject" => remove_project(app, payload),
+        "ideDeleteProject" => delete_project(app, payload),
         "ideSearch" => search(app, payload),
         "ideCreateFolder" => create_folder(app, payload),
         "ideGitStatus" => git_status(app, payload),
@@ -188,6 +189,50 @@ fn remove_project(app: &AppHandle, payload: &Value) {
         Ok(false) => emit_projects(app, None, Some("Project not found.".into())),
         Err(err) => emit_projects(app, None, Some(err)),
     }
+}
+
+fn delete_project(app: &AppHandle, payload: &Value) {
+    let id = payload["id"].as_str().unwrap_or_default();
+    let delete_files = payload["deleteFiles"].as_bool().unwrap_or(false);
+    let paths = app.state::<AppState>().paths.clone();
+    let store = project_store(&paths);
+    let Some(entry) = store.get(id) else {
+        return emit_projects(app, None, Some("Project not found.".into()));
+    };
+    if delete_files {
+        let home = std::env::var_os("HOME").map(PathBuf::from);
+        if let Err(err) = safe_delete_project_dir(
+            std::path::Path::new(&entry.path),
+            home.as_deref(),
+            Some(&paths.data_dir),
+        ) {
+            return emit_projects(app, None, Some(err));
+        }
+    }
+    if let Err(err) = store.remove(id) {
+        return emit_projects(app, None, Some(err));
+    }
+    let mut settings = load_settings(&paths);
+    let was_active = settings.ide_workspace_dir == entry.path;
+    if was_active {
+        let next = store
+            .list()
+            .into_iter()
+            .next()
+            .map(|p| PathBuf::from(p.path))
+            .filter(|p| p.is_dir())
+            .unwrap_or_else(|| default_projects_root(&paths));
+        settings.ide_workspace_dir = next.to_string_lossy().into_owned();
+        let _ = save_settings(&paths, &settings);
+        sync_runtime_workspace(app, &next);
+    }
+    let msg = if delete_files {
+        format!("Deleted project '{}' and its folder.", entry.name)
+    } else {
+        format!("Removed '{}' from list (files kept on disk).", entry.name)
+    };
+    emit_projects(app, Some(msg.clone()), None);
+    super::ops_ide::emit_page(app, Some(msg), None);
 }
 
 fn search(app: &AppHandle, payload: &Value) {

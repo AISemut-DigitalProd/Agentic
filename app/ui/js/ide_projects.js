@@ -188,6 +188,106 @@ function ideEnterFullMode() {
   if (typeof ideRenderPage === 'function') ideRenderPage();
 }
 
+function idePromptModal(opts) {
+  document.getElementById('ideModalScrim')?.remove();
+  const scrim = document.createElement('div');
+  scrim.id = 'ideModalScrim';
+  scrim.className = 'pg-scrim ide-modal-scrim';
+  scrim.innerHTML =
+    '<form class="pg-dialog ide-proj-dialog" role="dialog" aria-modal="true">' +
+      '<h3 class="pg-card-title">' + escHtml(opts.title || 'Input') + '</h3>' +
+      (opts.desc ? '<p class="pg-card-desc">' + escHtml(opts.desc) + '</p>' : '') +
+      '<input class="pg-input" id="ideModalInput" value="' + escHtml(opts.value || '') + '" placeholder="' + escHtml(opts.placeholder || '') + '" autocomplete="off" spellcheck="false" />' +
+      '<div class="pg-actions pg-dialog-actions">' +
+        '<button type="button" class="pg-btn ghost" id="ideModalCancel">Cancel</button>' +
+        '<button type="submit" class="pg-btn primary" id="ideModalOk">' + escHtml(opts.okLabel || 'OK') + '</button>' +
+      '</div>' +
+    '</form>';
+  document.body.appendChild(scrim);
+  const close = () => scrim.remove();
+  const inp = scrim.querySelector('#ideModalInput');
+  scrim.addEventListener('click', e => { if (e.target === scrim) close(); });
+  scrim.querySelector('#ideModalCancel').onclick = close;
+  scrim.querySelector('form').onsubmit = e => {
+    e.preventDefault();
+    const val = inp.value.trim();
+    close();
+    if (val && typeof opts.onSubmit === 'function') opts.onSubmit(val);
+  };
+  inp.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); close(); } });
+  setTimeout(() => { inp.focus(); inp.select(); }, 15);
+}
+
+function ideConfirmModal(opts) {
+  document.getElementById('ideModalScrim')?.remove();
+  const scrim = document.createElement('div');
+  scrim.id = 'ideModalScrim';
+  scrim.className = 'pg-scrim ide-modal-scrim';
+  scrim.innerHTML =
+    '<div class="pg-dialog ide-proj-dialog" role="dialog" aria-modal="true">' +
+      '<h3 class="pg-card-title">' + escHtml(opts.title || 'Confirm') + '</h3>' +
+      (opts.desc ? '<p class="pg-card-desc">' + escHtml(opts.desc) + '</p>' : '') +
+      '<div class="pg-actions pg-dialog-actions">' +
+        '<button type="button" class="pg-btn ghost" id="ideModalCancel">Cancel</button>' +
+        '<button type="button" class="pg-btn ' + (opts.danger ? 'danger' : 'primary') + '" id="ideModalOk">' + escHtml(opts.okLabel || 'Confirm') + '</button>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(scrim);
+  const close = () => scrim.remove();
+  scrim.addEventListener('click', e => { if (e.target === scrim) close(); });
+  scrim.querySelector('#ideModalCancel').onclick = close;
+  scrim.querySelector('#ideModalOk').onclick = () => {
+    close();
+    if (typeof opts.onConfirm === 'function') opts.onConfirm();
+  };
+  scrim.querySelector('#ideModalOk').focus();
+}
+
+function ideOpenDeleteProjectModal(project) {
+  if (!project || !project.id) return;
+  document.getElementById('ideModalScrim')?.remove();
+  const scrim = document.createElement('div');
+  scrim.id = 'ideModalScrim';
+  scrim.className = 'pg-scrim ide-modal-scrim';
+  let armedDisk = false;
+  scrim.innerHTML =
+    '<div class="pg-dialog ide-proj-dialog" role="dialog" aria-modal="true">' +
+      '<h3 class="pg-card-title">Delete Project “' + escHtml(project.name) + '”</h3>' +
+      '<p class="pg-card-desc" style="word-break:break-all">' + escHtml(project.path) + '</p>' +
+      '<p class="pg-hint" style="margin:0">Remove from the list keeps your files intact. Deleting from disk permanently removes the project folder.</p>' +
+      '<div class="pg-actions pg-dialog-actions" style="flex-wrap:wrap">' +
+        '<button type="button" class="pg-btn ghost" id="ideDelProjCancel">Cancel</button>' +
+        '<button type="button" class="pg-btn secondary" id="ideDelProjList">Remove from list</button>' +
+        '<button type="button" class="pg-btn danger" id="ideDelProjDisk">Delete folder</button>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(scrim);
+  const close = () => scrim.remove();
+  scrim.addEventListener('click', e => { if (e.target === scrim) close(); });
+  scrim.querySelector('#ideDelProjCancel').onclick = close;
+  scrim.querySelector('#ideDelProjList').onclick = () => {
+    send({ op: 'ideDeleteProject', id: project.id, deleteFiles: false });
+    close();
+  };
+  const diskBtn = scrim.querySelector('#ideDelProjDisk');
+  diskBtn.onclick = () => {
+    if (!armedDisk) {
+      armedDisk = true;
+      diskBtn.textContent = 'Confirm Permanent Delete';
+      return;
+    }
+    send({ op: 'ideDeleteProject', id: project.id, deleteFiles: true });
+    close();
+  };
+}
+
+function ideGoHome() {
+  document.body.classList.remove('ide-full', 'ide-chat-hidden');
+  if (typeof window.setPanelLayout === 'function') window.setPanelLayout('full');
+  else send({ op: 'agentLayout', mode: 'full' });
+  if (typeof window.plPane === 'function') window.plPane('agent');
+}
+
 function ideExitFullMode() {
   document.body.classList.remove('ide-full', 'ide-chat-hidden');
   if (typeof window.setPanelLayout === 'function') window.setPanelLayout('side');
@@ -235,7 +335,7 @@ function ideRenderSidebarProjects() {
   const head = document.createElement('div');
   head.className = 'cx-group-title cx-proj-head';
   head.textContent = 'Projects';
-  const rows = list.slice(0, 6).map(p => {
+  const rows = list.slice(0, 20).map(p => {
     const item = document.createElement('div');
     item.className = 'cx-proj-row' + (p.path === ideProjectsState.activeWorkspace ? ' active' : '');
     const nameBtn = document.createElement('button');
@@ -256,13 +356,11 @@ function ideRenderSidebarProjects() {
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'cx-proj-del';
-    delBtn.title = 'Remove from project list (keeps files on disk)';
+    delBtn.title = 'Delete or remove project';
     delBtn.textContent = '×';
     delBtn.onclick = e => {
       e.stopPropagation();
-      if (window.confirm('Remove "' + p.name + '" from the list? Files on disk will NOT be deleted.')) {
-        send({ op: 'ideRemoveProject', id: p.id });
-      }
+      ideOpenDeleteProjectModal(p);
     };
     item.append(nameBtn, ideBtn, delBtn);
     return item;

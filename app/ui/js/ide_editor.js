@@ -226,7 +226,7 @@ function ideWireEditor(root, state, actions) {
       const cmd = btn.dataset.ideCmd;
       if (cmd === 'pickfolder') send({ op: 'idePickFolder', target: 'workspace', prompt: 'Choose project folder', openAfter: true, openFullIde: true });
       else if (cmd === 'palette') ideOpenCommandPalette(actions);
-      else if (cmd === 'newfile') { const p = window.prompt('New file relative path:'); if (p) ideSend({ op: 'ideCreateFile', path: p.trim() }); }
+      else if (cmd === 'newfile') idePromptModal({ title: 'New File', placeholder: 'src/app.js', okLabel: 'Create', onSubmit: p => ideSend({ op: 'ideCreateFile', path: p }) });
       else if (cmd === 'search') { state.sidebarOpen = true; state.activity = 'search'; actions.render(); setTimeout(() => document.getElementById('ide-search-input')?.focus(), 20); }
       else if (cmd === 'terminal') { state.drawerOpen = true; state.drawerTab = 'terminal'; actions.render(); setTimeout(() => document.getElementById('ide-term-cmd')?.focus(), 20); }
       else if (cmd === 'newproj') ideOpenNewProjectModal();
@@ -251,8 +251,8 @@ function ideWireEditor(root, state, actions) {
     const cur = state.tabs.find(t => t.path === state.activePath);
     const raw = root.querySelector('#ide-preview-url')?.value.trim();
     if (!cur || !raw) return;
-    cur.url = raw;
-    cur.title = raw.replace(/^https?:\/\//, '').slice(0, 28) || 'Preview';
+    cur.url = /^https?:\/\/|^agentic-artifact:\/\//i.test(raw) ? raw : 'http://' + raw;
+    cur.title = cur.url.replace(/^https?:\/\//, '').slice(0, 28) || 'Preview';
     actions.render();
   });
 

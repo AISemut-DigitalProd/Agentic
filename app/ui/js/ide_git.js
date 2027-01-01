@@ -197,8 +197,14 @@ function ideWireGitPanel(host, state, actions) {
       ev.stopPropagation();
       const rel = btn.dataset.gitDiscard;
       const untracked = btn.dataset.gitUntracked === '1';
-      const prompt = untracked ? 'Delete untracked file "' + rel + '"?' : 'Discard all unstaged changes in "' + rel + '"?';
-      if (window.confirm(prompt)) ideSend({ op: 'ideGitDiscard', path: rel, untracked });
+      const desc = untracked ? 'Delete untracked file "' + rel + '"?' : 'Discard all unstaged changes in "' + rel + '"?';
+      ideConfirmModal({
+        title: untracked ? 'Delete Untracked File' : 'Discard Changes',
+        desc,
+        okLabel: untracked ? 'Delete' : 'Discard',
+        danger: true,
+        onConfirm: () => ideSend({ op: 'ideGitDiscard', path: rel, untracked })
+      });
     });
   });
   host.querySelectorAll('[data-git-diff]').forEach(row => {

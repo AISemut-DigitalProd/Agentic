@@ -2,6 +2,7 @@ function idePaletteCommands(actions) {
   const isFull = document.body.classList.contains('ide-full');
   const cmds = [
     { label: 'Project: New Code Project…', hint: 'Scaffold Web / Node / Python / Rust', run: () => ideOpenNewProjectModal() },
+    { label: 'View: Back to Home', hint: '', run: () => ideGoHome() },
     { label: isFull ? 'View: Exit Full IDE Mode' : 'View: Enter Full IDE Mode', hint: '⌘\\', run: () => isFull ? ideExitFullMode() : ideEnterFullMode() },
     { label: 'View: Toggle Explorer Sidebar', hint: '⌘B', run: () => { ideState.sidebarOpen = !ideState.sidebarOpen; ideRenderPage(); } },
     { label: 'View: Toggle Bottom Terminal Drawer', hint: '⌘J', run: () => { ideState.drawerOpen = !ideState.drawerOpen; ideRenderPage(); } },
@@ -9,8 +10,8 @@ function idePaletteCommands(actions) {
     { label: 'Search: Find in Files', hint: '⌘⇧F', run: () => { ideState.sidebarOpen = true; ideState.activity = 'search'; ideRenderPage(); setTimeout(() => document.getElementById('ide-search-input')?.focus(), 20); } },
     { label: 'Git: Source Control & Diff', hint: '⌘⇧G', run: () => { ideState.sidebarOpen = true; ideState.activity = 'git'; ideSend({ op: 'ideGitStatus' }); ideRenderPage(); } },
     { label: 'Go to Symbol in Workspace', hint: '⌘P', run: () => { ideState.sidebarOpen = true; ideState.activity = 'symbols'; ideSend({ op: 'ideSymbols', query: '' }); ideRenderPage(); } },
-    { label: 'File: New File…', hint: '', run: () => { const p = window.prompt('New file relative path:'); if (p) ideSend({ op: 'ideCreateFile', path: p.trim() }); } },
-    { label: 'File: New Folder…', hint: '', run: () => { const p = window.prompt('New folder relative path:'); if (p) ideSend({ op: 'ideCreateFolder', path: p.trim() }); } },
+    { label: 'File: New File…', hint: '', run: () => idePromptModal({ title: 'New File', placeholder: 'src/app.js', okLabel: 'Create', onSubmit: p => ideSend({ op: 'ideCreateFile', path: p }) }) },
+    { label: 'File: New Folder…', hint: '', run: () => idePromptModal({ title: 'New Folder', placeholder: 'src/components', okLabel: 'Create', onSubmit: p => ideSend({ op: 'ideCreateFolder', path: p }) }) },
     { label: 'File: Save Active File', hint: '⌘S', run: () => actions?.saveActive?.() },
     { label: 'AI: Inline Edit Active File', hint: '⌘I', run: () => { ideState.inlineOpen = true; ideRenderPage(); setTimeout(() => document.getElementById('ide-inline-input')?.focus(), 20); } },
     { label: 'Diagnostics: Run Workspace Check', hint: '', run: () => { ideState.drawerOpen = true; ideState.drawerTab = 'problems'; ideSend({ op: 'ideDiagnostics', path: ideState.activePath }); ideRenderPage(); } },
