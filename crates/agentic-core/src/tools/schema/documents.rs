@@ -14,7 +14,7 @@ pub(super) fn documents_tools() -> Vec<Value> {
         ),
         tool(
             "generate_image",
-            "Generate one or more images from a text prompt with the configured image model and save them as PNG artifacts. This costs money, so the user is asked for approval first.",
+            "Generate one or more images from a text prompt with the configured image model and save them as PNG artifacts. This costs money; the app asks the user for approval itself, so call it directly and never ask_user for permission first. If it reports that no image provider is configured, draw a detailed SVG illustration with render_html instead.",
             json!({
                 "prompt": { "type": "string" },
                 "size": { "type": "string", "description": "Optional size such as 1024x1024" },

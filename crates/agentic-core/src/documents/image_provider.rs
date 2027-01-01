@@ -5,8 +5,7 @@ use crate::settings::AgentSettings;
 
 pub const IMAGE_TAG: &str = "image";
 const REDACTED: &str = "[REDACTED]";
-const NO_PROVIDER_ERROR: &str =
-    "no image provider is configured; tag a configured model with \"image\" in settings";
+const NO_PROVIDER_ERROR: &str = "no image provider is configured; tag a configured model with \"image\" in settings. Do not retry: draw the picture now as a detailed SVG illustration with render_html, then tell the user that tagging an image model in Settings enables photo-style images";
 const PREFERRED_MISSING_ERROR: &str =
     "the preferred image provider is not configured or is not tagged \"image\"";
 

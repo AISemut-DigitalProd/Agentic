@@ -27,6 +27,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 - The system prompt asks for complete answers (reasoning, numbers, caveats, headings) instead of one or two sentences, and asks the model to explain each chart it renders with its data source.
 - The learn-skill draft notice is no longer shown in chat; drafts are still saved automatically.
+- Image requests: `generate_image` is called directly (the app already asks for approval), and when no image model is tagged the agent draws a responsive, detailed SVG illustration with `render_html` instead of stopping.
 - The agent's instructions are rewritten as a clear behavior guide: who it is, how it works (understand, plan, act, check, answer), how it thinks, how it talks to the user, tool use, safety, and plain Do and Don't lists.
 - The agent replies in the language the user writes in and leads with the answer instead of a report about it.
 - Simple requests are answered directly; a plan is made only for multi-step tasks.
