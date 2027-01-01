@@ -87,6 +87,9 @@ function ideRenderEditorArea(state) {
       '</div>' +
     '</div>'
   ) : '';
+  const previewSandbox = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(String(active?.url || ''))
+    ? 'allow-scripts allow-same-origin allow-forms allow-downloads allow-popups'
+    : 'allow-scripts allow-forms allow-downloads';
   const editorBody = isPreview ? (
     '<div class="ide-preview-wrap">' +
       '<form class="ide-preview-bar" id="ide-preview-form">' +
@@ -96,7 +99,7 @@ function ideRenderEditorArea(state) {
         '<button type="button" class="ide-btn icon sm" id="ide-preview-reload" title="Reload preview">' + ideIcon('refresh', 13) + '</button>' +
         '<button type="button" class="ide-btn icon sm" id="ide-preview-external" title="Open in Browser tab">' + ideIcon('external', 13) + '</button>' +
       '</form>' +
-      '<iframe class="ide-preview-frame" id="ide-preview-frame" src="' + escHtml(active.url || '') + '" sandbox="allow-scripts allow-forms allow-downloads"></iframe>' +
+      '<iframe class="ide-preview-frame" id="ide-preview-frame" src="' + escHtml(active.url || '') + '" sandbox="' + previewSandbox + '"></iframe>' +
     '</div>'
   ) : active ? (
     '<div class="ide-code-wrap">' +

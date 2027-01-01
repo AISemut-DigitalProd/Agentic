@@ -41,9 +41,15 @@ pub async fn agent_op(app: AppHandle, webview: Webview, payload: Value) {
 
 fn handle_op(app: AppHandle, payload: Value) {
     match payload["op"].as_str().unwrap_or_default() {
-        "agentChat" => chat(&app, &payload),
+        "agentChat" => {
+            chat(&app, &payload);
+            super::thread_ops::persist_active_thread(&app);
+        }
         "agentSaveSessionSkill" => save_session_skill(&app),
-        "agentStop" => { if !request_stop(&app) { return; } }
+        "agentStop" => {
+            if !request_stop(&app) { return; }
+            super::thread_ops::persist_active_thread(&app);
+        }
         "agentAllow" => with_runtime(&app, |rt| rt.allow_pending(false, Instant::now())),
         "agentAlways" => with_runtime(&app, |rt| rt.allow_pending(true, Instant::now())),
         "agentDeny" => with_runtime(&app, |rt| rt.deny_pending(Instant::now())),

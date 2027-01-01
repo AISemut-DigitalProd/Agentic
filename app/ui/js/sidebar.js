@@ -16,6 +16,7 @@ function sidebarThreadButton(thread) {
   btn.onclick = function () {
     if (window.agentCloseOutputPane) window.agentCloseOutputPane();
     window.plPane('agent');
+    if (typeof setSidebarOpen === 'function') setSidebarOpen(false);
     send({ op: 'agentLoadThread', id: String(thread.id) });
   };
   btn.ondblclick = () => beginThreadRename(btn, thread);

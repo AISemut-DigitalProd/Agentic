@@ -130,7 +130,21 @@ pub fn load_thread(app: &AppHandle, id: &str) {
             revision: thread.todo_revision,
         });
     }
-    host.session().adopt(&thread);
+    let mut adopted = thread;
+    if adopted.logs.is_empty() && !adopted.messages.is_empty() {
+        for turn in agentic_core::threads::conversation_turns(&adopted.messages) {
+            let Some(text) = turn["content"].as_str().map(str::trim).filter(|s| !s.is_empty()) else {
+                continue;
+            };
+            let line = match turn["role"].as_str() {
+                Some("user") => format!("▶ {}", text.strip_prefix("Task: ").unwrap_or(text)),
+                Some("assistant") => format!("✅ {text}"),
+                _ => continue,
+            };
+            adopted.logs.push(line);
+        }
+    }
+    host.session().adopt(&adopted);
 }
 
 pub fn delete_thread(app: &AppHandle, id: &str) -> Result<(), &'static str> {

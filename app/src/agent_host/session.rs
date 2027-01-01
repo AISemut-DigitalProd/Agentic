@@ -8,7 +8,7 @@ use agentic_core::title::{TitleSource, derive_title};
 use agentic_core::todo::TodoSnapshot;
 use serde_json::Value;
 
-const LOG_BUFFER_LIMIT: usize = 400;
+const LOG_BUFFER_LIMIT: usize = 2000;
 const THREAD_TITLE_LIMIT: usize = 60;
 const THREAD_ID_PREFIX: &str = "t";
 const UNTITLED_THREAD: &str = "Untitled";

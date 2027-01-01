@@ -4,7 +4,7 @@ const HISTORY_RANGES = [
   { id: 'month', label: '30 days' },
   { id: 'all', label: 'All' }
 ];
-const HISTORY_DEFAULT_RANGE = 'week';
+const HISTORY_DEFAULT_RANGE = 'all';
 const HISTORY_PROMPT_PREVIEW_LENGTH = 120;
 
 const HISTORY_PAGE = {
