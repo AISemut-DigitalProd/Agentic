@@ -40,6 +40,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 - The `web_extract` cache key now carries an extraction format version, so a change to how pages are extracted is never hidden behind an hour of stale cached results.
 - OpenUI components accept their fields inside a React-style `props` object, so a `line_chart` sent as `{"type", "props": {"labels", "values"}}` draws its chart instead of "No chart data." and a card keeps its title.
 - A render that the self-judge marks as broken now counts as a failed action, so the failure gate stops a final answer that calls the broken card finished until the card is rendered again cleanly.
+- The chart rule asks the model to chart every point the tool returned with its own date and time, and to name only high, low, start and end prices that are points in the chart, so the answer text and the chart agree.
 - Numbered lists in chat answers keep their own numbers when the model splits them with bullet lists, instead of restarting every item at "1.".
 - Model retry warnings no longer close the step timeline, so one run stays in one card instead of many "1 step" cards.
 - OpenUI cards without a title take the first component's title (no more generic "OpenUI" heading), and a lone component sent without a `components` array is accepted.
