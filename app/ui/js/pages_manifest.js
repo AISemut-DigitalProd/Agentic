@@ -38,6 +38,7 @@ const PAGES_MANIFEST = [
   'pages_marketplace',
   'ide_highlight',
   'ide_projects',
+  'pages_projects',
   'ide_palette',
   'ide_git',
   'ide_diff',

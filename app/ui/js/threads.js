@@ -16,8 +16,14 @@ function recentPromptButton(text) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'recent-prompt';
-  btn.textContent = text;
   btn.title = text;
+  const label = document.createElement('span');
+  label.className = 'recent-prompt-text';
+  label.textContent = text;
+  const arrow = document.createElement('span');
+  arrow.className = 'recent-prompt-arrow';
+  arrow.textContent = '›';
+  btn.append(label, arrow);
   btn.onclick = () => {
     closeOutputPane();
     if (typeof setSidebarOpen === 'function') setSidebarOpen(false);
@@ -37,9 +43,23 @@ window.agentThreadsRender = function (threads, activeId) {
 window.agentHistoryRender = function (list) {
   const target = document.getElementById(RECENT_PROMPTS_ID);
   if (!target) return;
-  const items = Array.isArray(list) ? list.filter(Boolean).slice(-RECENT_PROMPTS_LIMIT).reverse() : [];
+  const seen = new Set();
+  const items = [];
+  const raw = Array.isArray(list) ? list.filter(Boolean).slice().reverse() : [];
+  for (const entry of raw) {
+    const clean = String(entry).trim();
+    const key = clean.toLowerCase();
+    if (!clean || seen.has(key)) continue;
+    seen.add(key);
+    items.push(clean);
+    if (items.length >= RECENT_PROMPTS_LIMIT) break;
+  }
   target.hidden = !items.length;
-  target.replaceChildren(...items.map(recentPromptButton));
+  if (!items.length) return target.replaceChildren();
+  const head = document.createElement('div');
+  head.className = 'recent-head';
+  head.textContent = typeof t === 'function' && t('nav.history') !== 'nav.history' ? t('nav.history') : 'Recent';
+  target.replaceChildren(head, ...items.map(recentPromptButton));
 };
 
 document.getElementById('agentNew').onclick = () => {

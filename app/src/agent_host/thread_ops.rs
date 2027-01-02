@@ -34,7 +34,21 @@ pub fn thread_summaries(app: &AppHandle) -> Vec<ThreadSummary> {
 }
 
 pub fn recent_prompts(app: &AppHandle) -> Vec<String> {
-    prompt_journal(app).recent_texts(RECENT_PROMPT_LIMIT)
+    let raw = prompt_journal(app).recent_texts(30);
+    let mut seen = std::collections::HashSet::new();
+    let mut unique_newest = Vec::new();
+    for text in raw.into_iter().rev() {
+        let key = text.trim().to_lowercase();
+        if key.is_empty() || !seen.insert(key) {
+            continue;
+        }
+        unique_newest.push(text.trim().to_string());
+        if unique_newest.len() >= RECENT_PROMPT_LIMIT {
+            break;
+        }
+    }
+    unique_newest.reverse();
+    unique_newest
 }
 
 pub fn persist_active_thread(app: &AppHandle) {

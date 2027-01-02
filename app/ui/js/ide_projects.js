@@ -374,6 +374,7 @@ window.ideProjectsRender = function (p) {
   if (p.defaultRoot) ideProjectsState.defaultRoot = p.defaultRoot;
   if (p.activeWorkspace) ideProjectsState.activeWorkspace = p.activeWorkspace;
   ideRenderSidebarProjects();
+  if (typeof PROJECTS_PAGE !== 'undefined' && PROJECTS_PAGE.render) PROJECTS_PAGE.render();
   if (typeof ideState !== 'undefined' && Array.isArray(p.projects)) {
     ideState.projects = p.projects;
     if (p.error) ideState.error = p.error;
