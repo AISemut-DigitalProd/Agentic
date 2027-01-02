@@ -1,12 +1,11 @@
 use std::path::PathBuf;
 
-use agentic_core::checkpoint::{CliGit, ShadowCheckpoints};
 use agentic_core::swe::{FileEditOp, apply_multi_patch, build_repo_map, format_repo_map};
 use serde_json::Value;
 use tauri::Manager;
 
 use crate::agent_host::PageExecutor;
-use crate::agent_host::ops_extras::ops_ide::resolve_workspace;
+use crate::agent_host::ops_extras::ops_ide::{emit_page, record_ide_checkpoint, resolve_workspace};
 use crate::state::AppState;
 use agentic_core::agent::ActionOutcome;
 
@@ -35,8 +34,6 @@ pub fn multi_patch_tool(executor: &PageExecutor, action: &Value) -> ActionOutcom
         return ActionOutcome::Continue { observation: "apply_multi_patch: invalid ops array.".into() };
     };
     let paths = executor.app.state::<AppState>().paths.clone();
-    let shadow = ShadowCheckpoints::new(paths.shadow_dir().join("swe"), ws.clone(), Box::new(CliGit));
-    let step = shadow.next_checkpoint_step("swe-patch");
     let pre_paths: Vec<PathBuf> = ops
         .iter()
         .filter_map(|op| match op {
@@ -47,7 +44,7 @@ pub fn multi_patch_tool(executor: &PageExecutor, action: &Value) -> ActionOutcom
             FileEditOp::Rename { from, .. } => Some(ws.join(from)),
         })
         .collect();
-    let _ = shadow.checkpoint_before_step("swe-patch", step, &pre_paths);
+    let step = record_ide_checkpoint(&paths, &ws, &pre_paths).unwrap_or(0);
     executor.log(&format!("apply_multi_patch({} ops)", ops.len()));
     let obs = match apply_multi_patch(&ws, &ops) {
         Ok(res) => {
@@ -56,6 +53,7 @@ pub fn multi_patch_tool(executor: &PageExecutor, action: &Value) -> ActionOutcom
                 .iter()
                 .map(|f| format!("- {} [{}] (+{}/-{})", f.path, f.action, f.added, f.removed))
                 .collect();
+            emit_page(&executor.app, Some(format!("Agent patched {} file(s) (Shadow #{step})", res.files_changed)), None);
             format!(
                 "apply_multi_patch ok (shadow #{step}, {} files, +{} / -{}):\n{}",
                 res.files_changed, res.total_added, res.total_removed, details.join("\n")

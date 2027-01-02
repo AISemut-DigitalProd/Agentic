@@ -51,9 +51,35 @@ impl AgentUi for PanelUi {
         emit(&self.app, OUTPUT_REMOVE_EVENT, id);
     }
 
+    fn before_file_change(&self, paths: &[&str], _op: &str) {
+        record_before_file_change(&self.app, paths);
+    }
+
     fn file_changed(&self, path: &str, content: Option<&str>, op: &str) {
         emit_live_file(&self.app, path, content, op);
     }
+}
+
+pub fn record_before_file_change(app: &AppHandle, raw_paths: &[&str]) {
+    let Some(state) = app.try_state::<crate::state::AppState>() else {
+        return;
+    };
+    let ws = super::ops_extras::ops_ide::resolve_workspace(&state.paths);
+    let targets: Vec<std::path::PathBuf> = raw_paths
+        .iter()
+        .map(|raw| raw.trim())
+        .filter(|raw| !raw.is_empty())
+        .filter_map(|raw| {
+            let p = std::path::Path::new(raw);
+            let rel = if p.is_absolute() {
+                p.strip_prefix(&ws).ok()?.to_string_lossy().into_owned()
+            } else {
+                raw.to_string()
+            };
+            agentic_core::ide::safe_resolve(&ws, &rel).ok()
+        })
+        .collect();
+    let _ = super::ops_extras::ops_ide::record_ide_checkpoint(&state.paths, &ws, &targets);
 }
 
 pub fn emit_live_file(app: &AppHandle, raw_path: &str, content: Option<&str>, op: &str) {

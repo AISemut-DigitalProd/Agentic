@@ -7,6 +7,11 @@ const MAX_FILE_BYTES: u64 = 512 * 1024;
 const MAX_DEPTH: usize = 6;
 const SKIP_DIRS: &[&str] = &[
     ".git",
+    ".npm",
+    ".cache",
+    ".vite",
+    ".turbo",
+    "coverage",
     "target",
     "node_modules",
     ".next",

@@ -51,6 +51,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn write_file(&mut self, action: &Value) -> ActionOutcome {
         let path = text(action, "path");
         self.checkpoint_before_write(&[path]);
+        self.ui.before_file_change(&[path], "write");
         let content = text(action, "content");
         let agent = self.session_id();
         let out = self.file_output(|files| files.write_file_as(&agent, path, content));
@@ -70,6 +71,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
     pub(super) fn patch_file(&mut self, action: &Value) -> ActionOutcome {
         let path = text(action, "path");
         self.checkpoint_before_write(&[path]);
+        self.ui.before_file_change(&[path], "patch");
         let target = text(action, "target");
         let replacement = text(action, "replacement");
         let agent = self.session_id();
@@ -95,6 +97,7 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
         let from = text(action, "from");
         let to = text(action, "to");
         self.checkpoint_before_write(&[from, to]);
+        self.ui.before_file_change(&[from, to], "organize");
         let overwrite = action["overwrite"].as_bool().unwrap_or(false);
         let out = self.file_output(|files| files.organize_files(op, from, to, overwrite));
         self.ui

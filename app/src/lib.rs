@@ -75,6 +75,9 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            if matches!(event, WindowEvent::CloseRequested { .. }) && window.label() == MAIN_WINDOW {
+                agent_host::ops_extras::ops_ide_terminal::kill_all_sessions();
+            }
             if matches!(
                 event,
                 WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. }
@@ -84,8 +87,13 @@ pub fn run() {
                 let _ = apply_layout(window, mode);
             }
         })
-        .run(tauri::generate_context!())
-        .unwrap_or_else(|error| startup_failure::report_and_exit(&error));
+        .build(tauri::generate_context!())
+        .unwrap_or_else(|error| startup_failure::report_and_exit(&error))
+        .run(|_app, event| {
+            if matches!(event, tauri::RunEvent::Exit) {
+                agent_host::ops_extras::ops_ide_terminal::kill_all_sessions();
+            }
+        });
 }
 
 fn prepare_private_dirs(paths: &AppPaths) {

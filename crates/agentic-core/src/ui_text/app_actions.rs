@@ -45,7 +45,7 @@ pub const OCR_FALLBACK_LOG: &str = "⚠ No vision model configured; reading the 
 pub const OCR_SNAPSHOT_LOG: &str = "👁 OCR snapshot: {shown}";
 pub const WEB_SEARCH_LOG: &str = "🌐 web_search (background): {query}";
 pub const WEB_EXTRACT_LOG: &str = "📄 web_extract (background): {url}";
-pub const FETCH_DONE_LOG: &str = "🌐 Background fetch selesai";
+pub const FETCH_DONE_LOG: &str = "🌐 Background fetch finished";
 pub const WEBMCP_INVALID_ARGS_LOG: &str = "✕ Argumen tool situs tidak valid: {error}";
 pub const MALFORMED_ARGUMENTS_LOG: &str =
     "✕ The model sent broken tool arguments; asked it to resend: {error}";

@@ -83,6 +83,7 @@ pub trait AgentUi {
     fn stream_notice(&self, _text: &str) {}
     fn output(&self, _item: &Value) {}
     fn output_removed(&self, _id: &str) {}
+    fn before_file_change(&self, _paths: &[&str], _op: &str) {}
     fn file_changed(&self, _path: &str, _content: Option<&str>, _op: &str) {}
 }
 

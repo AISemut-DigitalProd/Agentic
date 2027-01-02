@@ -39,6 +39,35 @@ fn ide_fs_diff_and_diagnostics_work() {
     let (_, af) = build_autofix_prompt("broken.py", "def bad(:\n", &py_err.items);
     assert!(af.contains("broken.py"));
     assert_eq!(strip_code_fences("```js\nconst y = 2;\n```"), "const y = 2;");
+    assert_eq!(
+        strip_code_fences("Here is the fix:\n```js\nconst z = 3;\n```\nDone!"),
+        "const z = 3;"
+    );
+}
+
+#[test]
+fn workspace_syntax_check_catches_json_html_jsx_and_passes_clean_react() {
+    use agentic_core::ide::run_workspace_syntax_check;
+    let dir = tempdir().unwrap();
+    let ws = dir.path();
+
+    // Bad JSON, missing HTML script ref, unbalanced JSX brace
+    write_file_text(ws, "package.json", "{ \"name\": \"demo\", }").unwrap();
+    write_file_text(ws, "index.html", "<html><script src=\"missing.js\"></script></html>").unwrap();
+    write_file_text(ws, "src/App.jsx", "export function App() {\n  return (<p>Don't break</p>;\n}\n").unwrap();
+    let bad = run_workspace_syntax_check(ws);
+    assert!(!bad.ok);
+    assert!(bad.items.iter().any(|d| d.file == "package.json"));
+    assert!(bad.items.iter().any(|d| d.file == "index.html"));
+    assert!(bad.items.iter().any(|d| d.file == "src/App.jsx"));
+
+    // Fix all 3 -> passes cleanly
+    write_file_text(ws, "package.json", "{ \"name\": \"demo\" }").unwrap();
+    write_file_text(ws, "index.html", "<html><script type=\"module\" src=\"src/main.jsx\"></script></html>").unwrap();
+    write_file_text(ws, "src/main.jsx", "export const ok = true;\n").unwrap();
+    write_file_text(ws, "src/App.jsx", "export function App() {\n  return <p>Don't break</p>;\n}\n").unwrap();
+    let good = run_workspace_syntax_check(ws);
+    assert!(good.ok, "Expected clean pass, got: {:?}", good.items);
 }
 
 #[test]

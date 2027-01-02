@@ -256,6 +256,8 @@ function ideRenderSidePanel() {
         '<button type="button" id="ide-new-folder" title="New folder">' + ideIcon('folder-plus', 14) + '</button>' +
         '<button type="button" id="ide-ren-file" title="Rename active file">' + ideIcon('pencil', 13) + '</button>' +
         '<button type="button" id="ide-del-file" title="Delete active file">' + ideIcon('trash', 13) + '</button>' +
+        '<button type="button" id="ide-tree-collapse" title="Collapse all folders">' + ideIcon('minimize', 13) + '</button>' +
+        '<button type="button" id="ide-tree-refresh" title="Refresh workspace tree">' + ideIcon('refresh', 13) + '</button>' +
       '</div>' +
     '</div>' +
     '<input class="ide-tree-filter" id="ide-tree-filter" value="' + escHtml(ideState.filter) + '" placeholder="Filter files…" />' +
@@ -318,7 +320,8 @@ function ideRenderPage() {
       '<select class="ide-theme-select" id="ide-theme-select" title="Editor color theme">' + themeOpts + '</select>' +
       '<button type="button" class="ide-btn icon" id="ide-preview-btn" title="Open Browser Preview tab in IDE">' + ideIcon('globe', 14) + '</button>' +
       '<button type="button" class="ide-btn icon" id="ide-palette-btn" title="Command Palette (⌘⇧P)">' + ideIcon('command', 14) + '</button>' +
-      '<button type="button" class="ide-btn" id="ide-check-btn" title="Run diagnostics">' + ideIcon('check', 13) + '<span>Check</span></button>' +
+      '<button type="button" class="ide-btn" id="ide-run-btn" title="Run project in integrated terminal">' + ideIcon('play', 12) + '<span>Run</span></button>' +
+      '<button type="button" class="ide-btn" id="ide-check-btn" title="Run workspace diagnostics">' + ideIcon('check', 13) + '<span>Check</span></button>' +
       '<button type="button" class="ide-btn' + (ideState.fimAuto ? ' on' : '') + '" id="ide-fim-toggle" title="Toggle AI Tab Autocomplete">' + ideIcon('sparkles', 13) + '<span>FIM</span></button>' +
       '<button type="button" class="ide-btn primary" id="ide-save-btn" title="Save active file (⌘S)">' + ideIcon('save', 13) + '<span>Save</span></button>' +
       '<span class="ide-bar-sep"></span>' +
@@ -344,7 +347,7 @@ function ideRenderPage() {
       '<button type="button" class="ide-st-btn" id="ide-st-diag" title="Open Problems">' + ideIcon('alert', 12) + '<span>' + ideState.diagnostics.length + '</span></button>' +
       '<span class="ide-st-spacer"></span>' +
       '<button type="button" class="ide-st-btn theme" id="ide-st-theme" title="Click to cycle editor color theme">' + ideIcon('palette', 12) + '<span>' + escHtml(themeMeta.label) + '</span></button>' +
-      '<span class="ide-st-item" id="ide-status-cursor">Ln ' + ideState.cursorLine + ', Col ' + ideState.cursorCol + '</span>' +
+      '<button type="button" class="ide-st-btn" id="ide-status-cursor" title="Go to Line (⌘G)">Ln ' + ideState.cursorLine + ', Col ' + ideState.cursorCol + '</button>' +
       '<span class="ide-st-item">' + escHtml(ideLangLabel(active?.language || 'text')) + '</span>' +
       '<span class="ide-st-item">UTF-8</span>' +
       '<span class="ide-st-item">' + escHtml(ideState.fastModel || 'Auto') + '</span>' +
@@ -384,11 +387,79 @@ function ideRenderPage() {
     },
     rejectProposal() { ideState.proposal = null; ideRenderPage(); },
     runAutoFix() {
-      const t = ideState.tabs.find(x => x.path === ideState.activePath);
-      if (!t || !ideState.diagnostics.length) return;
+      if (!ideState.diagnostics.length) return;
+      let t = ideState.tabs.find(x => x.path === ideState.activePath && x.kind !== 'preview');
+      const diagForActive = t && ideState.diagnostics.some(d => d.file === t.path);
+      if (!t || !diagForActive) {
+        const firstErr = ideState.diagnostics.find(d => d.severity === 'error' && d.file) || ideState.diagnostics.find(d => d.file);
+        if (firstErr && firstErr.file) {
+          actions.openFile(firstErr.file, firstErr.line);
+          ideState.notice = 'Opened ' + firstErr.file + ' — click AI Auto-Fix again once loaded.';
+          return ideRenderPage();
+        }
+        ideState.error = 'Open a code file with diagnostics first.';
+        return ideRenderPage();
+      }
       ideState.busy = true; ideState.notice = 'Generating Diagnostic Auto-Fix...';
       ideRenderPage();
       ideSend({ op: 'ideAutoFix', path: t.path, content: t.content, diagnostics: ideState.diagnostics });
+    },
+    goToLine() {
+      const t = ideState.tabs.find(x => x.path === ideState.activePath && x.kind !== 'preview');
+      if (!t) {
+        ideState.error = 'Open a file first to jump to a line.';
+        return ideRenderPage();
+      }
+      idePromptModal({
+        title: 'Go to Line',
+        desc: 'Enter line number in ' + t.path,
+        value: String(ideState.cursorLine || 1),
+        placeholder: '1',
+        okLabel: 'Jump',
+        onSubmit(raw) {
+          const line = Math.max(1, parseInt(raw, 10) || 1);
+          ideState.pendingLine = line;
+          ideRenderPage();
+        }
+      });
+    },
+    collapseAll() {
+      const set = new Set();
+      (ideState.tree || []).forEach(n => { if (n.is_dir) set.add(n.path); });
+      ideState.collapsedDirs = set;
+      ideRenderPage();
+    },
+    runProject() {
+      if (ideState.termRunning) {
+        ideState.drawerOpen = true;
+        ideState.drawerTab = 'terminal';
+        ideState.notice = 'Terminal is busy. Stop the running command first (Ctrl+C).';
+        return ideRenderPage();
+      }
+      const names = new Set((ideState.tree || []).map(n => n.path));
+      let cmd = '';
+      if (names.has('package.json')) cmd = 'npm run dev';
+      else if (names.has('Cargo.toml')) cmd = 'cargo run';
+      else if (names.has('main.py')) cmd = 'python3 main.py';
+      else if (names.has('app.py')) cmd = 'python3 app.py';
+      else if (names.has('index.html')) cmd = 'python3 -m http.server 5173';
+      ideState.drawerOpen = true;
+      ideState.drawerTab = 'terminal';
+      if (!cmd) {
+        ideState.notice = 'Type a run command in the terminal below.';
+        ideRenderPage();
+        return document.getElementById('ide-term-cmd')?.focus();
+      }
+      if (!Array.isArray(ideState.termHistory)) ideState.termHistory = [];
+      if (ideState.termHistory[ideState.termHistory.length - 1] !== cmd) ideState.termHistory.push(cmd);
+      ideState.termHistIdx = -1;
+      ideState.termLastCmd = cmd;
+      ideState.termStartedAt = Date.now();
+      ideState.termRunning = true;
+      ideTermAppend(ideState, { kind: 'cmd', prompt: ideTermShortCwd(ideState), text: cmd, status: 'running' });
+      ideRenderPage();
+      document.getElementById('ide-term-cmd')?.focus();
+      ideSend({ op: 'ideTermExec', command: cmd });
     }
   };
 
@@ -431,10 +502,12 @@ function ideRenderPage() {
     });
   });
   host.querySelector('#ide-palette-btn')?.addEventListener('click', () => ideOpenCommandPalette(actions));
+  host.querySelector('#ide-run-btn')?.addEventListener('click', actions.runProject);
   host.querySelector('#ide-check-btn')?.addEventListener('click', () => {
-    ideState.notice = 'Running diagnostics...'; ideState.drawerOpen = true; ideState.drawerTab = 'problems'; ideRenderPage();
-    ideSend({ op: 'ideDiagnostics', path: ideState.activePath });
+    ideState.notice = 'Running workspace diagnostics...'; ideState.drawerOpen = true; ideState.drawerTab = 'problems'; ideRenderPage();
+    ideSend({ op: 'ideDiagnostics', path: '' });
   });
+  host.querySelector('#ide-status-cursor')?.addEventListener('click', actions.goToLine);
   host.querySelector('#ide-fim-toggle')?.addEventListener('click', () => { ideCancelFim(ideState); ideState.fimAuto = !ideState.fimAuto; ideRenderPage(); });
   host.querySelector('#ide-save-btn')?.addEventListener('click', actions.saveActive);
   host.querySelector('#ide-ai-toggle')?.addEventListener('click', () => ideToggleChat());
@@ -502,6 +575,8 @@ function ideRenderPage() {
     });
   });
 
+  host.querySelector('#ide-tree-collapse')?.addEventListener('click', actions.collapseAll);
+  host.querySelector('#ide-tree-refresh')?.addEventListener('click', () => ideSend({ op: 'idePage' }));
   host.querySelector('#ide-search-form')?.addEventListener('submit', e => {
     e.preventDefault();
     ideState.searchQuery = host.querySelector('#ide-search-input')?.value.trim() || '';
@@ -563,6 +638,7 @@ document.addEventListener('keydown', ev => {
   else if (k === 'b') { ev.preventDefault(); ideState.sidebarOpen = !ideState.sidebarOpen; ideRenderPage(); }
   else if (k === 'j') { ev.preventDefault(); ideState.drawerOpen = !ideState.drawerOpen; ideRenderPage(); }
   else if (k === '\\') { ev.preventDefault(); document.body.classList.contains('ide-full') ? ideExitFullMode() : ideEnterFullMode(); }
+  else if (k === 'g') { ev.preventDefault(); IDE_PAGE.__actions?.goToLine?.(); }
   else if (k === 'p') { ev.preventDefault(); ideState.sidebarOpen = true; ideState.activity = 'symbols'; ideSend({ op: 'ideSymbols', query: ideState.symQuery || '' }); ideRenderPage(); setTimeout(() => document.getElementById('ide-sym-input')?.focus(), 20); }
 });
 
@@ -758,7 +834,19 @@ window.ideTerminalResult = p => {
   ideState.drawerOpen = true; ideState.drawerTab = 'terminal'; ideRenderPage();
   document.getElementById('ide-term-cmd')?.focus();
 };
-window.ideRolledBack = p => { if (p.workspace === ideState.workspace && p.ok && ideState.activePath) ideSend({ op: 'ideReadFile', path: ideState.activePath }); };
+window.ideRolledBack = p => {
+  if (p.workspace !== ideState.workspace || !p.ok) return;
+  const removed = Array.isArray(p.removed) ? p.removed : [];
+  if (removed.length) {
+    ideState.tabs = ideState.tabs.filter(t => t.kind === 'preview' || !removed.some(r => r === t.path || r.endsWith('/' + t.path)));
+    if (ideState.activePath && !ideState.tabs.some(t => t.path === ideState.activePath)) {
+      ideSelectTab(ideState, ideState.tabs[0]?.path || '');
+    }
+  }
+  const activeTab = ideState.tabs.find(t => t.path === ideState.activePath && t.kind !== 'preview');
+  if (activeTab) ideSend({ op: 'ideReadFile', path: activeTab.path });
+  else ideRenderPage();
+};
 window.ideSymbolsResult = p => {
   if (p.workspace !== ideState.workspace) return;
   const old = document.getElementById('ide-sym-input');

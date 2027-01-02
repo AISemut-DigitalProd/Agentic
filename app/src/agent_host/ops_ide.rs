@@ -41,12 +41,28 @@ pub(super) fn sync_runtime_workspace(app: &AppHandle, dir: &PathBuf) {
     }
 }
 
-fn ide_shadow(paths: &AppPaths, workspace: &PathBuf) -> ShadowCheckpoints {
+pub(super) fn ide_shadow(paths: &AppPaths, workspace: &PathBuf) -> ShadowCheckpoints {
     use std::hash::{DefaultHasher, Hash, Hasher};
     let mut hash = DefaultHasher::new();
     workspace.hash(&mut hash);
     let dir = paths.shadow_dir().join("ide").join(format!("{:016x}", hash.finish()));
     ShadowCheckpoints::new(dir, workspace.clone(), Box::new(CliGit))
+}
+
+pub(crate) fn record_ide_checkpoint(
+    paths: &AppPaths,
+    workspace: &PathBuf,
+    target_paths: &[PathBuf],
+) -> Option<u32> {
+    if target_paths.is_empty() {
+        return None;
+    }
+    let shadow = ide_shadow(paths, workspace);
+    let step = shadow.next_checkpoint_step(IDE_RUN_ID);
+    shadow
+        .checkpoint_before_step(IDE_RUN_ID, step, target_paths)
+        .ok()
+        .map(|_| step)
 }
 
 pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
@@ -62,7 +78,7 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
     true
 }
 
-pub(super) fn emit_page(app: &AppHandle, notice: Option<String>, error: Option<String>) {
+pub(crate) fn emit_page(app: &AppHandle, notice: Option<String>, error: Option<String>) {
     let paths = app.state::<AppState>().paths.clone();
     let workspace = resolve_workspace(&paths);
     let ws_str = workspace.to_string_lossy().into_owned();
@@ -72,7 +88,7 @@ pub(super) fn emit_page(app: &AppHandle, notice: Option<String>, error: Option<S
         .checkpointed_steps(IDE_RUN_ID)
         .into_iter()
         .rev()
-        .take(15)
+        .take(30)
         .map(|c| {
             let files: Vec<String> = c.files.iter().map(|f| f.path.to_string_lossy().into_owned()).collect();
             json!({ "step": c.step, "files": files })
@@ -178,7 +194,13 @@ fn rollback(app: &AppHandle, payload: &Value) {
     match shadow.rollback_to_step(IDE_RUN_ID, target) {
         Ok(report) => {
             let count = report.restored.len() + report.removed.len();
-            emit(app, "ideRolledBack", json!({ "ok": true, "workspace": ws, "step": target, "restored": report.restored }));
+            emit(app, "ideRolledBack", json!({
+                "ok": true,
+                "workspace": ws,
+                "step": target,
+                "restored": report.restored,
+                "removed": report.removed,
+            }));
             emit_page(app, Some(format!("Shadow rolled back to step #{target} ({count} file(s)).")), None);
         }
         Err(err) => emit_page(app, None, Some(format!("Rollback failed: {err}"))),

@@ -69,7 +69,7 @@ pub const OFFLINE_LOG: &str =
     "🐍 execute_python: error (sandbox offline — gunakan web_extract/web_search)";
 pub const MODULE_LOG: &str =
     "🐍 execute_python: error (modul tidak tersedia — gunakan stdlib/render_openui/render_html)";
-pub const EVIDENCE_GATE_LOG: &str = "🔎 Verify gate: minta bukti nyata sebelum selesai.";
+pub const EVIDENCE_GATE_LOG: &str = "🔎 Verify gate: requesting real evidence before finishing.";
 pub const MILESTONE_GATE_LOG: &str = "🔎 Verify gate: unfinished milestones detected before done.";
 pub const SKILL_INSTALL_LOG: &str = "⬇ Skill '{name}' terpasang ({path})";
 pub const SKILL_INSTALL_FAILED_LOG: &str = "✕ Failed to install skill '{name}': {error}";

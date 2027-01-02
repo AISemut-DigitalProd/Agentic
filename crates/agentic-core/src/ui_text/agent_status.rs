@@ -17,9 +17,9 @@ pub const WAITING_PERMISSION_STATUS: &str = "Waiting for permission";
 pub const WAITING_REPLY_STATUS: &str = "Waiting for your reply";
 pub const OAUTH_WAIT_STATUS: &str = "Waiting for MCP OAuth";
 pub const EMPTY_BUDGET_STOP_STATUS: &str =
-    "Berhenti: model terus membalas kosong dan anggaran retry habis";
+    "Stopped: model kept returning empty replies and retry budget ran out";
 pub const EMPTY_NO_FALLBACK_STATUS: &str =
-    "Berhenti: model membalas kosong dan tidak ada model cadangan";
+    "Stopped: model returned an empty reply and no fallback model is available";
 pub const STATUS_JOB_STEP: &str = "Job #{cycle} · Step {step}/{total}";
 pub const STATUS_STEP: &str = "Step {step}/{total}";
 pub const STATUS_JOB_RUNNING: &str = "Job #{cycle} · Running";

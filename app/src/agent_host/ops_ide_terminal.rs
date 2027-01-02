@@ -302,6 +302,23 @@ fn reset(app: &AppHandle, payload: &Value) {
     }));
 }
 
+pub fn kill_all_sessions() {
+    let pids: Vec<u32> = {
+        let mut map = sessions().lock().unwrap_or_else(|e| e.into_inner());
+        let mut out = Vec::new();
+        for s in map.values_mut() {
+            s.generation += 1;
+            if let Some(pid) = s.running_pid.take() {
+                out.push(pid);
+            }
+        }
+        out
+    };
+    for pid in pids {
+        send_kill_group(pid);
+    }
+}
+
 #[cfg(unix)]
 fn send_kill_group(pid: u32) {
     unsafe {
