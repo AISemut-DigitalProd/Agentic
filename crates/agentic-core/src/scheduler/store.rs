@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use super::clock::ClockPort;
 use super::expr::{Schedule, parse_schedule};
-use super::job::{ScheduledJob, WorkflowStep, next_job_id};
+use super::job::{ScheduledJob, WorkflowEdge, WorkflowStep, next_job_id};
 use crate::estop::EmergencyStop;
 use crate::settings::write_private;
 
@@ -76,10 +76,12 @@ impl Scheduler {
         start_url: &str,
         prompt: &str,
         workflow: Vec<WorkflowStep>,
+        edges: Vec<WorkflowEdge>,
     ) -> Result<ScheduledJob, String> {
         let schedule = parse_schedule(expr)?;
         let prompt = prompt.trim();
         let workflow = normalize_steps(workflow);
+        let edges = normalize_edges(&workflow, edges);
         if prompt.is_empty() && workflow.is_empty() {
             return Err(EMPTY_TASK_ERROR.into());
         }
@@ -91,6 +93,7 @@ impl Scheduler {
             start_url: start_url.trim().to_string(),
             prompt: prompt.to_string(),
             workflow,
+            edges,
             enabled: true,
             last_run_at: 0,
             next_run_at: schedule.next_after(self.now_unix(), self.clock.utc_offset_secs()),
@@ -109,10 +112,12 @@ impl Scheduler {
         start_url: &str,
         prompt: &str,
         workflow: Vec<WorkflowStep>,
+        edges: Vec<WorkflowEdge>,
     ) -> Result<ScheduledJob, String> {
         let schedule = parse_schedule(expr)?;
         let prompt = prompt.trim();
         let workflow = normalize_steps(workflow);
+        let edges = normalize_edges(&workflow, edges);
         if prompt.is_empty() && workflow.is_empty() {
             return Err(EMPTY_TASK_ERROR.into());
         }
@@ -125,6 +130,7 @@ impl Scheduler {
         job.start_url = start_url.trim().to_string();
         job.prompt = prompt.to_string();
         job.workflow = workflow;
+        job.edges = edges;
         if job.enabled {
             job.next_run_at = schedule.next_after(self.now_unix(), self.clock.utc_offset_secs());
         }
@@ -186,12 +192,64 @@ impl Scheduler {
 fn normalize_steps(steps: Vec<WorkflowStep>) -> Vec<WorkflowStep> {
     steps
         .into_iter()
-        .map(|s| WorkflowStep {
+        .enumerate()
+        .map(|(idx, s)| WorkflowStep {
+            id: if s.id.trim().is_empty() {
+                format!("n{}", idx + 1)
+            } else {
+                s.id.trim().to_string()
+            },
             action: s.action.trim().to_string(),
+            label: s.label.trim().to_string(),
             target: s.target.trim().to_string(),
             value: s.value.trim().to_string(),
             note: s.note.trim().to_string(),
+            x: s.x,
+            y: s.y,
         })
-        .filter(|s| !s.action.is_empty() && (!s.target.is_empty() || !s.value.is_empty() || !s.note.is_empty()))
+        .filter(|s| {
+            !s.action.is_empty()
+                && (s.action == "pause_user"
+                    || s.action == "notify"
+                    || !s.label.is_empty()
+                    || !s.target.is_empty()
+                    || !s.value.is_empty()
+                    || !s.note.is_empty())
+        })
+        .collect()
+}
+
+fn normalize_edges(steps: &[WorkflowStep], edges: Vec<WorkflowEdge>) -> Vec<WorkflowEdge> {
+    let valid_ids: std::collections::HashSet<&str> =
+        steps.iter().map(|s| s.id.as_str()).collect();
+    edges
+        .into_iter()
+        .enumerate()
+        .filter_map(|(i, e)| {
+            let from = e.from.trim().to_string();
+            let to = e.to.trim().to_string();
+            if from.is_empty()
+                || to.is_empty()
+                || from == to
+                || !valid_ids.contains(from.as_str())
+                || !valid_ids.contains(to.as_str())
+            {
+                return None;
+            }
+            let branch = match e.branch.trim() {
+                "true" | "false" | "error" => e.branch.trim().to_string(),
+                _ => "next".to_string(),
+            };
+            Some(WorkflowEdge {
+                id: if e.id.trim().is_empty() {
+                    format!("e{}", i + 1)
+                } else {
+                    e.id.trim().to_string()
+                },
+                from,
+                to,
+                branch,
+            })
+        })
         .collect()
 }

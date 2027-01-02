@@ -20,6 +20,8 @@ const PAGES_MANIFEST = [
   'hot_bookmarks',
   'automation_common',
   'goals_board',
+  'schedules_live',
+  'schedules_canvas',
   'schedules',
   'watch_pages',
   'pages_rollback',

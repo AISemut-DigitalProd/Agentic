@@ -7,11 +7,23 @@ function escHtml(s) {
 }
 
 const AGENT_EVENT_HANDLERS = {
-  agentLog: payload => window.agentLog(payload),
+  agentLog: payload => {
+    window.agentLog(payload);
+    if (window.__wfLive) window.__wfLive.ingestText(payload);
+  },
   agentUsage: payload => window.agentUsage(payload),
-  agentStatus: payload => window.agentStatus(payload),
-  agentStream: payload => window.agentStream(payload?.think, payload?.content),
-  agentHydrate: payload => window.agentHydrate(payload),
+  agentStatus: payload => {
+    window.agentStatus(payload);
+    if (window.__wfLive) window.__wfLive.ingestText(payload);
+  },
+  agentStream: payload => {
+    window.agentStream(payload?.think, payload?.content);
+    if (window.__wfLive && payload?.content) window.__wfLive.ingestText(payload.content);
+  },
+  agentHydrate: payload => {
+    window.agentHydrate(payload);
+    if (window.__wfLive) window.__wfLive.onHydrate(payload);
+  },
   agentOutput: payload => window.agentOutput(payload),
   agentOutputRemove: payload => window.agentOutputRemove(payload),
   agentModels: payload => window.agentModels(payload),

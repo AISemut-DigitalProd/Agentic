@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use agentic_core::scheduler::{
     ClockPort, EMPTY_PROMPT_ERROR, FixedOffsetClock, SCHEDULE_FORMAT_ERROR, Schedule, Scheduler,
-    UtcClock, WorkflowStep, parse_schedule,
+    UtcClock, WorkflowEdge, WorkflowStep, parse_schedule,
 };
 use fake_clock::FakeClock;
 use tempfile::TempDir;
@@ -167,23 +167,42 @@ fn workflow_jobs_persist_update_and_compile_ordered_steps() {
     let jobs = scheduler(&dir, &clock);
     let steps = vec![
         WorkflowStep {
+            id: "n1".into(),
             action: "open_url".into(),
+            label: "Open Portal".into(),
             target: "https://portal.example.com".into(),
-            value: String::new(),
-            note: String::new(),
+            ..Default::default()
         },
         WorkflowStep {
+            id: "n2".into(),
+            action: "condition".into(),
+            label: "Logged in?".into(),
+            target: "Dashboard visible".into(),
+            ..Default::default()
+        },
+        WorkflowStep {
+            id: "n3".into(),
             action: "sso_login".into(),
+            label: "SSO Login".into(),
             target: "Sign in with SSO".into(),
             value: "reuse-session".into(),
             note: "Ask user if OTP appears".into(),
+            ..Default::default()
         },
         WorkflowStep {
+            id: "n4".into(),
             action: "fill".into(),
+            label: "Fill Reason".into(),
             target: "Reason".into(),
             value: "Daily check-in".into(),
-            note: String::new(),
+            ..Default::default()
         },
+    ];
+    let edges = vec![
+        WorkflowEdge { id: "e1".into(), from: "n1".into(), to: "n2".into(), branch: "next".into() },
+        WorkflowEdge { id: "e2".into(), from: "n2".into(), to: "n4".into(), branch: "true".into() },
+        WorkflowEdge { id: "e3".into(), from: "n2".into(), to: "n3".into(), branch: "false".into() },
+        WorkflowEdge { id: "e4".into(), from: "n3".into(), to: "n4".into(), branch: "next".into() },
     ];
     let created = jobs
         .add_with_workflow(
@@ -192,14 +211,19 @@ fn workflow_jobs_persist_update_and_compile_ordered_steps() {
             "https://portal.example.com",
             "",
             steps,
+            edges,
         )
         .unwrap();
-    assert_eq!(created.workflow.len(), 3);
+    assert_eq!(created.workflow.len(), 4);
+    assert_eq!(created.edges.len(), 4);
     let compiled = created.compile_agent_prompt();
     assert!(compiled.contains("Daily SSO Form"));
+    assert!(compiled.contains("if TRUE -> [n4: Fill Reason]"));
+    assert!(compiled.contains("if FALSE -> [n3: SSO Login]"));
     assert!(compiled.contains("[SSO Login]"));
     assert!(compiled.contains("Reuse existing signed-in browser sessions"));
-    assert!(compiled.contains("[Fill field] | target: Reason | value: Daily check-in"));
+    assert!(compiled.contains("[WF:<nodeId>:running]"));
+    assert!(compiled.contains("[Fill field] | label: Fill Reason | target: Reason | value: Daily check-in"));
 
     let updated = jobs
         .update_job(
@@ -209,9 +233,11 @@ fn workflow_jobs_persist_update_and_compile_ordered_steps() {
             "https://portal.example.com/form",
             "Confirm receipt message.",
             created.workflow.clone(),
+            created.edges.clone(),
         )
         .unwrap();
     assert_eq!(updated.name, "Updated SSO Form");
     assert_eq!(updated.expr, "daily:07:45");
+    assert_eq!(updated.edges.len(), 4);
     assert!(updated.compile_agent_prompt().contains("Confirm receipt message."));
 }

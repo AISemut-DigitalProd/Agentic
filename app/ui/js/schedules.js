@@ -11,30 +11,59 @@ const SCHED_FREQUENCIES = [
 ];
 const SCHED_ACTIONS = [
   { value: 'open_url', label: 'Open URL', t: 'https://portal.example.com', v: 'Wait until page loads (optional)' },
+  { value: 'condition', label: 'IF / Condition', t: 'e.g. Already logged into dashboard?', v: 'Expected text / element clue' },
   { value: 'sso_login', label: 'SSO Login', t: 'SSO URL or Login button label', v: 'reuse-session (do not put passwords)' },
+  { value: 'pause_user', label: 'Pause & Ask User', t: 'OTP / MFA / CAPTCHA check', v: 'Message to show user' },
   { value: 'click', label: 'Click menu / button', t: 'Menu or button text / selector', v: 'Optional exact match' },
   { value: 'fill', label: 'Fill form field', t: 'Field label / name / selector', v: 'Value to type' },
   { value: 'select', label: 'Select dropdown', t: 'Dropdown label / selector', v: 'Option text to choose' },
   { value: 'wait', label: 'Wait / Delay', t: 'Text or element to wait for', v: 'Seconds (e.g. 5)' },
   { value: 'press', label: 'Press key', t: 'Target input (optional)', v: 'Enter, Tab, Escape…' },
   { value: 'assert_text', label: 'Verify result', t: 'Success text expected on page', v: 'Optional check note' },
+  { value: 'notify', label: 'Notify / Done', t: 'Summary title', v: 'Report message' },
   { value: 'prompt', label: 'Custom instruction', t: 'Section or context (optional)', v: 'Detailed step instruction' }
 ];
 const SCHED_ACTION_MAP = Object.fromEntries(SCHED_ACTIONS.map(a => [a.value, a]));
-const SCHED_TPL_SSO = [
-  { action: 'open_url', target: 'https://sso.example.com', value: '', note: 'Start at login or dashboard URL' },
-  { action: 'sso_login', target: 'Login with SSO', value: 'reuse-session', note: 'Skip if already logged in; ask me if OTP/MFA or CAPTCHA appears' },
-  { action: 'click', target: 'Menu → Target Page', value: '', note: 'Navigate through required submenus' },
-  { action: 'fill', target: 'Form field name', value: 'Value to submit', note: 'Check field label carefully before typing' },
-  { action: 'click', target: 'Submit', value: '', note: 'Ask confirmation first if irreversible' },
-  { action: 'assert_text', target: 'Success', value: '', note: 'Confirm submission succeeded and report back' }
-];
-const SCHED_TPL_FORM = [
-  { action: 'open_url', target: 'https://example.com/form', value: '', note: '' },
-  { action: 'fill', target: 'Field label', value: 'Input value', note: '' },
-  { action: 'click', target: 'Submit', value: '', note: '' },
-  { action: 'assert_text', target: 'Thank you', value: '', note: 'Report confirmation message' }
-];
+const SCHED_TPL_SSO = {
+  nodes: [
+    { id: 'n1', action: 'open_url', label: 'Open Portal', target: 'https://sso.example.com', value: '', note: 'Start at login or dashboard URL' },
+    { id: 'n2', action: 'condition', label: 'Session Valid?', target: 'Already logged in / dashboard visible', value: '', note: 'Branch TRUE skips login' },
+    { id: 'n3', action: 'sso_login', label: 'SSO Login', target: 'Sign in with SSO', value: 'reuse-session', note: 'Reuse active session; never hardcode passwords' },
+    { id: 'n4', action: 'condition', label: 'OTP / CAPTCHA?', target: 'MFA prompt, password, or CAPTCHA shown', value: '', note: 'Stop automatically if security check appears' },
+    { id: 'n5', action: 'pause_user', label: 'Ask User', target: 'Complete OTP / Login', value: 'Please complete login in the browser then resume.', note: '' },
+    { id: 'n6', action: 'click', label: 'Open Menu', target: 'Menu → Target Form', value: '', note: 'Click required submenus' },
+    { id: 'n7', action: 'fill', label: 'Fill Form', target: 'Form field name', value: 'Value to submit', note: 'Double-check label before typing' },
+    { id: 'n8', action: 'click', label: 'Submit', target: 'Submit', value: '', note: 'Ask confirmation if irreversible' },
+    { id: 'n9', action: 'assert_text', label: 'Verify Success', target: 'Success', value: '', note: 'Confirm submission receipt' },
+    { id: 'n10', action: 'notify', label: 'Report Done', target: 'Summary', value: 'Form submitted successfully.', note: '' }
+  ],
+  edges: [
+    { id: 'e1', from: 'n1', to: 'n2', branch: 'next' },
+    { id: 'e2', from: 'n2', to: 'n6', branch: 'true' },
+    { id: 'e3', from: 'n2', to: 'n3', branch: 'false' },
+    { id: 'e4', from: 'n3', to: 'n4', branch: 'next' },
+    { id: 'e5', from: 'n4', to: 'n5', branch: 'true' },
+    { id: 'e6', from: 'n4', to: 'n6', branch: 'false' },
+    { id: 'e7', from: 'n5', to: 'n6', branch: 'next' },
+    { id: 'e8', from: 'n6', to: 'n7', branch: 'next' },
+    { id: 'e9', from: 'n7', to: 'n8', branch: 'next' },
+    { id: 'e10', from: 'n8', to: 'n9', branch: 'next' },
+    { id: 'e11', from: 'n9', to: 'n10', branch: 'next' }
+  ]
+};
+const SCHED_TPL_FORM = {
+  nodes: [
+    { id: 'n1', action: 'open_url', label: 'Open Form', target: 'https://example.com/form', value: '', note: '' },
+    { id: 'n2', action: 'fill', label: 'Fill Field', target: 'Field label', value: 'Input value', note: '' },
+    { id: 'n3', action: 'click', label: 'Submit', target: 'Submit', value: '', note: '' },
+    { id: 'n4', action: 'assert_text', label: 'Verify', target: 'Thank you', value: '', note: 'Report confirmation message' }
+  ],
+  edges: [
+    { id: 'e1', from: 'n1', to: 'n2', branch: 'next' },
+    { id: 'e2', from: 'n2', to: 'n3', branch: 'next' },
+    { id: 'e3', from: 'n3', to: 'n4', branch: 'next' }
+  ]
+};
 
 const SCHED_PAGE = {
   name: 'schedules',
@@ -49,6 +78,7 @@ const SCHED_PAGE = {
   formOpen: false,
   editingId: null,
   draft: null,
+  viewMode: 'canvas',
   expanded: new Set(),
   setup(view) {
     this.view = view;
@@ -71,17 +101,20 @@ const SCHED_PAGE = {
   startNew() {
     this.editingId = null;
     this.formOpen = true;
+    this.viewMode = 'canvas';
     this.draft = {
       name: '', startUrl: '', prompt: '', frequency: 'weekly',
       interval: 30, time: '09:00', times: '08:30', days: ['mon', 'tue', 'wed', 'thu', 'fri'],
-      workflow: []
+      workflow: [], edges: []
     };
   },
   startEdit(job) {
     const parsed = schedParseExpr(job.expr);
     this.editingId = job.id;
     this.formOpen = true;
+    this.viewMode = 'canvas';
     this.draft = {
+      jobId: job.id,
       name: job.name || '',
       startUrl: job.startUrl || '',
       prompt: job.prompt || '',
@@ -90,12 +123,17 @@ const SCHED_PAGE = {
       time: parsed.time,
       times: parsed.times,
       days: parsed.days,
-      workflow: (Array.isArray(job.workflow) ? job.workflow : []).map(s => ({
+      workflow: (Array.isArray(job.workflow) ? job.workflow : []).map((s, i) => ({
+        id: s.id || ('n' + (i + 1)),
         action: s.action || 'click',
+        label: s.label || '',
         target: s.target || '',
         value: s.value || '',
-        note: s.note || ''
-      }))
+        note: s.note || '',
+        x: typeof s.x === 'number' ? s.x : undefined,
+        y: typeof s.y === 'number' ? s.y : undefined
+      })),
+      edges: (Array.isArray(job.edges) ? job.edges : []).map(e => ({ ...e }))
     };
     this.render();
     this.view.body.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -234,23 +272,49 @@ function schedFormCard(d, isEdit) {
   syncFreq();
 
   const wfHead = pgEl('div', 'wf-head');
-  const wfTitle = pgEl('div', 'pg-card-title', 'Workflow steps');
+  const wfTitle = pgEl('div', 'pg-card-title', 'Visual Workflow');
   const wfBtns = pgEl('div', 'pg-actions');
   const wfList = pgEl('div', 'wf-list');
-  const drawSteps = () => {
-    if (!d.workflow.length) {
-      wfList.replaceChildren(pgEl('div', 'pg-hint', 'Optional: add step-by-step instructions (open URL → SSO login → click menu → fill form → verify), or use a template above.'));
+  const applyTemplate = tpl => {
+    d.workflow = tpl.nodes.map(s => ({ ...s }));
+    d.edges = tpl.edges.map(e => ({ ...e }));
+    if (typeof wfcAutoLayout === 'function') wfcAutoLayout(d);
+    d.selectedNodeId = null;
+    drawWorkflow();
+  };
+  const modeToggle = pgButton(SCHED_PAGE.viewMode === 'canvas' ? 'List view' : 'Flow canvas', 'ghost small', () => {
+    SCHED_PAGE.viewMode = SCHED_PAGE.viewMode === 'canvas' ? 'list' : 'canvas';
+    pgButtonContent(modeToggle, SCHED_PAGE.viewMode === 'canvas' ? 'List view' : 'Flow canvas');
+    drawWorkflow();
+  });
+  const drawWorkflow = () => {
+    if (SCHED_PAGE.viewMode === 'canvas' && typeof wfcBuildCanvasWidget === 'function') {
+      wfList.replaceChildren(wfcBuildCanvasWidget(d));
       return;
     }
-    wfList.replaceChildren(...d.workflow.map((step, idx) => schedStepEditor(d, step, idx, drawSteps)));
+    if (!d.workflow.length) {
+      wfList.replaceChildren(pgEl('div', 'pg-hint', 'Load a branching SSO + Menu + Form template above or add nodes in Flow Canvas.'));
+      return;
+    }
+    wfList.replaceChildren(...d.workflow.map((step, idx) => schedStepEditor(d, step, idx, drawWorkflow)));
   };
   wfBtns.append(
-    pgButton('SSO + Menu + Form', 'secondary small', () => { d.workflow = SCHED_TPL_SSO.map(s => ({ ...s })); drawSteps(); }),
-    pgButton('Simple Form', 'secondary small', () => { d.workflow = SCHED_TPL_FORM.map(s => ({ ...s })); drawSteps(); }),
-    pgButton('Add step', 'primary small', () => { d.workflow.push({ action: 'click', target: '', value: '', note: '' }); drawSteps(); }, 'plus')
+    pgButton('SSO + Menu + Form', 'secondary small', () => applyTemplate(SCHED_TPL_SSO)),
+    pgButton('Simple Form', 'secondary small', () => applyTemplate(SCHED_TPL_FORM)),
+    modeToggle,
+    pgButton('Add step', 'primary small', () => {
+      const id = typeof wfcNextNodeId === 'function' ? wfcNextNodeId(d) : ('n' + (d.workflow.length + 1));
+      const prev = d.workflow[d.workflow.length - 1];
+      d.workflow.push({ id, action: 'click', label: '', target: '', value: '', note: '' });
+      if (prev && typeof wfcNextEdgeId === 'function') {
+        d.edges.push({ id: wfcNextEdgeId(d), from: prev.id, to: id, branch: prev.action === 'condition' ? 'true' : 'next' });
+      }
+      if (typeof wfcAutoLayout === 'function') wfcAutoLayout(d);
+      drawWorkflow();
+    }, 'plus')
   );
   wfHead.append(wfTitle, wfBtns);
-  drawSteps();
+  drawWorkflow();
 
   const promptIn = autoTextarea('Optional extra instructions or fallback notes for the agent…');
   promptIn.value = d.prompt;
@@ -263,7 +327,7 @@ function schedFormCard(d, isEdit) {
         return pgToast('Select at least one day and one time (HH:MM).', 'danger');
       }
       if (!d.prompt.trim() && !d.workflow.length) {
-        return pgToast('Enter a prompt or add at least one workflow step.', 'danger');
+        return pgToast('Enter a prompt or add at least one workflow node.', 'danger');
       }
       const payload = {
         op: isEdit ? 'schedUpdate' : 'schedAdd',
@@ -271,12 +335,14 @@ function schedFormCard(d, isEdit) {
         name: d.name.trim(),
         startUrl: d.startUrl.trim(),
         prompt: d.prompt.trim(),
-        workflow: d.workflow
+        workflow: d.workflow,
+        edges: d.edges || []
       };
       if (isEdit) payload.id = SCHED_PAGE.editingId;
       send(payload);
     }, 'check'),
     pgButton('Cancel', 'ghost', () => {
+      if (window.__wfcCleanup) window.__wfcCleanup();
       SCHED_PAGE.formOpen = false;
       SCHED_PAGE.editingId = null;
       SCHED_PAGE.render();
@@ -351,7 +417,9 @@ function schedRow(job) {
   ];
   const row = pgRow(title, schedMeta(job), actions, steps.length ? 'layers' : 'clock');
   const titleEl = row.querySelector('.pg-title');
-  if (steps.length) titleEl.after(pgBadge(steps.length + ' step' + (steps.length > 1 ? 's' : ''), 'info'));
+  const edgesCount = Array.isArray(job.edges) ? job.edges.length : 0;
+  if (steps.length) titleEl.after(pgBadge(steps.length + ' node' + (steps.length > 1 ? 's' : '') + (edgesCount ? ' · ' + edgesCount + ' links' : ''), 'info'));
+  if (window.__wfLive?.jobId === job.id && window.__wfLive.running) titleEl.after(pgBadge('● Live', 'ok'));
   if (!job.enabled) titleEl.after(pgBadge('Disabled', 'warn'));
   wrap.append(row);
 
@@ -381,10 +449,18 @@ pgListen('schedules', payload => {
   autoReport(payload);
   if (payload && Array.isArray(payload.jobs)) SCHED_PAGE.jobs = payload.jobs;
   if (payload && payload.ok && !payload.ranId) {
+    if (window.__wfcCleanup) window.__wfcCleanup();
     SCHED_PAGE.formOpen = false;
     SCHED_PAGE.editingId = null;
   }
   if (payload && payload.ranId) {
+    const ranJob = SCHED_PAGE.jobs.find(j => j.id === payload.ranId);
+    if (payload.ranHasWorkflow && ranJob) {
+      if (window.__wfLive) window.__wfLive.reset(ranJob.id, ranJob.workflow || []);
+      pgToast('Live workflow running — watch nodes highlight.', 'ok');
+      SCHED_PAGE.startEdit(ranJob);
+      return;
+    }
     pgToast('Workflow launched in Agent.', 'ok');
     window.plPane('agent');
   }

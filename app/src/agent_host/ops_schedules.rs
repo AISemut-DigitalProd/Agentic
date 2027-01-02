@@ -1,4 +1,4 @@
-use agentic_core::scheduler::{ScheduledJob, Scheduler, WorkflowStep};
+use agentic_core::scheduler::{ScheduledJob, Scheduler, WorkflowEdge, WorkflowStep};
 use agentic_core::watch::is_watch_job;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
@@ -26,17 +26,19 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
     }
     let scheduler = automation_scheduler(&app.state::<AppState>().paths);
     let mut ran_id: Option<String> = None;
+    let mut ran_has_workflow = false;
     let outcome = match op {
         ADD_OP => add(&scheduler, payload),
         UPDATE_OP => update(&scheduler, payload),
         REMOVE_OP => remove(&scheduler, payload),
         TOGGLE_OP => toggle(&scheduler, payload),
-        RUN_NOW_OP => run_now(app, &scheduler, payload).map(|id| {
+        RUN_NOW_OP => run_now(app, &scheduler, payload).map(|(id, has_wf)| {
             ran_id = Some(id);
+            ran_has_workflow = has_wf;
         }),
         _ => Ok(()),
     };
-    emit(app, SCHEDULES_EVENT, render(&scheduler, outcome, ran_id));
+    emit(app, SCHEDULES_EVENT, render(&scheduler, outcome, ran_id, ran_has_workflow));
     true
 }
 
@@ -53,8 +55,18 @@ fn parse_workflow(payload: &Value) -> Vec<WorkflowStep> {
         .collect()
 }
 
+fn parse_edges(payload: &Value) -> Vec<WorkflowEdge> {
+    let Some(arr) = payload["edges"].as_array() else {
+        return Vec::new();
+    };
+    arr.iter()
+        .filter_map(|v| serde_json::from_value::<WorkflowEdge>(v.clone()).ok())
+        .collect()
+}
+
 fn add(scheduler: &Scheduler, payload: &Value) -> Result<(), String> {
     let workflow = parse_workflow(payload);
+    let edges = parse_edges(payload);
     scheduler
         .add_with_workflow(
             text(payload, "expr"),
@@ -62,12 +74,14 @@ fn add(scheduler: &Scheduler, payload: &Value) -> Result<(), String> {
             text(payload, "startUrl"),
             text(payload, "prompt"),
             workflow,
+            edges,
         )
         .map(|_| ())
 }
 
 fn update(scheduler: &Scheduler, payload: &Value) -> Result<(), String> {
     let workflow = parse_workflow(payload);
+    let edges = parse_edges(payload);
     scheduler
         .update_job(
             text(payload, "id"),
@@ -76,6 +90,7 @@ fn update(scheduler: &Scheduler, payload: &Value) -> Result<(), String> {
             text(payload, "startUrl"),
             text(payload, "prompt"),
             workflow,
+            edges,
         )
         .map(|_| ())
 }
@@ -91,7 +106,7 @@ fn toggle(scheduler: &Scheduler, payload: &Value) -> Result<(), String> {
     changed.then_some(()).ok_or_else(|| UNKNOWN_JOB.to_string())
 }
 
-fn run_now(app: &AppHandle, scheduler: &Scheduler, payload: &Value) -> Result<String, String> {
+fn run_now(app: &AppHandle, scheduler: &Scheduler, payload: &Value) -> Result<(String, bool), String> {
     let id = text(payload, "id");
     let Some(job) = scheduler.find(id) else {
         return Err(UNKNOWN_JOB.to_string());
@@ -100,11 +115,17 @@ fn run_now(app: &AppHandle, scheduler: &Scheduler, payload: &Value) -> Result<St
     if compiled.trim().is_empty() {
         return Err("Schedule has no prompt or workflow steps.".into());
     }
+    let has_wf = !job.workflow.is_empty();
     resume_chat(app, &json!({ "text": compiled }));
-    Ok(job.id)
+    Ok((job.id, has_wf))
 }
 
-fn render(scheduler: &Scheduler, outcome: Result<(), String>, ran_id: Option<String>) -> Value {
+fn render(
+    scheduler: &Scheduler,
+    outcome: Result<(), String>,
+    ran_id: Option<String>,
+    ran_has_workflow: bool,
+) -> Value {
     let jobs: Vec<Value> = scheduler
         .list()
         .iter()
@@ -112,7 +133,7 @@ fn render(scheduler: &Scheduler, outcome: Result<(), String>, ran_id: Option<Str
         .map(job_json)
         .collect();
     match outcome {
-        Ok(()) => json!({ "ok": true, "jobs": jobs, "ranId": ran_id }),
+        Ok(()) => json!({ "ok": true, "jobs": jobs, "ranId": ran_id, "ranHasWorkflow": ran_has_workflow }),
         Err(error) => json!({ "ok": false, "error": error, "jobs": jobs }),
     }
 }
@@ -125,6 +146,7 @@ fn job_json(job: &ScheduledJob) -> Value {
         "startUrl": job.start_url,
         "prompt": job.prompt,
         "workflow": job.workflow,
+        "edges": job.edges,
         "enabled": job.enabled,
         "lastRunAt": job.last_run_at,
         "nextRunAt": job.next_run_at,
