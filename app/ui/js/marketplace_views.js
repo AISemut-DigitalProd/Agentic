@@ -1,15 +1,174 @@
 const MK_DEFAULT_SIZES = [12, 24, 48];
+const MK_SRC_LABELS = {
+  antigravity: 'Antigravity',
+  codex: 'Codex',
+  'mcp-registry': 'MCP Registry'
+};
 
-function mkCard(title, badgeText, badgeTone, desc, leftMeta, rightButtons) {
-  const card = pgEl('div', 'mk-card');
-  const head = pgEl('div', 'mk-card-head');
-  head.append(pgEl('span', 'mk-card-title', title), pgBadge(badgeText, badgeTone));
+function mkMonogram(name) {
+  const parts = String(name || 'PL').replace(/[^a-zA-Z0-9\s-]/g, ' ').split(/[\s-]+/).filter(Boolean);
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+  return String(parts[0] || 'PL').slice(0, 2).toUpperCase();
+}
+
+function mkStatusPill(label, tone) {
+  return pgEl('span', 'mk-status' + (tone ? ' ' + tone : ''), label);
+}
+
+function mkChip(text, cls) {
+  const el = pgEl('span', 'mk-chip' + (cls ? ' ' + cls : ''), text);
+  el.title = text;
+  return el;
+}
+
+function mkLinkButton(label, url, icon) {
+  const btn = pgEl('button', 'mk-link-btn');
+  btn.type = 'button';
+  btn.title = url;
+  btn.innerHTML = uiIcon(icon, 12);
+  btn.append(pgEl('span', '', label));
+  btn.onclick = () => send({ op: 'marketplaceOpenExternal', url });
+  return btn;
+}
+
+function mkCard(title, subtitle, sourceClass, statusText, statusTone, desc, chips, leftNodes, rightButtons) {
+  const card = pgEl('article', 'mk-card' + (sourceClass ? ' src-' + sourceClass : ''));
+  const top = pgEl('div', 'mk-card-top');
+  const avatar = pgEl('span', 'mk-avatar' + (sourceClass ? ' src-' + sourceClass : ''), mkMonogram(title));
+  const titleWrap = pgEl('div', 'mk-title-wrap');
+  const tEl = pgEl('h4', 'mk-card-title', title);
+  tEl.title = title;
+  titleWrap.append(tEl);
+  if (subtitle) {
+    const sEl = pgEl('span', 'mk-card-sub', subtitle);
+    sEl.title = subtitle;
+    titleWrap.append(sEl);
+  }
+  top.append(avatar, titleWrap, mkStatusPill(statusText, statusTone));
+
+  const descEl = pgEl('div', 'mk-card-desc', desc || 'No description provided.');
+  descEl.title = desc || '';
+  const metaRow = pgEl('div', 'mk-meta-row');
+  (chips || []).forEach(c => metaRow.append(c));
+
   const foot = pgEl('div', 'mk-card-foot');
+  const links = pgEl('div', 'mk-links');
+  (leftNodes || []).forEach(n => links.append(n));
   const acts = pgEl('div', 'pg-actions');
-  acts.append(...rightButtons);
-  foot.append(pgEl('span', 'pg-meta', leftMeta), acts);
-  card.append(head, pgEl('div', 'mk-card-desc', desc || 'No description.'), foot);
+  (rightButtons || []).forEach(b => acts.append(b));
+  foot.append(links, acts);
+
+  card.append(top, descEl);
+  if (chips && chips.length) card.append(metaRow);
+  card.append(foot);
   return card;
+}
+
+function mkPluginMatches(p, q, source, state) {
+  if (source !== 'all' && p.source !== source) return false;
+  const installable = p.compat === 'compatible' || p.compat === 'needs-auth' || p.compat === 'open-source';
+  if (state === 'installed' && !p.installed) return false;
+  if (state === 'missing' && p.installed) return false;
+  if (state === 'installable' && !installable) return false;
+  if (state === 'oss' && !['MIT', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'MCP Registry'].includes(p.license)) return false;
+  if (!q) return true;
+  const hay = [p.displayName, p.name, p.author, p.description, p.license, p.category, p.source, ...(p.keywords || [])].join(' ').toLowerCase();
+  return hay.includes(q);
+}
+
+function mkPluginStatus(p, mcpInstalled) {
+  if (p.compat === 'runtime-only') return ['Runtime only', 'warn'];
+  if (p.installed || mcpInstalled) return ['Installed', 'ok'];
+  if (p.needsAuth) return ['Needs Auth', 'warn'];
+  if (p.compat === 'compatible') return ['Compatible', 'ok'];
+  if (p.compat === 'open-source') return ['Open Source', 'info'];
+  return ['External', ''];
+}
+
+function mkRenderPlugins(host, plugins, localMcps, query, source, state, pager) {
+  const q = query.toLowerCase();
+  const filtered = (plugins || []).filter(p => mkPluginMatches(p, q, source, state));
+  if (!filtered.length) {
+    host.replaceChildren(pgEmpty('No matching plugins', 'Try another filter, keyword, or click Sync Online.', 'layers'));
+    return;
+  }
+  const localNames = new Set((localMcps || []).map(m => String(m.name || '').toLowerCase()));
+  const slice = pgPageSlice(filtered, pager.page, pager.pageSize);
+  const grid = pgEl('div', 'mk-grid');
+  slice.items.forEach(p => {
+    const mcpInstalled = p.source === 'mcp-registry' && localNames.has(String(p.name || '').toLowerCase());
+    const [stLabel, stTone] = mkPluginStatus(p, mcpInstalled);
+    const subParts = [p.author || MK_SRC_LABELS[p.source] || p.source];
+    if (p.version) subParts.push('v' + p.version);
+    const chips = [mkChip(MK_SRC_LABELS[p.source] || p.source, 'src')];
+    if (p.license) chips.push(mkChip(p.license, 'lic'));
+    if (p.skillCount > 0) chips.push(mkChip(p.skillCount + ' skill' + (p.skillCount > 1 ? 's' : '')));
+    if (p.mcpCount > 0) chips.push(mkChip(p.mcpCount + ' MCP'));
+    if (p.category) chips.push(mkChip(p.category));
+
+    const links = [];
+    if (p.repoUrl) links.push(mkLinkButton('Repo', p.repoUrl, 'link'));
+    if (p.homepage && p.homepage !== p.repoUrl) links.push(mkLinkButton('Docs', p.homepage, 'globe'));
+
+    const btns = [];
+    if (p.compat === 'runtime-only') {
+      btns.push(mkChip('Codex only'));
+    } else if (p.source === 'mcp-registry' && (p.remoteMcpUrl || p.mcpCommand)) {
+      if (mcpInstalled) btns.push(pgBadge('Active MCP', 'ok'));
+      else {
+        btns.push(pgButton('Add MCP', 'primary small', () => send({
+          op: 'marketplaceInstallMcp',
+          name: p.name,
+          command: p.mcpCommand,
+          args: p.mcpArgs || [],
+          url: p.remoteMcpUrl
+        }), 'plus'));
+      }
+    } else if (p.localPath && p.skillCount > 0) {
+      btns.push(pgButton('Import Skills', 'primary small', () => send({
+        op: 'marketplaceInstallPlugin',
+        name: p.name,
+        localPath: p.localPath
+      }), 'download'));
+      if (p.remoteMcpUrl || p.mcpCommand) {
+        const already = localNames.has(String(p.name || '').toLowerCase());
+        btns.push(already
+          ? pgBadge('MCP On', 'ok')
+          : pgButton('+ MCP', 'secondary small', () => send({
+            op: 'marketplaceInstallMcp',
+            name: p.name,
+            command: p.mcpCommand,
+            args: p.mcpArgs || [],
+            url: p.remoteMcpUrl
+          })));
+      }
+    } else if (p.rawSkillUrl) {
+      if (p.installed) btns.push(pgBadge('Installed', 'ok'));
+      else {
+        btns.push(pgButton('Install Skill', 'primary small', () => send({
+          op: 'marketplaceInstallPlugin',
+          name: p.name,
+          rawSkillUrl: p.rawSkillUrl
+        }), 'plus'));
+      }
+    } else if (p.repoUrl && p.compat === 'open-source') {
+      btns.push(pgButton('Try Import', 'secondary small', () => send({
+        op: 'marketplaceInstallPlugin',
+        name: p.name,
+        repoUrl: p.repoUrl
+      }), 'download'));
+    } else if (p.remoteMcpUrl || p.mcpCommand) {
+      btns.push(pgButton('Add MCP', 'secondary small', () => send({
+        op: 'marketplaceInstallMcp',
+        name: p.name,
+        command: p.mcpCommand,
+        args: p.mcpArgs || [],
+        url: p.remoteMcpUrl
+      }), 'plus'));
+    }
+    grid.append(mkCard(p.displayName || p.name, subParts.join(' · '), p.source, stLabel, stTone, p.description, chips, links, btns));
+  });
+  host.replaceChildren(grid, pgPagerBar(slice, pager.onPage, pager.onSize, MK_DEFAULT_SIZES));
 }
 
 function mkRenderDiscover(host, skills, query, category, pager) {
@@ -30,7 +189,9 @@ function mkRenderDiscover(host, skills, query, category, pager) {
     ];
     if (s.installed) btns.push(pgBadge('Installed', 'ok'));
     else btns.push(pgButton('Install', 'primary small', () => send({ op: 'marketplaceInstallSkill', name: s.name, path: s.path }), 'plus'));
-    grid.append(mkCard(s.name, s.category, 'info', s.description, s.source, btns));
+    const chips = [mkChip(s.source || 'obsidian', 'src')];
+    if (s.category) chips.push(mkChip(s.category));
+    grid.append(mkCard(s.name, s.source || 'Obsidian Hub', s.source === 'hermes-ops' ? 'antigravity' : '', s.installed ? 'Installed' : 'Skill', s.installed ? 'ok' : 'info', s.description, chips, [], btns));
   });
   host.replaceChildren(grid, pgPagerBar(slice, pager.onPage, pager.onSize, MK_DEFAULT_SIZES));
 }
@@ -39,7 +200,7 @@ function mkRenderInstalled(host, skills, query, pager) {
   const q = query.toLowerCase();
   const filtered = (skills || []).filter(s => !q || s.name.toLowerCase().includes(q) || (s.description || '').toLowerCase().includes(q));
   if (!filtered.length) {
-    host.replaceChildren(pgEmpty('No installed skills yet', 'Install skills in 1 click from the Discover tab.', 'star'));
+    host.replaceChildren(pgEmpty('No installed skills yet', 'Install skills in 1 click from Plugins Catalog or Discover.', 'star'));
     return;
   }
   const slice = pgPageSlice(filtered, pager.page, pager.pageSize);
@@ -49,7 +210,9 @@ function mkRenderInstalled(host, skills, query, pager) {
       pgButton('Edit', 'secondary small', () => send({ op: 'marketplacePreviewSkill', name: s.name, path: '' }), 'edit'),
       pgIconButton('trash', 'Delete skill', () => pgConfirm('Delete skill?', 'Remove "' + s.name + '"?', 'Delete', () => send({ op: 'marketplaceDeleteSkill', name: s.name })), 'danger')
     ];
-    grid.append(mkCard(s.name, s.provenance || 'local', 'acc', s.description, s.importedFrom || 'MochiAgent', btns));
+    const chips = [mkChip(s.provenance || 'local', 'src')];
+    if (s.importedFrom) chips.push(mkChip(s.importedFrom));
+    grid.append(mkCard(s.name, s.importedFrom || 'MochiAgent', 'codex', 'Active', 'ok', s.description, chips, [], btns));
   });
   host.replaceChildren(grid, pgPagerBar(slice, pager.onPage, pager.onSize, MK_DEFAULT_SIZES));
 }
@@ -106,8 +269,11 @@ function mkRenderMcp(host, catalog, local, query, pager) {
       btns.push(pgButton('Install', 'primary small', () => send({ op: 'marketplaceInstallMcp', name: m.name, command: m.command, args: m.args, url: m.url }), 'plus'));
     }
     const tone = m.installed ? (m.enabled ? 'ok' : 'warn') : 'info';
-    const label = m.installed ? (m.enabled ? 'Active' : 'Disabled') : m.category;
-    grid.append(mkCard(m.name, label, tone, m.description, m.url ? 'HTTP MCP' : ('stdio · ' + (m.command || '')), btns));
+    const label = m.installed ? (m.enabled ? 'Active' : 'Disabled') : (m.category || 'MCP');
+    const transport = m.url ? 'HTTP MCP' : ('stdio · ' + (m.command || ''));
+    const chips = [mkChip(transport, 'lic')];
+    if (m.category) chips.push(mkChip(m.category));
+    grid.append(mkCard(m.name, m.url || ('stdio · ' + (m.command || 'local')), 'mcp-registry', label, tone, m.description, chips, [], btns));
   });
   const nodes = filtered.length
     ? [grid, pgPagerBar(slice, pager.onPage, pager.onSize, MK_DEFAULT_SIZES)]

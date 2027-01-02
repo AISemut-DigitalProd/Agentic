@@ -11,6 +11,10 @@ use agentic_core::skills::SkillLibrary;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
+use crate::agent_host::ops_extras::ops_plugins_catalog::{
+    catalog_json, collect_plugins_catalog, install_plugin_skills, open_external_url,
+    sync_online_catalog,
+};
 use crate::agent_host::panel_ui::emit;
 use crate::state::AppState;
 
@@ -29,6 +33,9 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
         "marketplaceRemoveMcp" => remove_mcp(app, payload),
         "marketplaceAddMemory" => add_memory(app, payload),
         "marketplaceRemoveMemory" => remove_memory(app, payload),
+        "marketplaceSyncOnline" => sync_online(app),
+        "marketplaceInstallPlugin" => install_plugin(app, payload),
+        "marketplaceOpenExternal" => open_ext(app, payload),
         _ => return false,
     }
     true
@@ -75,7 +82,10 @@ fn emit_page(app: &AppHandle, notice: Option<String>, error: Option<String>) {
     let mem_store = MemoryStore::at(paths.memory_dir());
     let mem_curated = mem_store.list(MemoryTarget::Memory);
     let mem_user = mem_store.list(MemoryTarget::User);
+    let (plugins_catalog, online_synced_at) = collect_plugins_catalog(paths, &installed_names);
     emit(app, PAGE_EVENT, json!({
+        "pluginsCatalog": catalog_json(plugins_catalog),
+        "onlineSyncedAt": online_synced_at,
         "discoverSkills": discover_skills,
         "installedSkills": installed_json,
         "catalogMcps": catalog_mcps,
@@ -194,5 +204,27 @@ fn remove_memory(app: &AppHandle, payload: &Value) {
     match store.remove(target, text) {
         Ok(msg) => emit_page(app, Some(msg), None),
         Err(err) => emit_page(app, None, Some(err)),
+    }
+}
+
+fn sync_online(app: &AppHandle) {
+    let paths = &app.state::<AppState>().paths;
+    match sync_online_catalog(paths) {
+        Ok(msg) => emit_page(app, Some(msg), None),
+        Err(err) => emit_page(app, None, Some(err)),
+    }
+}
+
+fn install_plugin(app: &AppHandle, payload: &Value) {
+    let paths = &app.state::<AppState>().paths;
+    match install_plugin_skills(paths, payload) {
+        Ok(msg) => emit_page(app, Some(msg), None),
+        Err(err) => emit_page(app, None, Some(err)),
+    }
+}
+
+fn open_ext(app: &AppHandle, payload: &Value) {
+    if let Err(err) = open_external_url(payload) {
+        emit_page(app, None, Some(err));
     }
 }

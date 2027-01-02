@@ -14,6 +14,8 @@ pub mod ops_ide_projects;
 pub mod ops_ide_terminal;
 #[path = "ops_marketplace.rs"]
 pub mod ops_marketplace;
+#[path = "ops_plugins_catalog.rs"]
+pub mod ops_plugins_catalog;
 #[path = "ops_obsidian.rs"]
 pub mod ops_obsidian;
 #[path = "ops_orchestrate.rs"]
