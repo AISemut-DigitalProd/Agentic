@@ -28,7 +28,31 @@ const OBSIDIAN_PAGE = {
     const topBar = pgEl('div', 'ob-top');
     this.search = pgInput('search', 'Search & focus node in graph...');
     this.search.oninput = () => this.graph && this.graph.setFilter(this.activeKind, this.search.value);
-    topBar.append(this.search, pgButton('Reset view', 'secondary small', () => this.graph && this.graph.resetView(), 'target'));
+    const optBar = pgEl('div', 'ob-opt-bar');
+    this.optOrphans = pgEl('button', 'ob-opt on', 'Orphans');
+    this.optOrphans.type = 'button';
+    this.optOrphans.onclick = () => {
+      const next = !this.graph.showOrphans;
+      this.optOrphans.classList.toggle('on', next);
+      this.graph.setOptions({ showOrphans: next });
+      this.graph.fitToView();
+    };
+    this.optLabels = pgEl('button', 'ob-opt', 'Labels');
+    this.optLabels.type = 'button';
+    this.optLabels.onclick = () => {
+      const next = !this.graph.showLabels;
+      this.optLabels.classList.toggle('on', next);
+      this.graph.setOptions({ showLabels: next });
+    };
+    this.optArrows = pgEl('button', 'ob-opt', 'Arrows');
+    this.optArrows.type = 'button';
+    this.optArrows.onclick = () => {
+      const next = !this.graph.showArrows;
+      this.optArrows.classList.toggle('on', next);
+      this.graph.setOptions({ showArrows: next });
+    };
+    optBar.append(this.optOrphans, this.optLabels, this.optArrows);
+    topBar.append(this.search, optBar, pgButton('Fit view', 'secondary small', () => this.graph && this.graph.fitToView(), 'target'));
     this.filters = pgEl('div', 'ob-filters');
     this.renderFilters();
     this.stage = pgEl('div', 'ob-stage');

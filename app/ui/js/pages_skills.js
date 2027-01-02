@@ -78,16 +78,56 @@ function skillsRenderListed(payload) {
   SKILLS_PAGE.render();
 }
 
+function skillsCloseModal() {
+  const existing = document.getElementById('skillViewScrim');
+  if (existing) {
+    if (existing._onKey) document.removeEventListener('keydown', existing._onKey);
+    existing.remove();
+  }
+}
+
 function skillsRenderViewed(payload) {
   if (!payload || payload.ok === false) {
     pgToast(String(payload?.error ?? 'Failed to read skill.'), 'danger');
     return;
   }
-  const card = pgCard(payload.name, 'SKILL.md contents');
-  const close = pgButton('Close', 'ghost small', () => SKILLS_PAGE.detail.replaceChildren(), 'x');
-  card.append(pgEl('pre', 'pg-detail', payload.markdown), close);
-  SKILLS_PAGE.detail.replaceChildren(card);
-  card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  skillsCloseModal();
+  const scrim = pgEl('div', 'pg-scrim skill-modal-scrim');
+  scrim.id = 'skillViewScrim';
+  const dialog = pgEl('div', 'pg-dialog skill-modal-dialog');
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
+  dialog.setAttribute('aria-label', String(payload.name || 'SKILL.md'));
+
+  const head = pgEl('div', 'skill-modal-head');
+  const titles = pgEl('div', 'skill-modal-titles');
+  titles.append(
+    pgEl('h3', 'pg-card-title', String(payload.name || 'Skill')),
+    pgEl('span', 'pg-meta', 'SKILL.md')
+  );
+  const closeIcon = pgIconButton('x', 'Close', skillsCloseModal);
+  head.append(titles, closeIcon);
+
+  const pre = pgEl('pre', 'pg-detail skill-modal-pre', String(payload.markdown || ''));
+  const foot = pgEl('div', 'pg-actions pg-dialog-actions');
+  foot.append(pgButton('Close', 'secondary small', skillsCloseModal, 'x'));
+
+  dialog.append(head, pre, foot);
+  scrim.append(dialog);
+
+  scrim.addEventListener('click', e => {
+    if (e.target === scrim) skillsCloseModal();
+  });
+  const onKey = e => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      skillsCloseModal();
+    }
+  };
+  scrim._onKey = onKey;
+  document.addEventListener('keydown', onKey);
+  document.body.append(scrim);
+  closeIcon.focus();
 }
 
 function skillsRenderDeleted(payload) {

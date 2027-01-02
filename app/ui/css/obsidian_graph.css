@@ -6,11 +6,17 @@
 .ob-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 .ob-stage{display:grid;grid-template-columns:1fr;gap:14px}
 .ob-stage.with-note{grid-template-columns:minmax(0,1.45fr) minmax(260px,1fr)}
-.ob-canvas-wrap{position:relative;height:470px;border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--line);overflow:hidden;box-shadow:var(--shadow)}
+.ob-canvas-wrap{position:relative;height:clamp(480px,64vh,740px);border-radius:var(--r-lg);background:#1e1e1e;border:1px solid var(--line);overflow:hidden;box-shadow:var(--shadow)}
+:root[data-theme="light"] .ob-canvas-wrap,:root[data-theme="sakura"] .ob-canvas-wrap{background:#f7f7f8}
+.ob-opt-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ob-opt{padding:4px 10px;border-radius:var(--pill);border:1px solid var(--line-2);background:var(--surface-2);color:var(--dim);font-size:11.5px;font-weight:600;cursor:pointer;transition:background .12s,border-color .12s,color .12s}
+.ob-opt:hover{color:var(--fg)}
+.ob-opt.on{border-color:var(--acc);background:var(--acc-soft);color:var(--fg)}
 .ob-canvas{width:100%;height:100%;display:block;cursor:grab}
 .ob-canvas:active{cursor:grabbing}
-.ob-hud{position:absolute;left:12px;bottom:10px;display:flex;gap:8px;align-items:center;padding:4px 10px;border-radius:var(--pill);background:var(--surface-2);border:1px solid var(--line);font-size:11px;color:var(--dim);pointer-events:none}
-.ob-note{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--line);max-height:470px}
+.ob-hud{position:absolute;left:12px;bottom:10px;display:flex;gap:8px;align-items:center;padding:4px 10px;border-radius:var(--pill);background:rgba(20,21,24,.78);border:1px solid rgba(255,255,255,.08);font-size:11px;color:#a1a4ab;backdrop-filter:blur(6px);pointer-events:none}
+:root[data-theme="light"] .ob-hud,:root[data-theme="sakura"] .ob-hud{background:rgba(255,255,255,.85);border-color:var(--line);color:var(--dim)}
+.ob-note{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--line);max-height:clamp(480px,64vh,740px)}
 .ob-note-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .ob-note-editor{flex:1;min-height:240px;font-family:var(--mono);font-size:12px;line-height:1.5;resize:none}
 @media (max-width:860px){.ob-stage.with-note{grid-template-columns:1fr}}
