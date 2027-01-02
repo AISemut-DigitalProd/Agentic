@@ -18,6 +18,7 @@ const I18N_DICT = {
   en: {
     'group.chat': 'Chat',
     'group.projects': 'Projects',
+    'group.motion': 'Motion',
     'group.automation': 'Automation',
     'group.knowledge': 'Library',
     'group.safety': 'Safety',
@@ -199,6 +200,7 @@ const I18N_DICT = {
   id: {
     'group.chat': 'Obrolan',
     'group.projects': 'Proyek',
+    'group.motion': 'Motion',
     'group.automation': 'Otomasi',
     'group.knowledge': 'Pustaka',
     'group.safety': 'Keamanan',

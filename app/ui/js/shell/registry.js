@@ -5,6 +5,7 @@ const SHELL_PANE_PREFIX = 'pane-';
 const SHELL_GROUPS = [
   { id: SHELL_CHAT_GROUP, title: 'Chat', icon: 'chat' },
   { id: 'projects', title: 'Projects', icon: 'folder' },
+  { id: 'motion', title: 'Motion', icon: 'film' },
   { id: 'automation', title: 'Automation', icon: 'zap' },
   { id: 'knowledge', title: 'Library', icon: 'brain' },
   { id: 'safety', title: 'Safety', icon: 'shield' },

@@ -571,6 +571,7 @@ pub fn collect_plugins_catalog(
     scan_antigravity_marketplaces(&home, &mut map);
     scan_local_codex(&home, &mut map);
     scan_codex_curated_cache(&home, installed_skill_names, &online.codex_extra_names, &mut map);
+    add_featured_motion_plugins(&mut map);
     for mut m in online.mcp_servers {
         map.insert(m.id.clone(), {
             m.installed = false;
@@ -846,4 +847,79 @@ pub fn open_external_url(payload: &Value) -> Result<(), String> {
 
 pub fn catalog_json(items: Vec<PluginCatalogItem>) -> Value {
     json!(items)
+}
+
+fn add_featured_motion_plugins(items: &mut BTreeMap<String, PluginCatalogItem>) {
+    let entries = [
+        (
+            "mcp-registry:remotion-official",
+            "remotion",
+            "Remotion MCP",
+            "Remotion Team",
+            "Official Streamable HTTP MCP server for React/TypeScript video scaffolding, docs, and programmatic rendering.",
+            "Source-available",
+            "https://www.remotion.dev/docs/",
+            "https://github.com/remotion-dev/remotion",
+            "https://remotion.dev/mcp",
+        ),
+        (
+            "mcp-registry:video-audio-mcp",
+            "video-audio-mcp",
+            "Video Audio MCP (FFmpeg)",
+            "misbahsy",
+            "Python FastMCP wrapper for FFmpeg: trimming, scaling, aspect ratio padding, audio mixing, silence removal, and transitions.",
+            "MIT",
+            "https://github.com/misbahsy/video-audio-mcp",
+            "https://github.com/misbahsy/video-audio-mcp",
+            "",
+        ),
+        (
+            "mcp-registry:mcp-video-editor",
+            "mcp-video-editor",
+            "MCP Video Editor (FFmpeg + Whisper)",
+            "chandler767",
+            "Go-based MCP server exposing 20+ FFmpeg operations plus OpenAI Whisper transcription and subtitle burning.",
+            "MIT",
+            "https://github.com/chandler767/mcp-video-editor",
+            "https://github.com/chandler767/mcp-video-editor",
+            "",
+        ),
+        (
+            "mcp-registry:remocn",
+            "remocn",
+            "Remocn Motion Registry",
+            "remocn.dev",
+            "Open-source shadcn-style motion component registry and skill setup for building polished Remotion scenes faster.",
+            "MIT",
+            "https://remocn.dev",
+            "https://remocn.dev",
+            "",
+        ),
+    ];
+    for (id, name, display, author, desc, lic, home, repo, remote) in entries {
+        items.entry(id.to_string()).or_insert_with(|| PluginCatalogItem {
+            id: id.into(),
+            name: name.into(),
+            display_name: display.into(),
+            source: "mcp-registry".into(),
+            author: author.into(),
+            version: "featured".into(),
+            description: desc.into(),
+            license: lic.into(),
+            category: "Design & Media".into(),
+            homepage: home.into(),
+            repo_url: repo.into(),
+            raw_skill_url: String::new(),
+            remote_mcp_url: remote.into(),
+            mcp_command: String::new(),
+            mcp_args: Vec::new(),
+            local_path: String::new(),
+            skill_count: 0,
+            mcp_count: usize::from(!remote.is_empty()),
+            keywords: vec!["motion".into(), "video".into()],
+            installed: false,
+            compat: if !remote.is_empty() { "compatible" } else { "open-source" }.into(),
+            needs_auth: false,
+        });
+    }
 }

@@ -39,6 +39,8 @@ const PAGES_MANIFEST = [
   'ide_highlight',
   'ide_projects',
   'pages_projects',
+  'motion_data',
+  'pages_motion',
   'ide_palette',
   'ide_git',
   'ide_diff',

@@ -14,6 +14,8 @@ pub mod ops_ide_projects;
 pub mod ops_ide_terminal;
 #[path = "ops_marketplace.rs"]
 pub mod ops_marketplace;
+#[path = "ops_motion.rs"]
+pub mod ops_motion;
 #[path = "ops_plugins_catalog.rs"]
 pub mod ops_plugins_catalog;
 #[path = "ops_obsidian.rs"]
@@ -42,6 +44,7 @@ pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
         || ops_ide_projects::handle(app, op, payload)
         || ops_ide_terminal::handle(app, op, payload)
         || ops_marketplace::handle(app, op, payload)
+        || ops_motion::handle(app, op, payload)
         || ops_obsidian::handle(app, op, payload)
         || ops_orchestrate::handle(app, op, payload)
         || ops_pilot::handle(app, op, payload)

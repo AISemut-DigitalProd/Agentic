@@ -104,14 +104,14 @@ pub fn parse_unified_mcps(vault: &Path) -> Vec<CatalogMcp> {
             });
         }
     }
-    for (name, desc, cmd, args, cat) in builtin_mcp_templates() {
+    for (name, desc, cmd, args, url, cat) in builtin_mcp_templates() {
         if !out.iter().any(|m| m.name == name) {
             out.push(CatalogMcp {
                 name: name.into(),
                 description: desc.into(),
                 command: cmd.into(),
                 args: args.iter().map(|s| (*s).into()).collect(),
-                url: String::new(),
+                url: url.into(),
                 sources: vec!["featured".into()],
                 category: cat.into(),
             });
@@ -120,13 +120,14 @@ pub fn parse_unified_mcps(vault: &Path) -> Vec<CatalogMcp> {
     out
 }
 
-fn builtin_mcp_templates() -> [(&'static str, &'static str, &'static str, &'static [&'static str], &'static str); 5] {
+fn builtin_mcp_templates() -> [(&'static str, &'static str, &'static str, &'static [&'static str], &'static str, &'static str); 6] {
     [
-        ("filesystem", "Read, write, and search local directories via official MCP Filesystem server.", "npx", &["-y", "@modelcontextprotocol/server-filesystem", "."], "Developer"),
-        ("playwright", "Headless browser automation and accessibility snapshot testing via Playwright MCP.", "npx", &["-y", "@playwright/mcp@latest"], "Browser"),
-        ("fetch", "Clean web page fetching and Markdown conversion via MCP Fetch.", "uvx", &["mcp-server-fetch"], "Web"),
-        ("sqlite", "Query and inspect local SQLite databases safely via MCP.", "uvx", &["mcp-server-sqlite"], "Data"),
-        ("github", "Inspect issues, PRs, branches, and repositories via GitHub MCP.", "npx", &["-y", "@modelcontextprotocol/server-github"], "Developer"),
+        ("filesystem", "Read, write, and search local directories via official MCP Filesystem server.", "npx", &["-y", "@modelcontextprotocol/server-filesystem", "."], "", "Developer"),
+        ("playwright", "Headless browser automation and accessibility snapshot testing via Playwright MCP.", "npx", &["-y", "@playwright/mcp@latest"], "", "Browser"),
+        ("fetch", "Clean web page fetching and Markdown conversion via MCP Fetch.", "uvx", &["mcp-server-fetch"], "", "Web"),
+        ("sqlite", "Query and inspect local SQLite databases safely via MCP.", "uvx", &["mcp-server-sqlite"], "", "Data"),
+        ("github", "Inspect issues, PRs, branches, and repositories via GitHub MCP.", "npx", &["-y", "@modelcontextprotocol/server-github"], "", "Developer"),
+        ("remotion", "Official Remotion Streamable HTTP MCP server for React/TypeScript video scaffolding, docs, and project workflows.", "", &[], "https://remotion.dev/mcp", "Motion & Video"),
     ]
 }
 
