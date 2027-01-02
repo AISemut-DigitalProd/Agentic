@@ -159,25 +159,35 @@ fn read_file(app: &AppHandle, payload: &Value) {
 fn save_file(app: &AppHandle, payload: &Value) {
     let Some(ws) = checked_workspace(app, payload) else { return };
     let rel = payload["path"].as_str().unwrap_or_default();
+    let is_auto = payload["autoSave"].as_bool().unwrap_or(false);
     let paths = app.state::<AppState>().paths.clone();
-    let result = (|| -> Result<_, String> {
+    let result = (|| -> Result<Option<u32>, String> {
         let content = payload["content"].as_str().ok_or("Missing file content.")?;
         let current = read_file_text(&ws, rel)?;
         if payload["original"].as_str() != Some(&current.content) {
             return Err("File changed on disk. Copy your draft and reopen the file before saving.".into());
         }
-        let full = safe_resolve(&ws, rel)?;
-        let shadow = ide_shadow(&paths, &ws);
-        let step = shadow.next_checkpoint_step(IDE_RUN_ID);
-        shadow.checkpoint_before_step(IDE_RUN_ID, step, &[full]).map_err(|e| e.to_string())?;
+        let step = if !is_auto {
+            let full = safe_resolve(&ws, rel)?;
+            let shadow = ide_shadow(&paths, &ws);
+            let s = shadow.next_checkpoint_step(IDE_RUN_ID);
+            shadow.checkpoint_before_step(IDE_RUN_ID, s, &[full]).map_err(|e| e.to_string())?;
+            Some(s)
+        } else {
+            None
+        };
         write_file_text(&ws, rel, content)?;
         Ok(step)
     })();
     emit(app, "ideFileSaved", json!({
-        "ok": result.is_ok(), "workspace": ws, "requestId": payload["requestId"],
-        "path": rel, "error": result.as_ref().err()
+        "ok": result.is_ok(),
+        "autoSave": is_auto,
+        "workspace": ws,
+        "requestId": payload["requestId"],
+        "path": rel,
+        "error": result.as_ref().err()
     }));
-    if let Ok(step) = result {
+    if let Ok(Some(step)) = result {
         emit_page(app, Some(format!("Saved {rel} (Shadow checkpoint #{step})")), None);
     }
 }

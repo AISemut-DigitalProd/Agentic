@@ -142,6 +142,9 @@ function ideCancelFim(state) {
 }
 
 function ideSelectTab(state, path) {
+  if (typeof ideFlushAutoSave === 'function' && state.activePath && state.activePath !== path) {
+    ideFlushAutoSave();
+  }
   ideCancelFim(state);
   Object.assign(state, { activePath: path, proposal: null, busy: false, inlineOpen: false, inlineDraft: '' });
 }
@@ -292,13 +295,21 @@ function ideWireEditor(root, state, actions) {
       ideSyncEditorOverlay(ta, hl, gutter, cur.language);
       ideUpdateStatusCursor(ta);
       clearTimeout(ideFimTimer);
+      if (typeof ideScheduleAutoSave === 'function') ideScheduleAutoSave(cur);
       if (state.fimAuto) ideFimTimer = setTimeout(() => ideTriggerFim(state, ta), 700);
+    });
+    ta.addEventListener('blur', () => {
+      if (typeof ideFlushAutoSave === 'function') ideFlushAutoSave();
     });
     ta.addEventListener('keydown', ev => {
       const mod = ev.metaKey || ev.ctrlKey;
       if (ev.key === 'Tab' && state.ghost) {
         ev.preventDefault();
-        if (ideInsertGhost(state, ta, false)) actions.render();
+        if (ideInsertGhost(state, ta, false)) {
+          const cur = state.tabs.find(t => t.path === state.activePath);
+          if (typeof ideScheduleAutoSave === 'function') ideScheduleAutoSave(cur);
+          actions.render();
+        }
         return;
       }
       if (ev.key === 'Tab' && !ev.shiftKey && !mod) {

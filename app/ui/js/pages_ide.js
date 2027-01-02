@@ -1,6 +1,12 @@
+const IDE_AUTOSAVE_KEY = 'mochiagent.ideAutoSave';
+function ideLoadAutoSave() {
+  try { return window.localStorage?.getItem(IDE_AUTOSAVE_KEY) !== 'false'; } catch (_) { return true; }
+}
+
 const ideState = {
   workspace: '', tree: [], collapsedDirs: new Set(), filter: '', tabs: [], activePath: '',
   checkpoints: [], fastModel: '', fimAuto: true, fimSeq: 0, fimPending: false,
+  autoSave: ideLoadAutoSave(), autoSaveStatus: 'Saved',
   ghost: null, inlineOpen: false, inlineDraft: '', proposal: null,
   diagnostics: [], diagSummary: '', drawerTab: 'terminal', drawerOpen: true, pendingLine: 0,
   symOpen: false, symQuery: '', symbols: [],
@@ -16,6 +22,7 @@ const ideState = {
 
 const ideDrafts = new Map();
 let ideSaveSeq = 0;
+let ideAutoSaveTimer = null;
 let ideStreamRaf = 0;
 let ideStreamJob = null;
 
@@ -23,12 +30,49 @@ function ideSend(payload) {
   send({ ...payload, workspace: ideState.workspace });
 }
 
-function ideSaveTab(tab, close = false) {
-  if (!tab || tab.saving) return;
+function ideSetAutoSaveStatus(label) {
+  ideState.autoSaveStatus = label;
+  const el = document.getElementById('ide-st-autosave');
+  if (el) el.textContent = label;
+}
+
+function ideScheduleAutoSave(tab) {
+  clearTimeout(ideAutoSaveTimer);
+  if (!ideState.autoSave || !tab || tab.kind === 'preview' || tab.streaming) return;
+  ideSetAutoSaveStatus('Saving…');
+  ideAutoSaveTimer = setTimeout(() => {
+    if (!ideState.autoSave) return;
+    const cur = ideState.tabs.find(t => t.path === tab.path);
+    if (cur && cur.dirty && !cur.saving && !cur.streaming) {
+      ideSaveTab(cur, false, true);
+    }
+  }, 800);
+}
+
+function ideFlushAutoSave() {
+  clearTimeout(ideAutoSaveTimer);
+  if (!ideState.autoSave) return;
+  const cur = ideState.tabs.find(t => t.path === ideState.activePath);
+  if (cur && cur.dirty && !cur.saving && !cur.streaming) {
+    ideSaveTab(cur, false, true);
+  }
+}
+
+function ideToggleAutoSave() {
+  ideState.autoSave = !ideState.autoSave;
+  try { window.localStorage?.setItem(IDE_AUTOSAVE_KEY, String(ideState.autoSave)); } catch (_) {}
+  ideSetAutoSaveStatus(ideState.autoSave ? 'Auto Save' : 'Auto Save: Off');
+  if (ideState.autoSave) ideFlushAutoSave();
+}
+
+function ideSaveTab(tab, close = false, autoSave = false) {
+  if (!tab || tab.saving || tab.kind === 'preview') return;
+  clearTimeout(ideAutoSaveTimer);
   const requestId = ++ideSaveSeq;
-  tab.saving = { requestId, content: tab.content, close };
+  tab.saving = { requestId, content: tab.content, close, autoSave };
   ideState.closing = '';
-  ideSend({ op: 'ideSaveFile', path: tab.path, content: tab.content, original: tab.original, requestId });
+  ideSetAutoSaveStatus('Saving…');
+  ideSend({ op: 'ideSaveFile', path: tab.path, content: tab.content, original: tab.original, requestId, autoSave });
 }
 
 function ideCloseTab(path, discard = false) {
@@ -269,7 +313,7 @@ function ideRenderPage() {
   const host = IDE_PAGE.host;
   if (!host) return;
   const isFull = document.body.classList.contains('ide-full');
-  if (IDE_PAGE.badge) IDE_PAGE.badge.textContent = 'FIM: ' + (ideState.fastModel || 'Auto');
+  if (IDE_PAGE.badge) IDE_PAGE.badge.textContent = 'AI Tab: ' + (ideState.fastModel || 'Auto');
 
   const prevFocusedId = document.activeElement?.id || '';
   const prevSelStart = document.activeElement?.selectionStart;
@@ -322,8 +366,7 @@ function ideRenderPage() {
       '<button type="button" class="ide-btn icon" id="ide-palette-btn" title="Command Palette (⌘⇧P)">' + ideIcon('command', 14) + '</button>' +
       '<button type="button" class="ide-btn" id="ide-run-btn" title="Run project in integrated terminal">' + ideIcon('play', 12) + '<span>Run</span></button>' +
       '<button type="button" class="ide-btn" id="ide-check-btn" title="Run workspace diagnostics">' + ideIcon('check', 13) + '<span>Check</span></button>' +
-      '<button type="button" class="ide-btn' + (ideState.fimAuto ? ' on' : '') + '" id="ide-fim-toggle" title="Toggle AI Tab Autocomplete">' + ideIcon('sparkles', 13) + '<span>FIM</span></button>' +
-      '<button type="button" class="ide-btn primary" id="ide-save-btn" title="Save active file (⌘S)">' + ideIcon('save', 13) + '<span>Save</span></button>' +
+      '<button type="button" class="ide-btn' + (ideState.fimAuto ? ' on' : '') + '" id="ide-fim-toggle" title="Toggle AI Fill-in-the-Middle Autocomplete (Tab to accept, Ctrl+Space to trigger)">' + ideIcon('sparkles', 13) + '<span>AI Tab</span></button>' +
       '<span class="ide-bar-sep"></span>' +
       '<button type="button" class="ide-btn' + (chatVisible ? ' on' : '') + '" id="ide-ai-toggle" title="Toggle live Project Chat panel (⌘⇧L)">' + ideIcon('chat', 13) + '<span>Chat</span></button>' +
       '<button type="button" class="ide-btn" id="ide-full-toggle" title="' + (isFull ? 'Switch back to Browser + Chat view' : 'Open IDE + Chat view') + '">' + ideIcon(isFull ? 'minimize' : 'maximize', 13) + '<span>' + (isFull ? 'Browser' : 'IDE Mode') + '</span></button>' +
@@ -346,6 +389,7 @@ function ideRenderPage() {
       (ideState.gitIsRepo ? '<span class="ide-st-item">' + ideIcon('branch', 12) + '<span>' + escHtml(ideState.gitBranch || 'HEAD') + (ideState.gitChangedCount ? ' *' + ideState.gitChangedCount : '') + '</span></span>' : '') +
       '<button type="button" class="ide-st-btn" id="ide-st-diag" title="Open Problems">' + ideIcon('alert', 12) + '<span>' + ideState.diagnostics.length + '</span></button>' +
       '<span class="ide-st-spacer"></span>' +
+      '<button type="button" class="ide-st-btn" id="ide-st-autosave" title="Toggle VS Code-style Auto Save (also saves on ⌘S)">' + escHtml(ideState.autoSave ? (ideState.autoSaveStatus || 'Auto Save') : 'Auto Save: Off') + '</button>' +
       '<button type="button" class="ide-st-btn theme" id="ide-st-theme" title="Click to cycle editor color theme">' + ideIcon('palette', 12) + '<span>' + escHtml(themeMeta.label) + '</span></button>' +
       '<button type="button" class="ide-st-btn" id="ide-status-cursor" title="Go to Line (⌘G)">Ln ' + ideState.cursorLine + ', Col ' + ideState.cursorCol + '</button>' +
       '<span class="ide-st-item">' + escHtml(ideLangLabel(active?.language || 'text')) + '</span>' +
@@ -509,7 +553,7 @@ function ideRenderPage() {
   });
   host.querySelector('#ide-status-cursor')?.addEventListener('click', actions.goToLine);
   host.querySelector('#ide-fim-toggle')?.addEventListener('click', () => { ideCancelFim(ideState); ideState.fimAuto = !ideState.fimAuto; ideRenderPage(); });
-  host.querySelector('#ide-save-btn')?.addEventListener('click', actions.saveActive);
+  host.querySelector('#ide-st-autosave')?.addEventListener('click', () => ideToggleAutoSave());
   host.querySelector('#ide-ai-toggle')?.addEventListener('click', () => ideToggleChat());
   host.querySelector('#ide-full-toggle')?.addEventListener('click', () => isFull ? ideExitFullMode() : ideEnterFullMode());
   host.querySelector('#ide-term-toggle')?.addEventListener('click', () => { ideState.drawerOpen = !ideState.drawerOpen; ideRenderPage(); });
@@ -758,9 +802,11 @@ window.ideFileSaved = p => {
   const current = p.workspace === ideState.workspace;
   const tabs = current ? ideState.tabs : ideDrafts.get(p.workspace);
   const t = tabs?.find(x => x.path === p.path);
+  let wasAuto = Boolean(p.autoSave);
   if (p.requestId != null) {
     if (!t?.saving || t.saving.requestId !== p.requestId) return;
-    const { content, close } = t.saving;
+    const { content, close, autoSave } = t.saving;
+    wasAuto = wasAuto || Boolean(autoSave);
     t.saving = null;
     if (p.ok) {
       t.original = content;
@@ -769,7 +815,17 @@ window.ideFileSaved = p => {
     } else t.dirty = true;
   }
   if (!current) return;
-  if (!p.ok) ideState.error = p.error || 'Save failed.';
+  if (!p.ok) {
+    ideState.error = p.error || 'Save failed.';
+    ideSetAutoSaveStatus('Save failed');
+    return ideRenderPage();
+  }
+  ideSetAutoSaveStatus(ideState.autoSave ? 'Saved' : 'Auto Save: Off');
+  if (wasAuto) {
+    const label = document.querySelector('.ide-tab[data-ide-tab="' + CSS.escape(p.path) + '"] .ide-tab-label');
+    if (label && t) label.textContent = t.path.split('/').pop() + (t.dirty ? ' •' : '');
+    return;
+  }
   ideRenderPage();
 };
 window.ideCompletion = p => {
