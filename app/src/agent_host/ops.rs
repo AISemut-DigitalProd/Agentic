@@ -191,7 +191,10 @@ fn record_prompt(app: &AppHandle, text: &str) {
     if text.is_empty() {
         return;
     }
-    prompt_journal(app).append_text(text);
+    let is_ide = app.state::<AppState>().panel_mode() == crate::window::layout::PanelMode::Ide;
+    if !is_ide {
+        prompt_journal(app).append_text(text);
+    }
     chat_journal(app).append_text(text);
 }
 

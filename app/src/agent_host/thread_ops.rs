@@ -34,21 +34,120 @@ pub fn thread_summaries(app: &AppHandle) -> Vec<ThreadSummary> {
 }
 
 pub fn recent_prompts(app: &AppHandle) -> Vec<String> {
-    let raw = prompt_journal(app).recent_texts(30);
+    let paths = &app.state::<AppState>().paths;
+    let project_markers = collect_project_markers(paths);
+    let project_prompts = collect_project_thread_prompts(app, &project_markers);
+    let raw = prompt_journal(app).recent_texts(60);
     let mut seen = std::collections::HashSet::new();
     let mut unique_newest = Vec::new();
     for text in raw.into_iter().rev() {
-        let key = text.trim().to_lowercase();
-        if key.is_empty() || !seen.insert(key) {
+        let trimmed = text.trim();
+        let key = trimmed.to_lowercase();
+        if key.is_empty()
+            || matches_project_marker(trimmed, &project_markers)
+            || project_prompts.contains(&key)
+            || !seen.insert(key)
+        {
             continue;
         }
-        unique_newest.push(text.trim().to_string());
+        unique_newest.push(trimmed.to_string());
         if unique_newest.len() >= RECENT_PROMPT_LIMIT {
             break;
         }
     }
     unique_newest.reverse();
     unique_newest
+}
+
+fn compact_alnum(text: &str) -> String {
+    text.chars()
+        .filter(|c| c.is_ascii_alphanumeric())
+        .flat_map(char::to_lowercase)
+        .collect()
+}
+
+fn collect_project_markers(paths: &agentic_core::settings::AppPaths) -> Vec<String> {
+    let mut markers = Vec::new();
+    for proj in super::ops_extras::ops_ide_projects::project_store(paths).list() {
+        let lower_path = proj.path.trim().to_lowercase();
+        if !lower_path.is_empty() {
+            markers.push(lower_path);
+        }
+        let compact_name = compact_alnum(&proj.name);
+        if compact_name.len() >= 4 {
+            markers.push(compact_name);
+        }
+        if let Some(folder) = std::path::Path::new(&proj.path)
+            .file_name()
+            .and_then(|s| s.to_str())
+        {
+            let compact_dir = compact_alnum(folder);
+            if compact_dir.len() >= 4 && !markers.contains(&compact_dir) {
+                markers.push(compact_dir);
+            }
+        }
+    }
+    markers
+}
+
+fn matches_project_marker(text: &str, markers: &[String]) -> bool {
+    if markers.is_empty() {
+        return false;
+    }
+    let lower = text.to_lowercase();
+    let compact = compact_alnum(text);
+    markers.iter().any(|m| {
+        if m.contains('/') || m.contains('\\') {
+            lower.contains(m)
+        } else {
+            compact.contains(m)
+        }
+    })
+}
+
+fn collect_project_thread_prompts(
+    app: &AppHandle,
+    markers: &[String],
+) -> std::collections::HashSet<String> {
+    let mut excluded = std::collections::HashSet::new();
+    if markers.is_empty() {
+        return excluded;
+    }
+    let store = thread_store(app);
+    for summary in store.summaries() {
+        let Some(thread) = store.load(&summary.id) else {
+            continue;
+        };
+        let mut is_project = matches_project_marker(&thread.title, markers);
+        if !is_project {
+            is_project = thread.logs.iter().any(|l| matches_project_marker(l, markers))
+                || thread.messages.iter().any(|m| {
+                    m["content"]
+                        .as_str()
+                        .is_some_and(|c| matches_project_marker(c, markers))
+                });
+        }
+        if !is_project {
+            continue;
+        }
+        for line in &thread.logs {
+            if let Some(p) = line.strip_prefix("▶ ").map(str::trim)
+                && !p.is_empty()
+            {
+                excluded.insert(p.to_lowercase());
+            }
+        }
+        for msg in &thread.messages {
+            if msg["role"].as_str() == Some("user")
+                && let Some(c) = msg["content"].as_str().map(str::trim)
+                && !c.is_empty()
+            {
+                let stripped = c.strip_prefix("Task: ").unwrap_or(c).trim();
+                excluded.insert(stripped.to_lowercase());
+            }
+        }
+    }
+    excluded
 }
 
 pub fn persist_active_thread(app: &AppHandle) {

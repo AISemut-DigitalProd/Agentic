@@ -18,7 +18,7 @@ const SKILLS_PAGE = {
   exportDir: '',
   setup(view) {
     this.view = view;
-    this.list = pgEl('div', 'pg-grid-list');
+    this.list = pgEl('div', 'pg-skills-grid');
     this.detail = pgEl('div', 'pg-stack-list');
     view.actions.append(pgButton('Reload', 'secondary small', () => this.open(), 'refresh'));
     view.body.append(this.list, this.detail, skillsTransferImportCard(), skillsTransferExportCard());
@@ -43,13 +43,28 @@ function skillsProvenanceBadge(skill) {
 }
 
 function skillsRow(skill) {
-  const actions = [
-    skillsProvenanceBadge(skill),
+  const card = pgEl('article', 'skill-card');
+  const head = pgEl('div', 'skill-card-head');
+  const ico = pgEl('span', 'skill-card-ico');
+  ico.innerHTML = uiIcon('star', 14);
+  const title = pgEl('h4', 'skill-card-title', skill.name);
+  title.title = skill.name;
+  head.append(ico, title);
+
+  const descText = String(skill.description || '').replace(SKILL_MARKDOWN_MARKS, '').trim() || 'No description provided.';
+  const desc = pgEl('p', 'skill-card-desc', descText);
+  desc.title = descText;
+
+  const foot = pgEl('div', 'skill-card-foot');
+  const btns = pgEl('div', 'skill-card-actions');
+  btns.append(
     pgIconButton('eye', 'View SKILL.md', () => send({ op: 'skillsView', name: skill.name })),
     pgIconButton('upload', 'Export skill', () => skillsTransferExport(skill.name)),
     pgIconButton('trash', 'Delete skill', () => skillsConfirmDelete(skill.name), 'danger')
-  ];
-  return pgRow(skill.name, String(skill.description || '').replace(SKILL_MARKDOWN_MARKS, ''), actions, 'star');
+  );
+  foot.append(skillsProvenanceBadge(skill), btns);
+  card.append(head, desc, foot);
+  return card;
 }
 
 function skillsConfirmDelete(name) {

@@ -1,5 +1,8 @@
 const RECENT_PROMPTS_LIMIT = 5;
+const RECENT_PROMPTS_COLLAPSED = 2;
 const RECENT_PROMPTS_ID = 'recentPrompts';
+let recentPromptsExpanded = false;
+let lastRecentPromptsList = [];
 
 function closeOutputPane() {
   if (window.agentCloseOutputPane) window.agentCloseOutputPane();
@@ -41,11 +44,12 @@ window.agentThreadsRender = function (threads, activeId) {
 };
 
 window.agentHistoryRender = function (list) {
+  lastRecentPromptsList = Array.isArray(list) ? list : [];
   const target = document.getElementById(RECENT_PROMPTS_ID);
   if (!target) return;
   const seen = new Set();
   const items = [];
-  const raw = Array.isArray(list) ? list.filter(Boolean).slice().reverse() : [];
+  const raw = lastRecentPromptsList.filter(Boolean).slice().reverse();
   for (const entry of raw) {
     const clean = String(entry).trim();
     const key = clean.toLowerCase();
@@ -56,10 +60,31 @@ window.agentHistoryRender = function (list) {
   }
   target.hidden = !items.length;
   if (!items.length) return target.replaceChildren();
+
+  const hasMore = items.length > RECENT_PROMPTS_COLLAPSED;
+  const shown = recentPromptsExpanded ? items : items.slice(0, RECENT_PROMPTS_COLLAPSED);
+
   const head = document.createElement('div');
   head.className = 'recent-head';
-  head.textContent = typeof t === 'function' && t('nav.history') !== 'nav.history' ? t('nav.history') : 'Recent';
-  target.replaceChildren(head, ...items.map(recentPromptButton));
+  const title = document.createElement('span');
+  title.textContent = typeof t === 'function' && t('nav.history') !== 'nav.history' ? t('nav.history') : 'Recent';
+  head.append(title);
+
+  if (hasMore) {
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'recent-toggle';
+    toggle.setAttribute('aria-expanded', String(recentPromptsExpanded));
+    toggle.textContent = recentPromptsExpanded ? 'Show less ▴' : 'Show all (' + items.length + ') ▾';
+    toggle.onclick = e => {
+      e.stopPropagation();
+      recentPromptsExpanded = !recentPromptsExpanded;
+      window.agentHistoryRender(lastRecentPromptsList);
+    };
+    head.append(toggle);
+  }
+
+  target.replaceChildren(head, ...shown.map(recentPromptButton));
 };
 
 document.getElementById('agentNew').onclick = () => {
