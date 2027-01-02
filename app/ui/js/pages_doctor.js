@@ -19,7 +19,11 @@ const DOCTOR_PAGE = {
     const card = pgCard('Updates', 'Check whether a newer version of MochiAgent is available.');
     this.urlInput = pgInput('url', 'https://…/releases/latest', doctorStoredUrl());
     const check = pgButton('Check for updates', 'secondary', () => this.checkUpdate(), 'download');
-    card.append(pgField('Release URL', this.urlInput, 'Latest release JSON URL. Default: GitHub Releases.'), check, this.update);
+    const row = pgEl('div', 'pg-inline-row');
+    row.append(this.urlInput, check);
+    const field = pgEl('div', 'pg-field');
+    field.append(pgEl('span', 'pg-label', 'Release URL'), row, pgEl('span', 'pg-hint', 'Latest release JSON URL. Default: GitHub Releases.'));
+    card.append(field, this.update);
     return card;
   },
   checkUpdate() {
@@ -66,6 +70,7 @@ function doctorRender(report) {
     return;
   }
   const card = pgCard('Check results');
+  card.classList.add('pg-grid-list');
   card.append(...report.checks.map(doctorCheckRow));
   DOCTOR_PAGE.report.replaceChildren(doctorSummary(report), card);
 }

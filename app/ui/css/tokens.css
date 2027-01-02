@@ -13,7 +13,7 @@
   --shadow:0 1px 2px rgba(0,0,0,.35),0 6px 20px rgba(0,0,0,.28);--shadow-lg:0 20px 56px rgba(0,0,0,.55);
   --font:"Inter","Ubuntu","Noto Sans","Segoe UI",system-ui,sans-serif;
   --mono:"JetBrains Mono","Ubuntu Mono","Fira Code",ui-monospace,monospace;
-  --col:760px;--page:880px;--rail-w:76px;--ctx-w:256px;
+  --col:860px;--page:100%;--rail-w:76px;--ctx-w:256px;
   --ease:cubic-bezier(.2,0,0,1);--t-fast:120ms;--t:180ms;--t-slow:240ms;
   color-scheme:dark;
 }

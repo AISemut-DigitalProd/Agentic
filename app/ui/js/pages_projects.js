@@ -52,6 +52,7 @@ const PROJECTS_PAGE = {
       return;
     }
     const card = pgCard();
+    card.classList.add('pg-grid-list');
     card.append(pgSection('Code Projects', filtered.length));
     filtered.forEach(p => {
       const isActive = Boolean(active) && p.path === active;

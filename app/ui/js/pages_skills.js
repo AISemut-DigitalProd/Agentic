@@ -18,7 +18,7 @@ const SKILLS_PAGE = {
   exportDir: '',
   setup(view) {
     this.view = view;
-    this.list = pgEl('div', 'pg-stack-list');
+    this.list = pgEl('div', 'pg-grid-list');
     this.detail = pgEl('div', 'pg-stack-list');
     view.actions.append(pgButton('Reload', 'secondary small', () => this.open(), 'refresh'));
     view.body.append(this.list, this.detail, skillsTransferImportCard(), skillsTransferExportCard());
