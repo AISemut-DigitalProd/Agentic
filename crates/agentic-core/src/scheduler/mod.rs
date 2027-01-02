@@ -14,9 +14,10 @@ pub use execute::{
     ScriptJobRunner, SkillReplayPort, StepFallback, execute_job,
 };
 pub use expr::{
-    DAILY_PREFIX, MIN_INTERVAL_SECS, SCHEDULE_FORMAT_ERROR, SECS_PER_DAY, Schedule, parse_schedule,
+    DAILY_PREFIX, DAYS_PREFIX, MIN_INTERVAL_SECS, SCHEDULE_FORMAT_ERROR, SECS_PER_DAY, Schedule,
+    WEEKLY_PREFIX, parse_schedule,
 };
-pub use job::{DeliveryTarget, JOB_ID_PREFIX, JobKind, ScheduledJob, next_job_id};
+pub use job::{DeliveryTarget, JOB_ID_PREFIX, JobKind, ScheduledJob, WorkflowStep, next_job_id};
 pub use production::{ProductionJobExecutor, SKILL_MISSING_ERROR, UNSUPPORTED_LANGUAGE_ERROR};
 pub use script_jobs::{EMPTY_PAYLOAD_ERROR, MISSING_LANGUAGE_ERROR, NoLlmJob, PROMPT_KIND_ERROR};
 pub use store::{EMPTY_PROMPT_ERROR, Scheduler};

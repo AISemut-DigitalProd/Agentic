@@ -9,20 +9,32 @@ const CLI_AGENTS_PAGE = {
   description: 'External CLI agents MochiAgent can use as models.',
   title: 'CLI Agents',
   rows: [],
+  page: 1,
+  pageSize: 10,
   setup(view) {
     this.search = pgInput('search', 'Search by agent name');
-    this.search.addEventListener('input', () => this.filter());
+    this.search.addEventListener('input', () => { this.page = 1; this.filter(); });
     this.list = pgEl('div', 'pg-stack-list');
+    this.pager = pgEl('div', 'pg-pager-host');
     this.empty = pgEmpty('No matching CLI agents', 'Try another agent name.', 'terminal');
     this.empty.hidden = true;
     const actions = pgEl('div', 'pg-actions');
     actions.append(pgButton('Save', 'primary', () => send({ op: 'cliAgentsSave', configs: this.configs() }), 'check'));
-    view.body.append(pgField('Search agents', this.search), actions, this.list, this.empty);
+    view.body.append(pgField('Search agents', this.search), actions, this.list, this.pager, this.empty);
   },
   filter() {
     const query = this.search.value.trim().toLowerCase();
-    for (const row of this.rows) row.box.hidden = !row.searchText.includes(query);
-    this.empty.hidden = !this.rows.length || this.rows.some(row => !row.box.hidden);
+    const matched = this.rows.filter(row => row.searchText.includes(query));
+    const slice = pgPageSlice(matched, this.page, this.pageSize);
+    this.page = slice.page;
+    const visible = new Set(slice.items);
+    for (const row of this.rows) row.box.hidden = !visible.has(row);
+    this.empty.hidden = !this.rows.length || matched.length > 0;
+    if (matched.length) {
+      this.pager.replaceChildren(pgPagerBar(slice, p => { this.page = p; this.filter(); }, n => { this.pageSize = n; this.page = 1; this.filter(); }, [10, 20, 50]));
+    } else {
+      this.pager.replaceChildren();
+    }
   },
   configs() {
     return this.rows.map(row => ({

@@ -11,10 +11,17 @@ const PROFILES_PAGE = {
   editing: null,
   creating: false,
   switching: null,
+  profiles: [],
+  active: '',
+  query: '',
+  page: 1,
+  pageSize: 10,
   setup(view) {
     this.view = view;
+    this.search = pgInput('search', 'Search profiles…');
+    this.search.oninput = () => { this.query = this.search.value.trim().toLowerCase(); this.page = 1; profilesDraw(); };
     this.list = pgEl('div', 'pg-stack-list');
-    view.body.append(this.list, this.buildForm());
+    view.body.append(this.search, this.list, this.buildForm());
   },
   buildForm() {
     this.formCard = pgCard('New profile', 'Each profile keeps its own data.');
@@ -102,6 +109,28 @@ function profilesAnnounceSwitch(active) {
   if (switched?.id === active) pgToast('Active profile: ' + switched.display_name, 'ok');
 }
 
+function profilesDraw() {
+  const all = PROFILES_PAGE.profiles || [];
+  if (!all.length) {
+    PROFILES_PAGE.list.replaceChildren(pgEmpty('No profiles yet', 'Create your first profile below.', 'users'));
+    return;
+  }
+  const q = PROFILES_PAGE.query || '';
+  const filtered = all.filter(p =>
+    !q || String(p.display_name || '').toLowerCase().includes(q) || String(p.id || '').toLowerCase().includes(q) || String(p.kind || '').toLowerCase().includes(q)
+  );
+  if (!filtered.length) {
+    PROFILES_PAGE.list.replaceChildren(pgEmpty('No matching profiles', 'Try another keyword.', 'search'));
+    return;
+  }
+  const slice = pgPageSlice(filtered, PROFILES_PAGE.page, PROFILES_PAGE.pageSize);
+  PROFILES_PAGE.page = slice.page;
+  const card = pgCard();
+  card.append(pgSection('Your profiles', filtered.length), ...slice.items.map(profile => profilesRow(profile, PROFILES_PAGE.active)));
+  card.append(pgPagerBar(slice, p => { PROFILES_PAGE.page = p; profilesDraw(); }, n => { PROFILES_PAGE.pageSize = n; PROFILES_PAGE.page = 1; profilesDraw(); }, [10, 20, 50]));
+  PROFILES_PAGE.list.replaceChildren(card);
+}
+
 function profilesRender(result) {
   const wasCreating = PROFILES_PAGE.creating;
   PROFILES_PAGE.creating = false;
@@ -112,13 +141,9 @@ function profilesRender(result) {
   }
   if (wasCreating) PROFILES_PAGE.startCreate();
   profilesAnnounceSwitch(result.active);
-  if (!result.profiles.length) {
-    PROFILES_PAGE.list.replaceChildren(pgEmpty('No profiles yet', 'Create your first profile below.', 'users'));
-    return;
-  }
-  const card = pgCard('Your profiles');
-  card.append(...result.profiles.map(profile => profilesRow(profile, result.active)));
-  PROFILES_PAGE.list.replaceChildren(card);
+  PROFILES_PAGE.profiles = Array.isArray(result.profiles) ? result.profiles : [];
+  PROFILES_PAGE.active = result.active || '';
+  profilesDraw();
 }
 
 pgRegister(PROFILES_PAGE);

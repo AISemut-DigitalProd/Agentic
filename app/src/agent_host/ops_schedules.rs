@@ -1,31 +1,42 @@
-use agentic_core::scheduler::{ScheduledJob, Scheduler};
+use agentic_core::scheduler::{ScheduledJob, Scheduler, WorkflowStep};
 use agentic_core::watch::is_watch_job;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
 use super::automation_setup::automation_scheduler;
+use super::ops::resume_chat;
 use super::panel_ui::emit;
 use crate::state::AppState;
 
 const LIST_OP: &str = "schedList";
 const ADD_OP: &str = "schedAdd";
+const UPDATE_OP: &str = "schedUpdate";
 const REMOVE_OP: &str = "schedRemove";
 const TOGGLE_OP: &str = "schedToggle";
+const RUN_NOW_OP: &str = "schedRunNow";
 const SCHEDULES_EVENT: &str = "schedules";
 const UNKNOWN_JOB: &str = "Schedule not found.";
 
 pub fn handle(app: &AppHandle, op: &str, payload: &Value) -> bool {
-    if !matches!(op, LIST_OP | ADD_OP | REMOVE_OP | TOGGLE_OP) {
+    if !matches!(
+        op,
+        LIST_OP | ADD_OP | UPDATE_OP | REMOVE_OP | TOGGLE_OP | RUN_NOW_OP
+    ) {
         return false;
     }
     let scheduler = automation_scheduler(&app.state::<AppState>().paths);
+    let mut ran_id: Option<String> = None;
     let outcome = match op {
         ADD_OP => add(&scheduler, payload),
+        UPDATE_OP => update(&scheduler, payload),
         REMOVE_OP => remove(&scheduler, payload),
         TOGGLE_OP => toggle(&scheduler, payload),
+        RUN_NOW_OP => run_now(app, &scheduler, payload).map(|id| {
+            ran_id = Some(id);
+        }),
         _ => Ok(()),
     };
-    emit(app, SCHEDULES_EVENT, render(&scheduler, outcome));
+    emit(app, SCHEDULES_EVENT, render(&scheduler, outcome, ran_id));
     true
 }
 
@@ -33,9 +44,39 @@ fn text<'a>(payload: &'a Value, key: &str) -> &'a str {
     payload[key].as_str().unwrap_or_default().trim()
 }
 
+fn parse_workflow(payload: &Value) -> Vec<WorkflowStep> {
+    let Some(arr) = payload["workflow"].as_array() else {
+        return Vec::new();
+    };
+    arr.iter()
+        .filter_map(|v| serde_json::from_value::<WorkflowStep>(v.clone()).ok())
+        .collect()
+}
+
 fn add(scheduler: &Scheduler, payload: &Value) -> Result<(), String> {
+    let workflow = parse_workflow(payload);
     scheduler
-        .add(text(payload, "expr"), text(payload, "prompt"))
+        .add_with_workflow(
+            text(payload, "expr"),
+            text(payload, "name"),
+            text(payload, "startUrl"),
+            text(payload, "prompt"),
+            workflow,
+        )
+        .map(|_| ())
+}
+
+fn update(scheduler: &Scheduler, payload: &Value) -> Result<(), String> {
+    let workflow = parse_workflow(payload);
+    scheduler
+        .update_job(
+            text(payload, "id"),
+            text(payload, "expr"),
+            text(payload, "name"),
+            text(payload, "startUrl"),
+            text(payload, "prompt"),
+            workflow,
+        )
         .map(|_| ())
 }
 
@@ -50,7 +91,20 @@ fn toggle(scheduler: &Scheduler, payload: &Value) -> Result<(), String> {
     changed.then_some(()).ok_or_else(|| UNKNOWN_JOB.to_string())
 }
 
-fn render(scheduler: &Scheduler, outcome: Result<(), String>) -> Value {
+fn run_now(app: &AppHandle, scheduler: &Scheduler, payload: &Value) -> Result<String, String> {
+    let id = text(payload, "id");
+    let Some(job) = scheduler.find(id) else {
+        return Err(UNKNOWN_JOB.to_string());
+    };
+    let compiled = job.compile_agent_prompt();
+    if compiled.trim().is_empty() {
+        return Err("Schedule has no prompt or workflow steps.".into());
+    }
+    resume_chat(app, &json!({ "text": compiled }));
+    Ok(job.id)
+}
+
+fn render(scheduler: &Scheduler, outcome: Result<(), String>, ran_id: Option<String>) -> Value {
     let jobs: Vec<Value> = scheduler
         .list()
         .iter()
@@ -58,8 +112,8 @@ fn render(scheduler: &Scheduler, outcome: Result<(), String>) -> Value {
         .map(job_json)
         .collect();
     match outcome {
-        Ok(()) => json!({"ok": true, "jobs": jobs}),
-        Err(error) => json!({"ok": false, "error": error, "jobs": jobs}),
+        Ok(()) => json!({ "ok": true, "jobs": jobs, "ranId": ran_id }),
+        Err(error) => json!({ "ok": false, "error": error, "jobs": jobs }),
     }
 }
 
@@ -67,7 +121,10 @@ fn job_json(job: &ScheduledJob) -> Value {
     json!({
         "id": job.id,
         "expr": job.expr,
+        "name": job.name,
+        "startUrl": job.start_url,
         "prompt": job.prompt,
+        "workflow": job.workflow,
         "enabled": job.enabled,
         "lastRunAt": job.last_run_at,
         "nextRunAt": job.next_run_at,

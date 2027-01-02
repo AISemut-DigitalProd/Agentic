@@ -63,7 +63,12 @@ impl<E: ActionExecutor, L: LlmPort, U: AgentUi> AgentRuntime<E, L, U> {
             self.run_no_llm_job(&job);
             return;
         }
-        self.start_as(RunOrigin::Scheduled, NO_EXTRA_CONTEXT, &job.prompt, now);
+        self.start_as(
+            RunOrigin::Scheduled,
+            NO_EXTRA_CONTEXT,
+            &job.compile_agent_prompt(),
+            now,
+        );
     }
 }
 
@@ -136,7 +141,7 @@ fn delivery_target(action: &Value) -> Option<DeliveryTarget> {
 
 pub(super) fn describe(job: &ScheduledJob) -> String {
     match job.kind {
-        JobKind::Prompt => job.prompt.clone(),
+        JobKind::Prompt => job.display_title(),
         JobKind::Script => format!("{SCRIPT_KIND} ({}): {}", job.language, job.payload),
         JobKind::Skill => format!("{SKILL_KIND}: {}", job.payload),
     }

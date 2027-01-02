@@ -10,9 +10,19 @@ const MEMORY_PAGE = {
   description: 'Search memories and past runs, and configure retention.',
   title: 'Search memory',
   query: '',
+  entries: [],
+  sessions: [],
+  entryPage: 1,
+  sessionPage: 1,
+  pageSize: 15,
   setup(view) {
     this.view = view;
-    const search = pgSearchBar('Search memories and past runs…', query => { this.query = query; this.open(); });
+    const search = pgSearchBar('Search memories and past runs…', query => {
+      this.query = query;
+      this.entryPage = 1;
+      this.sessionPage = 1;
+      this.open();
+    });
     view.head.after(search.bar);
     this.detail = pgEl('div', 'pg-detail');
     this.detail.hidden = true;
@@ -62,24 +72,38 @@ function memoryEmptyState() {
   return pgEmpty('No results', 'Try another keyword.', 'search');
 }
 
-function memoryResultCard(title, rows) {
+function memoryResultCard(title, items, pageKey, mapper) {
+  const slice = pgPageSlice(items, MEMORY_PAGE[pageKey], MEMORY_PAGE.pageSize);
+  MEMORY_PAGE[pageKey] = slice.page;
   const card = pgCard();
-  card.append(pgSection(title, rows.length), ...rows);
+  card.append(pgSection(title, items.length), ...slice.items.map(mapper));
+  card.append(pgPagerBar(
+    slice,
+    p => { MEMORY_PAGE[pageKey] = p; memoryDrawResults(); },
+    n => { MEMORY_PAGE.pageSize = n; MEMORY_PAGE.entryPage = 1; MEMORY_PAGE.sessionPage = 1; memoryDrawResults(); },
+    [10, 15, 30, 50]
+  ));
   return card;
 }
 
-window.memSearchRender = function (result) {
-  const entries = Array.isArray(result?.entries) ? result.entries : [];
-  const sessions = Array.isArray(result?.sessions) ? result.sessions : [];
-  if (document.activeElement !== MEMORY_PAGE.days) MEMORY_PAGE.days.value = String(result?.retentionDays ?? MEMORY_SEARCH_DEFAULT_DAYS);
+function memoryDrawResults() {
+  const entries = MEMORY_PAGE.entries || [];
+  const sessions = MEMORY_PAGE.sessions || [];
   if (!entries.length && !sessions.length) {
     MEMORY_PAGE.results.replaceChildren(memoryEmptyState());
     return;
   }
   const cards = [];
-  if (entries.length) cards.push(memoryResultCard('Memori', entries.map(memoryHitRow)));
-  if (sessions.length) cards.push(memoryResultCard('Previous runs', sessions.map(sessionHitRow)));
+  if (entries.length) cards.push(memoryResultCard('Memori', entries, 'entryPage', memoryHitRow));
+  if (sessions.length) cards.push(memoryResultCard('Previous runs', sessions, 'sessionPage', sessionHitRow));
   MEMORY_PAGE.results.replaceChildren(...cards);
+}
+
+window.memSearchRender = function (result) {
+  MEMORY_PAGE.entries = Array.isArray(result?.entries) ? result.entries : [];
+  MEMORY_PAGE.sessions = Array.isArray(result?.sessions) ? result.sessions : [];
+  if (document.activeElement !== MEMORY_PAGE.days) MEMORY_PAGE.days.value = String(result?.retentionDays ?? MEMORY_SEARCH_DEFAULT_DAYS);
+  memoryDrawResults();
 };
 
 window.memOpenRender = function (entry) {

@@ -14,6 +14,10 @@ body.side-open #cxBackdrop{display:block}
 .shell-rail-btn.on::before{content:"";position:absolute;left:-4px;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--acc)}
 .shell-rail-label{font-size:10px;font-weight:500;letter-spacing:0;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
 .shell-theme{flex-shrink:0;padding:10px 0}
+.shell-pilot{flex-shrink:0;padding:7px 3px 6px}
+.shell-pilot.on svg{color:var(--ok)}
+.shell-pilot.on::after{content:"";position:absolute;top:7px;right:14px;width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.shell-pilot.on::before{background:var(--ok)}
 .shell-badge{position:absolute;top:3px;right:5px;min-width:17px;height:17px;padding:0 5px;border-radius:var(--pill);background:var(--acc);color:var(--acc-fg);font-size:10px;font-weight:700;line-height:17px;text-align:center}
 .shell-ctx{flex:0 0 var(--ctx-w);width:var(--ctx-w);display:flex;flex-direction:column;min-height:0;padding:12px 10px 10px;background:var(--side);border-right:1px solid var(--line)}
 .shell-ctx-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px;padding:0 4px 0 8px;margin-bottom:6px}

@@ -123,3 +123,72 @@ function pgDialogKey(event, first, last, close) {
   event.preventDefault();
   (event.shiftKey ? last : first).focus();
 }
+
+const KIT_PAGE_SIZES = [10, 12, 20, 50];
+
+function pgPageSlice(items, page, size) {
+  const list = Array.isArray(items) ? items : [];
+  const total = list.length;
+  const pageSize = Math.max(1, Number(size) || 12);
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const current = Math.min(Math.max(1, Number(page) || 1), pages);
+  const start = (current - 1) * pageSize;
+  return {
+    items: list.slice(start, start + pageSize),
+    page: current,
+    pageSize,
+    pages,
+    total,
+    from: total ? start + 1 : 0,
+    to: Math.min(total, start + pageSize)
+  };
+}
+
+function pgPageNumbers(current, totalPages) {
+  if (totalPages <= 7) return Array.from({ length: totalPages }, (_, i) => i + 1);
+  const nums = [1];
+  const left = Math.max(2, current - 1);
+  const right = Math.min(totalPages - 1, current + 1);
+  if (left > 2) nums.push('...');
+  for (let i = left; i <= right; i++) nums.push(i);
+  if (right < totalPages - 1) nums.push('...');
+  nums.push(totalPages);
+  return nums;
+}
+
+function pgPagerBar(slice, onPage, onSize, sizeOptions) {
+  const bar = pgEl('div', 'pg-pager');
+  const info = pgEl('span', 'pg-pager-info', slice.from + '–' + slice.to + ' of ' + slice.total);
+  const right = pgEl('div', 'pg-pager-ctrl');
+  const sizes = sizeOptions || KIT_PAGE_SIZES;
+  if (onSize && slice.total > Math.min(...sizes)) {
+    const opts = [...new Set([...sizes, slice.pageSize])].sort((a, b) => a - b);
+    const sel = pgEl('select', 'pg-input pg-pager-size');
+    sel.setAttribute('aria-label', 'Items per page');
+    opts.forEach(n => sel.append(Object.assign(pgEl('option', '', n + ' / page'), { value: String(n), selected: n === slice.pageSize })));
+    sel.onchange = () => onSize(Number(sel.value));
+    right.append(sel);
+  }
+  if (slice.pages > 1) {
+    const nav = pgEl('div', 'pg-pager-nav');
+    const prev = pgButton('Prev', 'ghost small', () => onPage(slice.page - 1));
+    prev.disabled = slice.page <= 1;
+    nav.append(prev);
+    pgPageNumbers(slice.page, slice.pages).forEach(n => {
+      if (n === '...') {
+        nav.append(pgEl('span', 'pg-pager-gap', '…'));
+        return;
+      }
+      const btn = pgEl('button', 'pg-page-btn' + (n === slice.page ? ' on' : ''), String(n));
+      btn.type = 'button';
+      btn.onclick = () => { if (n !== slice.page) onPage(n); };
+      nav.append(btn);
+    });
+    const next = pgButton('Next', 'ghost small', () => onPage(slice.page + 1));
+    next.disabled = slice.page >= slice.pages;
+    nav.append(next);
+    right.append(nav);
+  }
+  bar.append(info, right);
+  return bar;
+}

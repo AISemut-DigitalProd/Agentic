@@ -21,9 +21,17 @@ const MOCHI_PILOT = {
   },
   settingsOpen: false,
   btn: null,
+  railBtn: null,
   dock: null,
   els: {},
   mount() {
+    const railBtn = document.getElementById('shellPilot');
+    if (railBtn && !railBtn.dataset.wired) {
+      railBtn.dataset.wired = '1';
+      railBtn.innerHTML = uiIcon('target', 18) + '<span class="shell-rail-label">Pilot</span>';
+      railBtn.onclick = () => send({ op: 'pilotToggle' });
+      this.railBtn = railBtn;
+    }
     const actions = document.querySelector('.topbar-actions');
     if (actions && !document.getElementById('pilotToggleBtn')) {
       const btn = document.createElement('button');
@@ -184,7 +192,15 @@ const MOCHI_PILOT = {
       ...payload,
       scopes: { ...this.state.scopes, ...(payload.scopes || {}) }
     };
-    if (this.btn) this.btn.classList.toggle('on', Boolean(this.state.active));
+    const active = Boolean(this.state.active);
+    if (this.btn) {
+      this.btn.classList.toggle('on', active);
+      this.btn.setAttribute('aria-pressed', String(active));
+    }
+    if (this.railBtn) {
+      this.railBtn.classList.toggle('on', active);
+      this.railBtn.setAttribute('aria-pressed', String(active));
+    }
     if (!this.dock) return;
     this.dock.hidden = !this.state.active;
     if (!this.state.active) {

@@ -4,10 +4,16 @@ const ACCOUNTS_PAGE = {
   icon: 'key',
   title: 'Signed-in accounts',
   description: 'Sites where you are signed in. Risky actions on these sites always ask permission.',
+  sites: [],
+  query: '',
+  page: 1,
+  pageSize: 10,
   setup(view) {
     this.view = view;
+    this.search = pgInput('search', 'Search signed-in sites…');
+    this.search.oninput = () => { this.query = this.search.value.trim().toLowerCase(); this.page = 1; accountsDraw(); };
     this.list = pgEl('div', 'pg-stack-list');
-    view.body.append(this.buildAddCard(), this.list);
+    view.body.append(this.buildAddCard(), this.search, this.list);
   },
   buildAddCard() {
     const card = pgCard('Add site', 'Enter a hostname like mail.google.com or its full URL.');
@@ -42,18 +48,32 @@ function accountsSettleDraft(failed) {
   ACCOUNTS_PAGE.pendingSite = null;
 }
 
-function accountsRender(result) {
-  const failed = result?.ok === false;
-  if (failed) pgToast(String(result.error || 'Failed to update account.'), 'danger');
-  accountsSettleDraft(failed);
-  const sites = result?.sites || [];
+function accountsDraw() {
+  const sites = ACCOUNTS_PAGE.sites || [];
   if (!sites.length) {
     ACCOUNTS_PAGE.list.replaceChildren(pgEmpty('No sites yet', 'Add sites where you are signed in.', 'key'));
     return;
   }
-  const card = pgCard('Signed-in sites');
-  card.append(...sites.map(accountsRow));
+  const q = ACCOUNTS_PAGE.query || '';
+  const filtered = sites.filter(s => !q || String(s).toLowerCase().includes(q));
+  if (!filtered.length) {
+    ACCOUNTS_PAGE.list.replaceChildren(pgEmpty('No matching sites', 'Try another keyword.', 'search'));
+    return;
+  }
+  const slice = pgPageSlice(filtered, ACCOUNTS_PAGE.page, ACCOUNTS_PAGE.pageSize);
+  ACCOUNTS_PAGE.page = slice.page;
+  const card = pgCard();
+  card.append(pgSection('Signed-in sites', filtered.length), ...slice.items.map(accountsRow));
+  card.append(pgPagerBar(slice, p => { ACCOUNTS_PAGE.page = p; accountsDraw(); }, n => { ACCOUNTS_PAGE.pageSize = n; ACCOUNTS_PAGE.page = 1; accountsDraw(); }, [10, 20, 50]));
   ACCOUNTS_PAGE.list.replaceChildren(card);
+}
+
+function accountsRender(result) {
+  const failed = result?.ok === false;
+  if (failed) pgToast(String(result.error || 'Failed to update account.'), 'danger');
+  accountsSettleDraft(failed);
+  ACCOUNTS_PAGE.sites = Array.isArray(result?.sites) ? result.sites : [];
+  accountsDraw();
 }
 
 pgRegister(ACCOUNTS_PAGE);

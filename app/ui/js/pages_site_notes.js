@@ -4,10 +4,16 @@ const SITE_NOTES_PAGE = {
   icon: 'note',
   title: 'Site notes',
   description: 'Per-site notes read by the agent whenever it opens that site.',
+  notes: [],
+  query: '',
+  page: 1,
+  pageSize: 10,
   setup(view) {
     this.view = view;
+    this.search = pgInput('search', 'Search site notes…');
+    this.search.oninput = () => { this.query = this.search.value.trim().toLowerCase(); this.page = 1; siteNotesDraw(); };
     this.list = pgEl('div', 'pg-stack-list');
-    view.body.append(this.buildForm(), this.list);
+    view.body.append(this.buildForm(), this.search, this.list);
   },
   buildForm() {
     const card = pgCard('Write note', 'Applies to subdomains too, e.g. example.com also covers app.example.com.');
@@ -57,20 +63,34 @@ function siteNotesSettleSave() {
   pgToast('Note saved.', 'ok');
 }
 
+function siteNotesDraw() {
+  const notes = SITE_NOTES_PAGE.notes || [];
+  if (!notes.length) {
+    SITE_NOTES_PAGE.list.replaceChildren(pgEmpty('No notes yet', 'Notes help the agent understand sites you visit often.', 'note'));
+    return;
+  }
+  const q = SITE_NOTES_PAGE.query || '';
+  const filtered = notes.filter(n => !q || String(n.host || '').toLowerCase().includes(q) || String(n.text || '').toLowerCase().includes(q));
+  if (!filtered.length) {
+    SITE_NOTES_PAGE.list.replaceChildren(pgEmpty('No matching notes', 'Try another keyword.', 'search'));
+    return;
+  }
+  const slice = pgPageSlice(filtered, SITE_NOTES_PAGE.page, SITE_NOTES_PAGE.pageSize);
+  SITE_NOTES_PAGE.page = slice.page;
+  const card = pgCard();
+  card.append(pgSection('Saved notes', filtered.length), ...slice.items.map(siteNotesRow));
+  card.append(pgPagerBar(slice, p => { SITE_NOTES_PAGE.page = p; siteNotesDraw(); }, n => { SITE_NOTES_PAGE.pageSize = n; SITE_NOTES_PAGE.page = 1; siteNotesDraw(); }, [10, 20, 50]));
+  SITE_NOTES_PAGE.list.replaceChildren(card);
+}
+
 function siteNotesRender(result) {
   if (result?.ok === false) {
     SITE_NOTES_PAGE.saving = false;
     pgToast(String(result.error || 'Failed to update note.'), 'danger');
   }
   siteNotesSettleSave();
-  const notes = result?.notes || [];
-  if (!notes.length) {
-    SITE_NOTES_PAGE.list.replaceChildren(pgEmpty('No notes yet', 'Notes help the agent understand sites you visit often.', 'note'));
-    return;
-  }
-  const card = pgCard('Saved notes');
-  card.append(...notes.map(siteNotesRow));
-  SITE_NOTES_PAGE.list.replaceChildren(card);
+  SITE_NOTES_PAGE.notes = Array.isArray(result?.notes) ? result.notes : [];
+  siteNotesDraw();
 }
 
 pgRegister(SITE_NOTES_PAGE);

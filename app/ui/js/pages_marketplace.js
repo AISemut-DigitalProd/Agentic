@@ -15,15 +15,17 @@ const MARKETPLACE_PAGE = {
   tab: 'discover',
   category: 'All',
   query: '',
+  page: 1,
+  pageSize: 12,
   data: { discoverSkills: [], installedSkills: [], catalogMcps: [], localMcps: [], memories: { memory: [], user: [] } },
   setup(view) {
     view.actions.append(pgButton('Refresh', 'secondary small', () => this.open(), 'refresh'));
     this.stats = pgEl('div', 'pg-stats');
-    this.tabs = pgTabs(MK_TABS, id => { this.tab = id; this.renderView(); });
+    this.tabs = pgTabs(MK_TABS, id => { this.tab = id; this.page = 1; this.renderView(); });
     const tabBar = pgEl('div', 'sm-tabs-bar');
     tabBar.append(this.tabs.bar);
     this.search = pgInput('search', 'Search skills, memories, or MCP servers...');
-    this.search.oninput = () => { this.query = this.search.value.trim(); this.renderView(); };
+    this.search.oninput = () => { this.query = this.search.value.trim(); this.page = 1; this.renderView(); };
     this.catBar = pgEl('div', 'ob-filters');
     this.previewBox = pgEl('div', 'mk-preview');
     this.previewBox.hidden = true;
@@ -39,17 +41,23 @@ const MARKETPLACE_PAGE = {
     this.catBar.replaceChildren(...MK_CATEGORIES.map(cat => {
       const btn = pgEl('button', 'ob-chip' + (this.category === cat ? ' on' : ''), cat);
       btn.type = 'button';
-      btn.onclick = () => { this.category = cat; this.renderCategories(); this.renderView(); };
+      btn.onclick = () => { this.category = cat; this.page = 1; this.renderCategories(); this.renderView(); };
       return btn;
     }));
   },
   renderView() {
     this.renderCategories();
     const d = this.data;
-    if (this.tab === 'discover') mkRenderDiscover(this.body, d.discoverSkills, this.query, this.category);
-    else if (this.tab === 'installed') mkRenderInstalled(this.body, d.installedSkills, this.query);
-    else if (this.tab === 'memory') mkRenderMemory(this.body, d.memories, this.query);
-    else mkRenderMcp(this.body, d.catalogMcps, d.localMcps, this.query);
+    const pagerState = {
+      page: this.page,
+      pageSize: this.pageSize,
+      onPage: p => { this.page = p; this.renderView(); },
+      onSize: n => { this.pageSize = n; this.page = 1; this.renderView(); }
+    };
+    if (this.tab === 'discover') mkRenderDiscover(this.body, d.discoverSkills, this.query, this.category, pagerState);
+    else if (this.tab === 'installed') mkRenderInstalled(this.body, d.installedSkills, this.query, pagerState);
+    else if (this.tab === 'memory') mkRenderMemory(this.body, d.memories, this.query, pagerState);
+    else mkRenderMcp(this.body, d.catalogMcps, d.localMcps, this.query, pagerState);
   },
   render(payload) {
     this.data = { ...this.data, ...payload };

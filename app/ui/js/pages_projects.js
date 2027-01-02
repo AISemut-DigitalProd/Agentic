@@ -5,6 +5,8 @@ const PROJECTS_PAGE = {
   title: 'Projects',
   description: 'Manage your code projects, open them in IDE Mode, or remove/delete old folders.',
   query: '',
+  page: 1,
+  pageSize: 12,
   setup(view) {
     this.view = view;
     view.actions.append(
@@ -16,6 +18,7 @@ const PROJECTS_PAGE = {
     );
     const search = pgSearchBar('Search projects…', q => {
       this.query = q;
+      this.page = 1;
       this.render();
     });
     view.head.after(search.bar);
@@ -54,7 +57,9 @@ const PROJECTS_PAGE = {
     const card = pgCard();
     card.classList.add('pg-grid-list');
     card.append(pgSection('Code Projects', filtered.length));
-    filtered.forEach(p => {
+    const slice = pgPageSlice(filtered, this.page, this.pageSize);
+    this.page = slice.page;
+    slice.items.forEach(p => {
       const isActive = Boolean(active) && p.path === active;
       const tpl = String(p.template || 'blank').toUpperCase();
       const meta = tpl + (p.lastOpenedAt ? ' · ' + pgTime(p.lastOpenedAt) : '') + (isActive ? ' · Active' : '') + ' · ' + p.path;
@@ -72,6 +77,7 @@ const PROJECTS_PAGE = {
       row.onclick = () => ideOpenProjectByPath(p.path, p.name, true);
       card.append(row);
     });
+    card.append(pgPagerBar(slice, p => { this.page = p; this.render(); }, n => { this.pageSize = n; this.page = 1; this.render(); }, [12, 24, 48]));
     body.replaceChildren(card);
   }
 };

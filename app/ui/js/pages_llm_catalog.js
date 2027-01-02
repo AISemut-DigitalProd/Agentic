@@ -1,4 +1,4 @@
-const LLM_CATALOG_LIMIT = 50;
+const LLM_CATALOG_LIMIT = 200;
 const LLM_CATALOG_DEBOUNCE_MS = 300;
 const LLM_TOKENS_PER_K = 1000;
 const LLM_CATALOG_COPIED = 'Copied model ID: ';
@@ -6,6 +6,9 @@ const LLM_CATALOG_COPY_FAILED = 'Failed to copy model ID.';
 
 let llmCatalogList = null;
 let llmCatalogTimer = 0;
+let llmCatalogItems = [];
+let llmCatalogPage = 1;
+let llmCatalogPageSize = 12;
 
 function llmCatalogRequest(query, refresh) {
   send({ op: 'llmModelCatalog', query, limit: LLM_CATALOG_LIMIT, refresh: Boolean(refresh) });
@@ -43,12 +46,31 @@ function llmCatalogRow(model) {
   return pgRow(model.name || model.id, model.provider + ' · ' + context + ' · ' + llmCatalogPrice(model), [copy], 'layers');
 }
 
+function llmCatalogDraw() {
+  if (!llmCatalogList) return;
+  if (!llmCatalogItems.length) {
+    llmCatalogList.replaceChildren(pgEmpty('No matching models', 'Try another keyword.', 'search'));
+    return;
+  }
+  const slice = pgPageSlice(llmCatalogItems, llmCatalogPage, llmCatalogPageSize);
+  llmCatalogPage = slice.page;
+  const pager = pgPagerBar(
+    slice,
+    p => { llmCatalogPage = p; llmCatalogDraw(); },
+    n => { llmCatalogPageSize = n; llmCatalogPage = 1; llmCatalogDraw(); },
+    [12, 24, 48]
+  );
+  llmCatalogList.replaceChildren(...slice.items.map(llmCatalogRow), pager);
+}
+
 pgListen('llmCatalog', payload => {
   if (!llmCatalogList || !payload) return;
   if (payload.ok === false) {
+    llmCatalogItems = [];
     llmCatalogList.replaceChildren(pgEmpty('Catalog unavailable', payload.error || 'models.dev could not be reached.', 'globe'));
     return;
   }
-  const models = payload.models || [];
-  llmCatalogList.replaceChildren(...(models.length ? models.map(llmCatalogRow) : [pgEmpty('No matching models', 'Try another keyword.', 'search')]));
+  llmCatalogItems = Array.isArray(payload.models) ? payload.models : [];
+  llmCatalogPage = 1;
+  llmCatalogDraw();
 });

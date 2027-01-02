@@ -12,27 +12,51 @@ const REPLAY_PAGE = {
   description: 'Inspect each agent step, undo file changes, or resume from a specific step.',
   runId: null,
   runs: [],
+  query: '',
+  page: 1,
+  pageSize: 12,
   setup(view) {
     this.view = view;
+    this.search = pgSearchBar('Search recorded runs…', q => {
+      this.query = q.toLowerCase();
+      this.page = 1;
+      if (!this.runId) this.drawRuns();
+    });
+    view.head.after(this.search.bar);
     this.backButton = pgButton('All runs', 'ghost small', () => this.open(), 'back');
     view.actions.append(this.backButton);
   },
   open() {
     this.runId = null;
     this.backButton.hidden = true;
+    this.search.bar.hidden = false;
     send({ op: 'replayList' });
   },
   renderRuns(runs) {
     this.runs = runs;
-    if (!runs.length) {
+    this.drawRuns();
+  },
+  drawRuns() {
+    this.search.bar.hidden = false;
+    if (!this.runs.length) {
       this.view.body.replaceChildren(pgEmpty('No recordings yet', 'Agent steps are recorded automatically during runs.', 'rewind'));
       return;
     }
-    this.view.body.replaceChildren(pgSection('Recorded runs', runs.length), ...runs.map(replayRunRow));
+    const q = this.query || '';
+    const filtered = this.runs.filter(r => !q || String(r.task || '').toLowerCase().includes(q) || String(r.run_id || '').toLowerCase().includes(q));
+    if (!filtered.length) {
+      this.view.body.replaceChildren(pgEmpty('No matching recordings', 'Try another keyword.', 'search'));
+      return;
+    }
+    const slice = pgPageSlice(filtered, this.page, this.pageSize);
+    this.page = slice.page;
+    const pager = pgPagerBar(slice, p => { this.page = p; this.drawRuns(); }, n => { this.pageSize = n; this.page = 1; this.drawRuns(); }, [12, 24, 48]);
+    this.view.body.replaceChildren(pgSection('Recorded runs', filtered.length), ...slice.items.map(replayRunRow), pager);
   },
   renderSteps(payload) {
     this.runId = payload.run_id;
     this.backButton.hidden = false;
+    this.search.bar.hidden = true;
     const steps = payload.steps || [];
     const run = this.runs.find(item => item.run_id === payload.run_id);
     const head = pgCard((run && run.task) || REPLAY_UNTITLED, steps.length + ' steps recorded. ' + REPLAY_UNDO_NOTE);

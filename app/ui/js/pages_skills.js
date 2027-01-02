@@ -16,12 +16,23 @@ const SKILLS_PAGE = {
   description: 'Learned agent procedures: view, import, export, or delete.',
   skills: [],
   exportDir: '',
+  query: '',
+  page: 1,
+  pageSize: 12,
   setup(view) {
     this.view = view;
+    const search = pgSearchBar('Search skills…', q => {
+      this.query = q.toLowerCase();
+      this.page = 1;
+      this.render();
+    });
+    view.head.after(search.bar);
     this.list = pgEl('div', 'pg-skills-grid');
     this.detail = pgEl('div', 'pg-stack-list');
     view.actions.append(pgButton('Reload', 'secondary small', () => this.open(), 'refresh'));
-    view.body.append(this.list, this.detail, skillsTransferImportCard(), skillsTransferExportCard());
+    const transferRow = pgEl('div', 'pg-two-col');
+    transferRow.append(skillsTransferImportCard(), skillsTransferExportCard());
+    view.body.append(this.list, this.detail, transferRow);
   },
   open() {
     this.detail.replaceChildren();
@@ -32,7 +43,18 @@ const SKILLS_PAGE = {
       this.list.replaceChildren(pgEmpty('No skills yet', 'Skills appear after the agent learns them or you import them.', 'star'));
       return;
     }
-    this.list.replaceChildren(pgSection('Saved skills', this.skills.length), ...this.skills.map(skillsRow));
+    const q = this.query || '';
+    const filtered = this.skills.filter(s =>
+      !q || String(s.name || '').toLowerCase().includes(q) || String(s.description || '').toLowerCase().includes(q)
+    );
+    if (!filtered.length) {
+      this.list.replaceChildren(pgEmpty('No matching skills', 'Try another keyword.', 'search'));
+      return;
+    }
+    const slice = pgPageSlice(filtered, this.page, this.pageSize);
+    this.page = slice.page;
+    const pager = pgPagerBar(slice, p => { this.page = p; this.render(); }, n => { this.pageSize = n; this.page = 1; this.render(); }, [12, 24, 48]);
+    this.list.replaceChildren(pgSection('Saved skills', filtered.length), ...slice.items.map(skillsRow), pager);
   }
 };
 

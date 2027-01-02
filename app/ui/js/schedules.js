@@ -1,105 +1,392 @@
-const SCHED_EXPR_LABELS = [
-  { pattern: /^every:(\d+)s$/, label: 'Every $1 seconds' },
-  { pattern: /^every:(\d+)m$/, label: 'Every $1 minutes' },
-  { pattern: /^every:(\d+)h$/, label: 'Every $1 hours' },
-  { pattern: /^daily:(\d{1,2}:\d{2})$/, label: 'Daily at $1' }
+const SCHED_DAYS = [
+  ['mon', 'Mon'], ['tue', 'Tue'], ['wed', 'Wed'], ['thu', 'Thu'],
+  ['fri', 'Fri'], ['sat', 'Sat'], ['sun', 'Sun']
 ];
+const SCHED_DAY_LABELS = Object.fromEntries(SCHED_DAYS);
 const SCHED_FREQUENCIES = [
+  { value: 'weekly', label: 'Specific days & time' },
+  { value: 'daily', label: 'Daily at a set time' },
   { value: 'm', label: 'Every few minutes' },
-  { value: 'h', label: 'Every few hours' },
-  { value: 'daily', label: 'Daily at a set time' }
+  { value: 'h', label: 'Every few hours' }
 ];
-const SCHED_DEFAULT_INTERVAL = 30;
-const SCHED_DEFAULT_TIME = '09:00';
-const SCHED_PROMPT_REQUIRED = 'Enter a prompt for the agent first.';
+const SCHED_ACTIONS = [
+  { value: 'open_url', label: 'Open URL', t: 'https://portal.example.com', v: 'Wait until page loads (optional)' },
+  { value: 'sso_login', label: 'SSO Login', t: 'SSO URL or Login button label', v: 'reuse-session (do not put passwords)' },
+  { value: 'click', label: 'Click menu / button', t: 'Menu or button text / selector', v: 'Optional exact match' },
+  { value: 'fill', label: 'Fill form field', t: 'Field label / name / selector', v: 'Value to type' },
+  { value: 'select', label: 'Select dropdown', t: 'Dropdown label / selector', v: 'Option text to choose' },
+  { value: 'wait', label: 'Wait / Delay', t: 'Text or element to wait for', v: 'Seconds (e.g. 5)' },
+  { value: 'press', label: 'Press key', t: 'Target input (optional)', v: 'Enter, Tab, Escape…' },
+  { value: 'assert_text', label: 'Verify result', t: 'Success text expected on page', v: 'Optional check note' },
+  { value: 'prompt', label: 'Custom instruction', t: 'Section or context (optional)', v: 'Detailed step instruction' }
+];
+const SCHED_ACTION_MAP = Object.fromEntries(SCHED_ACTIONS.map(a => [a.value, a]));
+const SCHED_TPL_SSO = [
+  { action: 'open_url', target: 'https://sso.example.com', value: '', note: 'Start at login or dashboard URL' },
+  { action: 'sso_login', target: 'Login with SSO', value: 'reuse-session', note: 'Skip if already logged in; ask me if OTP/MFA or CAPTCHA appears' },
+  { action: 'click', target: 'Menu → Target Page', value: '', note: 'Navigate through required submenus' },
+  { action: 'fill', target: 'Form field name', value: 'Value to submit', note: 'Check field label carefully before typing' },
+  { action: 'click', target: 'Submit', value: '', note: 'Ask confirmation first if irreversible' },
+  { action: 'assert_text', target: 'Success', value: '', note: 'Confirm submission succeeded and report back' }
+];
+const SCHED_TPL_FORM = [
+  { action: 'open_url', target: 'https://example.com/form', value: '', note: '' },
+  { action: 'fill', target: 'Field label', value: 'Input value', note: '' },
+  { action: 'click', target: 'Submit', value: '', note: '' },
+  { action: 'assert_text', target: 'Thank you', value: '', note: 'Report confirmation message' }
+];
 
 const SCHED_PAGE = {
   name: 'schedules',
   group: 'automation',
   icon: 'calendar',
   title: 'Schedules',
-  description: 'Tasks the agent runs automatically on a schedule.',
+  description: 'Run prompts or multi-step workflows (SSO, menus, forms) on specific days and times.',
   jobs: [],
+  query: '',
+  page: 1,
+  pageSize: 10,
   formOpen: false,
+  editingId: null,
+  draft: null,
+  expanded: new Set(),
   setup(view) {
     this.view = view;
+    const search = pgSearchBar('Search schedules, URLs, or steps…', q => {
+      this.query = q.toLowerCase();
+      this.page = 1;
+      this.render();
+    });
+    view.head.after(search.bar);
     view.actions.append(pgButton('New schedule', 'primary small', () => {
-      this.formOpen = !this.formOpen;
+      if (this.formOpen && !this.editingId) {
+        this.formOpen = false;
+      } else {
+        this.startNew();
+      }
       this.render();
     }, 'plus'));
   },
   open() { send({ op: 'schedList' }); },
+  startNew() {
+    this.editingId = null;
+    this.formOpen = true;
+    this.draft = {
+      name: '', startUrl: '', prompt: '', frequency: 'weekly',
+      interval: 30, time: '09:00', times: '08:30', days: ['mon', 'tue', 'wed', 'thu', 'fri'],
+      workflow: []
+    };
+  },
+  startEdit(job) {
+    const parsed = schedParseExpr(job.expr);
+    this.editingId = job.id;
+    this.formOpen = true;
+    this.draft = {
+      name: job.name || '',
+      startUrl: job.startUrl || '',
+      prompt: job.prompt || '',
+      frequency: parsed.frequency,
+      interval: parsed.interval,
+      time: parsed.time,
+      times: parsed.times,
+      days: parsed.days,
+      workflow: (Array.isArray(job.workflow) ? job.workflow : []).map(s => ({
+        action: s.action || 'click',
+        target: s.target || '',
+        value: s.value || '',
+        note: s.note || ''
+      }))
+    };
+    this.render();
+    this.view.body.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  },
   render() {
     const blocks = [];
-    if (this.formOpen) blocks.push(schedForm());
-    if (this.jobs.length) blocks.push(pgSection('Scheduled', this.jobs.length), ...this.jobs.map(schedRow));
-    else if (!this.formOpen) blocks.push(pgEmpty('No schedules yet', 'Add a task to run automatically.', 'calendar'));
+    if (this.formOpen && this.draft) blocks.push(schedFormCard(this.draft, Boolean(this.editingId)));
+    const q = this.query || '';
+    const filtered = this.jobs.filter(job => {
+      if (!q) return true;
+      const stepText = (job.workflow || []).map(s => [s.action, s.target, s.value, s.note].join(' ')).join(' ');
+      return [job.name, job.prompt, job.startUrl, job.expr, schedDescribe(job.expr), stepText]
+        .join(' ').toLowerCase().includes(q);
+    });
+    if (!this.jobs.length && !this.formOpen) {
+      blocks.push(pgEmpty('No schedules yet', 'Create a schedule or multi-step SSO/form workflow to run automatically.', 'calendar'));
+    } else if (!filtered.length && this.jobs.length) {
+      blocks.push(pgEmpty('No matching schedules', 'Try another keyword.', 'search'));
+    } else if (filtered.length) {
+      const slice = pgPageSlice(filtered, this.page, this.pageSize);
+      this.page = slice.page;
+      const listCard = pgCard();
+      listCard.append(pgSection('Scheduled workflows & tasks', filtered.length), ...slice.items.map(schedRow));
+      listCard.append(pgPagerBar(slice, p => { this.page = p; this.render(); }, n => { this.pageSize = n; this.page = 1; this.render(); }, [10, 20, 50]));
+      blocks.push(listCard);
+    }
     this.view.body.replaceChildren(...blocks);
   }
 };
 
+function schedParseExpr(expr) {
+  const s = String(expr || '').trim().toLowerCase();
+  const base = { frequency: 'weekly', interval: 30, time: '09:00', times: '08:30', days: ['mon', 'tue', 'wed', 'thu', 'fri'] };
+  const em = s.match(/^every:(\d+)([mh])$/);
+  if (em) return { ...base, frequency: em[2], interval: Number(em[1]) || 30 };
+  const dm = s.match(/^daily:(\d{1,2}:\d{2})$/);
+  if (dm) return { ...base, frequency: 'daily', time: dm[1] };
+  const wm = s.match(/^(?:weekly|days):([^@]+)@(.+)$/);
+  if (wm) {
+    let days = wm[1].split(',').map(d => d.trim()).filter(Boolean);
+    if (days.includes('weekdays')) days = ['mon', 'tue', 'wed', 'thu', 'fri'];
+    else if (days.includes('weekend')) days = ['sat', 'sun'];
+    return { ...base, frequency: 'weekly', days: days.length ? days : base.days, times: wm[2].split(',').map(t => t.trim()).filter(Boolean).join(', ') };
+  }
+  return base;
+}
+
 function schedDescribe(expr) {
-  const match = SCHED_EXPR_LABELS.find(item => item.pattern.test(expr));
-  return match ? expr.replace(match.pattern, match.label) : expr;
+  const s = String(expr || '').trim().toLowerCase();
+  const wm = s.match(/^(?:weekly|days):([^@]+)@(.+)$/);
+  if (wm) {
+    const days = wm[1].split(',').map(d => SCHED_DAY_LABELS[d.trim()] || d.trim().toUpperCase()).join(', ');
+    return days + ' at ' + wm[2].split(',').map(t => t.trim()).join(', ');
+  }
+  const dm = s.match(/^daily:(\d{1,2}:\d{2})$/);
+  if (dm) return 'Daily at ' + dm[1];
+  const em = s.match(/^every:(\d+)([smh])$/);
+  if (em) return 'Every ' + em[1] + ' ' + ({ s: 'sec', m: 'min', h: 'hr' }[em[2]] || em[2]);
+  return expr;
 }
 
-function schedBuildExpr(frequency, interval, time) {
-  if (frequency === 'daily') return 'daily:' + time;
-  return 'every:' + interval + frequency;
+function schedBuildExpr(d) {
+  if (d.frequency === 'daily') return 'daily:' + (d.time || '09:00');
+  if (d.frequency === 'weekly') {
+    const days = (d.days || []).join(',');
+    const times = String(d.times || '').split(',').map(t => t.trim()).filter(Boolean).join(',');
+    return 'weekly:' + days + '@' + times;
+  }
+  return 'every:' + Math.max(1, Number(d.interval) || 30) + d.frequency;
 }
 
-function schedForm() {
-  const prompt = autoTextarea('Example: Summarize today\'s tech news');
-  const frequency = autoSelect(SCHED_FREQUENCIES, 'm');
-  const interval = pgInput('number', '', SCHED_DEFAULT_INTERVAL);
-  interval.min = 1;
-  const time = pgInput('time', '', SCHED_DEFAULT_TIME);
-  const card = pgCard('New schedule', 'The agent will run this prompt at the chosen time.');
-  card.append(autoForm([
-    pgField('Prompt for agent', prompt),
-    pgField('Frequency', frequency),
-    pgField('Jumlah', interval),
-    pgField('Time', time)
-  ], 'Save schedule', () => {
-    if (!prompt.value.trim()) return pgToast(SCHED_PROMPT_REQUIRED, 'danger');
-    const expr = schedBuildExpr(frequency.value, interval.value, time.value);
-    send({ op: 'schedAdd', expr, prompt: prompt.value.trim() });
-  }));
-  const syncVisibility = () => {
-    const daily = frequency.value === 'daily';
-    interval.parentElement.hidden = daily;
-    interval.disabled = daily;
-    time.parentElement.hidden = !daily;
-    time.disabled = !daily;
+function schedFormCard(d, isEdit) {
+  const card = pgCard(isEdit ? 'Edit schedule & workflow' : 'New schedule & workflow', 'Set specific days/times and define detailed steps (SSO login, menu clicks, form fills).');
+  const nameIn = pgInput('text', 'e.g. Daily Portal Check-in', d.name);
+  nameIn.oninput = () => { d.name = nameIn.value; };
+  const urlIn = pgInput('url', 'https://portal.example.com (optional)', d.startUrl);
+  urlIn.oninput = () => { d.startUrl = urlIn.value; };
+  const topGrid = pgEl('div', 'pg-grid');
+  topGrid.append(pgField('Workflow name', nameIn), pgField('Start URL', urlIn));
+
+  const freqSel = autoSelect(SCHED_FREQUENCIES, d.frequency);
+  const intIn = pgInput('number', '', d.interval);
+  intIn.min = 1;
+  intIn.oninput = () => { d.interval = intIn.value; };
+  const dailyTimeIn = pgInput('time', '', d.time);
+  dailyTimeIn.oninput = () => { d.time = dailyTimeIn.value; };
+
+  const weeklyBox = pgEl('div', 'sched-weekly');
+  const dayRow = pgEl('div', 'sched-days');
+  const renderDays = () => {
+    dayRow.replaceChildren(...SCHED_DAYS.map(([code, label]) => {
+      const on = d.days.includes(code);
+      const b = pgEl('button', 'ob-chip' + (on ? ' on' : ''), label);
+      b.type = 'button';
+      b.onclick = () => {
+        d.days = on ? d.days.filter(x => x !== code) : [...d.days, code];
+        renderDays();
+      };
+      return b;
+    }));
+    [
+      ['Weekdays', ['mon', 'tue', 'wed', 'thu', 'fri']],
+      ['Weekend', ['sat', 'sun']],
+      ['Every day', SCHED_DAYS.map(x => x[0])]
+    ].forEach(([lbl, set]) => {
+      const p = pgButton(lbl, 'ghost small', () => { d.days = [...set]; renderDays(); });
+      dayRow.append(p);
+    });
   };
-  frequency.onchange = syncVisibility;
-  syncVisibility();
+  renderDays();
+  const timesIn = pgInput('text', '08:30, 17:00', d.times);
+  timesIn.oninput = () => { d.times = timesIn.value; };
+  const timePick = pgInput('time', '', '08:30');
+  const addTimeBtn = pgButton('+ Time', 'secondary small', () => {
+    const v = timePick.value.trim();
+    if (!v) return;
+    const cur = String(d.times || '').split(',').map(t => t.trim()).filter(Boolean);
+    if (!cur.includes(v)) cur.push(v);
+    cur.sort();
+    d.times = cur.join(', ');
+    timesIn.value = d.times;
+  });
+  const timeRow = pgEl('div', 'pg-inline-row');
+  timeRow.append(timesIn, timePick, addTimeBtn);
+  weeklyBox.append(pgField('Days of week', dayRow), pgField('Run time(s) — HH:MM (comma-separated)', timeRow));
+
+  const intField = pgField('Interval', intIn);
+  const dailyField = pgField('Time', dailyTimeIn);
+  const syncFreq = () => {
+    d.frequency = freqSel.value;
+    intField.hidden = d.frequency !== 'm' && d.frequency !== 'h';
+    dailyField.hidden = d.frequency !== 'daily';
+    weeklyBox.hidden = d.frequency !== 'weekly';
+  };
+  freqSel.onchange = syncFreq;
+  syncFreq();
+
+  const wfHead = pgEl('div', 'wf-head');
+  const wfTitle = pgEl('div', 'pg-card-title', 'Workflow steps');
+  const wfBtns = pgEl('div', 'pg-actions');
+  const wfList = pgEl('div', 'wf-list');
+  const drawSteps = () => {
+    if (!d.workflow.length) {
+      wfList.replaceChildren(pgEl('div', 'pg-hint', 'Optional: add step-by-step instructions (open URL → SSO login → click menu → fill form → verify), or use a template above.'));
+      return;
+    }
+    wfList.replaceChildren(...d.workflow.map((step, idx) => schedStepEditor(d, step, idx, drawSteps)));
+  };
+  wfBtns.append(
+    pgButton('SSO + Menu + Form', 'secondary small', () => { d.workflow = SCHED_TPL_SSO.map(s => ({ ...s })); drawSteps(); }),
+    pgButton('Simple Form', 'secondary small', () => { d.workflow = SCHED_TPL_FORM.map(s => ({ ...s })); drawSteps(); }),
+    pgButton('Add step', 'primary small', () => { d.workflow.push({ action: 'click', target: '', value: '', note: '' }); drawSteps(); }, 'plus')
+  );
+  wfHead.append(wfTitle, wfBtns);
+  drawSteps();
+
+  const promptIn = autoTextarea('Optional extra instructions or fallback notes for the agent…');
+  promptIn.value = d.prompt;
+  promptIn.oninput = () => { d.prompt = promptIn.value; };
+
+  const acts = pgEl('div', 'pg-actions');
+  acts.append(
+    pgButton(isEdit ? 'Save changes' : 'Save schedule', 'primary', () => {
+      if (d.frequency === 'weekly' && (!d.days.length || !String(d.times || '').trim())) {
+        return pgToast('Select at least one day and one time (HH:MM).', 'danger');
+      }
+      if (!d.prompt.trim() && !d.workflow.length) {
+        return pgToast('Enter a prompt or add at least one workflow step.', 'danger');
+      }
+      const payload = {
+        op: isEdit ? 'schedUpdate' : 'schedAdd',
+        expr: schedBuildExpr(d),
+        name: d.name.trim(),
+        startUrl: d.startUrl.trim(),
+        prompt: d.prompt.trim(),
+        workflow: d.workflow
+      };
+      if (isEdit) payload.id = SCHED_PAGE.editingId;
+      send(payload);
+    }, 'check'),
+    pgButton('Cancel', 'ghost', () => {
+      SCHED_PAGE.formOpen = false;
+      SCHED_PAGE.editingId = null;
+      SCHED_PAGE.render();
+    })
+  );
+
+  card.append(topGrid, pgField('Schedule frequency', freqSel), intField, dailyField, weeklyBox, wfHead, wfList, pgField('Extra prompt / notes', promptIn), acts);
   return card;
+}
+
+function schedStepEditor(d, step, idx, redraw) {
+  const box = pgEl('div', 'wf-step');
+  const top = pgEl('div', 'wf-step-top');
+  const num = pgEl('span', 'pg-badge acc', '#' + (idx + 1));
+  const actSel = pgEl('select', 'pg-input wf-act');
+  SCHED_ACTIONS.forEach(a => actSel.append(Object.assign(pgEl('option', '', a.label), { value: a.value, selected: step.action === a.value })));
+  const move = pgEl('div', 'wf-step-btns');
+  const up = pgButton('↑', 'ghost small', () => {
+    if (idx === 0) return;
+    [d.workflow[idx - 1], d.workflow[idx]] = [d.workflow[idx], d.workflow[idx - 1]];
+    redraw();
+  });
+  const down = pgButton('↓', 'ghost small', () => {
+    if (idx >= d.workflow.length - 1) return;
+    [d.workflow[idx + 1], d.workflow[idx]] = [d.workflow[idx], d.workflow[idx + 1]];
+    redraw();
+  });
+  const del = pgIconButton('trash', 'Remove step', () => { d.workflow.splice(idx, 1); redraw(); }, 'danger');
+  move.append(up, down, del);
+  top.append(num, actSel, move);
+
+  const meta = SCHED_ACTION_MAP[step.action] || SCHED_ACTIONS[2];
+  const targetIn = pgInput('text', meta.t, step.target);
+  const valIn = pgInput('text', meta.v, step.value);
+  const noteIn = pgInput('text', 'Optional note / fallback instruction', step.note);
+  targetIn.oninput = () => { step.target = targetIn.value; };
+  valIn.oninput = () => { step.value = valIn.value; };
+  noteIn.oninput = () => { step.note = noteIn.value; };
+  actSel.onchange = () => {
+    step.action = actSel.value;
+    const m = SCHED_ACTION_MAP[step.action] || SCHED_ACTIONS[2];
+    targetIn.placeholder = m.t;
+    valIn.placeholder = m.v;
+    if (step.action === 'sso_login' && !step.value) {
+      step.value = 'reuse-session';
+      valIn.value = 'reuse-session';
+    }
+  };
+  const grid = pgEl('div', 'wf-step-grid');
+  grid.append(targetIn, valIn);
+  box.append(top, grid, noteIn);
+  return box;
 }
 
 function schedMeta(job) {
   const parts = [schedDescribe(job.expr)];
-  if (job.enabled) parts.push('next ' + autoWhen(job.nextRunAt, '-'));
+  if (job.startUrl) parts.push(job.startUrl);
+  if (job.enabled && job.nextRunAt) parts.push('next ' + autoWhen(job.nextRunAt, '-'));
   if (job.lastRunAt) parts.push('last ' + pgTime(job.lastRunAt));
   return parts.join(' · ');
 }
 
 function schedRow(job) {
-  const toggle = pgButton(job.enabled ? 'Disable' : 'Enable', 'ghost small', () => {
-    send({ op: 'schedToggle', id: job.id, enabled: !job.enabled });
-  });
-  const remove = pgIconButton('trash', 'Delete schedule', () => {
-    pgConfirm('Delete this schedule?', 'This schedule will no longer run.', 'Delete', () => send({ op: 'schedRemove', id: job.id }));
-  }, 'danger');
-  const row = pgRow(job.prompt, schedMeta(job), [toggle, remove], 'clock');
-  if (!job.enabled) row.querySelector('.pg-title').after(pgBadge('Disabled', 'warn'));
-  return row;
+  const steps = Array.isArray(job.workflow) ? job.workflow : [];
+  const title = job.name || job.prompt || job.startUrl || job.id;
+  const wrap = pgEl('div', 'sched-item-wrap');
+  const actions = [
+    pgButton('Run now', 'primary small', () => send({ op: 'schedRunNow', id: job.id }), 'play'),
+    pgIconButton('edit', 'Edit schedule', () => SCHED_PAGE.startEdit(job)),
+    pgButton(job.enabled ? 'Disable' : 'Enable', 'ghost small', () => send({ op: 'schedToggle', id: job.id, enabled: !job.enabled })),
+    pgIconButton('trash', 'Delete schedule', () => pgConfirm('Delete this schedule?', 'This schedule will no longer run.', 'Delete', () => send({ op: 'schedRemove', id: job.id })), 'danger')
+  ];
+  const row = pgRow(title, schedMeta(job), actions, steps.length ? 'layers' : 'clock');
+  const titleEl = row.querySelector('.pg-title');
+  if (steps.length) titleEl.after(pgBadge(steps.length + ' step' + (steps.length > 1 ? 's' : ''), 'info'));
+  if (!job.enabled) titleEl.after(pgBadge('Disabled', 'warn'));
+  wrap.append(row);
+
+  if (steps.length) {
+    const isOpen = SCHED_PAGE.expanded.has(job.id);
+    const previewBtn = pgButton(isOpen ? 'Hide steps' : 'View steps (' + steps.length + ')', 'ghost small', () => {
+      if (SCHED_PAGE.expanded.has(job.id)) SCHED_PAGE.expanded.delete(job.id);
+      else SCHED_PAGE.expanded.add(job.id);
+      SCHED_PAGE.render();
+    });
+    const listWrap = pgEl('div', 'wf-preview');
+    listWrap.hidden = !isOpen;
+    steps.forEach((s, i) => {
+      const label = (SCHED_ACTION_MAP[s.action]?.label || s.action || 'Step');
+      const text = [s.target, s.value, s.note].filter(Boolean).join(' · ');
+      const line = pgEl('div', 'wf-preview-row');
+      line.append(pgBadge('#' + (i + 1), 'acc'), pgBadge(label, 'info'), pgEl('span', 'pg-meta', text || '-'));
+      listWrap.append(line);
+    });
+    wrap.append(previewBtn, listWrap);
+  }
+  return wrap;
 }
 
 pgRegister(SCHED_PAGE);
 pgListen('schedules', payload => {
   autoReport(payload);
   if (payload && Array.isArray(payload.jobs)) SCHED_PAGE.jobs = payload.jobs;
-  if (payload && payload.ok) SCHED_PAGE.formOpen = false;
+  if (payload && payload.ok && !payload.ranId) {
+    SCHED_PAGE.formOpen = false;
+    SCHED_PAGE.editingId = null;
+  }
+  if (payload && payload.ranId) {
+    pgToast('Workflow launched in Agent.', 'ok');
+    window.plPane('agent');
+  }
   SCHED_PAGE.render();
 });

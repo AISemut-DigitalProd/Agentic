@@ -9,12 +9,17 @@ const MCP_PAGE = {
   title: 'MCP servers',
   description: 'Connected MCP server status and import from other agents.',
   servers: new Map(),
+  query: '',
+  page: 1,
+  pageSize: 10,
   setup(view) {
     this.view = view;
+    this.search = pgInput('search', 'Search MCP servers…');
+    this.search.oninput = () => { this.query = this.search.value.trim().toLowerCase(); this.page = 1; mcpRenderList(); };
     this.list = pgEl('div', 'pg-stack-list');
     this.importBox = pgEl('div', 'pg-stack-list');
     view.actions.append(pgButton('Check all', 'primary small', () => this.checkAll(), 'refresh'));
-    view.body.append(this.list, this.buildImportCard());
+    view.body.append(this.search, this.list, this.buildImportCard());
   },
   buildImportCard() {
     const card = pgCard('Import from other agents', 'Discover MCP servers configured in other agents, review, and import them.');
@@ -70,8 +75,17 @@ function mcpRenderList() {
     MCP_PAGE.list.replaceChildren(pgEmpty('No MCP servers yet', 'Add an MCP server or import from another agent below.', 'plug'));
     return;
   }
-  const card = pgCard('Installed servers');
-  card.append(...servers.map(mcpServerRow));
+  const q = MCP_PAGE.query || '';
+  const filtered = servers.filter(s => !q || String(s.name || '').toLowerCase().includes(q) || String(s.detail || '').toLowerCase().includes(q));
+  if (!filtered.length) {
+    MCP_PAGE.list.replaceChildren(pgEmpty('No matching servers', 'Try another keyword.', 'search'));
+    return;
+  }
+  const slice = pgPageSlice(filtered, MCP_PAGE.page, MCP_PAGE.pageSize);
+  MCP_PAGE.page = slice.page;
+  const card = pgCard();
+  card.append(pgSection('Installed servers', filtered.length), ...slice.items.map(mcpServerRow));
+  card.append(pgPagerBar(slice, p => { MCP_PAGE.page = p; mcpRenderList(); }, n => { MCP_PAGE.pageSize = n; MCP_PAGE.page = 1; mcpRenderList(); }, [10, 20, 50]));
   MCP_PAGE.list.replaceChildren(card);
 }
 

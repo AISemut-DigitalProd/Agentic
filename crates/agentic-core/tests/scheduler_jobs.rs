@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use agentic_core::scheduler::{
     ClockPort, EMPTY_PROMPT_ERROR, FixedOffsetClock, SCHEDULE_FORMAT_ERROR, Schedule, Scheduler,
-    UtcClock, parse_schedule,
+    UtcClock, WorkflowStep, parse_schedule,
 };
 use fake_clock::FakeClock;
 use tempfile::TempDir;
@@ -122,4 +122,96 @@ fn fixed_offset_clock_reports_its_offset() {
     let clock = FixedOffsetClock::new(JAKARTA_OFFSET);
     assert_eq!(clock.utc_offset_secs(), JAKARTA_OFFSET);
     assert_eq!(UtcClock.utc_offset_secs(), 0);
+}
+
+#[test]
+fn weekly_expressions_parse_and_roll_across_days_and_times() {
+    let parsed = parse_schedule("weekly:mon,wed,fri@17:00,09:00").unwrap();
+    assert_eq!(
+        parsed,
+        Schedule::Weekly {
+            days: 0b001_0101,
+            times: vec![(9, 0), (17, 0)]
+        }
+    );
+    let alias = parse_schedule("days:sen,rab,jum@09:00").unwrap();
+    assert_eq!(
+        alias,
+        Schedule::Weekly {
+            days: 0b001_0101,
+            times: vec![(9, 0)]
+        }
+    );
+    assert!(parse_schedule("weekly:mon").is_err());
+    assert!(parse_schedule("weekly:xyz@09:00").is_err());
+
+    let dir = TempDir::new().unwrap();
+    let clock = FakeClock::at(local(8), JAKARTA_OFFSET);
+    let jobs = scheduler(&dir, &clock);
+    let job = jobs
+        .add("weekly:mon,wed,fri@09:00,17:00", "Check portal")
+        .unwrap();
+    assert_eq!(job.next_run_at, local(9));
+    clock.set(local(9));
+    let due1 = jobs.pop_due().unwrap();
+    assert_eq!(due1.next_run_at, local(17));
+    clock.set(local(17));
+    let due2 = jobs.pop_due().unwrap();
+    assert_eq!(due2.next_run_at, local(72 + 9));
+}
+
+#[test]
+fn workflow_jobs_persist_update_and_compile_ordered_steps() {
+    let dir = TempDir::new().unwrap();
+    let clock = FakeClock::at(local(8), JAKARTA_OFFSET);
+    let jobs = scheduler(&dir, &clock);
+    let steps = vec![
+        WorkflowStep {
+            action: "open_url".into(),
+            target: "https://portal.example.com".into(),
+            value: String::new(),
+            note: String::new(),
+        },
+        WorkflowStep {
+            action: "sso_login".into(),
+            target: "Sign in with SSO".into(),
+            value: "reuse-session".into(),
+            note: "Ask user if OTP appears".into(),
+        },
+        WorkflowStep {
+            action: "fill".into(),
+            target: "Reason".into(),
+            value: "Daily check-in".into(),
+            note: String::new(),
+        },
+    ];
+    let created = jobs
+        .add_with_workflow(
+            "weekly:weekdays@08:30",
+            "Daily SSO Form",
+            "https://portal.example.com",
+            "",
+            steps,
+        )
+        .unwrap();
+    assert_eq!(created.workflow.len(), 3);
+    let compiled = created.compile_agent_prompt();
+    assert!(compiled.contains("Daily SSO Form"));
+    assert!(compiled.contains("[SSO Login]"));
+    assert!(compiled.contains("Reuse existing signed-in browser sessions"));
+    assert!(compiled.contains("[Fill field] | target: Reason | value: Daily check-in"));
+
+    let updated = jobs
+        .update_job(
+            &created.id,
+            "daily:07:45",
+            "Updated SSO Form",
+            "https://portal.example.com/form",
+            "Confirm receipt message.",
+            created.workflow.clone(),
+        )
+        .unwrap();
+    assert_eq!(updated.name, "Updated SSO Form");
+    assert_eq!(updated.expr, "daily:07:45");
+    assert!(updated.compile_agent_prompt().contains("Confirm receipt message."));
 }

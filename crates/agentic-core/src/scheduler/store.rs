@@ -4,11 +4,12 @@ use std::sync::Arc;
 
 use super::clock::ClockPort;
 use super::expr::{Schedule, parse_schedule};
-use super::job::{ScheduledJob, next_job_id};
+use super::job::{ScheduledJob, WorkflowStep, next_job_id};
 use crate::estop::EmergencyStop;
 use crate::settings::write_private;
 
 pub const EMPTY_PROMPT_ERROR: &str = "Schedule prompt cannot be empty.";
+const EMPTY_TASK_ERROR: &str = "Enter a prompt or add at least one workflow step.";
 const FALLBACK_SCHEDULE: Schedule = Schedule::Every(3_600);
 
 #[derive(Clone)]
@@ -64,6 +65,74 @@ impl Scheduler {
         Ok(job)
     }
 
+    pub fn find(&self, id: &str) -> Option<ScheduledJob> {
+        self.list().into_iter().find(|job| job.id == id)
+    }
+
+    pub fn add_with_workflow(
+        &self,
+        expr: &str,
+        name: &str,
+        start_url: &str,
+        prompt: &str,
+        workflow: Vec<WorkflowStep>,
+    ) -> Result<ScheduledJob, String> {
+        let schedule = parse_schedule(expr)?;
+        let prompt = prompt.trim();
+        let workflow = normalize_steps(workflow);
+        if prompt.is_empty() && workflow.is_empty() {
+            return Err(EMPTY_TASK_ERROR.into());
+        }
+        let mut jobs = self.list();
+        let job = ScheduledJob {
+            id: next_job_id(&jobs),
+            expr: expr.trim().to_string(),
+            name: name.trim().to_string(),
+            start_url: start_url.trim().to_string(),
+            prompt: prompt.to_string(),
+            workflow,
+            enabled: true,
+            last_run_at: 0,
+            next_run_at: schedule.next_after(self.now_unix(), self.clock.utc_offset_secs()),
+            ..ScheduledJob::default()
+        };
+        jobs.push(job.clone());
+        self.save(&jobs)?;
+        Ok(job)
+    }
+
+    pub fn update_job(
+        &self,
+        id: &str,
+        expr: &str,
+        name: &str,
+        start_url: &str,
+        prompt: &str,
+        workflow: Vec<WorkflowStep>,
+    ) -> Result<ScheduledJob, String> {
+        let schedule = parse_schedule(expr)?;
+        let prompt = prompt.trim();
+        let workflow = normalize_steps(workflow);
+        if prompt.is_empty() && workflow.is_empty() {
+            return Err(EMPTY_TASK_ERROR.into());
+        }
+        let mut jobs = self.list();
+        let Some(job) = jobs.iter_mut().find(|job| job.id == id) else {
+            return Err("Schedule not found.".into());
+        };
+        job.expr = expr.trim().to_string();
+        job.name = name.trim().to_string();
+        job.start_url = start_url.trim().to_string();
+        job.prompt = prompt.to_string();
+        job.workflow = workflow;
+        if job.enabled {
+            job.next_run_at = schedule.next_after(self.now_unix(), self.clock.utc_offset_secs());
+        }
+        let updated = job.clone();
+        self.save(&jobs)?;
+        Ok(updated)
+    }
+
     pub(super) fn first_run_at(&self, schedule: Schedule) -> u64 {
         schedule.next_after(self.now_unix(), self.clock.utc_offset_secs())
     }
@@ -112,4 +181,17 @@ impl Scheduler {
         let json = serde_json::to_string_pretty(jobs).map_err(|error| error.to_string())?;
         write_private(&self.path, &json).map_err(|error| error.to_string())
     }
+}
+
+fn normalize_steps(steps: Vec<WorkflowStep>) -> Vec<WorkflowStep> {
+    steps
+        .into_iter()
+        .map(|s| WorkflowStep {
+            action: s.action.trim().to_string(),
+            target: s.target.trim().to_string(),
+            value: s.value.trim().to_string(),
+            note: s.note.trim().to_string(),
+        })
+        .filter(|s| !s.action.is_empty() && (!s.target.is_empty() || !s.value.is_empty() || !s.note.is_empty()))
+        .collect()
 }

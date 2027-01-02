@@ -47,3 +47,13 @@ select.pg-input{appearance:none;padding-right:34px;background-image:url("data:im
 .cli-head{display:flex;align-items:center;gap:10px}
 .cli-head .pg-title{flex:1;min-width:0}
 .cli-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 2px var(--line-2)}
+.pg-pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px 2px;grid-column:1/-1}
+.pg-pager-info{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.pg-pager-ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:auto}
+.pg-pager-size{width:auto;min-width:96px;padding:4px 28px 4px 9px;font-size:12px}
+.pg-pager-nav{display:inline-flex;align-items:center;gap:3px}
+.pg-pager-nav .pg-btn.small{padding:4px 8px;font-size:12px}
+.pg-page-btn{min-width:28px;height:28px;padding:0 7px;border-radius:var(--r-sm);border:1px solid transparent;background:transparent;color:var(--fg-2);font:inherit;font-size:12px;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums;transition:background .12s,color .12s,border-color .12s}
+.pg-page-btn:hover{background:var(--hover);color:var(--fg)}
+.pg-page-btn.on{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
+.pg-pager-gap{padding:0 4px;font-size:12px;color:var(--dim)}

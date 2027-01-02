@@ -16,7 +16,9 @@ function skillsTransferSetExportDir(dir) {
 function skillsTransferImportCard() {
   const card = pgCard('Import from other agents', 'Scan skills from other agents, review, and pick which to import. Duplicate names are skipped.');
   SKILLS_TRANSFER.importBox = pgEl('div', 'pg-stack-list');
-  card.append(pgButton('Scan skills', 'secondary', () => send({ op: 'skillsScan' }), 'search'), SKILLS_TRANSFER.importBox);
+  const actions = pgEl('div', 'pg-actions');
+  actions.append(pgButton('Scan skills', 'secondary', () => send({ op: 'skillsScan' }), 'search'));
+  card.append(actions, SKILLS_TRANSFER.importBox);
   return card;
 }
 
@@ -24,9 +26,11 @@ function skillsTransferExportCard() {
   const card = pgCard('Export skills', 'Save all skills as shareable SKILL.md folders.');
   SKILLS_TRANSFER.exportInput = pgInput('text', 'Destination folder');
   SKILLS_TRANSFER.exportBox = pgEl('div', 'pg-stack-list');
+  const actions = pgEl('div', 'pg-actions');
+  actions.append(pgButton('Export all', 'primary', () => skillsTransferExport(null), 'upload'));
   card.append(
     pgField('Destination folder', SKILLS_TRANSFER.exportInput, SKILLS_TRANSFER_EXPORT_HINT),
-    pgButton('Export all', 'primary', () => skillsTransferExport(null), 'upload'),
+    actions,
     SKILLS_TRANSFER.exportBox
   );
   return card;
