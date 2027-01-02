@@ -10,8 +10,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
-use super::ops::resume_chat;
-use super::panel_ui::emit;
+use crate::agent_host::ops::resume_chat;
+use crate::agent_host::panel_ui::emit;
 use crate::state::AppState;
 
 const STORE_FILE: &str = "motion_projects.json";
