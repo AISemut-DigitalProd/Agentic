@@ -548,6 +548,19 @@ function motionBuildRightChat(p) {
   return side;
 }
 
+function motionSyncEnvDots() {
+  const host = MOTION_PAGE.body?.querySelector('.mot-tc-list');
+  if (!host) return;
+  const cli = MOTION_PAGE.toolchain?.cli || {};
+  const mcps = MOTION_PAGE.toolchain?.mcps || {};
+  host.replaceChildren(...[['node', cli.node], ['ffmpeg', cli.ffmpeg], ['manim', cli.manim], ['whisper', cli.whisper], ['remotion MCP', mcps.remotion], ['ffmpeg MCP', mcps.ffmpeg]].map(([lbl, ok]) => {
+    const r = pgEl('span', 'mot-tc-item' + (ok ? ' ok' : ''));
+    r.innerHTML = '<i class="mot-dot' + (ok ? ' ok' : '') + '"></i>';
+    r.append(pgEl('span', '', lbl));
+    return r;
+  }));
+}
+
 window.motionRender = payload => {
   if (!payload) return;
   if (Array.isArray(payload.projects)) MOTION_PAGE.projects = payload.projects;
@@ -558,8 +571,14 @@ window.motionRender = payload => {
     window.plPane('agent');
     return;
   }
-  if (MOTION_PAGE.active && !MOTION_PAGE.active.id && Array.isArray(payload.projects) && payload.projects[0]?.name === MOTION_PAGE.active.name) {
-    MOTION_PAGE.active.id = payload.projects[0].id;
+  if (MOTION_PAGE.active) {
+    if (!MOTION_PAGE.active.id && Array.isArray(payload.projects) && payload.projects[0]?.name === MOTION_PAGE.active.name) {
+      MOTION_PAGE.active.id = payload.projects[0].id;
+    }
+    if (MOTION_PAGE.body?.querySelector('.mot-studio')) {
+      motionSyncEnvDots();
+      return;
+    }
   }
   MOTION_PAGE.render();
 };
@@ -567,7 +586,9 @@ window.motionRender = payload => {
 window.motionFolderPicked = payload => {
   if (payload?.path && MOTION_PAGE.active) {
     MOTION_PAGE.active.folder = payload.path;
-    MOTION_PAGE.renderStudio();
+    const inp = MOTION_PAGE.body?.querySelector('.mot-form .pg-inline-row .pg-input');
+    if (inp) inp.value = payload.path;
+    else MOTION_PAGE.renderStudio();
   }
 };
 

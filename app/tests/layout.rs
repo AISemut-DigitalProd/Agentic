@@ -9,16 +9,16 @@ fn side_layout_splits_page_and_panel() {
             x: 0,
             y: 0,
             w: 860,
-            h: 40
+            h: 80
         }
     );
     assert_eq!(
         l.page,
         Rect {
             x: 0,
-            y: 40,
+            y: 80,
             w: 860,
-            h: 780
+            h: 740
         }
     );
     assert_eq!(

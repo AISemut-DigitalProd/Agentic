@@ -361,7 +361,16 @@ function wfcBuildCanvasWidget(d, onGraphChange) {
     trigTxt.append(pgEl('b', '', 'Schedule Trigger'), pgEl('span', '', schedDescribe(schedBuildExpr(d))));
     const trigOut = pgEl('button', 'wfc-port out br-next');
     trigOut.type = 'button';
-    trigOut.title = 'Starts first node(s)';
+    trigOut.title = 'Drag to any node to set it as the start node';
+    trigOut.onpointerdown = ev => {
+      ev.stopPropagation();
+      ev.preventDefault();
+      const a = wfcPortPoint({ id: WFC_TRIG_ID, x: WFC_TRIG_X, y: WFC_TRIG_Y }, 'next', false);
+      state.connecting = { from: WFC_TRIG_ID, branch: 'next', ax: a.x, ay: a.y };
+      tempPath.setAttribute('d', wfcBezier(a.x, a.y, a.x + 24, a.y));
+      tempPath.style.stroke = WFC_BRANCH_COLOR.next;
+      tempPath.style.display = 'block';
+    };
     trig.append(trigIco, trigTxt, trigOut);
     nodesLayer.append(trig);
 
@@ -524,8 +533,18 @@ function wfcBuildCanvasWidget(d, onGraphChange) {
       const toId = targetEl?.dataset?.nodeId;
       if (toId && toId !== state.connecting.from) {
         const { from, branch } = state.connecting;
-        d.edges = d.edges.filter(e => !(e.from === from && e.branch === branch));
-        d.edges.push({ id: wfcNextEdgeId(d), from, to: toId, branch });
+        if (from === WFC_TRIG_ID) {
+          const idx = d.workflow.findIndex(s => s.id === toId);
+          if (idx >= 0) {
+            const [picked] = d.workflow.splice(idx, 1);
+            d.workflow.unshift(picked);
+            d.edges = d.edges.filter(e => e.to !== toId);
+            pgToast('Start node set to ' + (picked.label || picked.id.toUpperCase()), 'ok');
+          }
+        } else {
+          d.edges = d.edges.filter(e => !(e.from === from && e.branch === branch));
+          d.edges.push({ id: wfcNextEdgeId(d), from, to: toId, branch });
+        }
         drawEdges();
         drawInspector();
       }

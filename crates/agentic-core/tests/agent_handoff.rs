@@ -84,7 +84,7 @@ fn context_limit_error_hands_off_when_history_is_short() {
     drive(&mut rt, now, 2);
     assert!(has_line(
         &ui.lines(),
-        "⚠ Limit API/konteks terdeteksi (413 request too large) — memicu Auto-Handoff…"
+        "⚠ API/context limit detected (413 request too large) — triggering Auto-Handoff…"
     ));
     assert_eq!(rt.state.cycle, 2);
 }
